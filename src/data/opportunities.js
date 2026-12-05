@@ -1,0 +1,76 @@
+// Pavyzdiniai duomenys. Vėliau juos pakeis duomenys iš duomenų bazės.
+export const opportunities = [
+  {
+    id: 1,
+    district: 'naujamiestis',
+    category: 'social',
+    date: '2026-12-19',
+    hours: 4,
+    organization: 'Maisto bankas',
+    verified: true,
+    title: { lt: 'Pagalba maisto banke', en: 'Helping at the food bank' },
+    description: {
+      lt: 'Padėkite rūšiuoti ir dalinti maisto produktus prieš šventes.',
+      en: 'Help sort and hand out food before the holidays.',
+    },
+  },
+  {
+    id: 2,
+    district: 'antakalnis',
+    category: 'animals',
+    date: '2026-12-12',
+    hours: 3,
+    organization: 'Gyvūnų prieglauda',
+    verified: true,
+    title: {
+      lt: 'Pasivaikščiojimai su prieglaudos šunimis',
+      en: 'Walking shelter dogs',
+    },
+    description: {
+      lt: 'Išveskite prieglaudos šunis pasivaikščioti savaitgalį.',
+      en: 'Take shelter dogs for a walk at the weekend.',
+    },
+  },
+  {
+    id: 3,
+    district: 'fabijoniskes',
+    category: 'education',
+    date: '2027-01-08',
+    hours: 2,
+    organization: 'Vaikų dienos centras',
+    verified: true,
+    title: { lt: 'Pamokų ruošos pagalba vaikams', en: 'Homework help for children' },
+    description: {
+      lt: 'Padėkite pradinukams atlikti namų darbus po pamokų.',
+      en: 'Help primary school children with homework after school.',
+    },
+  },
+  {
+    id: 4,
+    district: 'zirmunai',
+    category: 'environment',
+    date: '2027-03-20',
+    hours: 3,
+    organization: 'Bendruomenė „Žalias kiemas“',
+    verified: true,
+    title: { lt: 'Parko tvarkymo talka', en: 'Park clean-up day' },
+    description: {
+      lt: 'Prisidėkite prie pavasarinės parko tvarkymo talkos.',
+      en: 'Join the spring park clean-up.',
+    },
+  },
+  {
+    id: 5,
+    district: 'senamiestis',
+    category: 'culture',
+    date: '2027-02-14',
+    hours: 5,
+    organization: 'Miesto muziejus',
+    verified: true,
+    title: { lt: 'Savanoris muziejaus renginyje', en: 'Museum event volunteer' },
+    description: {
+      lt: 'Pasitikite lankytojus ir padėkite organizuoti renginį.',
+      en: 'Welcome visitors and help run the event.',
+    },
+  },
+];
