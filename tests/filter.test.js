@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { filterOpportunities, formatDate, uniqueValues } from '../src/js/filter.js';
+import { catalogOptions, filterOpportunities, formatDate } from '../src/js/filter.js';
 import { opportunities } from '../src/data/opportunities.js';
+import { districts } from '../src/data/catalog.js';
 
 describe('filterOpportunities', () => {
   it('be filtrų grąžina visas veiklas, surikiuotas pagal datą', () => {
@@ -10,19 +11,19 @@ describe('filterOpportunities', () => {
     expect(dates).toEqual([...dates].sort());
   });
 
-  it('filtruoja pagal miestą', () => {
-    const result = filterOpportunities(opportunities, { city: 'Vilnius' });
-    expect(result.length).toBeGreaterThan(0);
-    expect(result.every((item) => item.city === 'Vilnius')).toBe(true);
-  });
-
-  it('filtruoja pagal kategoriją ir paiešką be raidžių dydžio', () => {
-    const result = filterOpportunities(opportunities, { category: 'Gyvūnai', query: 'ŠUNIS' });
+  it('filtruoja pagal rajoną', () => {
+    const result = filterOpportunities(opportunities, { district: 'antakalnis' });
     expect(result.map((item) => item.id)).toEqual([2]);
   });
 
-  it('grąžina tuščią sąrašą, kai nieko nerasta', () => {
-    expect(filterOpportunities(opportunities, { query: 'nėra tokio' })).toEqual([]);
+  it('ieško pasirinkta kalba, nepaisant raidžių dydžio', () => {
+    expect(filterOpportunities(opportunities, { query: 'ŠUNIMIS' }, 'lt')).toHaveLength(1);
+    expect(filterOpportunities(opportunities, { query: 'DOGS' }, 'en')).toHaveLength(1);
+  });
+
+  it('derina sritį ir paiešką', () => {
+    const result = filterOpportunities(opportunities, { category: 'animals', query: 'parko' });
+    expect(result).toEqual([]);
   });
 
   it('nekeičia pradinio masyvo', () => {
@@ -32,15 +33,28 @@ describe('filterOpportunities', () => {
   });
 });
 
-describe('uniqueValues', () => {
-  it('grąžina unikalius miestus', () => {
-    expect(uniqueValues(opportunities, 'city')).toEqual(['Kaunas', 'Klaipėda', 'Vilnius']);
+describe('duomenys', () => {
+  it('kiekviena veikla turi žinomą rajoną ir abu vertimus', () => {
+    for (const item of opportunities) {
+      expect(districts[item.district]).toBeDefined();
+      expect(
+        item.title.lt && item.title.en && item.description.lt && item.description.en,
+      ).toBeTruthy();
+    }
+  });
+});
+
+describe('catalogOptions', () => {
+  it('grąžina poras, surikiuotas pagal pavadinimą', () => {
+    const options = catalogOptions(districts, 'lt');
+    expect(options[0]).toEqual(['antakalnis', 'Antakalnis']);
+    expect(options).toHaveLength(Object.keys(districts).length);
   });
 });
 
 describe('formatDate', () => {
-  it('formatuoja datą lietuviškai', () => {
-    expect(formatDate('2026-12-19')).toContain('2026');
-    expect(formatDate('2026-12-19')).toContain('19');
+  it('formatuoja datą pagal kalbą', () => {
+    expect(formatDate('2026-12-19', 'lt')).toContain('gruodžio');
+    expect(formatDate('2026-12-19', 'en')).toContain('December');
   });
 });

@@ -1,46 +1,87 @@
 import '../styles/main.css';
 import { opportunities } from '../data/opportunities.js';
-import { filterOpportunities, uniqueValues } from './filter.js';
-import { renderList } from './render.js';
+import { districts, categories } from '../data/catalog.js';
+import { sampleClass } from '../data/sampleClass.js';
+import { applyTranslations, getLang, setLang, t } from './i18n.js';
+import { catalogOptions, filterOpportunities } from './filter.js';
+import { renderClassRows, renderList } from './render.js';
+import { classToCsv } from './progress.js';
 
-// Pažymime aktyvų meniu punktą.
+// Aktyvus meniu punktas.
 const current = location.pathname.split('/').pop() || 'index.html';
 document.querySelectorAll('.nav a').forEach((link) => {
-  if (link.getAttribute('href') === current) link.setAttribute('aria-current', 'page');
+  const href = link.getAttribute('href');
+  if (href === current || href === current.replace(/\.html$/, '')) {
+    link.setAttribute('aria-current', 'page');
+  }
 });
 
-// Pagrindinis puslapis: artimiausios veiklos.
 const featured = document.querySelector('[data-featured]');
-if (featured) {
-  renderList(featured, filterOpportunities(opportunities).slice(0, 3));
-}
-
-// Veiklų puslapis: sąrašas su filtrais.
 const form = document.querySelector('[data-filters]');
 const list = document.querySelector('[data-list]');
-if (form && list) {
-  const fill = (select, values) =>
-    select.append(...values.map((value) => new Option(value, value)));
-  fill(form.elements.city, uniqueValues(opportunities, 'city'));
-  fill(form.elements.category, uniqueValues(opportunities, 'category'));
+const classTable = document.querySelector('[data-class-rows]');
 
-  const update = () => {
-    const { city, category, query } = Object.fromEntries(new FormData(form));
-    renderList(list, filterOpportunities(opportunities, { city, category, query }));
-  };
-  form.addEventListener('input', update);
+function fillSelect(select, catalog, lang) {
+  const value = select.value;
+  const first = select.options[0];
+  select.replaceChildren(
+    first,
+    ...catalogOptions(catalog, lang).map(([key, name]) => new Option(name, key)),
+  );
+  select.value = value;
+}
+
+function updateList() {
+  const lang = getLang();
+  const { district, category, query } = Object.fromEntries(new FormData(form));
+  renderList(list, filterOpportunities(opportunities, { district, category, query }, lang), lang);
+}
+
+function render() {
+  const lang = getLang();
+  applyTranslations(document, lang);
+  if (featured)
+    renderList(featured, filterOpportunities(opportunities, {}, lang).slice(0, 3), lang);
+  if (form && list) {
+    fillSelect(form.elements.district, districts, lang);
+    fillSelect(form.elements.category, categories, lang);
+    updateList();
+  }
+  if (classTable) {
+    document.querySelector('[data-class-code]').textContent = sampleClass.joinCode;
+    document.querySelector('[data-class-norm]').textContent = String(sampleClass.requiredHours);
+    renderClassRows(classTable, sampleClass, lang);
+  }
+}
+
+if (form) {
+  form.addEventListener('input', updateList);
   form.addEventListener('submit', (event) => event.preventDefault());
-  update();
 }
 
-// Kontaktų forma: kol kas be serverio, tik parodome patvirtinimą.
-const contact = document.querySelector('[data-contact]');
-if (contact) {
-  contact.addEventListener('submit', (event) => {
-    event.preventDefault();
-    // TODO: prijungti tikrą formos siuntimą (el. paštas ar serveris).
-    contact.querySelector('[data-status]').textContent =
-      'Ačiū! Žinutė dar nesiunčiama – formos siuntimas bus prijungtas vėliau.';
-    contact.reset();
+document.querySelector('[data-lang-toggle]')?.addEventListener('click', () => {
+  setLang(getLang() === 'lt' ? 'en' : 'lt');
+  render();
+});
+
+document.querySelector('[data-export]')?.addEventListener('click', () => {
+  const headers = [
+    t('teachers.student'),
+    'Klasė / Class',
+    t('teachers.hours'),
+    t('teachers.norm'),
+    t('teachers.progress'),
+    t('teachers.reflections'),
+  ];
+  // BOM, kad Excel teisingai atpažintų lietuviškas raides.
+  const blob = new Blob(['﻿' + classToCsv(sampleClass, headers)], {
+    type: 'text/csv;charset=utf-8',
   });
-}
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = `voluntis-${sampleClass.name}.csv`;
+  link.click();
+  URL.revokeObjectURL(link.href);
+});
+
+render();

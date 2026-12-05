@@ -1,17 +1,14 @@
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 
-const page = (name) => resolve(import.meta.dirname, name);
+const pages = ['index', 'veiklos', 'mokytojams', 'organizacijoms', 'privatumas'];
 
 export default defineConfig({
   build: {
     rollupOptions: {
-      input: {
-        main: page('index.html'),
-        veiklos: page('veiklos.html'),
-        apie: page('apie.html'),
-        kontaktai: page('kontaktai.html'),
-      },
+      input: Object.fromEntries(
+        pages.map((name) => [name, resolve(import.meta.dirname, `${name}.html`)]),
+      ),
     },
   },
   test: {

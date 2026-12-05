@@ -1,47 +1,60 @@
-# Savanorystės svetainė
+# Voluntis
 
-Svetainė, kurioje savanoriai randa veiklų savo mieste, o organizacijos gali paskelbti, kur reikia
-pagalbos.
+Socialinės-pilietinės veiklos platforma Vilniaus mokykloms. 14–18 metų mokiniai randa savanorystės
+veiklas pagal rajoną ir sritį, patikrintos organizacijos jas skelbia ir patvirtina valandas, o
+mokytojai mato klasės pažangą ir eksportuoja duomenis į elektroninį dienyną.
 
-> Tai pradinė projekto versija (baseline). Veiklų duomenys kol kas yra pavyzdiniai, o kontaktų
-> forma dar nieko nesiunčia.
+> Tai pradinė versija (baseline): statinė svetainė su pavyzdiniais duomenimis. Prisijungimų,
+> duomenų bazės ir tikro valandų tvirtinimo dar nėra.
+
+## Kas jau yra
+
+- Puslapiai: pradžia, veiklos (filtrai pagal rajoną, sritį ir paiešką), mokytojams (klasės
+  pavyzdys su pažanga ir CSV eksportu dienynui), organizacijoms, privatumas (BDAR juodraštis)
+- Lietuvių ir anglų kalbos (perjungiklis viršuje, pasirinkimas įsimenamas)
+- Pritaikyta telefonui, žalia pagrindinė spalva
 
 ## Technologijos
 
-- [Vite](https://vite.dev/) – kūrimo serveris ir statinės svetainės surinkimas
-- Paprastas HTML, CSS ir JavaScript (be karkaso)
-- [Vitest](https://vitest.dev/) – testai
-- ESLint ir Prettier – kodo kokybė ir formatavimas
-- GitHub Actions – automatinės patikros kiekvienam pakeitimui
+- [Vite](https://vite.dev/) su paprastu HTML, CSS ir JavaScript
+- [Vitest](https://vitest.dev/) testai, ESLint ir Prettier
+- GitHub Actions – patikros kiekvienam pakeitimui
+- [Vercel](https://vercel.com/) – talpinimas (`vercel.json`)
 
 ## Paleidimas
 
-Reikia Node.js 20 ar naujesnės versijos (rekomenduojama 22, žr. `.nvmrc`).
+Reikia Node.js 20+ (rekomenduojama 22, žr. `.nvmrc`).
 
 ```bash
 npm install
-npm run dev        # kūrimo serveris http://localhost:5173
-npm test           # testai
-npm run lint       # ESLint
-npm run format     # Prettier formatavimas
-npm run build      # surinkta svetainė į dist/
-npm run preview    # peržiūrėti surinktą svetainę
+npm run dev        # http://localhost:5173
+npm test
+npm run lint
+npm run format
+npm run build      # rezultatas dist/
+npm run preview
 ```
+
+## Talpinimas Vercel
+
+1. Vercel paskyroje pasirinkite **Add New → Project** ir importuokite šią GitHub saugyklą.
+2. Nustatymai nuskaitomi iš `vercel.json` (Vite, `npm run build`, `dist`), nieko keisti nereikia.
+3. Kiekvienas pakeitimas `main` šakoje bus paskelbtas automatiškai, o PR gaus peržiūros nuorodą.
 
 ## Struktūra
 
 ```
-index.html, veiklos.html, apie.html, kontaktai.html   puslapiai
-src/js/        logika (filtrai, kortelių atvaizdavimas)
-src/data/      pavyzdiniai veiklų duomenys
-src/styles/    stiliai
-public/        statiniai failai (favicon)
-tests/         testai
+*.html            puslapiai
+src/js/           logika: filtrai, vertimai (i18n), pažanga ir CSV, atvaizdavimas
+src/data/         rajonai, sritys ir pavyzdiniai duomenys
+src/styles/       stiliai
+tests/            testai
 ```
 
 ## Kas toliau
 
-- Tikri veiklų duomenys (CMS, duomenų bazė ar JSON failas)
-- Kontaktų formos siuntimas
-- Organizacijų registracija ir veiklų skelbimas
-- Svetainės talpinimas (pvz. GitHub Pages ar Netlify)
+- Prisijungimas ir rolės (mokinys, mokytojas, organizacija, administratorius)
+- Duomenų bazė veikloms, klasėms ir valandoms
+- Klasės kūrimas su prisijungimo kodu, registracija į veiklas, refleksijos
+- Organizacijų patikrinimas ir valandų tvirtinimas
+- BDAR: tėvų / mokyklos sutikimai, duomenų saugojimo terminai, teisininko peržiūra

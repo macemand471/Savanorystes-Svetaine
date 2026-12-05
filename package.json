@@ -1,8 +1,8 @@
 {
-  "name": "savanorystes-svetaine",
+  "name": "voluntis",
   "version": "0.1.0",
   "private": true,
-  "description": "Savanorystės svetainė – vieta, kur savanoriai randa veiklų, o organizacijos – pagalbos.",
+  "description": "Voluntis – socialinė-pilietinė veikla Vilniaus mokykloms.",
   "type": "module",
   "scripts": {
     "dev": "vite",
