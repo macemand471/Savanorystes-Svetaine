@@ -1,7 +1,7 @@
 # Voluntis
 
 Voluntis yra socialinės-pilietinės veiklos platforma Vilniaus (vėliau ir Kauno) mokykloms.
-Mokiniai (14–18 m.) randa savanorystės veiklas, patikrintos organizacijos jas įkelia ir po veiklos
+Mokiniai (5–12 klasės) randa savanorystės veiklas, patikrintos organizacijos jas įkelia ir po veiklos
 patvirtina valandas, o mokytojai mato visos klasės valandas vienoje vietoje ir perkelia jas į el. dienyną.
 
 Komanda: 2–3 gimnazistai (IB). Dirbame po pamokų, todėl paprastumas svarbiau už „tobulą“ architektūrą.
@@ -52,7 +52,7 @@ GitHub Actions tikrina tą patį kiekvienam pull request.
   `alt` tekstai, veikia su klaviatūra. Platformą naudos ir viešasis sektorius, todėl prieinamumas privalomas.
 - Jokių emoji sąsajoje. Ikonos – SVG.
 - Visi vartotojui matomi tekstai – per `src/js/i18n.js` (lt ir en), ne tiesiai HTML.
-- Tekstai paprasti, suprantami 14-mečiui. Kreipiamės „tu“ į mokinius ir „jūs“ į mokytojus bei organizacijas.
+- Tekstai paprasti, suprantami 5 klasės mokiniui. Kreipiamės „tu“ į mokinius ir „jūs“ į mokytojus bei organizacijas.
 
 ## Vartotojai ir vaidmenys (planas)
 
