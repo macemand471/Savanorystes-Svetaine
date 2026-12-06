@@ -1,6 +1,6 @@
 # Voluntis
 
-Socialinės-pilietinės veiklos platforma Vilniaus mokykloms. 14–18 metų mokiniai randa savanorystės
+Socialinės-pilietinės veiklos platforma Vilniaus mokykloms. 5–12 klasių mokiniai randa savanorystės
 veiklas pagal rajoną ir sritį, patikrintos organizacijos jas skelbia ir patvirtina valandas, o
 mokytojai mato klasės pažangą ir eksportuoja duomenis į elektroninį dienyną.
 

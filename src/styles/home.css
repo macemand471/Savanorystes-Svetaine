@@ -1,0 +1,1300 @@
+/* Pagrindinio puslapio stilius pagal komandos maketą („naujas stilius“).
+   Rašyta mobile-first: pagrindinės taisyklės telefonui, @media – didesniems ekranams. */
+
+/* ---------- Šriftai (savo serveryje, be Google užklausų) ---------- */
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('../fonts/plus-jakarta-sans-latin.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('../fonts/plus-jakarta-sans-latin-ext.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Instrument Serif';
+  font-display: swap;
+  src: url('../fonts/instrument-serif-latin.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Instrument Serif';
+  font-display: swap;
+  src: url('../fonts/instrument-serif-latin-ext.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Instrument Serif';
+  font-style: italic;
+  font-display: swap;
+  src: url('../fonts/instrument-serif-italic-latin.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Instrument Serif';
+  font-style: italic;
+  font-display: swap;
+  src: url('../fonts/instrument-serif-italic-latin-ext.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Anton';
+  font-display: swap;
+  src: url('../fonts/anton-latin.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Anton';
+  font-display: swap;
+  src: url('../fonts/anton-latin-ext.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+
+/* ---------- Spalvos ir dydžiai ---------- */
+
+:root {
+  /* Pagrindinės spalvos iš CLAUDE.md */
+  --color-primary: #1f7a4d;
+  --color-primary-dark: #155c39;
+  --color-text: #1c2321;
+  --color-muted: #5b6662;
+  --color-accent: #f2b705;
+  --color-white: #ffffff;
+
+  /* Naujo stiliaus spalvos iš maketo */
+  --color-cream: #faf6ef; /* puslapio fonas */
+  --color-butter: #fbf4d3; /* šviesiai geltonas fonas */
+  --color-forest: #10291d; /* tamsiausia žalia */
+  --color-moss: #2b3a31; /* tamsiai pilkai žalia */
+  --color-mint: #d7e6d6; /* žemėlapio seniūnijos */
+  --color-mint-hover: #b9d4b8;
+  --color-on-dark: #f6f1e4; /* tekstas ant tamsaus fono */
+  --color-on-dark-muted: #b5c9bd;
+  --color-line-dark: #2c4a3a;
+  --color-line-light: #ece6da;
+  --color-input-border: #c9bf94;
+
+  /* Sričių taškų spalvos */
+  --area-social: #f2b705;
+  --area-animals: #8cc4a6;
+  --area-education: #f3b7a4;
+  --area-environment: #b8acef;
+  --area-culture: #9cc3ee;
+  --area-sport: #7fd1c4;
+
+  --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-display: 'Instrument Serif', Georgia, serif;
+  --font-poster: 'Anton', Impact, sans-serif;
+
+  --max-width: 1240px;
+  --gutter: 20px;
+  --section-space: 56px;
+  --radius-card: 24px;
+}
+
+@media (min-width: 720px) {
+  :root {
+    --gutter: 32px;
+    --section-space: 88px;
+  }
+}
+
+/* ---------- Bendra ---------- */
+
+* {
+  box-sizing: border-box;
+}
+
+body.home {
+  margin: 0;
+  background: var(--color-cream);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.home a {
+  color: var(--color-primary);
+}
+
+.home a:hover {
+  color: var(--color-primary-dark);
+}
+
+/* :where() – kad šios taisyklės būtų silpnesnės už mygtukų klases žemiau */
+:where(.home) input,
+:where(.home) select,
+:where(.home) textarea,
+:where(.home) button {
+  font: inherit;
+  color: var(--color-text);
+}
+
+.home :focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.skip {
+  position: absolute;
+  left: -9999px;
+}
+
+.skip:focus {
+  left: 1rem;
+  top: 1rem;
+  z-index: 10;
+  background: var(--color-white);
+  padding: 0.5rem 1rem;
+}
+
+.h-wrap {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding-inline: var(--gutter);
+}
+
+.h-display {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  font-size: clamp(44px, 9vw, 72px);
+}
+
+.h-eyebrow {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+
+.h-eyebrow-dark {
+  color: var(--color-text);
+}
+
+.h-lead {
+  margin: 0;
+  font-size: 18px;
+}
+
+/* Mygtukai ir mygtukus primenančios nuorodos (visi ≥ 44 px aukščio) */
+.h-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 999px;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.h-btn:hover {
+  transform: translateY(-2px);
+}
+
+.h-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+  transform: none;
+}
+
+.home .h-btn-yellow {
+  background: var(--color-accent);
+  color: var(--color-text);
+}
+
+.home .h-btn-green {
+  background: var(--color-primary);
+  color: var(--color-white);
+}
+
+.home .h-btn-dark {
+  background: var(--color-forest);
+  color: var(--color-cream);
+}
+
+.home .h-btn-cream {
+  background: var(--color-butter);
+  color: var(--color-text);
+}
+
+.home .h-btn-light {
+  background: var(--color-cream);
+  color: var(--color-text);
+}
+
+.home .h-btn-outline {
+  border: 1.5px solid var(--color-cream);
+  color: var(--color-cream);
+}
+
+.home .h-btn-green:hover,
+.home .h-btn-dark:hover,
+.home .h-btn-outline:hover {
+  color: var(--color-white);
+}
+
+.home .h-btn-yellow:hover,
+.home .h-btn-cream:hover,
+.home .h-btn-light:hover {
+  color: var(--color-text);
+}
+
+.h-btn-small {
+  min-height: 44px;
+  padding: 0 20px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* Formos laukai */
+.h-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.h-error {
+  color: #a3261b;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.h-error:empty {
+  display: none;
+}
+
+/* ---------- Viršus ---------- */
+
+.h-header-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding-block: 16px;
+}
+
+/* Logotipas: „v“ žalia, virš „ı“ geltonas taškas */
+.home .h-logo {
+  font-weight: 800;
+  font-size: 26px;
+  letter-spacing: -0.03em;
+  color: var(--color-text);
+  text-decoration: none;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.h-logo-v {
+  color: var(--color-primary);
+}
+
+.h-logo-i {
+  position: relative;
+  display: inline-block;
+}
+
+.h-logo-i::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0.1em;
+  width: 0.24em;
+  height: 0.24em;
+  margin-left: -0.12em;
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+.h-nav {
+  order: 3;
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.home .h-nav a {
+  color: var(--color-text);
+  text-decoration: none;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.home .h-nav a:hover {
+  color: var(--color-primary);
+}
+
+.h-lang {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+@media (min-width: 900px) {
+  .h-header-inner {
+    flex-wrap: nowrap;
+    padding-block: 22px;
+  }
+
+  .h-nav {
+    order: 0;
+    flex: 1 1 auto;
+    justify-content: center;
+    gap: 4px 28px;
+  }
+}
+
+/* ---------- Herojus su žemėlapiu ---------- */
+
+.h-hero {
+  padding-top: 16px;
+  padding-bottom: var(--section-space);
+}
+
+.h-hero-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.h-hero-text {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.h-hero .h-display {
+  font-size: clamp(52px, 12vw, 92px);
+}
+
+.h-hero .h-lead {
+  max-width: 420px;
+}
+
+.h-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.h-hero-pin,
+.h-faq-art {
+  stroke: var(--color-primary);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.h-hero-pin {
+  width: 110px;
+  height: auto;
+}
+
+/* Telefone pasirinkimo juosta po žemėlapiu (arčiau piršto), kompiuteryje – virš jo */
+.h-map {
+  display: flex;
+  flex-direction: column;
+}
+
+.h-map-hint {
+  order: -1;
+}
+
+.h-pick {
+  order: 1;
+  margin-top: 12px;
+}
+
+@media (min-width: 900px) {
+  .h-pick {
+    order: -2;
+    margin-top: 0;
+  }
+}
+
+/* Juosta: kuri seniūnija pasirinkta ir kiek joje veiklų */
+.h-pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  padding: 14px 16px;
+  background: var(--color-white);
+  border: 2px solid var(--color-text);
+  border-radius: 20px;
+}
+
+.h-pick-pin {
+  flex: 0 0 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  border: 2px solid var(--color-text);
+}
+
+.h-pick-text {
+  flex: 1 1 160px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+}
+
+.h-pick-label {
+  flex: 1 1 100%;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+
+.h-pick-name {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 32px;
+  line-height: 1.1;
+}
+
+.h-pick-count {
+  font-weight: 700;
+}
+
+.h-pick-list {
+  flex: 1 1 100%;
+  margin: 0;
+  padding: 10px 0 0;
+  list-style: none;
+  border-top: 1px solid var(--color-line-light);
+  display: flex;
+  flex-direction: column;
+}
+
+.h-pick-list li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 12px;
+  font-size: 15px;
+}
+
+.h-pick-list a {
+  font-weight: 700;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.h-pick-list span {
+  color: var(--color-muted);
+  align-self: center;
+}
+
+.h-pick-list .h-pick-empty {
+  color: var(--color-muted);
+  padding: 4px 0;
+}
+
+.h-map-hint {
+  margin: 8px 0 4px;
+  font-size: 14px;
+  color: var(--color-muted);
+}
+
+/* Trumpas geltonas blyksnis, kai pasikeičia seniūnija */
+.is-flash {
+  animation: h-flash 0.9s ease-out;
+}
+
+@keyframes h-flash {
+  from {
+    background-color: var(--color-butter);
+    box-shadow: 0 0 0 6px var(--color-accent);
+  }
+}
+
+.h-map-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Telefone žemėlapis didesnis už ekraną, kad pavadinimus būtų galima perskaityti.
+   Jį galima pastumti į šonus. */
+.h-map-swipe {
+  display: none;
+}
+
+@media (max-width: 599px) {
+  .h-map-scroll {
+    overflow-x: auto;
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: 8px;
+  }
+
+  .h-map-svg {
+    min-width: 540px;
+  }
+
+  .h-map-swipe {
+    display: block;
+    order: 0;
+    margin: 4px 0 0;
+    font-size: 14px;
+    color: var(--color-muted);
+  }
+}
+
+.home .h-map-district {
+  outline: none; /* fokusą rodome storu kontūru, ne stačiakampiu */
+}
+
+/* Paspaudus tuščią žemėlapio vietą, naršyklė fokusuoja visą žemėlapį ir apveda jį rėmeliu.
+   Pats žemėlapis nėra mygtukas, todėl rėmelio nerodome (seniūnijos savo fokusą rodo pačios). */
+.home .h-map-svg:focus {
+  outline: none;
+}
+
+.h-map-district {
+  fill: var(--color-mint);
+  stroke: var(--color-cream);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  cursor: pointer;
+  outline: none;
+  transition: fill 0.15s ease;
+}
+
+.h-map-district:hover {
+  fill: var(--color-mint-hover);
+}
+
+.h-map-district.is-selected {
+  fill: var(--color-accent);
+}
+
+/* Klaviatūros fokusas žemėlapyje: storas tamsus kontūras */
+.h-map-district:focus-visible {
+  stroke: var(--color-text);
+  stroke-width: 4;
+}
+
+/* Pasirinktos seniūnijos „siūlės“ kontūras */
+.h-map-outline {
+  fill: none;
+  stroke: var(--color-text);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 7 5;
+  pointer-events: none;
+  animation: h-march 1s linear infinite;
+}
+
+@keyframes h-march {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+.h-map-labels text {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 700;
+  fill: var(--color-text);
+  stroke: var(--color-cream);
+  stroke-width: 3px;
+  paint-order: stroke;
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.h-map-labels text.is-hidden {
+  display: none;
+}
+
+/* Užvedus pelę ant seniūnijos, jos pavadinimas tampa žalias */
+.h-map-labels text.is-hover {
+  fill: var(--color-primary-dark);
+  font-weight: 800;
+}
+
+/* Paspaudus seniūniją, didelis pavadinimas trumpai „iššoka“ */
+.h-map-picked.is-flash {
+  animation: h-pop 0.35s ease-out;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes h-pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+
+/* Didelis pasirinktos seniūnijos pavadinimas ant žemėlapio */
+.h-map-picked rect,
+.h-map-picked path {
+  fill: var(--color-text);
+}
+
+.h-map-picked text {
+  font:
+    800 16px 'Plus Jakarta Sans',
+    sans-serif;
+  fill: var(--color-white);
+  text-anchor: middle;
+  dominant-baseline: middle;
+  pointer-events: none;
+}
+
+.h-map-picked {
+  pointer-events: none;
+}
+
+.h-map-credit {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--color-muted);
+  text-align: right;
+}
+
+@media (min-width: 900px) {
+  .h-hero {
+    padding-top: 24px;
+  }
+
+  .h-hero-grid {
+    flex-direction: row;
+    align-items: center;
+    gap: 40px;
+  }
+
+  .h-hero-text {
+    flex: 1 1 360px;
+    min-width: 0;
+  }
+
+  .h-map {
+    flex: 2 1 560px;
+    min-width: 0;
+  }
+
+  .h-hero-pin {
+    width: 150px;
+  }
+}
+
+/* ---------- Pasirinktos seniūnijos veiklos ---------- */
+
+.h-district {
+  margin-top: 32px;
+  border-top: 2px solid var(--color-text);
+  padding-top: 24px;
+  scroll-margin-top: 16px;
+}
+
+.h-district:focus {
+  outline: none;
+}
+
+.h-district-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px 12px;
+  margin-bottom: 20px;
+}
+
+.h-district-head .h-display {
+  font-size: clamp(44px, 8vw, 56px);
+  line-height: 1;
+}
+
+.h-district-head .h-eyebrow {
+  font-size: 13px;
+}
+
+.h-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+  gap: 20px;
+}
+
+.h-card {
+  background: var(--color-white);
+  border-radius: var(--radius-card);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 15px;
+}
+
+.h-card p {
+  margin: 0;
+}
+
+.h-card-area {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+
+.h-card-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 30px;
+  line-height: 1.05;
+}
+
+.h-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.h-icon {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.h-card-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-line-light);
+}
+
+.h-card-hours {
+  font-family: var(--font-poster);
+  font-size: 22px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+
+.h-empty {
+  grid-column: 1 / -1;
+  background: var(--color-white);
+  border-radius: var(--radius-card);
+  padding: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.h-empty p {
+  margin: 0;
+  max-width: 520px;
+}
+
+/* ---------- Dviejų stulpelių sekcijos (paieška, sritys) ---------- */
+
+.h-split {
+  padding-block: var(--section-space);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px 48px;
+}
+
+.h-split > .h-display {
+  flex: 1 1 340px;
+}
+
+.h-split-body {
+  flex: 1 1 460px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ---------- Paieška ---------- */
+
+.h-search {
+  background: var(--color-butter);
+}
+
+.h-search-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.h-search-form input,
+.h-search-form select {
+  min-height: 52px;
+  padding: 0 22px;
+  border: 1.5px solid var(--color-text);
+  border-radius: 999px;
+  background: var(--color-white);
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.h-search-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: end;
+}
+
+.h-search-row .h-field {
+  flex: 1 1 200px;
+}
+
+.h-search-row .h-btn {
+  flex: 1 1 auto;
+}
+
+@media (min-width: 720px) {
+  .h-search-row .h-btn {
+    flex: 0 0 auto;
+    padding: 0 32px;
+  }
+}
+
+.h-slogan {
+  flex: 1 1 100%;
+  margin: 8px 0 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(26px, 5vw, 34px);
+  line-height: 1.2;
+}
+
+/* ---------- Plati juosta ----------
+   Kai turėsite nuotrauką iš talkos ar renginio, įdėkite ją į public/images/ ir pridėkite:
+   background: url('/images/talka.jpg') center / cover; */
+
+.h-photo {
+  height: 140px;
+  background-color: var(--color-moss);
+  background-image: radial-gradient(var(--color-line-dark) 2px, transparent 2.5px);
+  background-size: 22px 22px;
+}
+
+@media (min-width: 720px) {
+  .h-photo {
+    height: 260px;
+  }
+}
+
+/* ---------- Sritys ---------- */
+
+.h-areas {
+  background: var(--color-forest);
+  color: var(--color-on-dark);
+}
+
+.h-area-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.h-area {
+  display: flex;
+  gap: 18px;
+  align-items: start;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--color-line-dark);
+}
+
+.h-area div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 15px;
+}
+
+.h-area strong {
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.h-area-dot {
+  flex: 0 0 14px;
+  height: 14px;
+  margin-top: 6px;
+  border-radius: 50%;
+}
+
+[data-category='social'] .h-area-dot {
+  background: var(--area-social);
+}
+[data-category='animals'] .h-area-dot {
+  background: var(--area-animals);
+}
+[data-category='education'] .h-area-dot {
+  background: var(--area-education);
+}
+[data-category='environment'] .h-area-dot {
+  background: var(--area-environment);
+}
+[data-category='culture'] .h-area-dot {
+  background: var(--area-culture);
+}
+[data-category='sport'] .h-area-dot {
+  background: var(--area-sport);
+}
+
+.h-areas .h-btn {
+  align-self: flex-start;
+  margin-top: 12px;
+  padding: 0 32px;
+}
+
+/* ---------- Žingsniai ---------- */
+
+.h-steps {
+  background: var(--color-primary);
+  color: var(--color-cream);
+  padding-block: var(--section-space);
+}
+
+.h-steps .h-display {
+  font-size: clamp(48px, 10vw, 80px);
+  margin-bottom: 12px;
+}
+
+.h-steps-lead {
+  margin: 0 0 40px;
+  font-size: 17px;
+}
+
+.h-step-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 32px 40px;
+}
+
+.h-step-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.h-step-num {
+  font-family: var(--font-display);
+  font-size: 64px;
+  line-height: 1;
+  color: var(--color-accent);
+}
+
+.h-step-list h3 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.h-step-list p {
+  margin: 0;
+  font-size: 15px;
+}
+
+@media (min-width: 720px) {
+  .h-steps-lead {
+    margin-bottom: 64px;
+  }
+}
+
+/* ---------- Dažni klausimai ---------- */
+
+.h-faq {
+  padding-block: var(--section-space);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px 48px;
+}
+
+.h-faq-side {
+  flex: 1 1 340px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.h-faq-side .h-display {
+  font-size: clamp(48px, 9vw, 64px);
+}
+
+.h-faq-art {
+  display: none;
+}
+
+.h-faq-list {
+  flex: 2 1 520px;
+  min-width: 0;
+  border-top: 2px solid var(--color-accent);
+}
+
+.h-faq-item {
+  border-bottom: 2px solid var(--color-accent);
+}
+
+.h-faq-item h3 {
+  margin: 0;
+}
+
+.h-faq-q {
+  width: 100%;
+  min-height: 72px;
+  padding: 18px 0;
+  border: 0;
+  background: transparent;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  text-align: left;
+  font-weight: 700;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.h-faq-sign {
+  font-family: var(--font-display);
+  font-size: 36px;
+  line-height: 1;
+  color: var(--color-primary);
+}
+
+.h-faq-a p {
+  margin: 0 0 20px;
+  max-width: 620px;
+}
+
+@media (min-width: 720px) {
+  .h-faq-art {
+    display: block;
+  }
+}
+
+/* ---------- Kvietimas ir kontaktų forma ---------- */
+
+.h-join {
+  background: var(--color-moss);
+  color: var(--color-cream);
+}
+
+.h-join-inner {
+  padding-block: var(--section-space);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 40px 48px;
+  align-items: center;
+}
+
+.h-join-text {
+  flex: 1 1 380px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.h-join-text .h-display {
+  font-size: clamp(48px, 10vw, 76px);
+}
+
+.h-join-text p {
+  margin: 0;
+  font-size: 17px;
+}
+
+.h-join-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.h-join-actions .h-btn {
+  min-height: 48px;
+  padding: 0 24px;
+  font-weight: 700;
+}
+
+.h-contact {
+  flex: 1 1 380px;
+  min-width: 0;
+  background: var(--color-butter);
+  color: var(--color-text);
+  border-radius: var(--radius-card);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.h-contact input,
+.h-contact textarea {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1.5px solid var(--color-input-border);
+  border-radius: 12px;
+  background: var(--color-white);
+  font-weight: 400;
+}
+
+.h-contact textarea {
+  padding: 12px 14px;
+  resize: vertical;
+}
+
+.h-contact [aria-invalid='true'] {
+  border-color: #a3261b;
+}
+
+.h-contact .h-btn {
+  min-height: 50px;
+}
+
+.h-status {
+  margin: 0;
+  font-weight: 600;
+}
+
+.h-status:empty {
+  display: none;
+}
+
+@media (min-width: 720px) {
+  .h-contact {
+    padding: 28px;
+  }
+}
+
+/* ---------- Apačia ---------- */
+
+.h-footer {
+  background: var(--color-forest);
+  color: var(--color-on-dark);
+}
+
+.home .h-footer a {
+  color: var(--color-on-dark-muted);
+}
+
+.home .h-footer a:hover {
+  color: var(--color-white);
+}
+
+.h-footer-contacts {
+  padding-block: 28px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 14px;
+  border-bottom: 1px solid var(--color-line-dark);
+}
+
+.h-footer-contacts[hidden] {
+  display: none;
+}
+
+.h-footer-bottom {
+  padding-block: 20px 28px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--color-on-dark-muted);
+}
+
+.h-footer-bottom nav a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Kas nenori judesio (sistemos nustatymas), tam nieko nejudiname */
+@media (prefers-reduced-motion: reduce) {
+  .h-map-outline,
+  .is-flash,
+  .h-map-picked.is-flash {
+    animation: none;
+  }
+
+  .h-btn {
+    transition: none;
+  }
+}
