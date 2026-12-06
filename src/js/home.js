@@ -1,4 +1,4 @@
-// Pagrindinio puslapio logika: žemėlapis, seniūnijos veiklos, bėganti eilutė,
+// Pagrindinio puslapio logika: žemėlapis, seniūnijos veiklos,
 // paieška, sritys, dažni klausimai ir kontaktų forma.
 import '../styles/home.css';
 import { opportunities } from '../data/opportunities.js';
@@ -88,7 +88,13 @@ function buildMap(container) {
   outline.setAttribute('class', 'h-map-outline');
   outline.setAttribute('aria-hidden', 'true');
 
-  svg.append(shapes, outline, labels);
+  // Pasirinktos seniūnijos pavadinimas: didesnis, ant baltos „lentelės“, virš visko.
+  const picked = document.createElementNS(SVG_NS, 'g');
+  picked.setAttribute('class', 'h-map-picked');
+  picked.setAttribute('aria-hidden', 'true');
+  picked.append(document.createElementNS(SVG_NS, 'rect'), document.createElementNS(SVG_NS, 'text'));
+
+  svg.append(shapes, outline, labels, picked);
   container.replaceChildren(svg);
 
   svg.addEventListener('click', (event) => {
@@ -117,8 +123,40 @@ function updateMap(lang) {
   });
   svg.querySelectorAll('.h-map-labels text').forEach((text) => {
     text.textContent = districtName(text.dataset.district, lang);
+    // Pasirinktos seniūnijos mažą pavadinimą slepiame, nes ją rodo didelė lentelė.
+    text.classList.toggle('is-hidden', text.dataset.district === selectedDistrict);
   });
   svg.querySelector('.h-map-outline').setAttribute('href', `#sen-${selectedDistrict}`);
+  placePickedLabel(svg, lang);
+}
+
+/** Padeda didelį pasirinktos seniūnijos pavadinimą ant žemėlapio. */
+function placePickedLabel(svg, lang) {
+  const shape = districtShapes.find((s) => s.id === selectedDistrict);
+  const path = svg.querySelector(`#sen-${selectedDistrict}`);
+  const text = svg.querySelector('.h-map-picked text');
+  const rect = svg.querySelector('.h-map-picked rect');
+  text.textContent = districtName(selectedDistrict, lang);
+
+  // Jei seniūnija turi pavadinimo vietą, naudojame ją, jei ne – jos vidurį.
+  let [x, y] = shape.label ?? [];
+  if (x === undefined) {
+    // Mažoms seniūnijoms pavadinimą dedame virš jų, kad neuždengtų pačios seniūnijos.
+    const box = path.getBBox();
+    x = box.x + box.width / 2;
+    y = box.y - 14;
+  }
+  text.setAttribute('x', x);
+  text.setAttribute('y', y);
+
+  // Balta lentelė po tekstu (dydis pagal teksto ilgį).
+  const textBox = text.getBBox();
+  const pad = 6;
+  rect.setAttribute('x', textBox.x - pad);
+  rect.setAttribute('y', textBox.y - pad / 2);
+  rect.setAttribute('width', textBox.width + pad * 2);
+  rect.setAttribute('height', textBox.height + pad);
+  rect.setAttribute('rx', 6);
 }
 
 function selectDistrict(key) {
@@ -127,9 +165,36 @@ function selectDistrict(key) {
   const lang = getLang();
   updateMap(lang);
   renderDistrict(lang);
+  flash(document.querySelector('.h-pick'));
+  flash(document.querySelector('.h-district'));
+}
+
+/** Trumpai paryškina elementą, kad būtų matyti, jog jis pasikeitė. */
+function flash(element) {
+  element.classList.remove('is-flash');
+  void element.offsetWidth; // priverčia naršyklę iš naujo paleisti animaciją
+  element.classList.add('is-flash');
 }
 
 // ---------- Seniūnijos veiklos ----------
+
+/** Trumpas veiklų sąrašas juostoje prie žemėlapio: pavadinimas ir data. */
+function renderPickList(items, lang) {
+  const list = document.querySelector('[data-pick-list]');
+  if (items.length === 0) {
+    list.replaceChildren(el('li', 'h-pick-empty', t('home.districtEmpty', lang)));
+    return;
+  }
+  list.replaceChildren(
+    ...items.slice(0, CARDS_PER_DISTRICT).map((item) => {
+      const li = el('li');
+      const link = el('a', '', item.title[lang]);
+      link.href = '#rajonas';
+      li.append(link, el('span', '', formatDate(item.date, lang)));
+      return li;
+    }),
+  );
+}
 
 function createCard(item, lang) {
   const card = el('article', 'h-card');
@@ -160,12 +225,14 @@ function createCard(item, lang) {
 
 function renderDistrict(lang) {
   const items = filterOpportunities(opportunities, { district: selectedDistrict }, lang);
-  document.querySelector('[data-district-name]').textContent = districtName(selectedDistrict, lang);
-  document.querySelector('[data-district-count]').textContent = countText(
-    items.length,
-    'home.count',
-    lang,
-  );
+  const name = districtName(selectedDistrict, lang);
+  const count = countText(items.length, 'home.count', lang);
+  document.querySelector('[data-district-name]').textContent = name;
+  document.querySelector('[data-district-count]').textContent = count;
+  // Ta pati informacija ir prie žemėlapio, kad būtų matyti iš karto.
+  document.querySelector('[data-pick-name]').textContent = name;
+  document.querySelector('[data-pick-count]').textContent = count;
+  renderPickList(items, lang);
 
   const list = document.querySelector('[data-district-list]');
   if (items.length === 0) {
@@ -177,26 +244,6 @@ function renderDistrict(lang) {
     return;
   }
   list.replaceChildren(...items.slice(0, CARDS_PER_DISTRICT).map((item) => createCard(item, lang)));
-}
-
-// ---------- Bėganti eilutė ----------
-
-function renderTicker(lang) {
-  const track = document.querySelector('[data-ticker]');
-  const items = filterOpportunities(opportunities, {}, lang);
-  const makeList = (hidden) => {
-    const list = el('ul', 'h-ticker-list');
-    if (hidden) list.setAttribute('aria-hidden', 'true');
-    for (const item of items) {
-      const li = el('li', '', `${districtName(item.district, lang)} · ${item.title[lang]}`);
-      li.append(el('span', 'h-ticker-dot'));
-      list.append(li);
-    }
-    return list;
-  };
-  // Du vienodi sąrašai vienas po kito: kai pirmas nuvažiuoja, antras užima jo vietą ir
-  // animacija prasideda iš naujo nepastebimai. Antrą ekrano skaityklė praleidžia.
-  track.replaceChildren(makeList(false), makeList(true));
 }
 
 // ---------- Paieška ----------
@@ -342,7 +389,6 @@ function render() {
   applyTranslations(document, lang);
   updateMap(lang);
   renderDistrict(lang);
-  renderTicker(lang);
   fillDistrictSelect(lang);
   renderAreas(lang);
   renderFaq(lang);
@@ -353,14 +399,6 @@ function render() {
     showErrors(form, validateContact(Object.fromEntries(new FormData(form))), lang);
 }
 
-// Judančios eilutės stabdymas ir paleidimas
-document.querySelector('[data-ticker-pause]').addEventListener('click', (event) => {
-  const button = event.currentTarget;
-  const paused = button.getAttribute('aria-pressed') !== 'true';
-  button.setAttribute('aria-pressed', String(paused));
-  document.querySelector('.h-ticker').classList.toggle('is-paused', paused);
-});
-
 buildMap(document.querySelector('[data-map]'));
 setupSearch();
 setupContact();
@@ -370,3 +408,5 @@ document.querySelector('[data-lang-toggle]').addEventListener('click', () => {
   render();
 });
 render();
+// Kai šriftai įsikelia, teksto plotis pasikeičia, todėl pavadinimo lentelę perpiešiame.
+document.fonts?.ready.then(() => updateMap(getLang()));

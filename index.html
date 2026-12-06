@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Socialinė-pilietinė veikla 14–18 metų Vilniaus mokiniams." />
+    <meta name="description" content="Socialinė-pilietinė veikla 5–12 klasių Vilniaus mokiniams." />
     <meta name="theme-color" content="#10291d" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>Voluntis – savanorystė Vilniaus mokiniams</title>
@@ -40,7 +40,7 @@
       <section class="h-wrap h-hero" id="zemelapis">
         <div class="h-hero-grid">
           <div class="h-hero-text">
-            <p class="h-eyebrow" data-i18n="home.eyebrow">14–18 metų Vilniaus mokiniams</p>
+            <p class="h-eyebrow" data-i18n="home.eyebrow">5–12 klasių Vilniaus mokiniams</p>
             <h1 class="h-display" data-i18n="home.title">Rask savanorystę savo rajone</h1>
             <p class="h-lead" data-i18n="home.lead"></p>
             <div class="h-hero-actions">
@@ -80,7 +80,26 @@
             </div>
           </div>
           <div class="h-map">
-            <p class="h-map-hint" data-i18n="home.mapHint">Paspausk seniūniją žemėlapyje.</p>
+            <!-- Aiškiai parodo, kuri seniūnija pasirinkta ir kiek joje veiklų -->
+            <div class="h-pick" aria-live="polite">
+              <span class="h-pick-pin" aria-hidden="true"></span>
+              <div class="h-pick-text">
+                <span class="h-pick-label" data-i18n="home.picked">Pasirinkta seniūnija</span>
+                <strong class="h-pick-name" data-pick-name></strong>
+                <span class="h-pick-count" data-pick-count></span>
+              </div>
+              <a
+                class="h-btn h-btn-dark h-btn-small"
+                href="#rajonas"
+                data-i18n="home.showActivities"
+              >
+                Rodyti veiklas
+              </a>
+              <ul class="h-pick-list" data-pick-list></ul>
+            </div>
+            <p class="h-map-hint" data-i18n="home.mapHint">
+              Paspausk kitą seniūniją, kad pakeistum.
+            </p>
             <div data-map></div>
             <p class="h-map-credit" data-i18n="home.mapCredit"></p>
           </div>
@@ -89,32 +108,14 @@
         <!-- Pasirinktos seniūnijos veiklos -->
         <div class="h-district" id="rajonas" tabindex="-1">
           <div class="h-district-head">
-            <h2 class="h-display" data-district-name aria-live="polite"></h2>
+            <h2 class="h-display" data-district-name></h2>
             <span class="h-eyebrow h-eyebrow-dark" data-district-count></span>
           </div>
           <div class="h-cards" data-district-list></div>
         </div>
       </section>
 
-      <!-- 2. Bėganti eilutė su veiklomis -->
-      <section class="h-ticker" data-i18n-label="home.tickerLabel" aria-label="Naujausios veiklos">
-        <div class="h-ticker-track" data-ticker></div>
-        <button
-          class="h-ticker-pause"
-          type="button"
-          aria-pressed="false"
-          data-ticker-pause
-          data-i18n-label="home.tickerPause"
-          aria-label="Sustabdyti judančią eilutę"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <rect x="6" y="5" width="4" height="14" rx="1" />
-            <rect x="14" y="5" width="4" height="14" rx="1" />
-          </svg>
-        </button>
-      </section>
-
-      <!-- 3. Paieška -->
+      <!-- 2. Paieška -->
       <section class="h-search">
         <div class="h-wrap h-split">
           <h2 class="h-display" data-i18n="home.searchTitle">Ieškok to, kas tau įdomu</h2>
@@ -147,10 +148,10 @@
         </div>
       </section>
 
-      <!-- 4. Plati juosta (vėliau – nuotrauka iš talkos ar renginio) -->
+      <!-- 3. Plati juosta (vėliau – nuotrauka iš talkos ar renginio) -->
       <div class="h-photo" aria-hidden="true"></div>
 
-      <!-- 5. Sritys -->
+      <!-- 4. Sritys -->
       <section class="h-areas" id="sritys">
         <div class="h-wrap h-split">
           <h2 class="h-display" data-i18n="home.areasTitle">Kur gali prisidėti</h2>
@@ -163,7 +164,7 @@
         </div>
       </section>
 
-      <!-- 6. Žingsniai -->
+      <!-- 5. Žingsniai -->
       <section class="h-steps">
         <div class="h-wrap">
           <h2 class="h-display" data-i18n="home.how">Kaip tai veikia</h2>
@@ -188,7 +189,7 @@
         </div>
       </section>
 
-      <!-- 7. Dažni klausimai -->
+      <!-- 6. Dažni klausimai -->
       <section class="h-wrap h-faq">
         <div class="h-faq-side">
           <p class="h-eyebrow" data-i18n="home.faqEyebrow">Dažni klausimai</p>
@@ -208,7 +209,7 @@
         <div class="h-faq-list" data-faq></div>
       </section>
 
-      <!-- 8. Kvietimas mokykloms ir organizacijoms -->
+      <!-- 7. Kvietimas mokykloms ir organizacijoms -->
       <section class="h-join" id="kontaktai">
         <div class="h-wrap h-join-inner">
           <div class="h-join-text">

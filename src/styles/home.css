@@ -448,16 +448,137 @@ body.home {
   height: auto;
 }
 
+/* Telefone pasirinkimo juosta po žemėlapiu (arčiau piršto), kompiuteryje – virš jo */
+.h-map {
+  display: flex;
+  flex-direction: column;
+}
+
 .h-map-hint {
-  margin: 0 0 8px;
+  order: -1;
+}
+
+.h-pick {
+  order: 1;
+  margin-top: 12px;
+}
+
+@media (min-width: 900px) {
+  .h-pick {
+    order: -2;
+    margin-top: 0;
+  }
+}
+
+/* Juosta: kuri seniūnija pasirinkta ir kiek joje veiklų */
+.h-pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  padding: 14px 16px;
+  background: var(--color-white);
+  border: 2px solid var(--color-text);
+  border-radius: 20px;
+}
+
+.h-pick-pin {
+  flex: 0 0 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  border: 2px solid var(--color-text);
+}
+
+.h-pick-text {
+  flex: 1 1 160px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+}
+
+.h-pick-label {
+  flex: 1 1 100%;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+
+.h-pick-name {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 32px;
+  line-height: 1.1;
+}
+
+.h-pick-count {
+  font-weight: 700;
+}
+
+.h-pick-list {
+  flex: 1 1 100%;
+  margin: 0;
+  padding: 10px 0 0;
+  list-style: none;
+  border-top: 1px solid var(--color-line-light);
+  display: flex;
+  flex-direction: column;
+}
+
+.h-pick-list li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 12px;
+  font-size: 15px;
+}
+
+.h-pick-list a {
+  font-weight: 700;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.h-pick-list span {
+  color: var(--color-muted);
+  align-self: center;
+}
+
+.h-pick-list .h-pick-empty {
+  color: var(--color-muted);
+  padding: 4px 0;
+}
+
+.h-map-hint {
+  margin: 8px 0 4px;
   font-size: 14px;
   color: var(--color-muted);
+}
+
+/* Trumpas geltonas blyksnis, kai pasikeičia seniūnija */
+.is-flash {
+  animation: h-flash 0.9s ease-out;
+}
+
+@keyframes h-flash {
+  from {
+    background-color: var(--color-butter);
+    box-shadow: 0 0 0 6px var(--color-accent);
+  }
 }
 
 .h-map-svg {
   display: block;
   width: 100%;
   height: auto;
+}
+
+.home .h-map-district {
+  outline: none; /* fokusą rodome storu kontūru, ne stačiakampiu */
 }
 
 .h-map-district {
@@ -510,6 +631,29 @@ body.home {
   stroke-width: 3px;
   paint-order: stroke;
   text-anchor: middle;
+  pointer-events: none;
+}
+
+.h-map-labels text.is-hidden {
+  display: none;
+}
+
+/* Didelis pasirinktos seniūnijos pavadinimas ant žemėlapio */
+.h-map-picked rect {
+  fill: var(--color-text);
+}
+
+.h-map-picked text {
+  font:
+    800 16px 'Plus Jakarta Sans',
+    sans-serif;
+  fill: var(--color-white);
+  text-anchor: middle;
+  dominant-baseline: middle;
+  pointer-events: none;
+}
+
+.h-map-picked {
   pointer-events: none;
 }
 
@@ -663,92 +807,6 @@ body.home {
 .h-empty p {
   margin: 0;
   max-width: 520px;
-}
-
-/* ---------- Bėganti eilutė ---------- */
-
-.h-ticker {
-  background: var(--color-forest);
-  color: var(--color-accent);
-  overflow: hidden;
-}
-
-.h-ticker-track {
-  display: flex;
-  width: max-content;
-  animation: h-ticker 45s linear infinite;
-}
-
-.h-ticker {
-  position: relative;
-}
-
-.h-ticker:hover .h-ticker-track,
-.h-ticker.is-paused .h-ticker-track {
-  animation-play-state: paused;
-}
-
-/* Mygtukas sustabdyti judančią eilutę (WCAG: judantį turinį turi būti galima sustabdyti) */
-.h-ticker-pause {
-  position: absolute;
-  right: 8px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 44px;
-  height: 44px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--color-forest);
-  box-shadow: 0 0 0 2px var(--color-accent);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
-
-.h-ticker-pause svg {
-  width: 18px;
-  height: 18px;
-  fill: var(--color-accent);
-}
-
-.h-ticker-list {
-  display: flex;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.h-ticker-list li {
-  display: inline-flex;
-  align-items: center;
-  gap: 22px;
-  padding: 14px 22px;
-  font-family: var(--font-poster);
-  font-size: 24px;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.h-ticker-dot {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--color-cream);
-}
-
-@keyframes h-ticker {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-@media (min-width: 720px) {
-  .h-ticker-list li {
-    padding: 18px 22px;
-    font-size: 30px;
-  }
 }
 
 /* ---------- Dviejų stulpelių sekcijos (paieška, sritys) ---------- */
@@ -1179,23 +1237,8 @@ body.home {
 /* Kas nenori judesio (sistemos nustatymas), tam nieko nejudiname */
 @media (prefers-reduced-motion: reduce) {
   .h-map-outline,
-  .h-ticker-track {
+  .is-flash {
     animation: none;
-  }
-
-  /* Eilutė nejuda, todėl veiklas rodome keliose eilutėse */
-  .h-ticker-track {
-    width: auto;
-    flex-wrap: wrap;
-  }
-
-  .h-ticker-list {
-    flex-wrap: wrap;
-  }
-
-  .h-ticker-list[aria-hidden='true'],
-  .h-ticker-pause {
-    display: none;
   }
 
   .h-btn {
