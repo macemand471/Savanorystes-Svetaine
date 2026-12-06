@@ -35,3 +35,22 @@ export function formatDate(iso, lang = 'lt') {
     timeZone: 'UTC',
   }).format(new Date(`${iso}T00:00:00Z`));
 }
+
+/** Paieškos nuoroda į veiklų puslapį, pvz. „veiklos?query=šunys&district=antakalnis“. Tušti laukai praleidžiami. */
+export function searchUrl({ query = '', district = '' } = {}) {
+  const params = new URLSearchParams();
+  if (query.trim()) params.set('query', query.trim());
+  if (district) params.set('district', district);
+  const text = params.toString();
+  return text ? `veiklos?${text}` : 'veiklos';
+}
+
+/** Perskaito paieškos laukus iš adreso. Nežinomas rajonas ignoruojamas. */
+export function readSearchParams(search, knownDistricts) {
+  const params = new URLSearchParams(search);
+  const district = params.get('district') ?? '';
+  return {
+    query: (params.get('query') ?? '').slice(0, 100),
+    district: Object.hasOwn(knownDistricts, district) ? district : '',
+  };
+}

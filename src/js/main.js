@@ -3,7 +3,7 @@ import { opportunities } from '../data/opportunities.js';
 import { districts, categories } from '../data/catalog.js';
 import { sampleClass } from '../data/sampleClass.js';
 import { applyTranslations, getLang, setLang, t } from './i18n.js';
-import { catalogOptions, filterOpportunities } from './filter.js';
+import { catalogOptions, filterOpportunities, readSearchParams } from './filter.js';
 import { renderClassRows, renderList } from './render.js';
 import { classToCsv } from './progress.js';
 
@@ -55,6 +55,11 @@ function render() {
 }
 
 if (form) {
+  // Paieška iš pagrindinio puslapio atkeliauja adrese, pvz. veiklos?query=šunys&district=antakalnis.
+  const { query, district } = readSearchParams(location.search, districts);
+  form.elements.query.value = query;
+  fillSelect(form.elements.district, districts, getLang());
+  form.elements.district.value = district;
   form.addEventListener('input', updateList);
   form.addEventListener('submit', (event) => event.preventDefault());
 }
