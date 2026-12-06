@@ -607,6 +607,12 @@ body.home {
   outline: none; /* fokusą rodome storu kontūru, ne stačiakampiu */
 }
 
+/* Paspaudus tuščią žemėlapio vietą, naršyklė fokusuoja visą žemėlapį ir apveda jį rėmeliu.
+   Pats žemėlapis nėra mygtukas, todėl rėmelio nerodome (seniūnijos savo fokusą rodo pačios). */
+.home .h-map-svg:focus {
+  outline: none;
+}
+
 .h-map-district {
   fill: var(--color-mint);
   stroke: var(--color-cream);
