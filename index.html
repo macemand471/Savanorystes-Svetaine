@@ -23,14 +23,29 @@
           <a href="mokytojams" data-i18n="nav.schools">Mokykloms</a>
           <a href="organizacijoms" data-i18n="nav.organizations">Organizacijoms</a>
         </nav>
-        <button
-          class="h-lang"
-          type="button"
-          data-lang-toggle
-          data-i18n="lang.switch"
-          data-i18n-label="lang.label"
-        >
-          EN
+        <button class="h-lang" type="button" data-lang-toggle data-i18n-label="lang.label">
+          <!-- Vėliavėlė rodo kalbą, į kurią perjungsime. Kuri matoma, nusprendžia CSS pagal <html lang>. -->
+          <svg class="h-flag h-flag-en" viewBox="0 0 60 30" aria-hidden="true">
+            <clipPath id="veliava-kryzius">
+              <path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z" />
+            </clipPath>
+            <path d="M0,0 v30 h60 v-30 z" fill="#012169" />
+            <path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6" />
+            <path
+              d="M0,0 L60,30 M60,0 L0,30"
+              clip-path="url(#veliava-kryzius)"
+              stroke="#c8102e"
+              stroke-width="4"
+            />
+            <path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10" />
+            <path d="M30,0 v30 M0,15 h60" stroke="#c8102e" stroke-width="6" />
+          </svg>
+          <svg class="h-flag h-flag-lt" viewBox="0 0 5 3" aria-hidden="true">
+            <rect width="5" height="1" fill="#fdb913" />
+            <rect y="1" width="5" height="1" fill="#006a44" />
+            <rect y="2" width="5" height="1" fill="#c1272d" />
+          </svg>
+          <span data-i18n="lang.switch">EN</span>
         </button>
       </div>
     </header>
@@ -195,17 +210,18 @@
         <div class="h-faq-side">
           <p class="h-eyebrow" data-i18n="home.faqEyebrow">Dažni klausimai</p>
           <h2 class="h-display" data-i18n="home.faqTitle">Turi klausimų?</h2>
-          <svg class="h-faq-art" width="200" height="200" viewBox="0 0 200 200" aria-hidden="true">
-            <path d="M40,90 L80,110 L80,150 L40,130 Z" fill="#efe6b8" />
-            <path d="M80,110 L120,90 L120,130 L80,150 Z" fill="#e3d89f" />
-            <path d="M80,70 L120,90 L80,110 L40,90 Z" fill="#fbf4d3" />
-            <path d="M40,50 L80,70 L80,110 L40,90 Z" fill="#e9efe6" />
-            <path d="M80,70 L120,50 L120,90 L80,110 Z" fill="#dbe6d6" />
-            <path d="M80,30 L120,50 L80,70 L40,50 Z" fill="#ffffff" />
-            <path d="M80,110 L120,130 L120,170 L80,150 Z" fill="#d9a304" />
-            <path d="M120,130 L160,110 L160,150 L120,170 Z" fill="#c79503" />
-            <path d="M120,90 L160,110 L120,130 L80,110 Z" fill="#f2b705" />
-          </svg>
+          <!-- Besisukantis 3D kubas: šešios sienos, po dvi kiekvienos spalvos
+               (geltona, kreminė ir šviesiai žalia – kaip ankstesniuose kubeliuose). -->
+          <div class="h-cube-scene" aria-hidden="true">
+            <div class="h-cube">
+              <span class="h-cube-face h-cube-front"></span>
+              <span class="h-cube-face h-cube-back"></span>
+              <span class="h-cube-face h-cube-right"></span>
+              <span class="h-cube-face h-cube-left"></span>
+              <span class="h-cube-face h-cube-top"></span>
+              <span class="h-cube-face h-cube-bottom"></span>
+            </div>
+          </div>
         </div>
         <div class="h-faq-list" data-faq></div>
       </section>
