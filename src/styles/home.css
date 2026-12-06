@@ -577,6 +577,32 @@ body.home {
   height: auto;
 }
 
+/* Telefone žemėlapis didesnis už ekraną, kad pavadinimus būtų galima perskaityti.
+   Jį galima pastumti į šonus. */
+.h-map-swipe {
+  display: none;
+}
+
+@media (max-width: 599px) {
+  .h-map-scroll {
+    overflow-x: auto;
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: 8px;
+  }
+
+  .h-map-svg {
+    min-width: 540px;
+  }
+
+  .h-map-swipe {
+    display: block;
+    order: 0;
+    margin: 4px 0 0;
+    font-size: 14px;
+    color: var(--color-muted);
+  }
+}
+
 .home .h-map-district {
   outline: none; /* fokusą rodome storu kontūru, ne stačiakampiu */
 }
@@ -623,9 +649,8 @@ body.home {
 }
 
 .h-map-labels text {
-  font:
-    700 11px 'Plus Jakarta Sans',
-    sans-serif;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 700;
   fill: var(--color-text);
   stroke: var(--color-cream);
   stroke-width: 3px;
@@ -638,8 +663,29 @@ body.home {
   display: none;
 }
 
+/* Užvedus pelę ant seniūnijos, jos pavadinimas tampa žalias */
+.h-map-labels text.is-hover {
+  fill: var(--color-primary-dark);
+  font-weight: 800;
+}
+
+/* Paspaudus seniūniją, didelis pavadinimas trumpai „iššoka“ */
+.h-map-picked.is-flash {
+  animation: h-pop 0.35s ease-out;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes h-pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+
 /* Didelis pasirinktos seniūnijos pavadinimas ant žemėlapio */
-.h-map-picked rect {
+.h-map-picked rect,
+.h-map-picked path {
   fill: var(--color-text);
 }
 
@@ -1237,7 +1283,8 @@ body.home {
 /* Kas nenori judesio (sistemos nustatymas), tam nieko nejudiname */
 @media (prefers-reduced-motion: reduce) {
   .h-map-outline,
-  .is-flash {
+  .is-flash,
+  .h-map-picked.is-flash {
     animation: none;
   }
 

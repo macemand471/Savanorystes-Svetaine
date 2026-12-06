@@ -64,7 +64,7 @@ function buildMap(container) {
   labels.setAttribute('class', 'h-map-labels');
   labels.setAttribute('aria-hidden', 'true');
 
-  for (const { id, d, label } of districtShapes) {
+  for (const { id, d, label, labelSize } of districtShapes) {
     const path = document.createElementNS(SVG_NS, 'path');
     path.setAttribute('d', d);
     path.setAttribute('id', `sen-${id}`);
@@ -78,6 +78,7 @@ function buildMap(container) {
       const text = document.createElementNS(SVG_NS, 'text');
       text.setAttribute('x', label[0]);
       text.setAttribute('y', label[1]);
+      text.setAttribute('font-size', labelSize);
       text.dataset.district = id;
       labels.append(text);
     }
@@ -88,11 +89,15 @@ function buildMap(container) {
   outline.setAttribute('class', 'h-map-outline');
   outline.setAttribute('aria-hidden', 'true');
 
-  // Pasirinktos seniūnijos pavadinimas: didesnis, ant baltos „lentelės“, virš visko.
+  // Pasirinktos seniūnijos pavadinimas: didesnis, ant tamsios „lentelės“, virš visko.
   const picked = document.createElementNS(SVG_NS, 'g');
   picked.setAttribute('class', 'h-map-picked');
   picked.setAttribute('aria-hidden', 'true');
-  picked.append(document.createElementNS(SVG_NS, 'rect'), document.createElementNS(SVG_NS, 'text'));
+  picked.append(
+    document.createElementNS(SVG_NS, 'path'),
+    document.createElementNS(SVG_NS, 'rect'),
+    document.createElementNS(SVG_NS, 'text'),
+  );
 
   svg.append(shapes, outline, labels, picked);
   container.replaceChildren(svg);
@@ -101,6 +106,16 @@ function buildMap(container) {
     const key = event.target.closest('[data-district]')?.dataset.district;
     if (key) selectDistrict(key);
   });
+  // Užvedus pelę ar fokusą ant seniūnijos, paryškinamas ir jos pavadinimas.
+  const setHover = (event, on) => {
+    const key = event.target.dataset?.district;
+    if (key) labels.querySelector(`[data-district="${key}"]`)?.classList.toggle('is-hover', on);
+  };
+  svg.addEventListener('pointerover', (event) => setHover(event, true));
+  svg.addEventListener('pointerout', (event) => setHover(event, false));
+  svg.addEventListener('focusin', (event) => setHover(event, true));
+  svg.addEventListener('focusout', (event) => setHover(event, false));
+
   svg.addEventListener('keydown', (event) => {
     const key = event.target.dataset?.district;
     if (key && (event.key === 'Enter' || event.key === ' ')) {
@@ -130,26 +145,24 @@ function updateMap(lang) {
   placePickedLabel(svg, lang);
 }
 
-/** Padeda didelį pasirinktos seniūnijos pavadinimą ant žemėlapio. */
+/**
+ * Padeda didelį pasirinktos seniūnijos pavadinimą ant žemėlapio (tamsi lentelė su baltu tekstu).
+ * Didelėms seniūnijoms lentelė dedama ten, kur įprastas pavadinimas. Mažoms – virš jų su
+ * rodyklyte žemyn, kad lentelė neuždengtų pačios seniūnijos.
+ */
 function placePickedLabel(svg, lang) {
-  const shape = districtShapes.find((s) => s.id === selectedDistrict);
-  const path = svg.querySelector(`#sen-${selectedDistrict}`);
+  const { label, labelSize } = districtShapes.find((s) => s.id === selectedDistrict);
   const text = svg.querySelector('.h-map-picked text');
   const rect = svg.querySelector('.h-map-picked rect');
+  const arrow = svg.querySelector('.h-map-picked path');
   text.textContent = districtName(selectedDistrict, lang);
 
-  // Jei seniūnija turi pavadinimo vietą, naudojame ją, jei ne – jos vidurį.
-  let [x, y] = shape.label ?? [];
-  if (x === undefined) {
-    // Mažoms seniūnijoms pavadinimą dedame virš jų, kad neuždengtų pačios seniūnijos.
-    const box = path.getBBox();
-    x = box.x + box.width / 2;
-    y = box.y - 14;
-  }
+  const [x, y] = label;
+  const isSmall = labelSize < 11;
   text.setAttribute('x', x);
-  text.setAttribute('y', y);
+  text.setAttribute('y', isSmall ? y - 24 : y);
 
-  // Balta lentelė po tekstu (dydis pagal teksto ilgį).
+  // Lentelės dydis pagal teksto ilgį.
   const textBox = text.getBBox();
   const pad = 6;
   rect.setAttribute('x', textBox.x - pad);
@@ -157,6 +170,13 @@ function placePickedLabel(svg, lang) {
   rect.setAttribute('width', textBox.width + pad * 2);
   rect.setAttribute('height', textBox.height + pad);
   rect.setAttribute('rx', 6);
+
+  // Rodyklytė nuo lentelės apačios iki seniūnijos.
+  const bottom = textBox.y + textBox.height + pad / 2;
+  arrow.setAttribute(
+    'd',
+    isSmall ? `M${x - 6},${bottom - 1} L${x + 6},${bottom - 1} L${x},${y - 4} Z` : '',
+  );
 }
 
 function selectDistrict(key) {
@@ -166,6 +186,7 @@ function selectDistrict(key) {
   updateMap(lang);
   renderDistrict(lang);
   flash(document.querySelector('.h-pick'));
+  flash(document.querySelector('.h-map-picked'));
   flash(document.querySelector('.h-district'));
 }
 
@@ -399,7 +420,10 @@ function render() {
     showErrors(form, validateContact(Object.fromEntries(new FormData(form))), lang);
 }
 
-buildMap(document.querySelector('[data-map]'));
+const mapBox = document.querySelector('[data-map]');
+buildMap(mapBox);
+// Telefone žemėlapis platesnis už ekraną, todėl pradžioje parodome jo vidurį.
+mapBox.scrollLeft = (mapBox.scrollWidth - mapBox.clientWidth) / 2;
 setupSearch();
 setupContact();
 document.querySelector('[data-year]').textContent = String(new Date().getFullYear());
