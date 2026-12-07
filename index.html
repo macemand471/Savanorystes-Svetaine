@@ -12,43 +12,7 @@
   <body class="home">
     <a class="skip" href="#turinys" data-i18n="skip">Pereiti prie turinio</a>
 
-    <header class="h-header">
-      <div class="h-wrap h-header-inner">
-        <a class="h-logo" href="/" data-i18n-label="logo.label" aria-label="Voluntis pradžia">
-          <span class="h-logo-v">v</span>olunt<span class="h-logo-i">ı</span>s
-        </a>
-        <nav class="h-nav" data-i18n-label="nav.main" aria-label="Pagrindinis meniu">
-          <a href="#zemelapis" data-i18n="nav.map">Žemėlapis</a>
-          <a href="veiklos" data-i18n="nav.opportunities">Veiklos</a>
-          <a href="mokytojams" data-i18n="nav.schools">Mokykloms</a>
-          <a href="organizacijoms" data-i18n="nav.organizations">Organizacijoms</a>
-        </nav>
-        <button class="h-lang" type="button" data-lang-toggle data-i18n-label="lang.label">
-          <!-- Vėliavėlė rodo kalbą, į kurią perjungsime. Kuri matoma, nusprendžia CSS pagal <html lang>. -->
-          <svg class="h-flag h-flag-en" viewBox="0 0 60 30" aria-hidden="true">
-            <clipPath id="veliava-kryzius">
-              <path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z" />
-            </clipPath>
-            <path d="M0,0 v30 h60 v-30 z" fill="#012169" />
-            <path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6" />
-            <path
-              d="M0,0 L60,30 M60,0 L0,30"
-              clip-path="url(#veliava-kryzius)"
-              stroke="#c8102e"
-              stroke-width="4"
-            />
-            <path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10" />
-            <path d="M30,0 v30 M0,15 h60" stroke="#c8102e" stroke-width="6" />
-          </svg>
-          <svg class="h-flag h-flag-lt" viewBox="0 0 5 3" aria-hidden="true">
-            <rect width="5" height="1" fill="#fdb913" />
-            <rect y="1" width="5" height="1" fill="#006a44" />
-            <rect y="2" width="5" height="1" fill="#c1272d" />
-          </svg>
-          <span data-i18n="lang.switch">EN</span>
-        </button>
-      </div>
-    </header>
+    <header data-site-header></header>
 
     <main id="turinys">
       <!-- 1. Viršus su žemėlapiu -->
@@ -206,12 +170,20 @@
       </section>
 
       <!-- 6. Dažni klausimai -->
-      <section class="h-wrap h-faq">
-        <div class="h-faq-side">
-          <p class="h-eyebrow" data-i18n="home.faqEyebrow">Dažni klausimai</p>
-          <h2 class="h-display" data-i18n="home.faqTitle">Turi klausimų?</h2>
+      <section class="h-faq-section">
+        <div class="h-wrap">
+          <div class="h-faq-head">
+            <div>
+              <p class="h-eyebrow" data-i18n="home.faqEyebrow">Dažni klausimai</p>
+              <h2 class="h-display" data-i18n="home.faqTitle">Turi klausimų?</h2>
+            </div>
+            <p class="h-faq-ask">
+              <span data-i18n="faq.notFound">Neradai atsakymo?</span>
+              <a class="h-btn" href="#kontaktai" data-i18n="faq.write">Parašyk mums</a>
+            </p>
+          </div>
+          <div class="h-faq" id="duk" data-faq></div>
         </div>
-        <div class="h-faq-list" data-faq></div>
       </section>
 
       <!-- 7. Kvietimas mokykloms ir organizacijoms -->
@@ -221,8 +193,8 @@
             <h2 class="h-display" data-i18n="home.joinTitle">Prisijunkite prie Voluntis</h2>
             <p data-i18n="home.joinLead"></p>
             <div class="h-join-actions">
-              <a class="h-btn h-btn-light" href="mokytojams" data-i18n="nav.schools">Mokykloms</a>
-              <a class="h-btn h-btn-outline" href="organizacijoms" data-i18n="nav.organizations">
+              <a class="h-btn h-btn-light" href="/mokykloms" data-i18n="nav.schools">Mokykloms</a>
+              <a class="h-btn h-btn-outline" href="/organizacijoms" data-i18n="nav.organizations">
                 Organizacijoms
               </a>
             </div>
@@ -270,15 +242,6 @@
       </section>
     </main>
 
-    <footer class="h-footer">
-      <div class="h-wrap h-footer-contacts" data-contacts></div>
-      <div class="h-wrap h-footer-bottom">
-        <span>© <span data-year>2026</span> Voluntis · Vilnius</span>
-        <nav data-i18n-label="nav.legal" aria-label="Teisinė informacija">
-          <a href="privatumas" data-i18n="nav.privacy">Privatumas</a>
-        </nav>
-        <span data-i18n="footer.mapData">Žemėlapio duomenys © OpenStreetMap bendraautoriai</span>
-      </div>
-    </footer>
+    <footer data-site-footer></footer>
   </body>
 </html>

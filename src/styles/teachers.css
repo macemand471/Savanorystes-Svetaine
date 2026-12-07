@@ -1,0 +1,244 @@
+/* Mokytojų puslapio stilius: klasės kodas, žingsniai, lentelė, skiltys, spausdinamas kvietimas. */
+
+.t-code-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.t-code-count {
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-on-dark-muted);
+}
+
+.t-code {
+  margin: 0;
+  font-family: var(--font-poster);
+  font-size: clamp(64px, 14vw, 112px);
+  line-height: 1;
+  letter-spacing: 0.06em;
+  color: var(--color-accent);
+  overflow-wrap: anywhere;
+}
+
+.t-code-meta {
+  margin: 0;
+  color: var(--color-on-dark-muted);
+}
+
+.t-code-status {
+  margin: 0;
+  min-height: 1.5em;
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+/* Žingsniai su spalvotais skaičiais */
+.t-step {
+  background: var(--color-white);
+  border-radius: 24px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 220px;
+}
+
+.t-step-num {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 1.5px solid var(--color-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 30px;
+  background: var(--area-social);
+}
+
+.t-step-2 .t-step-num {
+  background: var(--area-animals);
+}
+
+.t-step-3 .t-step-num {
+  background: var(--area-education);
+}
+
+.t-step-4 .t-step-num {
+  background: var(--area-environment);
+}
+
+/* Mokinių lentelė: telefone slenka į šonus */
+.t-table-wrap {
+  overflow-x: auto;
+}
+
+.t-table {
+  width: 100%;
+  min-width: 520px;
+  border-collapse: collapse;
+}
+
+.t-table thead th {
+  padding: 12px;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+  border-bottom: 1px solid var(--color-line-light);
+}
+
+.t-table tbody th,
+.t-table td {
+  padding: 14px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--color-line-light);
+}
+
+.t-table tbody th {
+  font-weight: 600;
+}
+
+.t-hours {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  white-space: nowrap;
+  font-size: 14px;
+}
+
+.t-hours .p-bar {
+  flex: 1 1 auto;
+  min-width: 100px;
+}
+
+.t-empty {
+  text-align: center;
+  color: var(--color-muted);
+  padding: 32px 12px;
+}
+
+/* Laukia patvirtinimo */
+.t-pending {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+
+.t-pending-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--color-line-light);
+}
+
+.t-pending-who {
+  flex: 1 1 220px;
+  display: flex;
+  flex-direction: column;
+}
+
+.t-pending-who span {
+  font-size: 14px;
+  color: var(--color-muted);
+}
+
+.t-pending-hours {
+  font-family: var(--font-poster);
+  font-size: 22px;
+  color: var(--color-primary);
+}
+
+.t-pending-empty {
+  padding: 32px 0;
+  text-align: center;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+/* Eksportas */
+.t-export {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  max-width: 560px;
+}
+
+.t-export p {
+  margin: 0;
+}
+
+.t-columns {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.t-columns li {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--color-cream);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.t-footnote {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.p-segmented [hidden] {
+  display: none;
+}
+
+/* Spausdinamas kvietimas: ekrane nematomas */
+.t-print {
+  display: none;
+}
+
+@media print {
+  body > *:not(.t-print) {
+    display: none !important;
+  }
+
+  .t-print {
+    display: block;
+    text-align: center;
+    padding-top: 80px;
+    font-family: var(--font-body);
+  }
+
+  .t-print-logo {
+    font-weight: 800;
+    font-size: 32px;
+  }
+
+  .t-print h2 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 56px;
+    margin: 40px 0 16px;
+  }
+
+  .t-print-code {
+    font-family: var(--font-poster);
+    font-size: 120px;
+    letter-spacing: 0.08em;
+    margin: 24px 0;
+  }
+}

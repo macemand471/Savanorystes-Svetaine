@@ -1,7 +1,59 @@
+// Valandų ir pažangos skaičiavimai mokytojų ir mokyklų puslapiams.
+
 /** Pažanga iki privalomos normos procentais (0–100). */
 export function progressPercent(hours, required) {
   if (!(required > 0)) return 100;
   return Math.min(100, Math.round((Math.max(0, hours) / required) * 100));
+}
+
+/** Mokinio būsena: 'done' (norma įvykdyta), 'progress' (dar renka), 'notStarted' (0 val.). */
+export function studentStatus(hours, required) {
+  if (hours >= required) return 'done';
+  if (hours > 0) return 'progress';
+  return 'notStarted';
+}
+
+/**
+ * Ribos klasės būsenai: kokia dalis mokinių jau įvykdė normą.
+ * Pvz. 0.7 = 70 %. Komanda gali jas pakeisti čia.
+ */
+export const CLASS_STATUS_LIMITS = { good: 0.7, progress: 0.4 };
+
+/** Klasės būsena: 'good' (gerai sekasi), 'progress' (vyksta) arba 'behind' (atsilieka). */
+export function classStatus({ students, done }, limits = CLASS_STATUS_LIMITS) {
+  const share = students > 0 ? done / students : 0;
+  if (share >= limits.good) return 'good';
+  if (share >= limits.progress) return 'progress';
+  return 'behind';
+}
+
+/** Visos mokyklos suvestinė: klasių, mokinių skaičius ir kiek procentų mokinių įvykdė normą. */
+export function schoolTotals(classes) {
+  const students = classes.reduce((sum, c) => sum + c.students, 0);
+  const done = classes.reduce((sum, c) => sum + c.done, 0);
+  return {
+    classes: classes.length,
+    students,
+    done,
+    percent: students > 0 ? Math.round((done / students) * 100) : 0,
+  };
+}
+
+/** Atrenka klases pagal klasių grupę ('5-8', '1-2', '3-4') ir būseną. Tušti filtrai nieko neatmeta. */
+export function filterClasses(classes, { group = '', status = '' } = {}) {
+  return classes
+    .filter((c) => !group || c.group === group)
+    .filter((c) => !status || classStatus(c) === status);
+}
+
+// Raidės ir skaičiai klasės kodui. Be 0/O, 1/I/L, kad mokiniai nesupainiotų.
+const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+
+/** Sukuria atsitiktinį 6 simbolių klasės kodą, pvz. „K7B4QX“. */
+export function generateClassCode(random = Math.random) {
+  let code = '';
+  for (let i = 0; i < 6; i++) code += CODE_ALPHABET[Math.floor(random() * CODE_ALPHABET.length)];
+  return code;
 }
 
 function csvCell(value) {
@@ -12,11 +64,16 @@ function csvCell(value) {
 }
 
 /**
- * Sukuria CSV tekstą elektroniniam dienynui.
+ * Paverčia eilutes CSV tekstu.
  * Skirtukas „;“, nes lietuviškas Excel jį naudoja pagal nutylėjimą.
  */
+export function toCsv(rows) {
+  return rows.map((row) => row.map(csvCell).join(';')).join('\r\n');
+}
+
+/** Klasės CSV elektroniniam dienynui: mokinys, klasė, valandos, norma, pažanga. */
 export function classToCsv(klass, headers) {
-  const rows = [
+  return toCsv([
     headers,
     ...klass.students.map((s) => [
       s.name,
@@ -24,8 +81,16 @@ export function classToCsv(klass, headers) {
       String(s.confirmedHours).replace('.', ','),
       klass.requiredHours,
       `${progressPercent(s.confirmedHours, klass.requiredHours)}%`,
-      s.reflections,
     ]),
-  ];
-  return rows.map((row) => row.map(csvCell).join(';')).join('\r\n');
+  ]);
+}
+
+/** Atsisiunčia CSV failą naršyklėje. BOM – kad Excel teisingai rodytų lietuviškas raides. */
+export function downloadCsv(filename, csv) {
+  const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = filename;
+  link.click();
+  URL.revokeObjectURL(link.href);
 }

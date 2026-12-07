@@ -3,49 +3,319 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Skelbkite savanorystės veiklas Vilniaus mokiniams." />
-    <meta name="theme-color" content="#1f7a4d" />
+    <meta
+      name="description"
+      content="Skelbkite veiklas Vilniaus mokiniams ir patvirtinkite jų valandas."
+    />
+    <meta name="theme-color" content="#10291d" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>Organizacijoms – Voluntis</title>
-    <script type="module" src="/src/js/main.js"></script>
+    <script type="module" src="/src/js/organizations.js"></script>
   </head>
-  <body>
+  <body class="page-orgs">
     <a class="skip" href="#turinys" data-i18n="skip">Pereiti prie turinio</a>
-    <header class="site-header">
-      <div class="container header-inner">
-        <a class="logo" href="/">Voluntis</a>
-        <nav class="nav" aria-label="Meniu">
-          <a href="veiklos" data-i18n="nav.opportunities">Veiklos</a>
-          <a href="mokytojams" data-i18n="nav.teachers">Mokytojams</a>
-          <a href="organizacijoms" data-i18n="nav.organizations">Organizacijoms</a>
-          <button
-            class="lang"
-            type="button"
-            data-lang-toggle
-            data-i18n="lang.switch"
-            data-i18n-label="lang.label"
-          >
-            EN
-          </button>
-        </nav>
-      </div>
-    </header>
+    <header data-site-header></header>
+
     <main id="turinys">
-      <section class="container section prose">
-        <h1 data-i18n="orgs.title">Organizacijoms</h1>
-        <p class="lead" data-i18n="orgs.lead"></p>
-        <ol class="steps">
-          <li data-i18n="orgs.step1"></li>
-          <li data-i18n="orgs.step2"></li>
-          <li data-i18n="orgs.step3"></li>
-        </ol>
+      <!-- 1. Tamsus viršus su ženklu -->
+      <section class="p-dark">
+        <div class="h-wrap p-hero o-hero">
+          <div class="p-hero-grid">
+            <div class="p-hero-text">
+              <p class="h-eyebrow" data-i18n="orgs.eyebrow"></p>
+              <h1 class="h-display" data-i18n="orgs.title"></h1>
+              <p class="h-lead" data-i18n="orgs.lead"></p>
+              <div class="p-actions">
+                <a class="h-btn h-btn-yellow" href="#registracija" data-i18n="orgs.register"></a>
+                <a class="h-btn h-btn-line-light" href="#kaip" data-i18n="orgs.how"></a>
+              </div>
+            </div>
+            <svg class="o-stamp" viewBox="0 0 200 200" role="img" data-i18n-label="orgs.stampLabel">
+              <defs>
+                <path
+                  id="antspaudo-ratas"
+                  d="M100,100 m-72,0 a72,72 0 1,1 144,0 a72,72 0 1,1 -144,0"
+                />
+              </defs>
+              <circle cx="100" cy="100" r="98" class="o-stamp-bg" />
+              <circle cx="100" cy="100" r="90" class="o-stamp-dash" />
+              <circle cx="100" cy="100" r="54" class="o-stamp-dash" />
+              <text class="o-stamp-text">
+                <textPath
+                  href="#antspaudo-ratas"
+                  textLength="446"
+                  lengthAdjust="spacing"
+                  data-stamp-text
+                ></textPath>
+              </text>
+              <circle cx="100" cy="100" r="46" class="o-stamp-core" />
+              <path d="M80 101 l14 14 l27 -29" class="o-stamp-check" />
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Kaip tai veikia -->
+      <section class="p-section" id="kaip" tabindex="-1">
+        <div class="h-wrap">
+          <div class="p-head">
+            <h2 class="h-display" data-i18n="orgs.howTitle"></h2>
+          </div>
+          <ol class="p-steps o-steps" data-steps></ol>
+        </div>
+      </section>
+
+      <!-- 3. Nauja veikla -->
+      <section class="p-section p-butter" id="nauja-veikla">
+        <div class="h-wrap p-split">
+          <div class="p-split-side">
+            <p class="h-eyebrow" data-i18n="orgs.newEyebrow"></p>
+            <h2 class="h-display" data-i18n="orgs.newTitle"></h2>
+            <p data-i18n="orgs.newText"></p>
+          </div>
+          <div>
+            <form class="p-panel p-form" data-activity novalidate>
+              <label class="h-field">
+                <span data-i18n="orgs.fieldTitle"></span>
+                <input
+                  type="text"
+                  name="title"
+                  maxlength="80"
+                  required
+                  aria-describedby="klaida-title"
+                />
+                <span class="h-error" id="klaida-title" data-error="title"></span>
+              </label>
+              <div class="p-form-row">
+                <label class="h-field">
+                  <span data-i18n="orgs.fieldCategory"></span>
+                  <select name="category" required aria-describedby="klaida-category">
+                    <option value="" data-i18n="orgs.pickCategory"></option>
+                  </select>
+                  <span class="h-error" id="klaida-category" data-error="category"></span>
+                </label>
+                <label class="h-field">
+                  <span data-i18n="orgs.fieldDistrict"></span>
+                  <select name="district" required aria-describedby="klaida-district">
+                    <option value="" data-i18n="orgs.pickDistrict"></option>
+                  </select>
+                  <span class="h-error" id="klaida-district" data-error="district"></span>
+                </label>
+              </div>
+              <label class="h-field">
+                <span data-i18n="orgs.fieldAddress"></span>
+                <input
+                  type="text"
+                  name="address"
+                  maxlength="120"
+                  required
+                  aria-describedby="klaida-address"
+                />
+                <span class="h-error" id="klaida-address" data-error="address"></span>
+              </label>
+              <div class="p-form-row">
+                <label class="h-field">
+                  <span data-i18n="orgs.fieldDate"></span>
+                  <input type="date" name="date" required aria-describedby="klaida-date" />
+                  <span class="h-error" id="klaida-date" data-error="date"></span>
+                </label>
+                <label class="h-field">
+                  <span data-i18n="orgs.fieldTime"></span>
+                  <input type="time" name="time" required aria-describedby="klaida-time" />
+                  <span class="h-error" id="klaida-time" data-error="time"></span>
+                </label>
+              </div>
+              <div class="p-form-row">
+                <label class="h-field">
+                  <span data-i18n="orgs.fieldSpots"></span>
+                  <input
+                    type="number"
+                    name="spots"
+                    min="1"
+                    max="500"
+                    step="1"
+                    inputmode="numeric"
+                    required
+                    aria-describedby="klaida-spots"
+                  />
+                  <span class="h-error" id="klaida-spots" data-error="spots"></span>
+                </label>
+                <label class="h-field">
+                  <span data-i18n="orgs.fieldHours"></span>
+                  <input
+                    type="text"
+                    name="hours"
+                    inputmode="decimal"
+                    maxlength="4"
+                    required
+                    aria-describedby="patarimas-hours klaida-hours"
+                  />
+                  <span class="p-hint" id="patarimas-hours" data-i18n="orgs.hoursHint"></span>
+                  <span class="h-error" id="klaida-hours" data-error="hours"></span>
+                </label>
+              </div>
+              <label class="h-field">
+                <span data-i18n="orgs.fieldDescription"></span>
+                <textarea
+                  name="description"
+                  rows="4"
+                  maxlength="1000"
+                  required
+                  aria-describedby="klaida-description"
+                ></textarea>
+                <span class="h-error" id="klaida-description" data-error="description"></span>
+              </label>
+              <div class="p-form-actions">
+                <button
+                  class="h-btn h-btn-line"
+                  type="button"
+                  data-save-draft
+                  data-i18n="orgs.saveDraft"
+                ></button>
+                <button class="h-btn h-btn-green" type="submit" data-i18n="orgs.publish"></button>
+              </div>
+              <p class="p-status" role="status" data-activity-status></p>
+            </form>
+            <div class="o-preview" data-preview hidden tabindex="-1">
+              <p class="o-preview-note" data-i18n="orgs.preview"></p>
+              <div data-preview-ticket></div>
+              <button
+                class="h-btn h-btn-line"
+                type="button"
+                data-edit
+                data-i18n="orgs.edit"
+              ></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Valandų patvirtinimas -->
+      <section class="p-section">
+        <div class="h-wrap p-split">
+          <div class="p-split-side">
+            <p class="h-eyebrow" data-i18n="orgs.confirmEyebrow"></p>
+            <h2 class="h-display" data-i18n="orgs.confirmTitle"></h2>
+            <p data-i18n="orgs.confirmText"></p>
+            <p class="o-waiting" aria-live="polite" data-waiting></p>
+          </div>
+          <div class="p-panel">
+            <div class="o-confirm-head">
+              <div>
+                <h3 class="p-panel-title" data-confirm-title></h3>
+                <p class="p-small" data-confirm-meta></p>
+              </div>
+              <button
+                class="h-btn h-btn-dark h-btn-small"
+                type="button"
+                data-confirm-all
+                data-i18n="orgs.confirmAll"
+              ></button>
+            </div>
+            <ul class="o-people" data-people></ul>
+            <p class="p-demo-note o-note" data-i18n="demo.local"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Dažni klausimai -->
+      <section class="h-faq-section">
+        <div class="h-wrap">
+          <div class="h-faq-head">
+            <div>
+              <p class="h-eyebrow" data-i18n="orgs.faqEyebrow"></p>
+              <h2 class="h-display" data-i18n="orgs.faqTitle"></h2>
+            </div>
+            <p class="h-faq-ask">
+              <span data-i18n="faq.notFoundYou"></span>
+              <a class="h-btn" href="/#kontaktai" data-i18n="faq.writeYou"></a>
+            </p>
+          </div>
+          <div class="h-faq" id="duk-organizacijoms" data-faq></div>
+        </div>
+      </section>
+
+      <!-- 6. Registracija -->
+      <section class="p-section p-moss" id="registracija" tabindex="-1">
+        <div class="h-wrap p-split">
+          <div class="p-split-side">
+            <p class="h-eyebrow" data-i18n="orgs.regEyebrow"></p>
+            <h2 class="h-display" data-i18n="orgs.regTitle"></h2>
+            <p data-i18n="orgs.regText"></p>
+          </div>
+          <form class="p-form o-register" data-register novalidate>
+            <label class="h-field">
+              <span data-i18n="orgs.orgName"></span>
+              <input
+                type="text"
+                name="orgName"
+                autocomplete="organization"
+                maxlength="150"
+                required
+                aria-describedby="klaida-orgName"
+              />
+              <span class="h-error" id="klaida-orgName" data-error="orgName"></span>
+            </label>
+            <div class="p-form-row">
+              <label class="h-field">
+                <span data-i18n="orgs.orgCode"></span>
+                <input
+                  type="text"
+                  name="orgCode"
+                  inputmode="numeric"
+                  maxlength="9"
+                  required
+                  aria-describedby="patarimas-orgCode klaida-orgCode"
+                />
+                <span class="p-hint" id="patarimas-orgCode" data-i18n="orgs.orgCodeHint"></span>
+                <span class="h-error" id="klaida-orgCode" data-error="orgCode"></span>
+              </label>
+              <label class="h-field">
+                <span data-i18n="orgs.person"></span>
+                <input
+                  type="text"
+                  name="person"
+                  autocomplete="name"
+                  maxlength="100"
+                  required
+                  aria-describedby="klaida-person"
+                />
+                <span class="h-error" id="klaida-person" data-error="person"></span>
+              </label>
+            </div>
+            <div class="p-form-row">
+              <label class="h-field">
+                <span data-i18n="orgs.email"></span>
+                <input
+                  type="email"
+                  name="email"
+                  autocomplete="email"
+                  maxlength="200"
+                  required
+                  aria-describedby="klaida-reg-email"
+                />
+                <span class="h-error" id="klaida-reg-email" data-error="email"></span>
+              </label>
+              <label class="h-field">
+                <span data-i18n="orgs.phone"></span>
+                <input
+                  type="tel"
+                  name="phone"
+                  autocomplete="tel"
+                  maxlength="20"
+                  required
+                  aria-describedby="klaida-phone"
+                />
+                <span class="h-error" id="klaida-phone" data-error="phone"></span>
+              </label>
+            </div>
+            <button class="h-btn h-btn-green" type="submit" data-i18n="orgs.submit"></button>
+            <p class="p-status" role="status" data-register-status></p>
+          </form>
+        </div>
       </section>
     </main>
-    <footer class="site-footer">
-      <div class="container footer-inner">
-        <p data-i18n="footer">Voluntis – socialinė-pilietinė veikla Vilniaus mokykloms.</p>
-        <a href="privatumas" data-i18n="nav.privacy">Privatumas</a>
-      </div>
-    </footer>
+
+    <footer data-site-footer></footer>
   </body>
 </html>
