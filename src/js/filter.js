@@ -54,3 +54,82 @@ export function readSearchParams(search, knownDistricts) {
     district: Object.hasOwn(knownDistricts, district) ? district : '',
   };
 }
+
+// ---------- Veiklų puslapio filtrai ----------
+
+/** Prideda dienų prie ISO datos, pvz. addDays('2026-12-07', 5) → '2026-12-12'. */
+export function addDays(iso, days) {
+  const date = new Date(`${iso}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+/** Savaitės diena: 1 = pirmadienis … 7 = sekmadienis. */
+function weekday(iso) {
+  return new Date(`${iso}T00:00:00Z`).getUTCDay() || 7;
+}
+
+/**
+ * Ar veiklos data patenka į pasirinktą laikotarpį.
+ * `when`: '' (bet kada), 'today', 'weekend' (artimiausias šeštadienis–sekmadienis),
+ * 'week' (iki šio sekmadienio), 'month' (iki šio mėnesio pabaigos). `today` – ISO data.
+ */
+export function matchesWhen(iso, when, today) {
+  if (!when) return true;
+  if (iso < today) return false;
+  const day = weekday(today);
+  if (when === 'today') return iso === today;
+  if (when === 'week') return iso <= addDays(today, 7 - day);
+  if (when === 'month') return iso.slice(0, 7) === today.slice(0, 7);
+  if (when === 'weekend') {
+    const saturday = day === 7 ? addDays(today, -1) : addDays(today, 6 - day);
+    return iso >= saturday && iso <= addDays(saturday, 1);
+  }
+  return true;
+}
+
+/** Trukmės grupė: iki 2 val., 2–4 val. arba visa diena (daugiau nei 4 val.). */
+export function durationGroup(hours) {
+  if (hours <= 2) return 'short';
+  if (hours <= 4) return 'medium';
+  return 'day';
+}
+
+/**
+ * Visi veiklų puslapio filtrai kartu. Tušti filtrai nieko neatmeta.
+ * `categories` – pasirinktų sričių sąrašas (bet kuri iš jų tinka).
+ */
+export function filterActivities(items, filters = {}, lang = 'lt', today = '2000-01-01') {
+  const {
+    query = '',
+    district = '',
+    categories = [],
+    when = '',
+    duration = '',
+    verifiedOnly = false,
+  } = filters;
+  return filterOpportunities(items, { district, query }, lang)
+    .filter((item) => categories.length === 0 || categories.includes(item.category))
+    .filter((item) => matchesWhen(item.date, when, today))
+    .filter((item) => !duration || durationGroup(item.hours) === duration)
+    .filter((item) => !verifiedOnly || item.verified);
+}
+
+/** Rikiuoja: 'soonest' – artimiausios, 'newest' – naujausiai įkeltos, 'hours' – daugiausia valandų. */
+export function sortActivities(items, sort = 'soonest') {
+  const byDate = (a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`);
+  const copy = [...items];
+  if (sort === 'newest') return copy.sort((a, b) => b.id - a.id);
+  if (sort === 'hours') return copy.sort((a, b) => b.hours - a.hours || byDate(a, b));
+  return copy.sort(byDate);
+}
+
+/** Kiek filtrų pasirinkta (rodoma ant mygtuko „Filtrai“ telefone). */
+export function countActiveFilters({
+  categories = [],
+  when = '',
+  duration = '',
+  verifiedOnly,
+} = {}) {
+  return categories.length + (when ? 1 : 0) + (duration ? 1 : 0) + (verifiedOnly ? 1 : 0);
+}

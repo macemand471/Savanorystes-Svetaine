@@ -1,53 +1,21 @@
 // Pagrindinio puslapio logika: žemėlapis, seniūnijos veiklos,
 // paieška, sritys, dažni klausimai ir kontaktų forma.
+import '../styles/base.css';
 import '../styles/home.css';
 import { opportunities } from '../data/opportunities.js';
 import { districts, categories } from '../data/catalog.js';
 import { districtShapes, MAP_VIEWBOX } from '../data/vilniusMap.js';
-import { contacts } from '../data/contacts.js';
-import { applyTranslations, countText, getLang, setLang, t } from './i18n.js';
+import { countText, getLang, t } from './i18n.js';
+import { el, icon, setupFaq, setupPage } from './layout.js';
 import { catalogOptions, filterOpportunities, formatDate, searchUrl } from './filter.js';
 import { validateContact } from './contact.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
-const FAQ_COUNT = 4;
+const FAQ_COUNT = 5;
 const CARDS_PER_DISTRICT = 3;
 
 // Pradžioje rodome seniūniją, kurioje yra artimiausia veikla.
 let selectedDistrict = filterOpportunities(opportunities)[0]?.district ?? 'senamiestis';
-let openFaq = -1;
-
-/** Sukuria HTML elementą. Tekstas visada per textContent, kad nebūtų vykdomas kaip HTML. */
-function el(tag, className, text) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text !== undefined) node.textContent = text;
-  return node;
-}
-
-/** Maža SVG ikona (vieta arba laikrodis). */
-function icon(kind) {
-  const svg = document.createElementNS(SVG_NS, 'svg');
-  svg.setAttribute('viewBox', '0 0 24 24');
-  svg.setAttribute('class', 'h-icon');
-  svg.setAttribute('aria-hidden', 'true');
-  const shapes =
-    kind === 'place'
-      ? [
-          ['path', { d: 'M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z' }],
-          ['circle', { cx: 12, cy: 10, r: 2.4 }],
-        ]
-      : [
-          ['circle', { cx: 12, cy: 12, r: 8 }],
-          ['path', { d: 'M12 8v4l3 2' }],
-        ];
-  for (const [tag, attrs] of shapes) {
-    const shape = document.createElementNS(SVG_NS, tag);
-    for (const [key, value] of Object.entries(attrs)) shape.setAttribute(key, value);
-    svg.append(shape);
-  }
-  return svg;
-}
 
 const districtName = (key, lang) => districts[key]?.[lang] ?? key;
 
@@ -305,42 +273,6 @@ function renderAreas(lang) {
   );
 }
 
-// ---------- Dažni klausimai ----------
-
-function renderFaq(lang) {
-  const container = document.querySelector('[data-faq]');
-  const items = [];
-  for (let i = 0; i < FAQ_COUNT; i++) {
-    const n = i + 1;
-    const open = openFaq === i;
-    const item = el('div', 'h-faq-item');
-    const heading = el('h3');
-    const button = el('button', 'h-faq-q');
-    button.type = 'button';
-    button.id = `faq-q${n}`;
-    button.setAttribute('aria-expanded', String(open));
-    button.setAttribute('aria-controls', `faq-a${n}`);
-    button.append(el('span', '', t(`home.faq${n}.q`, lang)));
-    const sign = el('span', 'h-faq-sign', open ? '−' : '+');
-    sign.setAttribute('aria-hidden', 'true');
-    button.append(sign);
-    button.addEventListener('click', () => {
-      openFaq = open ? -1 : i;
-      renderFaq(getLang());
-      document.getElementById(`faq-q${n}`).focus();
-    });
-    heading.append(button);
-
-    const answer = el('div', 'h-faq-a');
-    answer.id = `faq-a${n}`;
-    answer.hidden = !open;
-    answer.append(el('p', '', t(`home.faq${n}.a`, lang)));
-    item.append(heading, answer);
-    items.push(item);
-  }
-  container.replaceChildren(...items);
-}
-
 // ---------- Kontaktų forma ----------
 
 function showErrors(form, errors, lang) {
@@ -381,39 +313,16 @@ function setupContact() {
   });
 }
 
-// ---------- Apačia ----------
-
-function renderContacts(lang) {
-  const row = document.querySelector('[data-contacts]');
-  const parts = [];
-  const add = (labelKey, text, href) => {
-    const item = el('span');
-    item.append(el('strong', '', t(labelKey, lang)), ' ');
-    const link = el('a', '', text);
-    link.href = href;
-    item.append(link);
-    parts.push(item);
-  };
-  if (contacts.email) add('footer.email', contacts.email, `mailto:${contacts.email}`);
-  if (contacts.phone)
-    add('footer.phone', contacts.phone, `tel:${contacts.phone.replace(/\s/g, '')}`);
-  if (contacts.social.label && contacts.social.url)
-    add('footer.social', contacts.social.label, contacts.social.url);
-  row.replaceChildren(...parts);
-  row.hidden = parts.length === 0;
-}
-
 // ---------- Viskas kartu ----------
 
-function render() {
-  const lang = getLang();
-  applyTranslations(document, lang);
+const renderFaq = setupFaq(document.querySelector('[data-faq]'), 'home.faq', FAQ_COUNT);
+
+function render(lang) {
   updateMap(lang);
   renderDistrict(lang);
   fillDistrictSelect(lang);
   renderAreas(lang);
   renderFaq(lang);
-  renderContacts(lang);
   // Jei forma rodė klaidas, išverčiame jas į naują kalbą.
   const form = document.querySelector('[data-contact]');
   if (form.querySelector('[aria-invalid=true]'))
@@ -426,11 +335,6 @@ buildMap(mapBox);
 mapBox.scrollLeft = (mapBox.scrollWidth - mapBox.clientWidth) / 2;
 setupSearch();
 setupContact();
-document.querySelector('[data-year]').textContent = String(new Date().getFullYear());
-document.querySelector('[data-lang-toggle]').addEventListener('click', () => {
-  setLang(getLang() === 'lt' ? 'en' : 'lt');
-  render();
-});
-render();
+setupPage({ page: 'map', render, mapCredit: true });
 // Kai šriftai įsikelia, teksto plotis pasikeičia, todėl pavadinimo lentelę perpiešiame.
 document.fonts?.ready.then(() => updateMap(getLang()));

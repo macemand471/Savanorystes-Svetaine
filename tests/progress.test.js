@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { classToCsv, progressPercent } from '../src/js/progress.js';
+import {
+  classStatus,
+  classToCsv,
+  filterClasses,
+  generateClassCode,
+  progressPercent,
+  schoolTotals,
+  studentStatus,
+} from '../src/js/progress.js';
+import { sampleSchool } from '../src/data/sampleSchool.js';
 
 describe('progressPercent', () => {
   it('skaičiuoja procentus ir neviršija 100', () => {
@@ -14,21 +23,68 @@ describe('progressPercent', () => {
   });
 });
 
+describe('mokinio ir klasės būsena', () => {
+  it('mokinio būsena pagal valandas', () => {
+    expect(studentStatus(10, 10)).toBe('done');
+    expect(studentStatus(4.5, 10)).toBe('progress');
+    expect(studentStatus(0, 10)).toBe('notStarted');
+  });
+
+  it('klasės būsena pagal įvykdžiusių dalį', () => {
+    expect(classStatus({ students: 10, done: 7 })).toBe('good');
+    expect(classStatus({ students: 10, done: 4 })).toBe('progress');
+    expect(classStatus({ students: 10, done: 3 })).toBe('behind');
+    expect(classStatus({ students: 0, done: 0 })).toBe('behind');
+  });
+
+  it('mokyklos suvestinė', () => {
+    const totals = schoolTotals([
+      { students: 20, done: 10 },
+      { students: 30, done: 30 },
+    ]);
+    expect(totals).toEqual({ classes: 2, students: 50, done: 40, percent: 80 });
+    expect(schoolTotals([]).percent).toBe(0);
+  });
+
+  it('filtruoja klases pagal grupę ir būseną', () => {
+    const all = filterClasses(sampleSchool.classes);
+    expect(all).toHaveLength(sampleSchool.classes.length);
+    const gym = filterClasses(sampleSchool.classes, { group: '3-4' });
+    expect(gym.every((c) => c.group === '3-4')).toBe(true);
+    const behind = filterClasses(sampleSchool.classes, { status: 'behind' });
+    expect(behind.length).toBeGreaterThan(0);
+    expect(behind.every((c) => classStatus(c) === 'behind')).toBe(true);
+  });
+});
+
+describe('generateClassCode', () => {
+  it('sukuria 6 simbolių kodą be painių raidžių', () => {
+    for (let i = 0; i < 50; i++) {
+      const code = generateClassCode();
+      expect(code).toMatch(/^[A-HJKMNP-Z2-9]{6}$/);
+    }
+  });
+
+  it('naudoja duotą atsitiktinumo funkciją', () => {
+    expect(generateClassCode(() => 0)).toBe('AAAAAA');
+  });
+});
+
 describe('classToCsv', () => {
   const klass = {
     name: '10A',
     requiredHours: 10,
     students: [
-      { name: 'Jonas', confirmedHours: 4.5, reflections: 1 },
-      { name: '=HYPERLINK("x")', confirmedHours: 10, reflections: 2 },
+      { name: 'Jonas', confirmedHours: 4.5 },
+      { name: '=HYPERLINK("x")', confirmedHours: 10 },
     ],
   };
-  const csv = classToCsv(klass, ['Mokinys', 'Klasė', 'Val.', 'Norma', 'Pažanga', 'Refleksijos']);
+  const csv = classToCsv(klass, ['Mokinys', 'Klasė', 'Val.', 'Norma', 'Pažanga']);
   const lines = csv.split('\r\n');
 
   it('naudoja „;“ skirtuką ir lietuvišką dešimtainį kablelį', () => {
-    expect(lines[0]).toBe('Mokinys;Klasė;Val.;Norma;Pažanga;Refleksijos');
-    expect(lines[1]).toBe('Jonas;10A;4,5;10;45%;1');
+    expect(lines[0]).toBe('Mokinys;Klasė;Val.;Norma;Pažanga');
+    expect(lines[1]).toBe('Jonas;10A;4,5;10;45%');
   });
 
   it('apsaugo nuo formulių įterpimo', () => {

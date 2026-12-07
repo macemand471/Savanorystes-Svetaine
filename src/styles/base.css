@@ -1,0 +1,742 @@
+/* Bendras visų puslapių stilius pagal komandos maketą („naujas stilius“): šriftai, spalvos,
+   mygtukai, viršus ir apačia. Rašyta mobile-first: @media – didesniems ekranams. */
+
+/* ---------- Šriftai (savo serveryje, be Google užklausų) ---------- */
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('../fonts/plus-jakarta-sans-latin.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('../fonts/plus-jakarta-sans-latin-ext.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Instrument Serif';
+  font-display: swap;
+  src: url('../fonts/instrument-serif-latin.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Instrument Serif';
+  font-display: swap;
+  src: url('../fonts/instrument-serif-latin-ext.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Instrument Serif';
+  font-style: italic;
+  font-display: swap;
+  src: url('../fonts/instrument-serif-italic-latin.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Instrument Serif';
+  font-style: italic;
+  font-display: swap;
+  src: url('../fonts/instrument-serif-italic-latin-ext.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Anton';
+  font-display: swap;
+  src: url('../fonts/anton-latin.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Anton';
+  font-display: swap;
+  src: url('../fonts/anton-latin-ext.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+
+/* ---------- Spalvos ir dydžiai ---------- */
+
+:root {
+  /* Pagrindinės spalvos iš CLAUDE.md */
+  --color-primary: #1f7a4d;
+  --color-primary-dark: #155c39;
+  --color-text: #1c2321;
+  --color-muted: #5b6662;
+  --color-accent: #f2b705;
+  --color-white: #ffffff;
+
+  /* Naujo stiliaus spalvos iš maketo */
+  --color-cream: #faf6ef; /* puslapio fonas */
+  --color-butter: #fbf4d3; /* šviesiai geltonas fonas */
+  --color-forest: #10291d; /* tamsiausia žalia */
+  --color-moss: #2b3a31; /* tamsiai pilkai žalia */
+  --color-mint: #d7e6d6; /* žemėlapio seniūnijos */
+  --color-mint-hover: #b9d4b8;
+  --color-on-dark: #f6f1e4; /* tekstas ant tamsaus fono */
+  --color-on-dark-muted: #b5c9bd;
+  --color-line-dark: #2c4a3a;
+  --color-line-light: #ece6da;
+  --color-input-border: #c9bf94;
+
+  /* Sričių taškų spalvos */
+  --area-social: #f2b705;
+  --area-animals: #8cc4a6;
+  --area-education: #f3b7a4;
+  --area-environment: #b8acef;
+  --area-culture: #9cc3ee;
+  --area-sport: #7fd1c4;
+
+  --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-display: 'Instrument Serif', Georgia, serif;
+  --font-poster: 'Anton', Impact, sans-serif;
+
+  --max-width: 1240px;
+  --gutter: 20px;
+  --section-space: 56px;
+  --radius-card: 24px;
+}
+
+@media (min-width: 720px) {
+  :root {
+    --gutter: 32px;
+    --section-space: 88px;
+  }
+}
+
+/* ---------- Bendra ---------- */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-cream);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+a {
+  color: var(--color-primary);
+}
+
+a:hover {
+  color: var(--color-primary-dark);
+}
+
+/* Formų laukai ir mygtukai paveldi puslapio šriftą */
+input,
+select,
+textarea,
+button {
+  font: inherit;
+  color: var(--color-text);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.skip {
+  position: absolute;
+  left: -9999px;
+}
+
+.skip:focus {
+  left: 1rem;
+  top: 1rem;
+  z-index: 10;
+  background: var(--color-white);
+  padding: 0.5rem 1rem;
+}
+
+.h-wrap {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding-inline: var(--gutter);
+}
+
+.h-display {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  font-size: clamp(44px, 9vw, 72px);
+}
+
+.h-eyebrow {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+
+.h-eyebrow-dark {
+  color: var(--color-text);
+}
+
+.h-lead {
+  margin: 0;
+  font-size: 18px;
+}
+
+/* Mygtukai ir mygtukus primenančios nuorodos (visi ≥ 44 px aukščio) */
+.h-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 999px;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.h-btn:hover {
+  transform: translateY(-2px);
+}
+
+.h-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+  transform: none;
+}
+
+.h-btn-yellow {
+  background: var(--color-accent);
+  color: var(--color-text);
+}
+
+.h-btn-green {
+  background: var(--color-primary);
+  color: var(--color-white);
+}
+
+.h-btn-dark {
+  background: var(--color-forest);
+  color: var(--color-cream);
+}
+
+.h-btn-cream {
+  background: var(--color-butter);
+  color: var(--color-text);
+}
+
+.h-btn-light {
+  background: var(--color-cream);
+  color: var(--color-text);
+}
+
+.h-btn-outline {
+  border: 1.5px solid var(--color-cream);
+  color: var(--color-cream);
+}
+
+.h-btn-green:hover,
+.h-btn-dark:hover,
+.h-btn-outline:hover {
+  color: var(--color-white);
+}
+
+.h-btn-yellow:hover,
+.h-btn-cream:hover,
+.h-btn-light:hover {
+  color: var(--color-text);
+}
+
+.h-btn-small {
+  min-height: 44px;
+  padding: 0 20px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* Formos laukai */
+.h-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.h-error {
+  color: #a3261b;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.h-error:empty {
+  display: none;
+}
+
+/* ---------- Viršus ---------- */
+
+.h-header-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding-block: 16px;
+}
+
+/* Logotipas: „v“ žalia, virš „ı“ geltonas taškas */
+.h-logo {
+  font-weight: 800;
+  font-size: 26px;
+  letter-spacing: -0.03em;
+  color: var(--color-text);
+  text-decoration: none;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.h-logo-v {
+  color: var(--color-primary);
+}
+
+.h-logo-i {
+  position: relative;
+  display: inline-block;
+}
+
+.h-logo-i::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0.1em;
+  width: 0.24em;
+  height: 0.24em;
+  margin-left: -0.12em;
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+/* Telefone meniu atsidaro paspaudus mygtuką „Meniu“, kompiuteryje visada matomas */
+.h-header-tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.h-menu-btn {
+  min-height: 44px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1.5px solid var(--color-text);
+  border-radius: 999px;
+  background: transparent;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.h-menu-btn svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  fill: none;
+}
+
+.h-menu-btn[aria-expanded='true'] {
+  background: var(--color-forest);
+  border-color: var(--color-forest);
+  color: var(--color-cream);
+}
+
+.h-nav {
+  order: 3;
+  flex: 1 1 100%;
+  display: none;
+  flex-direction: column;
+  padding: 8px 0 12px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.h-nav.is-open {
+  display: flex;
+}
+
+.h-nav a {
+  color: var(--color-text);
+  text-decoration: none;
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  border-bottom: 1px solid var(--color-line-light);
+}
+
+.h-nav a:hover {
+  color: var(--color-primary);
+}
+
+/* Aktyvus puslapis: žalias tekstas ir pabraukimas */
+.h-nav a[aria-current='page'] {
+  color: var(--color-primary);
+}
+
+.h-nav a[aria-current='page'] span {
+  box-shadow: inset 0 -2px 0 currentColor;
+  padding-bottom: 4px;
+}
+
+.h-lang {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+@media (min-width: 900px) {
+  .h-header-inner {
+    flex-wrap: nowrap;
+    padding-block: 22px;
+  }
+
+  .h-menu-btn {
+    display: none;
+  }
+
+  .h-nav,
+  .h-nav.is-open {
+    order: 0;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    gap: 4px 28px;
+    padding: 0;
+    font-size: 13px;
+  }
+
+  .h-nav a {
+    min-height: 44px;
+    border-bottom: 0;
+  }
+}
+
+/* Maža vėliavėlė prie kalbos mygtuko: rodome tos kalbos, į kurią perjungsime */
+.h-flag {
+  height: 14px;
+  width: auto;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 15%);
+}
+
+.h-flag-en {
+  width: 28px;
+}
+
+.h-flag-lt {
+  width: 23px;
+}
+
+html[lang='en'] .h-flag-en,
+html[lang='lt'] .h-flag-lt {
+  display: none;
+}
+
+.h-status {
+  margin: 0;
+  font-weight: 600;
+}
+
+.h-status:empty {
+  display: none;
+}
+
+/* ---------- Dažni klausimai (visuose puslapiuose) ---------- */
+
+.h-faq-section {
+  background: var(--color-butter);
+  padding-block: var(--section-space);
+}
+
+.h-faq-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 32px;
+  margin-bottom: 32px;
+}
+
+.h-faq-head > div {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.h-faq-head .h-display {
+  font-size: clamp(44px, 8vw, 64px);
+}
+
+.h-faq-ask {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  font-weight: 700;
+}
+
+.h-faq-ask .h-btn {
+  min-height: 44px;
+  padding: 0 20px;
+  font-size: 14px;
+  font-weight: 700;
+  background: transparent;
+  color: var(--color-text);
+  box-shadow: inset 0 0 0 1.5px var(--color-text);
+}
+
+.h-faq-ask .h-btn:hover {
+  background: var(--color-white);
+  color: var(--color-text);
+}
+
+/* Telefone: klausimas, o po juo iš karto atsakymas. Kompiuteryje: atsakymas dešinėje. */
+.h-faq {
+  display: grid;
+  gap: 10px;
+}
+
+.h-faq-q {
+  width: 100%;
+  min-height: 64px;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border: 1.5px solid var(--color-input-border);
+  border-radius: 18px;
+  background: transparent;
+  text-align: left;
+  font-weight: 700;
+  font-size: 17px;
+  line-height: 1.3;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.h-faq-q:hover {
+  background: rgb(255 255 255 / 55%);
+}
+
+.h-faq-q[aria-expanded='true'] {
+  background: var(--color-white);
+  border: 2px solid var(--color-text);
+}
+
+.h-faq-num {
+  flex: 0 0 auto;
+  min-width: 26px;
+  font-family: var(--font-poster);
+  font-weight: 400;
+  font-size: 22px;
+  color: var(--color-muted);
+}
+
+.h-faq-q[aria-expanded='true'] .h-faq-num {
+  color: var(--color-primary);
+}
+
+.h-faq-a {
+  background: var(--color-forest);
+  color: var(--color-on-dark);
+  border-radius: 24px;
+  padding: 24px;
+  animation: h-faq-in 0.25s ease;
+}
+
+.h-faq-a[hidden] {
+  display: none;
+}
+
+.h-faq-a p {
+  margin: 0 0 12px;
+  max-width: 560px;
+}
+
+.h-faq-a p:last-child {
+  margin-bottom: 0;
+}
+
+.h-faq-big {
+  display: block;
+  font-family: var(--font-poster);
+  font-size: 56px;
+  line-height: 1;
+  color: var(--color-accent);
+  margin-bottom: 16px;
+}
+
+.h-faq-a .h-faq-title {
+  font-family: var(--font-display);
+  font-size: 32px;
+  line-height: 1.05;
+  margin-bottom: 16px;
+}
+
+@keyframes h-faq-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (min-width: 900px) {
+  .h-faq {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-auto-flow: dense;
+    column-gap: 24px;
+    align-items: start;
+  }
+
+  .h-faq-q {
+    grid-column: 1;
+    min-height: 72px;
+  }
+
+  /* Atsakymas dešinėje per visų klausimų aukštį */
+  .h-faq-a {
+    grid-column: 2;
+    grid-row: 1 / span var(--faq-count, 5);
+    align-self: stretch;
+    border-radius: 32px;
+    padding: 40px;
+  }
+
+  .h-faq-big {
+    font-size: 80px;
+  }
+
+  .h-faq-a .h-faq-title {
+    font-size: 44px;
+  }
+}
+
+/* ---------- Apačia ---------- */
+
+.h-footer {
+  background: var(--color-forest);
+  color: var(--color-on-dark);
+}
+
+.h-footer a {
+  color: var(--color-on-dark-muted);
+}
+
+.h-footer a:hover {
+  color: var(--color-white);
+}
+
+.h-footer-contacts {
+  padding-block: 28px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 14px;
+  border-bottom: 1px solid var(--color-line-dark);
+}
+
+.h-footer-contacts[hidden] {
+  display: none;
+}
+
+.h-footer-bottom {
+  padding-block: 20px 28px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--color-on-dark-muted);
+}
+
+.h-footer-bottom nav a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Kas nenori judesio (sistemos nustatymas), tam nieko nejudiname */
+@media (prefers-reduced-motion: reduce) {
+  .h-map-outline,
+  .is-flash,
+  .h-map-picked.is-flash {
+    animation: none;
+  }
+
+  .h-btn,
+  .h-faq-q {
+    transition: none;
+  }
+
+  .h-faq-a {
+    animation: none;
+  }
+}
+
+/* Linija tarp tamsios paskutinės sekcijos ir apačios */
+.h-footer {
+  border-top: 1px solid var(--color-line-dark);
+}

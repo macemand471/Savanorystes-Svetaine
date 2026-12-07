@@ -19,7 +19,8 @@ kur logika nėra akivaizdi. Kai baigi užduotį, trumpai lietuviškai paaiškink
 ## Dabartinė būsena
 
 - Saugykloje yra statinė Vite svetainė (HTML, CSS, JavaScript) su pavyzdiniais duomenimis:
-  pradžia, veiklos su filtrais, mokytojams, organizacijoms, privatumas. LT/EN vertimai `src/js/i18n.js`.
+  pradžia, veiklos su filtrais, mokykloms, mokytojams, organizacijoms, privatumas. LT/EN vertimai
+  `src/js/i18n.js` ir `src/js/messages/` (kiekvieno puslapio tekstai atskirame faile).
 - Prisijungimų ir duomenų bazės dar nėra.
 - Talpinimas: Vercel. Duomenų bazė ir prisijungimai vėliau: Supabase.
 - Nekeisk karkaso (pvz., nepereik į Next.js ar React) ir nepridėk Supabase, kol komanda to aiškiai nepaprašo.
@@ -41,7 +42,7 @@ GitHub Actions tikrina tą patį kiekvienam pull request.
 
 - Logotipas – tik žodis **voluntis** mažosiomis raidėmis, storu geometriniu šriftu:
   pirma raidė „v“ žalia, likusios raidės tamsios, virš „i“ – geltonas apskritas taškas (vietoj įprasto taško).
-- Spalvos (jau `src/styles/main.css`): žalia `#1f7a4d`, tamsiai žalia `#155c39`, tekstas `#1c2321`,
+- Spalvos (jau `src/styles/base.css`): žalia `#1f7a4d`, tamsiai žalia `#155c39`, tekstas `#1c2321`,
   fonas `#f7f8f6`, šviesiai žalias fonas `#eaf4ee`. Akcentas geltonas `#F2B705` (ant geltono tik tamsus tekstas).
 - Naudok CSS kintamuosius, ne „įkaltas“ spalvas.
 

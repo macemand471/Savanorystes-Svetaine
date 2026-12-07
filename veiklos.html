@@ -3,62 +3,180 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Savanorystės veiklos Vilniuje pagal rajoną ir sritį." />
-    <meta name="theme-color" content="#1f7a4d" />
+    <meta
+      name="description"
+      content="Savanorystės veiklos Vilniuje pagal seniūniją, sritį ir laiką."
+    />
+    <meta name="theme-color" content="#10291d" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>Veiklos – Voluntis</title>
-    <script type="module" src="/src/js/main.js"></script>
+    <script type="module" src="/src/js/activities.js"></script>
   </head>
-  <body>
+  <body class="page-activities">
     <a class="skip" href="#turinys" data-i18n="skip">Pereiti prie turinio</a>
-    <header class="site-header">
-      <div class="container header-inner">
-        <a class="logo" href="/">Voluntis</a>
-        <nav class="nav" aria-label="Meniu">
-          <a href="veiklos" data-i18n="nav.opportunities">Veiklos</a>
-          <a href="mokytojams" data-i18n="nav.teachers">Mokytojams</a>
-          <a href="organizacijoms" data-i18n="nav.organizations">Organizacijoms</a>
-          <button
-            class="lang"
-            type="button"
-            data-lang-toggle
-            data-i18n="lang.switch"
-            data-i18n-label="lang.label"
-          >
-            EN
-          </button>
-        </nav>
-      </div>
-    </header>
+    <header data-site-header></header>
+
     <main id="turinys">
-      <section class="container section">
-        <h1 data-i18n="opps.title">Savanorystės veiklos</h1>
-        <form class="filters" data-filters>
-          <label>
-            <span data-i18n="filters.search">Paieška</span>
-            <input type="search" name="query" data-i18n-placeholder="filters.searchPlaceholder" />
+      <section class="h-wrap a-top">
+        <!-- 1. Antraštė -->
+        <div class="a-head">
+          <div class="a-head-text">
+            <p class="h-eyebrow" data-i18n="acts.eyebrow"></p>
+            <h1 class="h-display" data-i18n="acts.title"></h1>
+            <p class="h-lead" data-i18n="acts.lead"></p>
+          </div>
+          <p class="a-total" data-total></p>
+        </div>
+
+        <!-- 2. Paieškos juosta -->
+        <form class="a-search" role="search" data-search novalidate>
+          <label class="a-search-query">
+            <span class="p-visually-hidden" data-i18n="acts.searchLabel"></span>
+            <svg class="h-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.5" />
+              <path d="M16 16l4.5 4.5" />
+            </svg>
+            <input
+              type="search"
+              name="query"
+              maxlength="100"
+              data-i18n-placeholder="acts.searchPlaceholder"
+            />
           </label>
           <label>
-            <span data-i18n="filters.district">Rajonas</span>
+            <span class="p-visually-hidden" data-i18n="filters.district"></span>
             <select name="district">
-              <option value="" data-i18n="filters.allDistricts"></option>
+              <option value="" data-i18n="acts.allVilnius"></option>
             </select>
           </label>
           <label>
-            <span data-i18n="filters.category">Sritis</span>
-            <select name="category">
-              <option value="" data-i18n="filters.allCategories"></option>
-            </select>
+            <span class="p-visually-hidden" data-i18n="acts.when"></span>
+            <select name="when" data-when-select></select>
           </label>
+          <button class="h-btn h-btn-yellow" type="submit" data-i18n="acts.searchButton"></button>
         </form>
-        <div class="grid" data-list aria-live="polite"></div>
+      </section>
+
+      <section class="h-wrap a-layout" id="rezultatai">
+        <!-- 3. Filtrai šone (telefone – po mygtuku „Filtrai“) -->
+        <button
+          class="h-btn h-btn-line a-filters-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="filtrai"
+          data-filters-toggle
+        >
+          <svg class="h-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 6h16M7 12h10M10 18h4" />
+          </svg>
+          <span data-i18n="acts.filters"></span>
+          <span class="p-count" data-filter-count hidden></span>
+        </button>
+        <aside class="a-filters" id="filtrai" data-filters>
+          <fieldset>
+            <legend class="h-eyebrow" data-i18n="acts.area"></legend>
+            <div class="a-areas" data-areas></div>
+          </fieldset>
+          <fieldset>
+            <legend class="h-eyebrow" data-i18n="acts.when"></legend>
+            <div class="p-chips" data-when-chips></div>
+          </fieldset>
+          <fieldset>
+            <legend class="h-eyebrow" data-i18n="acts.duration"></legend>
+            <div class="p-chips" data-duration-chips></div>
+          </fieldset>
+          <div class="a-switch-row">
+            <span id="tik-patikrintos" data-i18n="acts.verifiedOnly"></span>
+            <button
+              class="a-switch"
+              type="button"
+              role="switch"
+              aria-checked="false"
+              aria-labelledby="tik-patikrintos"
+              data-verified
+            >
+              <span></span>
+            </button>
+          </div>
+          <button class="a-clear" type="button" data-clear data-i18n="acts.clear"></button>
+        </aside>
+
+        <!-- 4. Rezultatai -->
+        <div class="a-results">
+          <div class="a-bar">
+            <div class="a-active" data-active></div>
+            <div class="a-bar-tools">
+              <label class="a-sort">
+                <span data-i18n="acts.sort"></span>
+                <select name="sort" data-sort>
+                  <option value="soonest" data-i18n="acts.sort.soonest"></option>
+                  <option value="newest" data-i18n="acts.sort.newest"></option>
+                  <option value="hours" data-i18n="acts.sort.hours"></option>
+                </select>
+              </label>
+              <div class="p-segmented" role="group" data-i18n-label="acts.view">
+                <button type="button" data-view="tickets" data-i18n="acts.view.tickets"></button>
+                <button type="button" data-view="list" data-i18n="acts.view.list"></button>
+              </div>
+            </div>
+          </div>
+          <p class="a-found" aria-live="polite" data-found></p>
+          <div class="a-list" data-list></div>
+          <div class="a-more">
+            <button class="h-btn h-btn-line" type="button" data-more data-i18n="acts.more"></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Pranešimai apie naujas veiklas -->
+      <section class="p-section p-dark">
+        <div class="h-wrap a-notify">
+          <div class="p-split-side">
+            <p class="h-eyebrow" data-i18n="acts.notifyEyebrow"></p>
+            <h2 class="h-display" data-i18n="acts.notifyTitle"></h2>
+            <p data-i18n="acts.notifyText"></p>
+          </div>
+          <form class="a-notify-form" data-notify novalidate>
+            <label class="h-field">
+              <span data-i18n="acts.email"></span>
+              <span class="a-notify-row">
+                <input
+                  type="email"
+                  name="email"
+                  autocomplete="email"
+                  maxlength="200"
+                  required
+                  aria-describedby="klaida-notify"
+                />
+                <button class="h-btn h-btn-yellow" type="submit" data-i18n="acts.notify"></button>
+              </span>
+              <span class="h-error" id="klaida-notify" data-error="email"></span>
+            </label>
+            <p class="p-status" role="status" data-notify-status></p>
+          </form>
+        </div>
       </section>
     </main>
-    <footer class="site-footer">
-      <div class="container footer-inner">
-        <p data-i18n="footer">Voluntis – socialinė-pilietinė veikla Vilniaus mokykloms.</p>
-        <a href="privatumas" data-i18n="nav.privacy">Privatumas</a>
+
+    <footer data-site-footer></footer>
+
+    <!-- Veiklos informacija paspaudus „Registruotis“ -->
+    <dialog class="p-dialog" id="veikla" aria-labelledby="veikla-pavadinimas">
+      <div class="p-dialog-inner">
+        <div class="p-dialog-head">
+          <h2 id="veikla-pavadinimas" data-detail-title></h2>
+          <button class="p-close" type="button" data-close data-i18n-label="common.close">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </div>
+        <dl class="a-details" data-details></dl>
+        <p data-detail-description></p>
+        <p class="a-dialog-note" data-i18n="acts.dialogNote"></p>
+        <div class="p-actions">
+          <button class="h-btn h-btn-yellow" type="button" data-detail-save></button>
+          <button class="h-btn h-btn-line" type="button" data-close data-i18n="acts.close"></button>
+        </div>
       </div>
-    </footer>
+    </dialog>
   </body>
 </html>
