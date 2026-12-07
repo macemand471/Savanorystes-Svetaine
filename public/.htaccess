@@ -1,0 +1,29 @@
+# Hostinger (Apache/LiteSpeed) nustatymai – atitinka vercel.json.
+
+Options -Indexes
+DirectoryIndex index.html
+
+RewriteEngine On
+
+# Visada HTTPS ir be „www.“
+RewriteCond %{HTTPS} off [OR]
+RewriteCond %{HTTP_HOST} ^www\. [NC]
+RewriteRule ^ https://voluntis.lt%{REQUEST_URI} [L,R=301]
+
+# Švarūs adresai: /veiklos -> veiklos.html
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}.html -f
+RewriteRule ^(.+?)/?$ $1.html [L]
+
+# /veiklos.html -> /veiklos
+RewriteCond %{THE_REQUEST} \s/([^?\s]+)\.html[\s?] [NC]
+RewriteCond %1 !^index$
+RewriteRule ^ /%1 [L,R=301]
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "DENY"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+</IfModule>
