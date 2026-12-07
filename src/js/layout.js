@@ -1,7 +1,7 @@
 // Bendros visų puslapių dalys: viršus su meniu, apačia, kalbos perjungimas,
 // dažnų klausimų blokas ir mažos pagalbinės funkcijos (el, icon, dialogai).
 import { contacts } from '../data/contacts.js';
-import { applyTranslations, getLang, setLang, t } from './i18n.js';
+import { applyTranslations, getLang, LANG_NAMES, LANGS, setLang, t } from './i18n.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -36,6 +36,7 @@ const ICONS = {
   cross: [['path', { d: 'M6 6l12 12M18 6L6 18' }]],
   bookmark: [['path', { d: 'M7 4h10v16l-5-4-5 4z' }]],
   menu: [['path', { d: 'M4 7h16M4 12h16M4 17h16' }]],
+  chevron: [['path', { d: 'M7 10l5 5 5-5' }]],
   people: [
     ['circle', { cx: 9, cy: 8, r: 3.2 }],
     [
@@ -70,24 +71,106 @@ export function icon(kind, className = 'h-icon') {
   return svg;
 }
 
-// Vėliavėlės prie kalbos mygtuko. Kuri matoma, nusprendžia CSS pagal <html lang>.
-const FLAGS = `
-  <svg class="h-flag h-flag-en" viewBox="0 0 60 30" aria-hidden="true">
-    <clipPath id="veliava-kryzius"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z" /></clipPath>
-    <path d="M0,0 v30 h60 v-30 z" fill="#012169" />
-    <path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6" />
-    <path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#veliava-kryzius)" stroke="#c8102e" stroke-width="4" />
-    <path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10" />
-    <path d="M30,0 v30 M0,15 h60" stroke="#c8102e" stroke-width="6" />
-  </svg>
-  <svg class="h-flag h-flag-lt" viewBox="0 0 5 3" aria-hidden="true">
-    <rect width="5" height="1" fill="#fdb913" />
-    <rect y="1" width="5" height="1" fill="#006a44" />
-    <rect y="2" width="5" height="1" fill="#c1272d" />
-  </svg>`;
+// Vėliavėlės kalbų meniu. Rusų kalbai vėliavos nenaudojame – rodome tik „RU“ ženkliuką.
+// `id` reikalingas, nes ta pati vėliava puslapyje gali būti du kartus (mygtuke ir meniu).
+let flagCount = 0;
+function flag(lang) {
+  if (lang === 'lt') {
+    return `<svg class="h-flag" viewBox="0 0 5 3" aria-hidden="true">
+      <rect width="5" height="1" fill="#fdb913" />
+      <rect y="1" width="5" height="1" fill="#006a44" />
+      <rect y="2" width="5" height="1" fill="#c1272d" />
+    </svg>`;
+  }
+  if (lang === 'en') {
+    const id = `veliava-kryzius-${++flagCount}`;
+    return `<svg class="h-flag h-flag-wide" viewBox="0 0 60 30" aria-hidden="true">
+      <clipPath id="${id}"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z" /></clipPath>
+      <path d="M0,0 v30 h60 v-30 z" fill="#012169" />
+      <path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6" />
+      <path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#${id})" stroke="#c8102e" stroke-width="4" />
+      <path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10" />
+      <path d="M30,0 v30 M0,15 h60" stroke="#c8102e" stroke-width="6" />
+    </svg>`;
+  }
+  return '';
+}
 
-/** Piešia viršų: logotipas, meniu (telefone – po mygtuku „Meniu“) ir kalbos mygtukas. */
-function buildHeader(header, activePage) {
+/**
+ * Kalbos pasirinkimas: mygtukas su dabartine kalba (pvz. „LT“) ir meniu su visomis kalbomis.
+ * Pasirinkus kalbą kviečiama `onPick(lang)`.
+ */
+function buildLangMenu(onPick) {
+  const wrap = el('div', 'h-lang-wrap');
+  const button = el('button', 'h-lang');
+  button.type = 'button';
+  button.setAttribute('aria-expanded', 'false');
+  button.setAttribute('aria-controls', 'kalbos');
+  const current = el('span', 'h-lang-current');
+  button.append(current, icon('chevron', 'h-lang-chevron'));
+
+  const list = el('ul', 'h-lang-menu');
+  list.id = 'kalbos';
+  list.hidden = true;
+  const options = LANGS.map((code) => {
+    const option = el('button', 'h-lang-option');
+    option.type = 'button';
+    option.lang = code;
+    option.dataset.lang = code;
+    // pastovus mūsų pačių SVG, ne vartotojo tekstas
+    option.innerHTML =
+      flag(code) ||
+      `<span class="h-flag h-flag-code" aria-hidden="true">${code.toUpperCase()}</span>`;
+    option.append(el('span', '', LANG_NAMES[code]));
+    option.addEventListener('click', () => {
+      close();
+      button.focus();
+      onPick(code);
+    });
+    const item = el('li');
+    item.append(option);
+    list.append(item);
+    return option;
+  });
+
+  function open(isOpen) {
+    list.hidden = !isOpen;
+    button.setAttribute('aria-expanded', String(isOpen));
+  }
+  const close = () => open(false);
+
+  button.addEventListener('click', () => open(list.hidden));
+  // Paspaudus už meniu ribų arba Escape meniu užsidaro.
+  document.addEventListener('click', (event) => {
+    if (!wrap.contains(event.target)) close();
+  });
+  wrap.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !list.hidden) {
+      close();
+      button.focus();
+    }
+  });
+
+  /** Atnaujina mygtuką ir pažymi pasirinktą kalbą (kviečiama pakeitus kalbą). */
+  function update(lang) {
+    current.innerHTML = flag(lang); // pastovus mūsų pačių SVG
+    current.append(el('span', '', lang.toUpperCase()));
+    button.setAttribute('aria-label', `${t('lang.label', lang)}: ${LANG_NAMES[lang]}`);
+    for (const option of options) {
+      if (option.dataset.lang === lang) option.setAttribute('aria-current', 'true');
+      else option.removeAttribute('aria-current');
+    }
+  }
+
+  wrap.append(button, list);
+  return { element: wrap, update };
+}
+
+/**
+ * Piešia viršų: logotipas, meniu (telefone – po mygtuku „Meniu“) ir kalbos pasirinkimas.
+ * Grąžina kalbos meniu, kad jį būtų galima atnaujinti pakeitus kalbą.
+ */
+function buildHeader(header, activePage, onPickLang) {
   header.className = 'h-header';
   const inner = el('div', 'h-wrap h-header-inner');
 
@@ -110,14 +193,7 @@ function buildHeader(header, activePage) {
   }
 
   const tools = el('div', 'h-header-tools');
-  const lang = el('button', 'h-lang');
-  lang.type = 'button';
-  lang.dataset.langToggle = '';
-  lang.dataset.i18nLabel = 'lang.label';
-  lang.innerHTML = FLAGS; // pastovus mūsų pačių SVG, ne vartotojo tekstas
-  const langText = el('span');
-  langText.dataset.i18n = 'lang.switch';
-  lang.append(langText);
+  const langMenu = buildLangMenu(onPickLang);
 
   const menu = el('button', 'h-menu-btn');
   menu.type = 'button';
@@ -140,9 +216,10 @@ function buildHeader(header, activePage) {
     }
   });
 
-  tools.append(lang, menu);
+  tools.append(langMenu.element, menu);
   inner.append(logo, nav, tools);
   header.replaceChildren(inner);
+  return langMenu;
 }
 
 /** Piešia apačią: kontaktai (jei užpildyti) ir teisinė informacija. */
@@ -198,19 +275,20 @@ function renderContacts(lang) {
 export function setupPage({ page, render, mapCredit = false }) {
   const header = document.querySelector('[data-site-header]');
   const footer = document.querySelector('[data-site-footer]');
-  if (header) buildHeader(header, page);
+  const pickLang = (lang) => {
+    setLang(lang);
+    draw();
+  };
+  const langMenu = header ? buildHeader(header, page, pickLang) : null;
   if (footer) buildFooter(footer, { mapCredit });
 
-  const draw = () => {
+  function draw() {
     const lang = getLang();
     applyTranslations(document, lang);
+    langMenu?.update(lang);
     renderContacts(lang);
     render(lang);
-  };
-  document.querySelector('[data-lang-toggle]')?.addEventListener('click', () => {
-    setLang(getLang() === 'lt' ? 'en' : 'lt');
-    draw();
-  });
+  }
   draw();
 }
 

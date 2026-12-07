@@ -11,7 +11,7 @@ mokytojai mato klasės pažangą ir eksportuoja duomenis į elektroninį dienyn�
 
 - Puslapiai: pradžia, veiklos (filtrai pagal rajoną, sritį ir paiešką), mokytojams (klasės
   pavyzdys su pažanga ir CSV eksportu dienynui), organizacijoms, privatumas (BDAR juodraštis)
-- Lietuvių ir anglų kalbos (perjungiklis viršuje, pasirinkimas įsimenamas)
+- Lietuvių, anglų ir rusų kalbos (kalbos meniu viršuje, pasirinkimas įsimenamas)
 - Pritaikyta telefonui, žalia pagrindinė spalva
 
 ## Technologijos

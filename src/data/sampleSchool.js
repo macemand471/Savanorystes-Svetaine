@@ -2,7 +2,7 @@
 // group: '5-8' (5–8 kl.), '1-2' (I–II gimn.), '3-4' (III–IV gimn.)
 // students – mokinių klasėje, done – kiek jau įvykdė valandų normą.
 export const sampleSchool = {
-  name: { lt: 'Pavyzdinė gimnazija', en: 'Example Gymnasium' },
+  name: { lt: 'Pavyzdinė gimnazija', en: 'Example Gymnasium', ru: 'Примерная гимназия' },
   schoolYear: '2026–2027',
   classes: [
     { id: '5a', group: '5-8', teacher: 'Rasa K.', students: 24, done: 20 },

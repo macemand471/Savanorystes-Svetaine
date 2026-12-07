@@ -19,8 +19,8 @@ kur logika nėra akivaizdi. Kai baigi užduotį, trumpai lietuviškai paaiškink
 ## Dabartinė būsena
 
 - Saugykloje yra statinė Vite svetainė (HTML, CSS, JavaScript) su pavyzdiniais duomenimis:
-  pradžia, veiklos su filtrais, mokykloms, mokytojams, organizacijoms, privatumas. LT/EN vertimai
-  `src/js/i18n.js` ir `src/js/messages/` (kiekvieno puslapio tekstai atskirame faile).
+  pradžia, veiklos su filtrais, mokykloms, mokytojams, organizacijoms, privatumas. LT/EN/RU vertimai
+  `src/js/i18n.js` ir `src/js/messages/` (kiekvieno puslapio tekstai atskirame faile, rusiški – `ru.js`).
 - Prisijungimų ir duomenų bazės dar nėra.
 - Talpinimas: Vercel. Duomenų bazė ir prisijungimai vėliau: Supabase.
 - Nekeisk karkaso (pvz., nepereik į Next.js ar React) ir nepridėk Supabase, kol komanda to aiškiai nepaprašo.
@@ -52,7 +52,7 @@ GitHub Actions tikrina tą patį kiekvienam pull request.
 - Prieinamumas (WCAG 2.1 AA): kontrastas ≥ 4.5:1, mygtukai ≥ 44 px, tikri `<button>` / `<a>` / `<label>`,
   `alt` tekstai, veikia su klaviatūra. Platformą naudos ir viešasis sektorius, todėl prieinamumas privalomas.
 - Jokių emoji sąsajoje. Ikonos – SVG.
-- Visi vartotojui matomi tekstai – per `src/js/i18n.js` (lt ir en), ne tiesiai HTML.
+- Visi vartotojui matomi tekstai – per `src/js/i18n.js` (lt, en ir ru), ne tiesiai HTML.
 - Tekstai paprasti, suprantami 5 klasės mokiniui. Kreipiamės „tu“ į mokinius ir „jūs“ į mokytojus bei organizacijas.
 
 ## Vartotojai ir vaidmenys (planas)

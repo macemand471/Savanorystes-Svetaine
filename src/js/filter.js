@@ -1,3 +1,5 @@
+import { locale } from './i18n.js';
+
 /**
  * Atrenka veiklas pagal rajoną, sritį ir paieškos tekstą (pasirinkta kalba).
  * Tušti filtrai nieko neatmeta. Rezultatas surikiuotas pagal datą.
@@ -30,7 +32,7 @@ export function catalogOptions(catalog, lang = 'lt') {
 
 /** Formatuoja ISO datą pagal kalbą, pvz. „2026 m. gruodžio 19 d.“ */
 export function formatDate(iso, lang = 'lt') {
-  return new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'lt-LT', {
+  return new Intl.DateTimeFormat(locale(lang), {
     dateStyle: 'long',
     timeZone: 'UTC',
   }).format(new Date(`${iso}T00:00:00Z`));

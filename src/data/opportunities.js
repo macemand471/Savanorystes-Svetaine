@@ -12,10 +12,15 @@ export const opportunities = [
     address: 'Savanorių pr. 176',
     organization: 'Maisto bankas',
     verified: true,
-    title: { lt: 'Pagalba maisto banke', en: 'Helping at the food bank' },
+    title: {
+      lt: 'Pagalba maisto banke',
+      en: 'Helping at the food bank',
+      ru: 'Помощь в продовольственном банке',
+    },
     description: {
       lt: 'Padėkite rūšiuoti ir dalinti maisto produktus prieš šventes.',
       en: 'Help sort and hand out food before the holidays.',
+      ru: 'Помогите сортировать и раздавать продукты перед праздниками.',
     },
   },
   {
@@ -32,10 +37,12 @@ export const opportunities = [
     title: {
       lt: 'Pasivaikščiojimai su prieglaudos šunimis',
       en: 'Walking shelter dogs',
+      ru: 'Прогулки с собаками из приюта',
     },
     description: {
       lt: 'Išveskite prieglaudos šunis pasivaikščioti savaitgalį.',
       en: 'Take shelter dogs for a walk at the weekend.',
+      ru: 'Погуляйте с собаками из приюта в выходные.',
     },
   },
   {
@@ -49,10 +56,15 @@ export const opportunities = [
     address: 'Fabijoniškių g. 5',
     organization: 'Vaikų dienos centras',
     verified: true,
-    title: { lt: 'Pamokų ruošos pagalba vaikams', en: 'Homework help for children' },
+    title: {
+      lt: 'Pamokų ruošos pagalba vaikams',
+      en: 'Homework help for children',
+      ru: 'Помощь детям с уроками',
+    },
     description: {
       lt: 'Padėkite pradinukams atlikti namų darbus po pamokų.',
       en: 'Help primary school children with homework after school.',
+      ru: 'Помогите младшеклассникам с домашними заданиями после уроков.',
     },
   },
   {
@@ -66,10 +78,11 @@ export const opportunities = [
     address: 'Žirmūnų g. 60',
     organization: 'Bendruomenė „Žalias kiemas“',
     verified: true,
-    title: { lt: 'Parko tvarkymo talka', en: 'Park clean-up day' },
+    title: { lt: 'Parko tvarkymo talka', en: 'Park clean-up day', ru: 'Субботник в парке' },
     description: {
       lt: 'Prisidėkite prie pavasarinės parko tvarkymo talkos.',
       en: 'Join the spring park clean-up.',
+      ru: 'Примите участие в весенней уборке парка.',
     },
   },
   {
@@ -83,10 +96,15 @@ export const opportunities = [
     address: 'Didžioji g. 4',
     organization: 'Miesto muziejus',
     verified: true,
-    title: { lt: 'Savanoris muziejaus renginyje', en: 'Museum event volunteer' },
+    title: {
+      lt: 'Savanoris muziejaus renginyje',
+      en: 'Museum event volunteer',
+      ru: 'Волонтёр на мероприятии в музее',
+    },
     description: {
       lt: 'Pasitikite lankytojus ir padėkite organizuoti renginį.',
       en: 'Welcome visitors and help run the event.',
+      ru: 'Встречайте посетителей и помогайте организовать мероприятие.',
     },
   },
   {
@@ -100,10 +118,15 @@ export const opportunities = [
     address: 'Gabijos g. 20',
     organization: 'Sporto klubas „Startas“',
     verified: false,
-    title: { lt: 'Pagalba žiemos bėgime', en: 'Helping at the winter run' },
+    title: {
+      lt: 'Pagalba žiemos bėgime',
+      en: 'Helping at the winter run',
+      ru: 'Помощь на зимнем забеге',
+    },
     description: {
       lt: 'Dalinkite vandenį bėgikams ir padėkite starto zonoje.',
       en: 'Hand out water to runners and help at the start area.',
+      ru: 'Раздавайте воду бегунам и помогайте в зоне старта.',
     },
   },
   {
@@ -117,10 +140,15 @@ export const opportunities = [
     address: 'Šeškinės g. 12',
     organization: 'Senjorų klubas',
     verified: true,
-    title: { lt: 'Kalėdiniai atvirukai senjorams', en: 'Holiday cards for older people' },
+    title: {
+      lt: 'Kalėdiniai atvirukai senjorams',
+      en: 'Holiday cards for older people',
+      ru: 'Праздничные открытки для пожилых людей',
+    },
     description: {
       lt: 'Kartu su senjorais gaminkite ir rašykite šventinius atvirukus.',
       en: 'Make and write holiday cards together with older people.',
+      ru: 'Вместе с пожилыми людьми делайте и подписывайте праздничные открытки.',
     },
   },
   {
@@ -134,10 +162,15 @@ export const opportunities = [
     address: 'Loretos Asanavičiūtės g. 27',
     organization: 'Karoliniškių bendruomenė',
     verified: false,
-    title: { lt: 'Paukščių lesyklų gamyba', en: 'Making bird feeders' },
+    title: {
+      lt: 'Paukščių lesyklų gamyba',
+      en: 'Making bird feeders',
+      ru: 'Изготовление кормушек для птиц',
+    },
     description: {
       lt: 'Pagaminkite lesyklas ir pakabinkite jas kieme prieš šalčius.',
       en: 'Build bird feeders and hang them in the yard before the frost.',
+      ru: 'Сделайте кормушки и повесьте их во дворе до морозов.',
     },
   },
   {
@@ -151,10 +184,15 @@ export const opportunities = [
     address: 'Kalvarijų g. 1',
     organization: 'Rajono biblioteka',
     verified: true,
-    title: { lt: 'Skaitymai vaikams bibliotekoje', en: 'Reading to children at the library' },
+    title: {
+      lt: 'Skaitymai vaikams bibliotekoje',
+      en: 'Reading to children at the library',
+      ru: 'Чтение детям в библиотеке',
+    },
     description: {
       lt: 'Skaitykite knygas mažiems vaikams ir padėkite surengti žaidimus.',
       en: 'Read books to young children and help run games.',
+      ru: 'Читайте книги маленьким детям и помогайте проводить игры.',
     },
   },
   {
@@ -168,10 +206,15 @@ export const opportunities = [
     address: 'Vydūno g. 13',
     organization: 'Pilaitės kultūros centras',
     verified: true,
-    title: { lt: 'Pagalba šventiniame koncerte', en: 'Helping at the holiday concert' },
+    title: {
+      lt: 'Pagalba šventiniame koncerte',
+      en: 'Helping at the holiday concert',
+      ru: 'Помощь на праздничном концерте',
+    },
     description: {
       lt: 'Pasitikite žiūrovus, padėkite rasti vietas ir tvarkyti salę.',
       en: 'Welcome the audience, help people find seats and tidy the hall.',
+      ru: 'Встречайте зрителей, помогайте найти места и убрать зал.',
     },
   },
   {
@@ -185,10 +228,15 @@ export const opportunities = [
     address: 'Parko g. 8',
     organization: 'Kačių globos namai',
     verified: false,
-    title: { lt: 'Kačių globos namų tvarkymas', en: 'Tidying the cat shelter' },
+    title: {
+      lt: 'Kačių globos namų tvarkymas',
+      en: 'Tidying the cat shelter',
+      ru: 'Уборка в приюте для кошек',
+    },
     description: {
       lt: 'Padėkite išvalyti narvelius ir pažaiskite su katėmis.',
       en: 'Help clean the cages and play with the cats.',
+      ru: 'Помогите почистить клетки и поиграйте с кошками.',
     },
   },
   {
@@ -202,10 +250,15 @@ export const opportunities = [
     address: 'Erfurto g. 13',
     organization: 'Plaukimo klubas',
     verified: true,
-    title: { lt: 'Pagalba vaikų plaukimo varžybose', en: 'Helping at a kids’ swimming meet' },
+    title: {
+      lt: 'Pagalba vaikų plaukimo varžybose',
+      en: 'Helping at a kids’ swimming meet',
+      ru: 'Помощь на детских соревнованиях по плаванию',
+    },
     description: {
       lt: 'Registruokite dalyvius ir padėkite teisėjams skaičiuoti rezultatus.',
       en: 'Register participants and help the judges count results.',
+      ru: 'Регистрируйте участников и помогайте судьям подсчитывать результаты.',
     },
   },
   {
@@ -219,10 +272,15 @@ export const opportunities = [
     address: 'Žaliųjų ežerų g. 49',
     organization: 'Gamtos mokykla',
     verified: true,
-    title: { lt: 'Žiemos žygis ir šiukšlių rinkimas', en: 'Winter walk and litter pick' },
+    title: {
+      lt: 'Žiemos žygis ir šiukšlių rinkimas',
+      en: 'Winter walk and litter pick',
+      ru: 'Зимний поход и сбор мусора',
+    },
     description: {
       lt: 'Eikite trumpą žygį miško takais ir surinkite paliktas šiukšles.',
       en: 'Take a short walk along forest paths and collect litter.',
+      ru: 'Пройдите короткий поход по лесным тропам и соберите оставленный мусор.',
     },
   },
   {
@@ -236,10 +294,15 @@ export const opportunities = [
     address: 'Subačiaus g. 41',
     organization: 'Labdaros valgykla',
     verified: true,
-    title: { lt: 'Pietų dalijimas labdaros valgykloje', en: 'Serving lunch at a charity kitchen' },
+    title: {
+      lt: 'Pietų dalijimas labdaros valgykloje',
+      en: 'Serving lunch at a charity kitchen',
+      ru: 'Раздача обедов в благотворительной столовой',
+    },
     description: {
       lt: 'Padėkite paruošti stalus ir išdalinti pietus lankytojams.',
       en: 'Help set the tables and serve lunch to visitors.',
+      ru: 'Помогите накрыть столы и раздать обеды посетителям.',
     },
   },
 ];

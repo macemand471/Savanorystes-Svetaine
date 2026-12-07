@@ -1,10 +1,21 @@
-// Paprasti LT/EN vertimai. Elementai su data-i18n="raktas" gauna tekstą iš čia.
+// Paprasti LT/EN/RU vertimai. Elementai su data-i18n="raktas" gauna tekstą iš čia.
 import schools from './messages/schools.js';
 import teachers from './messages/teachers.js';
 import orgs from './messages/orgs.js';
 import activities from './messages/activities.js';
+import ru from './messages/ru.js';
 
-export const LANGS = ['lt', 'en'];
+export const LANGS = ['lt', 'en', 'ru'];
+
+/** Kalbų pavadinimai meniu. Rašome pačia ta kalba, kad žmogus atpažintų savąją. */
+export const LANG_NAMES = { lt: 'Lietuvių', en: 'English', ru: 'Русский' };
+
+/** Kokiu formatu rodyti datas ir skaičius kiekvienoje kalboje. */
+const LOCALES = { lt: 'lt-LT', en: 'en-GB', ru: 'ru-RU' };
+
+export function locale(lang = getLang()) {
+  return LOCALES[lang] ?? LOCALES.lt;
+}
 const STORAGE_KEY = 'voluntis-lang';
 
 export const messages = {
@@ -14,8 +25,7 @@ export const messages = {
     'nav.teachers': 'Mokytojams',
     'nav.organizations': 'Organizacijoms',
     'nav.privacy': 'Privatumas',
-    'lang.switch': 'EN',
-    'lang.label': 'Switch to English',
+    'lang.label': 'Kalba',
     skip: 'Pereiti prie turinio',
     footer: 'Voluntis – socialinė-pilietinė veikla Vilniaus mokykloms.',
     'nav.schools': 'Mokykloms',
@@ -129,8 +139,7 @@ export const messages = {
     'nav.teachers': 'Teachers',
     'nav.organizations': 'Organisations',
     'nav.privacy': 'Privacy',
-    'lang.switch': 'LT',
-    'lang.label': 'Perjungti į lietuvių kalbą',
+    'lang.label': 'Language',
     skip: 'Skip to content',
     footer: 'Voluntis – civic and social activities for Vilnius schools.',
     'nav.schools': 'Schools',
@@ -245,6 +254,9 @@ for (const part of [schools, teachers, orgs, activities]) {
   Object.assign(messages.en, part.en);
 }
 
+// Rusų kalbos tekstai visi viename faile (src/js/messages/ru.js).
+messages.ru = ru;
+
 export function getLang() {
   const saved = globalThis.localStorage?.getItem(STORAGE_KEY);
   return LANGS.includes(saved) ? saved : 'lt';
@@ -274,10 +286,11 @@ export function applyTranslations(root = document, lang = getLang()) {
 
 /**
  * Skaičius su teisinga žodžio forma, pvz. „1 veikla“, „3 veiklos“, „12 veiklų“.
- * Lietuvių kalbos taisykles žino naršyklė (Intl.PluralRules), mes tik parenkame raktą.
+ * Kalbų taisykles žino naršyklė (Intl.PluralRules), mes tik parenkame raktą.
  */
 export function countText(n, baseKey, lang = getLang()) {
-  const rule = new Intl.PluralRules(lang === 'en' ? 'en' : 'lt').select(n);
+  // Rusų kalboje „many“ (5 мест) rašoma taip pat kaip „other“, todėl juos sujungiame.
+  const rule = new Intl.PluralRules(locale(lang)).select(n);
   const form = rule === 'one' || rule === 'few' ? rule : 'other';
   return `${n} ${t(`${baseKey}.${form}`, lang)}`;
 }

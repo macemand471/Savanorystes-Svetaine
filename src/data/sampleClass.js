@@ -3,7 +3,7 @@
 // Komanda turi patikrinti tikslų skaičių. Kol kas tai tik pavyzdys.
 export const sampleClass = {
   name: '7b',
-  school: { lt: 'Pavyzdinė gimnazija', en: 'Example Gymnasium' },
+  school: { lt: 'Pavyzdinė gimnazija', en: 'Example Gymnasium', ru: 'Примерная гимназия' },
   schoolYear: '2026–2027',
   joinCode: 'K7B4QX',
   requiredHours: 10,
@@ -22,21 +22,33 @@ export const sampleClass = {
       studentId: 3,
       hours: 2,
       date: '2026-12-04',
-      activity: { lt: 'Mokyklos kiemo talka', en: 'School yard clean-up' },
+      activity: {
+        lt: 'Mokyklos kiemo talka',
+        en: 'School yard clean-up',
+        ru: 'Уборка школьного двора',
+      },
     },
     {
       id: 2,
       studentId: 5,
       hours: 2,
       date: '2026-12-04',
-      activity: { lt: 'Mokyklos kiemo talka', en: 'School yard clean-up' },
+      activity: {
+        lt: 'Mokyklos kiemo talka',
+        en: 'School yard clean-up',
+        ru: 'Уборка школьного двора',
+      },
     },
     {
       id: 3,
       studentId: 6,
       hours: 1.5,
       date: '2026-12-02',
-      activity: { lt: 'Pagalba mokyklos bibliotekoje', en: 'Helping in the school library' },
+      activity: {
+        lt: 'Pagalba mokyklos bibliotekoje',
+        en: 'Helping in the school library',
+        ru: 'Помощь в школьной библиотеке',
+      },
     },
   ],
 };

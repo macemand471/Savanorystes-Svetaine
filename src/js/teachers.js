@@ -4,7 +4,7 @@ import '../styles/base.css';
 import '../styles/pages.css';
 import '../styles/teachers.css';
 import { sampleClass } from '../data/sampleClass.js';
-import { countText, t } from './i18n.js';
+import { countText, locale, t } from './i18n.js';
 import { el, flashStatus, setupDialog, setupFaq, setupPage, showFormErrors } from './layout.js';
 import { formatDate } from './filter.js';
 import {
@@ -30,7 +30,7 @@ let activeTab = 'students';
 
 const lang = () => document.documentElement.lang;
 const hoursText = (n, language) =>
-  `${n.toLocaleString(language === 'en' ? 'en-GB' : 'lt-LT')} ${t('teachers.hoursShort', language)}`;
+  `${n.toLocaleString(locale(language))} ${t('teachers.hoursShort', language)}`;
 
 // ---------- Klasės kodo kortelė ----------
 
@@ -138,7 +138,7 @@ function renderStudents(language) {
       fill.style.width = `${percent}%`;
       bar.append(fill);
       const hours = el('td', 't-hours');
-      const amount = `${student.confirmedHours.toLocaleString(language === 'en' ? 'en-GB' : 'lt-LT')} / ${hoursText(klass.requiredHours, language)}`;
+      const amount = `${student.confirmedHours.toLocaleString(locale(language))} / ${hoursText(klass.requiredHours, language)}`;
       hours.append(bar, el('span', '', amount));
 
       const state = el('td');

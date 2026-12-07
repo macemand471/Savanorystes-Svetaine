@@ -1,6 +1,10 @@
 // Pavyzdinė organizacijos veikla, po kurios reikia patvirtinti mokinių valandas. Vardai išgalvoti.
 export const orgPending = {
-  activity: { lt: 'Pasivaikščiojimai su prieglaudos šunimis', en: 'Walking shelter dogs' },
+  activity: {
+    lt: 'Pasivaikščiojimai su prieglaudos šunimis',
+    en: 'Walking shelter dogs',
+    ru: 'Прогулки с собаками из приюта',
+  },
   date: '2026-12-05',
   address: 'Antakalnio g. 40',
   students: [

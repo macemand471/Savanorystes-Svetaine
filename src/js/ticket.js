@@ -1,11 +1,9 @@
 // Veiklos „bilietas“: spalvota kairė dalis su data ir balta dalis su informacija.
 // Naudojamas veiklų puslapyje ir organizacijų puslapio peržiūroje.
 import { categories, districts } from '../data/catalog.js';
-import { countText, t } from './i18n.js';
+import { countText, locale, t } from './i18n.js';
 import { el, icon } from './layout.js';
 import { formatDate } from './filter.js';
-
-const locale = (lang) => (lang === 'en' ? 'en-GB' : 'lt-LT');
 
 // Naršyklės lietuviškas trumpas mėnuo yra tik skaičius („12“), todėl trumpinius rašome patys.
 const LT_MONTHS = [
@@ -23,11 +21,12 @@ const LT_MONTHS = [
   'GRUOD',
 ];
 
-/** Trumpas mėnuo, pvz. „GRUOD“ arba „DEC“. */
+/** Trumpas mėnuo, pvz. „GRUOD“, „DEC“ arba „ДЕК“. */
 export function shortMonth(iso, lang = 'lt') {
-  if (lang !== 'en') return LT_MONTHS[Number(iso.slice(5, 7)) - 1];
+  if (lang === 'lt') return LT_MONTHS[Number(iso.slice(5, 7)) - 1];
   return new Intl.DateTimeFormat(locale(lang), { month: 'short', timeZone: 'UTC' })
     .format(new Date(`${iso}T00:00:00Z`))
+    .replace('.', '') // rusiškai naršyklė rašo „дек.“, bilietui taško nereikia
     .toLocaleUpperCase(locale(lang));
 }
 
