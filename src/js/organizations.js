@@ -8,6 +8,7 @@ import { categories, districts } from '../data/catalog.js';
 import { orgPending } from '../data/orgPending.js';
 import { t } from './i18n.js';
 import { el, flashStatus, setupFaq, setupPage, showFormErrors, todayIso } from './layout.js';
+import { setupAsk } from './ask.js';
 import { setupPageMotion } from './motion.js';
 import { catalogOptions, formatDate } from './filter.js';
 import { createTicket } from './ticket.js';
@@ -213,7 +214,9 @@ function setupConfirmAll() {
 
 // ---------- Viskas kartu ----------
 
-const renderFaq = setupFaq(document.querySelector('[data-faq]'), 'orgs.faq', 5);
+const renderFaq = setupFaq(document.querySelector('[data-faq]'), 'orgs.faq', 4, {
+  ask: { labelKey: 'ask.title', onClick: setupAsk({ formal: true }) },
+});
 
 function render(language) {
   document.title = t('orgs.pageTitle', language);

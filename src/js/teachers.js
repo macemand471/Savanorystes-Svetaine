@@ -6,6 +6,7 @@ import '../styles/teachers.css';
 import { sampleClass } from '../data/sampleClass.js';
 import { countText, t } from './i18n.js';
 import { el, flashStatus, setupDialog, setupFaq, setupPage, showFormErrors } from './layout.js';
+import { setupAsk } from './ask.js';
 import { setupPageMotion } from './motion.js';
 import { formatDate } from './filter.js';
 import {
@@ -270,7 +271,9 @@ function setupNewClass() {
 
 // ---------- Viskas kartu ----------
 
-const renderFaq = setupFaq(document.querySelector('[data-faq]'), 'teachers.faq', 5);
+const renderFaq = setupFaq(document.querySelector('[data-faq]'), 'teachers.faq', 4, {
+  ask: { labelKey: 'ask.title', onClick: setupAsk({ formal: true }) },
+});
 
 function render(language) {
   document.title = t('teachers.pageTitle', language);

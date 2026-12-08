@@ -530,15 +530,31 @@
    background: url('/images/talka.jpg') center / cover; */
 
 .h-photo {
-  height: 140px;
+  min-height: 140px;
+  padding: 32px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background-color: var(--color-moss);
   background-image: radial-gradient(var(--color-line-dark) 2px, transparent 2.5px);
   background-size: 22px 22px;
 }
 
+/* Citata juostos viduryje */
+.h-slogan {
+  margin: 0;
+  max-width: 900px;
+  text-align: center;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(30px, 5vw, 52px);
+  line-height: 1.1;
+  color: var(--color-on-dark);
+}
+
 @media (min-width: 720px) {
   .h-photo {
-    height: 260px;
+    min-height: 260px;
   }
 }
 
