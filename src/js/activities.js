@@ -16,6 +16,7 @@ import {
   showFormErrors,
   todayIso,
 } from './layout.js';
+import { setupPageMotion } from './motion.js';
 import {
   catalogOptions,
   countActiveFilters,
@@ -373,3 +374,4 @@ Object.assign(state, readSearchParams(location.search, districts));
 setupEvents();
 setupNotify();
 setupPage({ page: 'veiklos', render: renderAll });
+setupPageMotion();

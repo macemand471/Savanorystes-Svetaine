@@ -6,6 +6,7 @@ import '../styles/schools.css';
 import { sampleSchool } from '../data/sampleSchool.js';
 import { t } from './i18n.js';
 import { el, icon, flashStatus, setupFaq, setupPage, showFormErrors } from './layout.js';
+import { setupPageMotion } from './motion.js';
 import { classStatus, downloadCsv, filterClasses, schoolTotals, toCsv } from './progress.js';
 import { validateInvite } from './validate.js';
 
@@ -261,3 +262,4 @@ function render(lang) {
 document.querySelector('[data-report]').addEventListener('click', downloadReport);
 setupInvite();
 setupPage({ page: 'mokykloms', render });
+setupPageMotion();

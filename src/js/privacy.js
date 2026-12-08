@@ -3,6 +3,7 @@ import '../styles/base.css';
 import '../styles/pages.css';
 import { t } from './i18n.js';
 import { setupPage } from './layout.js';
+import { setupPageMotion } from './motion.js';
 
 setupPage({
   page: 'privatumas',
@@ -10,3 +11,4 @@ setupPage({
     document.title = `${t('nav.privacy', lang)} – Voluntis`;
   },
 });
+setupPageMotion();

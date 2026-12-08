@@ -6,6 +6,7 @@ import '../styles/teachers.css';
 import { sampleClass } from '../data/sampleClass.js';
 import { countText, t } from './i18n.js';
 import { el, flashStatus, setupDialog, setupFaq, setupPage, showFormErrors } from './layout.js';
+import { setupPageMotion } from './motion.js';
 import { formatDate } from './filter.js';
 import {
   classToCsv,
@@ -287,3 +288,4 @@ document.querySelector('[data-export]').addEventListener('click', downloadClass)
 setupTabs();
 setupNewClass();
 setupPage({ page: 'mokytojams', render });
+setupPageMotion();
