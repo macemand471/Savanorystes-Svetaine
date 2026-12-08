@@ -575,30 +575,6 @@ html[lang='lt'] .h-flag-lt {
   font-size: clamp(44px, 8vw, 64px);
 }
 
-.h-faq-ask {
-  margin: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 14px;
-  font-weight: 700;
-}
-
-.h-faq-ask .h-btn {
-  min-height: 44px;
-  padding: 0 20px;
-  font-size: 14px;
-  font-weight: 700;
-  background: transparent;
-  color: var(--color-text);
-  box-shadow: inset 0 0 0 1.5px var(--color-text);
-}
-
-.h-faq-ask .h-btn:hover {
-  background: var(--color-white);
-  color: var(--color-text);
-}
-
 /* Telefone: klausimas, o po juo iš karto atsakymas. Kompiuteryje: atsakymas dešinėje. */
 .h-faq {
   display: grid;

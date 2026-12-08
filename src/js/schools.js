@@ -6,13 +6,13 @@ import '../styles/schools.css';
 import { sampleSchool } from '../data/sampleSchool.js';
 import { t } from './i18n.js';
 import { el, icon, flashStatus, setupFaq, setupPage, showFormErrors } from './layout.js';
+import { setupAsk } from './ask.js';
 import { setupPageMotion } from './motion.js';
 import { classStatus, downloadCsv, filterClasses, schoolTotals, toCsv } from './progress.js';
 import { validateInvite } from './validate.js';
 
 const GROUPS = ['', '5-8', '1-2', '3-4'];
 const STATUSES = ['', 'behind', 'good'];
-const COMPARE_ROWS = 4;
 
 // Puslapio būsena. Mokytojų sąrašą kopijuojame, kad galėtume pridėti naujų.
 const filters = { group: '', status: '' };
@@ -226,27 +226,11 @@ function setupInvite() {
   });
 }
 
-// ---------- Palyginimas ----------
-
-function renderCompare(lang) {
-  for (const side of ['now', 'with']) {
-    const list = document.querySelector(`[data-compare="${side}"]`);
-    const items = [];
-    for (let i = 1; i <= COMPARE_ROWS; i++) {
-      const li = el('li');
-      li.append(
-        icon(side === 'now' ? 'cross' : 'check'),
-        el('span', '', t(`schools.${side}${i}`, lang)),
-      );
-      items.push(li);
-    }
-    list.replaceChildren(...items);
-  }
-}
-
 // ---------- Viskas kartu ----------
 
-const renderFaq = setupFaq(document.querySelector('[data-faq]'), 'schools.faq', 5);
+const renderFaq = setupFaq(document.querySelector('[data-faq]'), 'schools.faq', 4, {
+  ask: { labelKey: 'ask.title', onClick: setupAsk({ formal: true }) },
+});
 
 function render(lang) {
   document.title = t('schools.pageTitle', lang);
@@ -255,7 +239,6 @@ function render(lang) {
   renderClasses(lang);
   fillClassSelect(lang);
   renderTeachers(lang);
-  renderCompare(lang);
   renderFaq(lang);
 }
 

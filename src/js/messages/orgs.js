@@ -79,9 +79,6 @@ export default {
       '5–12 klasių Vilniaus mokiniai. Aprašyme parašykite, jei veikla tinka tik vyresniems.',
     'orgs.faq4.q': 'Ką daryti, jei mokinys neatėjo?',
     'orgs.faq4.a': 'Paspauskite „Atmesti“. Tada valandos jam neįskaitomos.',
-    'orgs.faq5.q': 'Kokius mokinių duomenis matysiu?',
-    'orgs.faq5.a':
-      'Tik užsiregistravusių mokinių vardą, pavardę, mokyklą ir klasę. Daugiau duomenų nerenkame.',
     'orgs.regEyebrow': 'Registracija',
     'orgs.regTitle': 'Tapkite Voluntis partneriu',
     'orgs.regText':
@@ -181,9 +178,6 @@ export default {
       'Vilnius students in grades 5–12. Mention in the description if the activity is only for older students.',
     'orgs.faq4.q': 'What if a student did not come?',
     'orgs.faq4.a': 'Click “Reject”. The hours will not be counted for them.',
-    'orgs.faq5.q': 'What student data will I see?',
-    'orgs.faq5.a':
-      'Only the first name, last name, school and class of students who signed up. We do not collect more.',
     'orgs.regEyebrow': 'Registration',
     'orgs.regTitle': 'Become a Voluntis partner',
     'orgs.regText':

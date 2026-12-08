@@ -74,9 +74,6 @@ export default {
     'teachers.faq4.q': 'Kaip perkelti valandas į el. dienyną?',
     'teachers.faq4.a':
       'Skiltyje „Eksportas“ atsisiųskite CSV failą. Jį galima atidaryti su Excel ir perkelti į dienyną.',
-    'teachers.faq5.q': 'Kiek valandų turi surinkti mokinys?',
-    'teachers.faq5.a':
-      'Tai priklauso nuo klasės ir nustatoma Bendruosiuose ugdymo planuose. Voluntis rodo, kiek kiekvienam mokiniui dar trūksta.',
     'teachers.ctaTitle': 'Sukurkite pirmąją klasę',
     'teachers.dialogTitle': 'Nauja klasė',
     'teachers.dialogText': 'Įrašykite klasę ir mokyklą. Gausite naują klasės kodą.',
@@ -160,9 +157,6 @@ export default {
     'teachers.faq4.q': 'How do I move hours to the e-diary?',
     'teachers.faq4.a':
       'Download the CSV file under “Export”. You can open it in Excel and add it to the diary.',
-    'teachers.faq5.q': 'How many hours does a student need?',
-    'teachers.faq5.a':
-      'It depends on the grade and is set in the national general education plans. Voluntis shows how many hours each student still needs.',
     'teachers.ctaTitle': 'Create your first class',
     'teachers.dialogTitle': 'New class',
     'teachers.dialogText': 'Enter the class and school. You will get a new class code.',
