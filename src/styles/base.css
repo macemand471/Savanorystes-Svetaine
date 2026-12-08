@@ -634,6 +634,20 @@ html[lang='lt'] .h-flag-lt {
   border: 2px solid var(--color-text);
 }
 
+/* Paryškintas klausimas („Užduoti klausimą“): švelniai žalias fonas */
+.h-faq-q--ask {
+  background: var(--color-mint);
+  border-color: var(--color-primary);
+}
+
+.h-faq-q--ask:hover {
+  background: var(--color-mint-hover);
+}
+
+.h-faq-q--ask .h-faq-num {
+  color: var(--color-primary);
+}
+
 .h-faq-num {
   flex: 0 0 auto;
   min-width: 26px;

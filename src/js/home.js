@@ -304,7 +304,9 @@ function renderDistrict(lang) {
 
 // ---------- Viskas kartu ----------
 
-const renderFaq = setupFaq(document.querySelector('[data-faq]'), 'home.faq', FAQ_COUNT);
+const renderFaq = setupFaq(document.querySelector('[data-faq]'), 'home.faq', FAQ_COUNT, {
+  highlight: 5,
+});
 
 function render(lang) {
   updateMap(lang);

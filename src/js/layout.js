@@ -267,9 +267,10 @@ export function setupPage({ page, render, mapCredit = false }) {
  * Dažnų klausimų blokas: kairėje klausimų sąrašas, dešinėje tamsi kortelė su atsakymu.
  * Telefone atsakymas atsiranda tiesiai po paspaustu klausimu (tai sutvarko CSS).
  * Raktai i18n faile: `${prefix}1.q`, `${prefix}1.a` ir nebūtinas `${prefix}1.a2` (tęsinys).
+ * `highlight` – klausimo numeris (nuo 1), kuris paryškinamas spalva, pvz. „Užduoti klausimą“.
  * Grąžina funkciją, kuri perpiešia tekstus pakeitus kalbą.
  */
-export function setupFaq(container, prefix, count) {
+export function setupFaq(container, prefix, count, { highlight } = {}) {
   let open = 0;
   container.style.setProperty('--faq-count', String(count));
 
@@ -291,7 +292,7 @@ export function setupFaq(container, prefix, count) {
     for (let i = 0; i < count; i++) {
       const n = i + 1;
       const id = `${container.id || 'faq'}-${n}`;
-      const button = el('button', 'h-faq-q');
+      const button = el('button', n === highlight ? 'h-faq-q h-faq-q--ask' : 'h-faq-q');
       button.type = 'button';
       button.id = `${id}-q`;
       button.setAttribute('aria-controls', `${id}-a`);
