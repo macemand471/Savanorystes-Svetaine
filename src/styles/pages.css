@@ -710,11 +710,13 @@
 
 /* ---------- Animacijos (src/js/motion.js → setupPageMotion) ---------- */
 
-/* Viršus: tekstas iškyla eilutėmis, šoninė kortelė atsiranda šiek tiek vėliau */
+/* Viršus: tekstas iškyla eilutėmis, šoninė kortelė atsiranda šiek tiek vėliau.
+   „backwards“: pasibaigus animacijai elementas be transform, todėl atsidarę
+   pasirinkimų sąrašai (select.js) nepalenda po kitomis sekcijomis. */
 .p-hero-text > *,
 .a-head-text > *,
 .p-prose.p-hero > * {
-  animation: p-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: p-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
 }
 
 .p-hero-text > :nth-child(2),
@@ -735,16 +737,16 @@
 
 .p-hero .p-dark-card,
 .a-total {
-  animation: p-card-in 0.8s 0.25s cubic-bezier(0.2, 0.8, 0.25, 1.05) both;
+  animation: p-card-in 0.8s 0.25s cubic-bezier(0.2, 0.8, 0.25, 1.05) backwards;
 }
 
 .a-search {
-  animation: p-rise 0.7s 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: p-rise 0.7s 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
 }
 
 /* Organizacijų antspaudas „užspaudžiamas“: nusileidžia, šiek tiek atšoka */
 .o-stamp {
-  animation: p-stamp 0.65s 0.45s cubic-bezier(0.3, 1.3, 0.5, 1) both;
+  animation: p-stamp 0.65s 0.45s cubic-bezier(0.3, 1.3, 0.5, 1) backwards;
 }
 
 @keyframes p-rise {

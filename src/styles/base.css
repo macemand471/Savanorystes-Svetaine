@@ -805,3 +805,231 @@ html[lang='lt'] .h-flag-lt {
     transition: none;
   }
 }
+
+/* ---------- Pasirinkimų sąrašas (src/js/select.js) ---------- */
+
+.c-select {
+  position: relative;
+  width: 100%;
+}
+
+/* Tikras <select> lieka paslėptas – jame saugoma reikšmė */
+.c-select-native {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.c-select-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 50px;
+  padding: 0 14px 0 18px;
+  border: 1.5px solid var(--color-text);
+  border-radius: 999px;
+  background: var(--color-white);
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.15s ease;
+}
+
+.c-select-button:hover {
+  box-shadow: 0 0 0 3px var(--color-butter);
+}
+
+.c-select-button:active {
+  transform: scale(0.99);
+}
+
+.c-select-button[aria-invalid='true'] {
+  border-color: var(--color-error);
+  box-shadow: 0 0 0 1px var(--color-error);
+}
+
+.c-select-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.c-select-value {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.c-select.is-placeholder .c-select-value {
+  color: var(--color-muted);
+}
+
+/* Rodyklė apsisuka, kai sąrašas atidarytas */
+.c-select-chevron {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  padding: 6px;
+  border-radius: 50%;
+  background: var(--color-butter);
+  fill: none;
+  stroke: var(--color-text);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition:
+    transform 0.3s cubic-bezier(0.3, 1.4, 0.5, 1),
+    background 0.2s ease;
+}
+
+.c-select.is-open .c-select-chevron {
+  transform: rotate(180deg);
+  background: var(--color-accent);
+}
+
+.c-select.is-open .c-select-button {
+  box-shadow: 0 0 0 3px var(--color-butter);
+}
+
+/* Pasirinkus reikšmę mygtukas trumpai „pulsteli“ */
+.c-select.is-picked .c-select-value {
+  animation: c-pick 0.4s ease;
+}
+
+/* Atsidarantis sąrašas */
+.c-select-list {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  min-width: 200px;
+  max-height: 300px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--color-white);
+  border: 1.5px solid var(--color-text);
+  border-radius: 22px;
+  box-shadow: 0 22px 40px -22px rgb(16 41 29 / 55%);
+  transform-origin: top center;
+  animation: c-open 0.28s cubic-bezier(0.2, 0.8, 0.25, 1.05);
+}
+
+.c-select-list:focus-visible {
+  outline: none;
+}
+
+.c-select.is-up .c-select-list {
+  top: auto;
+  bottom: calc(100% + 8px);
+  transform-origin: bottom center;
+}
+
+.c-select-list[hidden] {
+  display: none;
+}
+
+.c-select-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 14px;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    padding 0.15s ease;
+  animation: c-option 0.3s calc(var(--i, 0) * 25ms) ease both;
+}
+
+.c-select-option.is-active {
+  background: var(--color-butter);
+  padding-left: 18px;
+}
+
+.c-select-option[aria-selected='true'] {
+  font-weight: 700;
+  color: var(--color-primary-dark);
+}
+
+.c-select-option[aria-disabled='true'] {
+  color: var(--color-muted);
+  cursor: default;
+}
+
+.c-select-check {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+}
+
+.c-select-option[aria-selected='true'] .c-select-check {
+  opacity: 1;
+  stroke-dasharray: 24;
+  animation: c-check 0.35s 0.1s ease both;
+}
+
+/* Klaviatūros paryškinimas aiškiai matomas ir be pelės */
+.c-select-list:focus-visible .c-select-option.is-active {
+  box-shadow: inset 0 0 0 2px var(--color-accent);
+}
+
+@keyframes c-open {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scaleY(0.92);
+  }
+}
+
+@keyframes c-option {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes c-check {
+  from {
+    stroke-dashoffset: 24;
+  }
+}
+
+@keyframes c-pick {
+  40% {
+    transform: translateY(-2px);
+    color: var(--color-primary);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .c-select-list,
+  .c-select-option,
+  .c-select-option[aria-selected='true'] .c-select-check,
+  .c-select.is-picked .c-select-value {
+    animation: none;
+  }
+
+  .c-select-chevron,
+  .c-select-button,
+  .c-select-option {
+    transition: none;
+  }
+}
