@@ -130,7 +130,7 @@
     padding: 0;
     background: transparent;
     position: sticky;
-    top: 16px;
+    top: calc(var(--header-space) + 16px); /* po lipniu viršumi */
   }
 }
 

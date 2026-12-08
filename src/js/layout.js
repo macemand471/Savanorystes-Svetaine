@@ -112,6 +112,13 @@ const FLAGS = `
     <rect y="2" width="5" height="1" fill="#c1272d" />
   </svg>`;
 
+/** Kai puslapis pasislenka žemyn, viršui uždeda klasę .is-scrolled (atsiranda linija po juo). */
+function watchHeaderScroll(header) {
+  const update = () => header.classList.toggle('is-scrolled', globalThis.scrollY > 4);
+  globalThis.addEventListener('scroll', update, { passive: true });
+  update();
+}
+
 /** Piešia viršų: logotipas, meniu (telefone – po mygtuku „Meniu“) ir kalbos mygtukas. */
 function buildHeader(header, activePage) {
   header.className = 'h-header';
@@ -182,6 +189,7 @@ function buildHeader(header, activePage) {
   tools.append(register, lang, menu);
   inner.append(logo, nav, tools);
   header.replaceChildren(inner);
+  watchHeaderScroll(header);
 }
 
 /** Piešia apačią: kontaktai (jei užpildyti) ir teisinė informacija. */
