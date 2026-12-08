@@ -9,6 +9,7 @@ import { countText, getLang, t } from './i18n.js';
 import { el, icon, setupFaq, setupPage } from './layout.js';
 import { catalogOptions, filterOpportunities, formatDate, searchUrl } from './filter.js';
 import { validateContact } from './contact.js';
+import { prefersReducedMotion, replayClass, setupReveal } from './motion.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const FAQ_COUNT = 5;
@@ -67,17 +68,24 @@ function buildMap(container) {
     document.createElementNS(SVG_NS, 'text'),
   );
 
-  svg.append(shapes, outline, labels, picked);
+  // „Pakelta“ seniūnija: užvedus pelę jos kopija iškyla virš kitų su šešėliu.
+  const lift = document.createElementNS(SVG_NS, 'use');
+  lift.setAttribute('class', 'h-map-lift');
+  lift.setAttribute('aria-hidden', 'true');
+
+  svg.append(shapes, lift, outline, labels, picked);
   container.replaceChildren(svg);
 
   svg.addEventListener('click', (event) => {
     const key = event.target.closest('[data-district]')?.dataset.district;
     if (key) selectDistrict(key);
   });
-  // Užvedus pelę ar fokusą ant seniūnijos, paryškinamas ir jos pavadinimas.
+  // Užvedus pelę ar fokusą ant seniūnijos, ji pakyla, o jos pavadinimas paryškinamas.
   const setHover = (event, on) => {
     const key = event.target.dataset?.district;
-    if (key) labels.querySelector(`[data-district="${key}"]`)?.classList.toggle('is-hover', on);
+    if (!key) return;
+    labels.querySelector(`[data-district="${key}"]`)?.classList.toggle('is-hover', on);
+    liftDistrict(svg, on ? key : null);
   };
   svg.addEventListener('pointerover', (event) => setHover(event, true));
   svg.addEventListener('pointerout', (event) => setHover(event, false));
@@ -91,6 +99,52 @@ function buildMap(container) {
       selectDistrict(key);
     }
   });
+}
+
+/** Pakelia seniūnijos kopiją virš žemėlapio (arba nuleidžia, kai key = null). */
+function liftDistrict(svg, key) {
+  const lift = svg.querySelector('.h-map-lift');
+  const outline = svg.querySelector('.h-map-outline');
+  if (!key) {
+    lift.classList.remove('is-up');
+    outline.classList.remove('is-up');
+    return;
+  }
+  lift.setAttribute('href', `#sen-${key}`);
+  lift.classList.toggle('is-selected', key === selectedDistrict);
+  // Pasirinktos seniūnijos punktyras kyla kartu su ja.
+  outline.classList.toggle('is-up', key === selectedDistrict);
+  replayClass(lift, 'is-up');
+}
+
+/**
+ * Žemėlapio „susirinkimas“: kiekviena seniūnija atskrenda iš savo pusės (nuo centro į šoną)
+ * ir atsistoja į vietą. Pavadinimai atsiranda pabaigoje.
+ */
+function assembleMap(svg) {
+  if (prefersReducedMotion()) return;
+  const [, , width, height] = MAP_VIEWBOX.split(' ').map(Number);
+  const center = { x: width / 2, y: height / 2 };
+  const paths = [...svg.querySelectorAll('.h-map-district')];
+
+  paths.forEach((path, index) => {
+    const box = path.getBBox();
+    const dx = box.x + box.width / 2 - center.x;
+    const dy = box.y + box.height / 2 - center.y;
+    // Toliau nuo centro esančios seniūnijos atskrenda iš toliau.
+    path.style.setProperty('--from-x', `${dx * 0.9}px`);
+    path.style.setProperty('--from-y', `${dy * 0.9}px`);
+    path.style.setProperty('--from-rot', `${(index % 2 ? 1 : -1) * (6 + (index % 5) * 3)}deg`);
+    path.style.setProperty('--delay', `${index * 45}ms`);
+  });
+
+  svg.classList.add('is-assembling');
+  const total = paths.length * 45 + 900;
+  setTimeout(() => {
+    svg.classList.remove('is-assembling');
+    svg.classList.add('is-assembled');
+    replayClass(svg.querySelector('.h-map-picked'), 'is-flash');
+  }, total);
 }
 
 function updateMap(lang) {
@@ -123,7 +177,16 @@ function placePickedLabel(svg, lang) {
   const text = svg.querySelector('.h-map-picked text');
   const rect = svg.querySelector('.h-map-picked rect');
   const arrow = svg.querySelector('.h-map-picked path');
-  text.textContent = districtName(selectedDistrict, lang);
+  // Kiekviena raidė – atskiras <tspan>, kad pavadinimas galėtų atsirasti raidė po raidės.
+  const name = districtName(selectedDistrict, lang);
+  text.replaceChildren(
+    ...[...name].map((letter, index) => {
+      const part = document.createElementNS(SVG_NS, 'tspan');
+      part.textContent = letter;
+      part.style.setProperty('--letter', String(index));
+      return part;
+    }),
+  );
 
   const [x, y] = label;
   const isSmall = labelSize < 11;
@@ -153,16 +216,9 @@ function selectDistrict(key) {
   const lang = getLang();
   updateMap(lang);
   renderDistrict(lang);
-  flash(document.querySelector('.h-pick'));
-  flash(document.querySelector('.h-map-picked'));
-  flash(document.querySelector('.h-district'));
-}
-
-/** Trumpai paryškina elementą, kad būtų matyti, jog jis pasikeitė. */
-function flash(element) {
-  element.classList.remove('is-flash');
-  void element.offsetWidth; // priverčia naršyklę iš naujo paleisti animaciją
-  element.classList.add('is-flash');
+  replayClass(document.querySelector('.h-pick'), 'is-flash');
+  replayClass(document.querySelector('.h-map-picked'), 'is-flash');
+  replayClass(document.querySelector('.h-district'), 'is-flash');
 }
 
 // ---------- Seniūnijos veiklos ----------
@@ -175,11 +231,13 @@ function renderPickList(items, lang) {
     return;
   }
   list.replaceChildren(
-    ...items.slice(0, CARDS_PER_DISTRICT).map((item) => {
+    ...items.slice(0, CARDS_PER_DISTRICT).map((item, index) => {
       const li = el('li');
       const link = el('a', '', item.title[lang]);
       link.href = '#rajonas';
       li.append(link, el('span', '', formatDate(item.date, lang)));
+      li.className = 'h-pop-in';
+      li.style.setProperty('--i', String(index));
       return li;
     }),
   );
@@ -232,7 +290,14 @@ function renderDistrict(lang) {
     list.replaceChildren(empty);
     return;
   }
-  list.replaceChildren(...items.slice(0, CARDS_PER_DISTRICT).map((item) => createCard(item, lang)));
+  list.replaceChildren(
+    ...items.slice(0, CARDS_PER_DISTRICT).map((item, index) => {
+      const card = createCard(item, lang);
+      card.classList.add('h-pop-in');
+      card.style.setProperty('--i', String(index));
+      return card;
+    }),
+  );
 }
 
 // ---------- Paieška ----------
@@ -331,10 +396,23 @@ function render(lang) {
 
 const mapBox = document.querySelector('[data-map]');
 buildMap(mapBox);
+assembleMap(mapBox.querySelector('svg'));
 // Telefone žemėlapis platesnis už ekraną, todėl pradžioje parodome jo vidurį.
 mapBox.scrollLeft = (mapBox.scrollWidth - mapBox.clientWidth) / 2;
 setupSearch();
 setupContact();
 setupPage({ page: 'map', render, mapCredit: true });
+// Sekcijos ir jų dalys švelniai iškyla, kai nuslenki iki jų.
+setupReveal([
+  { selector: '.h-district-head' },
+  { selector: '.h-search .h-display, .h-search .h-split-body, .h-slogan' },
+  { selector: '.h-photo' },
+  { selector: '.h-areas .h-display' },
+  { selector: '.h-area', stagger: true },
+  { selector: '.h-steps .h-display, .h-steps-lead' },
+  { selector: '.h-step-list > li', stagger: true },
+  { selector: '.h-faq-head, .h-faq' },
+  { selector: '.h-join-text, .h-contact', stagger: true },
+]);
 // Kai šriftai įsikelia, teksto plotis pasikeičia, todėl pavadinimo lentelę perpiešiame.
 document.fonts?.ready.then(() => updateMap(getLang()));
