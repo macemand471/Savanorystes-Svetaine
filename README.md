@@ -19,7 +19,8 @@ mokytojai mato klasės pažangą ir eksportuoja duomenis į elektroninį dienyn�
 - [Vite](https://vite.dev/) su paprastu HTML, CSS ir JavaScript
 - [Vitest](https://vitest.dev/) testai, ESLint ir Prettier
 - GitHub Actions – patikros kiekvienam pakeitimui
-- [Vercel](https://vercel.com/) – talpinimas (`vercel.json`)
+- PHP 8.2+ ir MySQL (MariaDB) – duomenų bazė ir prisijungimai
+- [Hostinger](https://www.hostinger.com/) – talpinimas (voluntis.lt)
 
 ## Paleidimas
 
@@ -35,11 +36,38 @@ npm run build      # rezultatas dist/
 npm run preview
 ```
 
-## Talpinimas Vercel
+## Duomenų bazė lokaliai
 
-1. Vercel paskyroje pasirinkite **Add New → Project** ir importuokite šią GitHub saugyklą.
-2. Nustatymai nuskaitomi iš `vercel.json` (Vite, `npm run build`, `dist`), nieko keisti nereikia.
-3. Kiekvienas pakeitimas `main` šakoje bus paskelbtas automatiškai, o PR gaus peržiūros nuorodą.
+Reikia PHP 8.2+ ir MariaDB/MySQL. Paprasčiausia MariaDB paleisti per Docker:
+
+```bash
+docker run -d --name voluntis-db -p 3306:3306 \
+  -e MARIADB_ROOT_PASSWORD=root -e MARIADB_DATABASE=voluntis \
+  -e MARIADB_USER=voluntis -e MARIADB_PASSWORD=vietinis mariadb:11
+
+# migracijos – kiekvienas failas iš eilės, po vieną kartą
+docker exec -i voluntis-db mariadb -uvoluntis -pvietinis voluntis < database/migrations/001_paskyros.sql
+
+cp config.example.php config.php   # ir pakeisk db_host į 127.0.0.1
+npm run api                         # PHP: http://localhost:8000
+npm run dev                         # svetainė; /api/... perduodama PHP serveriui
+```
+
+Patikra: http://localhost:5173/api/busena.php turi atsakyti `{"ok":true,...}`.
+
+## Talpinimas Hostinger
+
+Kiekvienas sujungimas į `main` paleidžia `.github/workflows/deploy-hostinger.yml`: jis sukuria `dist/`
+ir per FTP įkelia į `public_html`. Kartu įkeliami ir `public/api/` PHP failai.
+
+Duomenų bazė serveryje (vieną kartą):
+
+1. hPanel → **Duomenų bazės → Valdymas**: sukurkite bazę ir vartotoją (stiprus slaptažodis).
+2. **phpMyAdmin** → pasirinkite bazę → **SQL** → įklijuokite `database/migrations/001_paskyros.sql` → **Vykdyti**.
+   Kiekvieną naują migracijos failą paleiskite taip pat, po vieną kartą. Lentelė `migrations` rodo, kas jau paleista.
+3. **Failų tvarkyklė** → aplankas **virš** `public_html` (`domains/voluntis.lt/`) → sukurkite `config.php`
+   pagal `config.example.php` su tikrais duomenimis. Į GitHub jo nekelkite.
+4. Patikrinkite: https://voluntis.lt/api/busena.php turi atsakyti `{"ok":true,...}`.
 
 ## Struktūra
 
@@ -48,13 +76,15 @@ npm run preview
 src/js/           logika: filtrai, vertimai (i18n), pažanga ir CSV, atvaizdavimas
 src/data/         rajonai, sritys ir pavyzdiniai duomenys
 src/styles/       stiliai
+public/api/       PHP: duomenų bazės užklausos (_lib/ – bendros funkcijos)
+database/         SQL migracijos (lentelių kūrimas ir pakeitimai)
 tests/            testai
 ```
 
 ## Kas toliau
 
 - Prisijungimas ir rolės (mokinys, mokytojas, organizacija, administratorius)
-- Duomenų bazė veikloms, klasėms ir valandoms
-- Klasės kūrimas su prisijungimo kodu, registracija į veiklas, refleksijos
+- Lentelės veikloms, klasėms ir valandoms
+- Klasės kūrimas su prisijungimo kodu, registracija į veiklas
 - Organizacijų patikrinimas ir valandų tvirtinimas
 - BDAR: tėvų / mokyklos sutikimai, duomenų saugojimo terminai, teisininko peržiūra
