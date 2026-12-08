@@ -91,79 +91,8 @@
         </div>
       </section>
 
-      <!-- 2. Paieška -->
-      <section class="h-search">
-        <div class="h-wrap h-split">
-          <h2 class="h-display" data-i18n="home.searchTitle">Ieškok to, kas tau įdomu</h2>
-          <div class="h-split-body">
-            <p class="h-lead" data-i18n="home.searchLead"></p>
-            <form class="h-search-form" role="search" data-search action="veiklos">
-              <label class="h-field">
-                <span data-i18n="home.searchWhat">Ką nori veikti?</span>
-                <input
-                  type="search"
-                  name="query"
-                  maxlength="100"
-                  data-i18n-placeholder="filters.searchPlaceholder"
-                />
-              </label>
-              <div class="h-search-row">
-                <label class="h-field">
-                  <span data-i18n="filters.district">Rajonas</span>
-                  <select name="district">
-                    <option value="" data-i18n="home.searchAll">Visas Vilnius</option>
-                  </select>
-                </label>
-                <button class="h-btn h-btn-green" type="submit" data-i18n="home.searchButton">
-                  Ieškoti
-                </button>
-              </div>
-            </form>
-          </div>
-          <p class="h-slogan" data-i18n="home.slogan"></p>
-        </div>
-      </section>
-
       <!-- 3. Plati juosta (vėliau – nuotrauka iš talkos ar renginio) -->
       <div class="h-photo" aria-hidden="true"></div>
-
-      <!-- 4. Sritys -->
-      <section class="h-areas" id="sritys">
-        <div class="h-wrap h-split">
-          <h2 class="h-display" data-i18n="home.areasTitle">Kur gali prisidėti</h2>
-          <div class="h-split-body">
-            <ul class="h-area-list" data-areas></ul>
-            <a class="h-btn h-btn-cream" href="veiklos" data-i18n="home.allOpportunities">
-              Visos veiklos
-            </a>
-          </div>
-        </div>
-      </section>
-
-      <!-- 5. Žingsniai -->
-      <section class="h-steps">
-        <div class="h-wrap">
-          <h2 class="h-display" data-i18n="home.how">Kaip tai veikia</h2>
-          <p class="h-steps-lead" data-i18n="home.howLead"></p>
-          <ol class="h-step-list">
-            <li>
-              <span class="h-step-num" aria-hidden="true">01</span>
-              <h3 data-i18n="home.step1.title"></h3>
-              <p data-i18n="home.step1.text"></p>
-            </li>
-            <li>
-              <span class="h-step-num" aria-hidden="true">02</span>
-              <h3 data-i18n="home.step2.title"></h3>
-              <p data-i18n="home.step2.text"></p>
-            </li>
-            <li>
-              <span class="h-step-num" aria-hidden="true">03</span>
-              <h3 data-i18n="home.step3.title"></h3>
-              <p data-i18n="home.step3.text"></p>
-            </li>
-          </ol>
-        </div>
-      </section>
 
       <!-- 6. Dažni klausimai -->
       <section class="h-faq-section">
@@ -179,61 +108,6 @@
             </p>
           </div>
           <div class="h-faq" id="duk" data-faq></div>
-        </div>
-      </section>
-
-      <!-- 7. Kvietimas mokykloms ir organizacijoms -->
-      <section class="h-join" id="kontaktai">
-        <div class="h-wrap h-join-inner">
-          <div class="h-join-text">
-            <h2 class="h-display" data-i18n="home.joinTitle">Prisijunkite prie Voluntis</h2>
-            <p data-i18n="home.joinLead"></p>
-            <div class="h-join-actions">
-              <a class="h-btn h-btn-light" href="/mokykloms" data-i18n="nav.schools">Mokykloms</a>
-              <a class="h-btn h-btn-outline" href="/organizacijoms" data-i18n="nav.organizations">
-                Organizacijoms
-              </a>
-            </div>
-          </div>
-          <form class="h-contact" data-contact novalidate>
-            <label class="h-field">
-              <span data-i18n="contact.name">Vardas</span>
-              <input
-                type="text"
-                name="name"
-                autocomplete="name"
-                maxlength="100"
-                required
-                aria-describedby="klaida-name"
-              />
-              <span class="h-error" id="klaida-name"></span>
-            </label>
-            <label class="h-field">
-              <span data-i18n="contact.email">El. paštas</span>
-              <input
-                type="email"
-                name="email"
-                autocomplete="email"
-                maxlength="200"
-                required
-                aria-describedby="klaida-email"
-              />
-              <span class="h-error" id="klaida-email"></span>
-            </label>
-            <label class="h-field">
-              <span data-i18n="contact.message">Žinutė</span>
-              <textarea
-                name="message"
-                rows="4"
-                maxlength="2000"
-                required
-                aria-describedby="klaida-message"
-              ></textarea>
-              <span class="h-error" id="klaida-message"></span>
-            </label>
-            <button class="h-btn h-btn-green" type="submit" data-i18n="contact.send">Siųsti</button>
-            <p class="h-status" role="status" data-contact-status></p>
-          </form>
         </div>
       </section>
     </main>
