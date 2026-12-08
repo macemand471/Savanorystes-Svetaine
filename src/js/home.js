@@ -136,14 +136,17 @@ function assembleMap(svg) {
     path.style.setProperty('--from-y', `${dy * 0.9}px`);
     path.style.setProperty('--from-rot', `${(index % 2 ? 1 : -1) * (6 + (index % 5) * 3)}deg`);
     path.style.setProperty('--delay', `${index * 45}ms`);
+    // Po susirinkimo per žemėlapį nuo centro nubėga geltona „banga“.
+    path.style.setProperty('--wave', `${Math.round(Math.hypot(dx, dy) * 2.2)}ms`);
   });
 
   svg.classList.add('is-assembling');
   const total = paths.length * 45 + 900;
   setTimeout(() => {
     svg.classList.remove('is-assembling');
-    svg.classList.add('is-assembled');
+    svg.classList.add('is-assembled', 'is-wave');
     replayClass(svg.querySelector('.h-map-picked'), 'is-flash');
+    setTimeout(() => svg.classList.remove('is-wave'), 1600);
   }, total);
 }
 
@@ -397,8 +400,11 @@ function render(lang) {
 const mapBox = document.querySelector('[data-map]');
 buildMap(mapBox);
 assembleMap(mapBox.querySelector('svg'));
-// Telefone žemėlapis platesnis už ekraną, todėl pradžioje parodome jo vidurį.
-mapBox.scrollLeft = (mapBox.scrollWidth - mapBox.clientWidth) / 2;
+// Telefone ir kompiuteryje pavadinimo lentelės dydis skiriasi (CSS), todėl pasikeitus
+// ekrano pločiui ją padedame iš naujo.
+globalThis
+  .matchMedia?.('(min-width: 600px)')
+  .addEventListener('change', () => updateMap(getLang()));
 setupSearch();
 setupContact();
 setupPage({ page: 'map', render, mapCredit: true });
