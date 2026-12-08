@@ -267,18 +267,21 @@ export function setupPage({ page, render, mapCredit = false }) {
  * Dažnų klausimų blokas: kairėje klausimų sąrašas, dešinėje tamsi kortelė su atsakymu.
  * Telefone atsakymas atsiranda tiesiai po paspaustu klausimu (tai sutvarko CSS).
  * Raktai i18n faile: `${prefix}1.q`, `${prefix}1.a` ir nebūtinas `${prefix}1.a2` (tęsinys).
- * `highlight` – klausimo numeris (nuo 1), kuris paryškinamas spalva, pvz. „Užduoti klausimą“.
+ * `ask` – nebūtinas paskutinis paryškintas mygtukas (pvz. „Užduoti klausimą“):
+ * { labelKey: 'i18n raktas', onClick: funkcija }. Jis ne atidaro atsakymą, o iškviečia onClick.
  * Grąžina funkciją, kuri perpiešia tekstus pakeitus kalbą.
  */
-export function setupFaq(container, prefix, count, { highlight } = {}) {
+export function setupFaq(container, prefix, count, { ask } = {}) {
   let open = 0;
-  container.style.setProperty('--faq-count', String(count));
+  // Atsakymo kortelė kompiuteryje užima visų mygtukų aukštį (kartu su „Užduoti klausimą“).
+  container.style.setProperty('--faq-count', String(count + (ask ? 1 : 0)));
+  const questions = () => [...container.querySelectorAll('.h-faq-q:not(.h-faq-q--ask)')];
 
   const number = (i) => String(i + 1).padStart(2, '0');
 
   function select(i, focus = false) {
     open = i;
-    container.querySelectorAll('.h-faq-q').forEach((button, index) => {
+    questions().forEach((button, index) => {
       button.setAttribute('aria-expanded', String(index === open));
       if (index === open && focus) button.focus();
     });
@@ -292,7 +295,7 @@ export function setupFaq(container, prefix, count, { highlight } = {}) {
     for (let i = 0; i < count; i++) {
       const n = i + 1;
       const id = `${container.id || 'faq'}-${n}`;
-      const button = el('button', n === highlight ? 'h-faq-q h-faq-q--ask' : 'h-faq-q');
+      const button = el('button', 'h-faq-q');
       button.type = 'button';
       button.id = `${id}-q`;
       button.setAttribute('aria-controls', `${id}-a`);
@@ -311,13 +314,21 @@ export function setupFaq(container, prefix, count, { highlight } = {}) {
       if (more !== `${prefix}${n}.a2`) answer.append(el('p', '', more));
       nodes.push(button, answer);
     }
+    if (ask) {
+      const button = el('button', 'h-faq-q h-faq-q--ask');
+      button.type = 'button';
+      button.setAttribute('aria-haspopup', 'dialog');
+      button.append(el('span', 'h-faq-num', number(count)), el('span', '', t(ask.labelKey, lang)));
+      button.addEventListener('click', ask.onClick);
+      nodes.push(button);
+    }
     container.replaceChildren(...nodes);
     select(open);
   }
 
   // Rodyklės aukštyn ir žemyn pereina tarp klausimų, Home ir End – į pirmą ir paskutinį.
   container.addEventListener('keydown', (event) => {
-    const buttons = [...container.querySelectorAll('.h-faq-q')];
+    const buttons = questions();
     const index = buttons.indexOf(event.target);
     if (index < 0) return;
     const moves = { ArrowDown: index + 1, ArrowUp: index - 1, Home: 0, End: count - 1 };

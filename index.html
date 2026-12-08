@@ -113,5 +113,42 @@
     </main>
 
     <footer data-site-footer></footer>
+
+    <!-- „Užduoti klausimą“ langas (atidaromas iš dažnų klausimų) -->
+    <dialog class="p-dialog" id="klausimas" aria-labelledby="klausimas-pavadinimas">
+      <form class="p-dialog-inner p-form" data-ask novalidate>
+        <div class="p-dialog-head">
+          <h2 id="klausimas-pavadinimas" data-i18n="ask.title"></h2>
+          <button class="p-close" type="button" data-close data-i18n-label="common.close">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </div>
+        <p data-i18n="ask.text"></p>
+        <label class="h-field">
+          <span data-i18n="contact.email"></span>
+          <input
+            type="email"
+            name="email"
+            autocomplete="email"
+            maxlength="254"
+            required
+            aria-describedby="klaida-email"
+          />
+          <span class="h-error" id="klaida-email" data-error="email"></span>
+        </label>
+        <label class="h-field">
+          <span data-i18n="contact.message"></span>
+          <textarea
+            name="message"
+            maxlength="2000"
+            required
+            aria-describedby="klaida-message"
+          ></textarea>
+          <span class="h-error" id="klaida-message" data-error="message"></span>
+        </label>
+        <p class="p-ask-status" role="status" data-ask-status></p>
+        <button class="h-btn h-btn-green" type="submit" data-i18n="contact.send"></button>
+      </form>
+    </dialog>
   </body>
 </html>
