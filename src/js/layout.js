@@ -7,7 +7,7 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 
 /** Meniu punktai. `page` – puslapio vardas, pagal kurį paryškiname aktyvų punktą. */
 const NAV_LINKS = [
-  { href: '/#zemelapis', key: 'nav.map', page: 'map' },
+  { href: '/', key: 'nav.map', page: 'map' },
   { href: '/veiklos', key: 'nav.opportunities', page: 'veiklos' },
   { href: '/mokykloms', key: 'nav.schools', page: 'mokykloms' },
   { href: '/mokytojams', key: 'nav.teachers', page: 'mokytojams' },
