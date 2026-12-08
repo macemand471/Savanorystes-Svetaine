@@ -22,8 +22,22 @@ kur logika nėra akivaizdi. Kai baigi užduotį, trumpai lietuviškai paaiškink
   pradžia, veiklos su filtrais, mokykloms, mokytojams, organizacijoms, privatumas. LT/EN vertimai
   `src/js/i18n.js` ir `src/js/messages/` (kiekvieno puslapio tekstai atskirame faile).
 - Prisijungimų ir duomenų bazės dar nėra.
-- Talpinimas: Vercel. Duomenų bazė ir prisijungimai vėliau: Supabase.
-- Nekeisk karkaso (pvz., nepereik į Next.js ar React) ir nepridėk Supabase, kol komanda to aiškiai nepaprašo.
+- Talpinimas: **Hostinger** (domenas voluntis.lt). Kiekvienas sujungimas į `main` paleidžia
+  `.github/workflows/deploy-hostinger.yml`: jis sukuria `dist/` ir įkelia per FTP į `public_html`.
+  `public/.htaccess` tvarko švarius adresus (`/veiklos` vietoj `/veiklos.html`) ir HTTPS.
+- Nekeisk karkaso (pvz., nepereik į Next.js ar React).
+
+## Duomenų bazė ir prisijungimai (planas): Hostinger MySQL + PHP
+
+Komanda nusprendė viską laikyti Hostinger, ne Supabase. Nepridėk Supabase ar kitų išorinių paslaugų.
+
+- Duomenų bazė: Hostinger MySQL (MariaDB). Lentelių kūrimas ir pakeitimai – SQL failais
+  `database/migrations/` (numeruoti: `001_vartotojai.sql`, `002_...`), kad būtų aišku, kas ir kada pakeista.
+- Serverio dalis: paprastas PHP (8.x) be karkaso. Failai `public/api/` (Vite juos nukopijuoja į `dist/api/`),
+  pvz., `public/api/prisijungti.php`. Kiekvienas failas atsako JSON formatu.
+- Svetainė (JavaScript) kreipiasi į `/api/...` su `fetch`. Lokaliai Vite peradresuoja `/api` į `php -S`.
+- PHP ir MySQL pradėsime diegti tik tada, kai komanda paprašys konkretaus žingsnio.
+- Composer paketams galioja ta pati taisyklė kaip npm: prieš pridėdamas paklausk ir paaiškink, kodėl.
 
 ## Komandos
 
@@ -77,16 +91,29 @@ pašalink juos, kai dirbi su tuo puslapiu.
   Naujamiestis, Naujininkai, Naujoji Vilnia, Paneriai, Pašilaičiai, Pilaitė, Rasos, Senamiestis, Šeškinė,
   Šnipiškės, Verkiai, Vilkpėdė, Viršuliškės, Žirmūnai, Žvėrynas.
 
-## Saugumas ir privatumas (privaloma, kai bus Supabase)
+## Saugumas ir privatumas (privaloma, kai bus duomenų bazė)
 
-Tvarkysime nepilnamečių duomenis, todėl:
+Tvarkysime nepilnamečių duomenis, o prisijungimą rašome patys, todėl šios taisyklės privalomos:
 
-- Kiekviena lentelė turi įjungtą RLS ir aiškias politikas.
-- Mokinys mato tik savo duomenis. Mokytojas mato tik savo klasių mokinius. Organizacija mato tik savo veiklų registracijas.
-- Saugykla vieša, todėl jokių slaptažodžių ar raktų kode. Raktai tik Vercel nustatymuose ir `.env.local`,
-  kuris niekada nekeliamas į GitHub. `service_role` raktas niekada nepatenka į naršyklės kodą.
+- **Teisės tikrinamos serveryje.** Kiekvienas PHP failas pirmiausia patikrina, kas prisijungęs ir kokia jo rolė
+  (bendra funkcija, pvz., `require_role('teacher')`). Kiekviena užklausa filtruojama pagal prisijungusį vartotoją:
+  mokinys mato tik savo duomenis, mokytojas – tik savo klasių mokinius, organizacija – tik savo veiklų registracijas.
+  Naršyklės kodu nepasitikime: tai, kas paslėpta sąsajoje, vis tiek turi būti uždrausta serveryje.
+- **SQL tik per PDO su paruoštomis užklausomis** (`prepare` + parametrai). Niekada nejunk vartotojo įvesties į SQL eilutę.
+- **Slaptažodžiai** tik per `password_hash()` ir `password_verify()`. Niekada nesaugok ir nerašyk į logus atviru tekstu.
+- **Sesijos:** slapukas `HttpOnly`, `Secure`, `SameSite=Lax`; po prisijungimo `session_regenerate_id(true)`.
+  Duomenis keičiantys veiksmai – tik `POST` su CSRF žetonu.
+- **Prisijungimo bandymų ribojimas** (pvz., 5 nesėkmingi bandymai – palaukti 15 min.), slaptažodžio atkūrimo
+  nuorodos vienkartinės ir galioja ribotą laiką.
+- **Saugykla vieša, todėl jokių slaptažodžių ar raktų kode.** Duomenų bazės prisijungimai – faile
+  `config.php`, kuris laikomas serveryje **už `public_html` ribų** ir niekada nekeliamas į GitHub.
+  Lokaliai – `.env.local` / `config.local.php` (įrašyti į `.gitignore`).
+- Klaidos vartotojui rodomos bendros („Kažkas nepavyko“), be SQL ar failų kelių.
+- Naršyklėje tekstą iš serverio dedame per `textContent`, ne `innerHTML`.
 - Renkame minimaliai: vardas, pavardė, klasė, el. paštas. Jokių asmens kodų, adresų ar telefonų.
 - Mokinių duomenų nerašome į logus ir neperduodame analitikos ar reklamos paslaugoms.
+- Lietuvoje vaikas pats sutikimą dėl duomenų gali duoti tik nuo 14 m. Kol komanda su mokykla
+  nesutarė, kaip tai sprendžiama, mokinių paskyrų nekuriame.
 
 ## Darbo taisyklės
 
