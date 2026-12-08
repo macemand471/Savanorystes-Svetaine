@@ -8,6 +8,7 @@ import { categories, districts } from '../data/catalog.js';
 import { orgPending } from '../data/orgPending.js';
 import { t } from './i18n.js';
 import { el, flashStatus, setupFaq, setupPage, showFormErrors, todayIso } from './layout.js';
+import { setupPageMotion } from './motion.js';
 import { catalogOptions, formatDate } from './filter.js';
 import { createTicket } from './ticket.js';
 import { parseNumber, validateActivity } from './validate.js';
@@ -226,5 +227,6 @@ function render(language) {
 }
 
 setupPage({ page: 'organizacijoms', render });
+setupPageMotion();
 setupActivityForm();
 setupConfirmAll();
