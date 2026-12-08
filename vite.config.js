@@ -11,6 +11,10 @@ export default defineConfig({
       ),
     },
   },
+  // Lokaliai /api/... užklausas perduodame PHP serveriui (npm run api).
+  server: {
+    proxy: { '/api': 'http://localhost:8000' },
+  },
   test: {
     environment: 'jsdom',
   },
