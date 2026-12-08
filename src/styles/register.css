@@ -365,12 +365,19 @@
   cursor: pointer;
 }
 
-.r-check input {
-  width: 22px;
-  height: 22px;
+/* Tikslesnis selektorius, kad .p-form input (100 % plotis, 50 px aukštis) neperrašytų */
+.p-form .r-check {
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.p-form .r-check input {
+  width: 20px;
+  height: 20px;
   min-height: 0;
   margin: 0;
   padding: 0;
+  border-radius: 4px;
   flex: none;
   accent-color: var(--color-primary);
 }
