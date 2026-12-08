@@ -123,6 +123,13 @@
   --gutter: 20px;
   --section-space: 56px;
   --radius-card: 24px;
+  --header-space: 76px; /* lipnaus viršaus aukštis telefone */
+}
+
+@media (min-width: 900px) {
+  :root {
+    --header-space: 88px; /* lipnaus viršaus aukštis kompiuteryje */
+  }
 }
 
 @media (min-width: 720px) {
@@ -309,6 +316,35 @@ button {
 }
 
 /* ---------- Viršus ---------- */
+
+/* Viršus „važiuoja“ kartu slenkant puslapį. Kol esame puslapio viršuje, linijos po juo nesimato;
+   pasislinkus (klasė .is-scrolled, ją uždeda layout.js) atsiranda švelni žalia linija ir šešėlis. */
+.h-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--color-cream);
+  border-bottom: 1px solid transparent;
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.h-header.is-scrolled {
+  border-bottom-color: rgb(31 122 77 / 28%); /* --color-primary, permatoma */
+  box-shadow: 0 6px 18px -12px rgb(16 41 29 / 35%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .h-header {
+    transition: none;
+  }
+}
+
+/* Nuorodos į puslapio vietą (#...) neturi pasislėpti po lipniu viršumi */
+html {
+  scroll-padding-top: var(--header-space);
+}
 
 .h-header-inner {
   display: flex;
