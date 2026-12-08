@@ -754,3 +754,28 @@ html[lang='lt'] .h-flag-lt {
 .h-footer {
   border-top: 1px solid var(--color-line-dark);
 }
+
+/* ---------- Atsiradimas slenkant (src/js/motion.js) ---------- */
+
+/* Klasę „reveal“ prideda JavaScript, todėl be jo turinys visada matomas. */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: calc(var(--reveal-i, 0) * 90ms);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

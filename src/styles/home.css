@@ -756,3 +756,239 @@
     padding: 28px;
   }
 }
+
+/* =====================================================================
+   Animacijos: herojus, žemėlapio susirinkimas, seniūnijos pakilimas,
+   pasirinkto pavadinimo atsiradimas, kortelės ir mygtukai.
+   Viskas išjungiama, jei sistemoje įjungta „mažiau judesio“ (apačioje).
+   ===================================================================== */
+
+/* Herojaus tekstas iškyla po vieną eilutę */
+.h-hero-text > * {
+  animation: h-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.h-hero-text > :nth-child(2) {
+  animation-delay: 0.08s;
+}
+
+.h-hero-text > :nth-child(3) {
+  animation-delay: 0.16s;
+}
+
+.h-hero-text > :nth-child(4) {
+  animation-delay: 0.24s;
+}
+
+/* Smeigtukas prie mygtuko lengvai „kvėpuoja“ */
+.h-hero-pin path:nth-last-of-type(1) {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: h-bob 2.8s ease-in-out 1s infinite;
+}
+
+.h-pick {
+  animation: h-rise 0.7s 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes h-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+@keyframes h-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+/* --- Žemėlapio susirinkimas: seniūnijos atskrenda iš šonų --- */
+.h-map-svg.is-assembling .h-map-district {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: h-assemble 0.85s cubic-bezier(0.2, 0.8, 0.25, 1.05) both;
+  animation-delay: var(--delay, 0ms);
+}
+
+@keyframes h-assemble {
+  from {
+    opacity: 0;
+    transform: translate(var(--from-x, 0), var(--from-y, 0)) rotate(var(--from-rot, 0deg))
+      scale(0.55);
+  }
+  60% {
+    opacity: 1;
+  }
+}
+
+/* Kol žemėlapis renkasi, pavadinimų ir punktyro nerodome; po to jie švelniai atsiranda */
+.h-map-labels,
+.h-map-outline {
+  transition: opacity 0.5s ease;
+}
+
+.h-map-svg.is-assembling .h-map-labels,
+.h-map-svg.is-assembling .h-map-outline,
+.h-map-svg.is-assembling .h-map-picked {
+  opacity: 0;
+}
+
+/* --- Seniūnijos pakilimas užvedus pelę --- */
+.h-map-lift {
+  fill: var(--color-mint-hover);
+  stroke: var(--color-cream);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    transform 0.25s cubic-bezier(0.2, 0.8, 0.3, 1.2),
+    opacity 0.15s ease;
+}
+
+.h-map-lift.is-selected {
+  fill: var(--color-accent);
+}
+
+.h-map-lift.is-up {
+  opacity: 1;
+  transform: translateY(-7px);
+  filter: drop-shadow(0 8px 6px rgb(16 41 29 / 28%));
+}
+
+.h-map-outline {
+  transition:
+    transform 0.25s cubic-bezier(0.2, 0.8, 0.3, 1.2),
+    opacity 0.5s ease;
+}
+
+.h-map-outline.is-up {
+  transform: translateY(-7px);
+}
+
+.h-map-labels text {
+  transition:
+    transform 0.25s cubic-bezier(0.2, 0.8, 0.3, 1.2),
+    fill 0.15s ease;
+}
+
+.h-map-labels text.is-hover {
+  transform: translateY(-7px);
+}
+
+/* --- Pasirinktos seniūnijos pavadinimas: lentelė išsiskleidžia, raidės atsiranda po vieną --- */
+.h-map-picked.is-flash {
+  animation: none; /* senas „iššokimas“ pakeistas sklandesniu */
+}
+
+.h-map-picked.is-flash rect {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: h-label-open 0.4s cubic-bezier(0.2, 0.8, 0.25, 1) both;
+}
+
+.h-map-picked.is-flash path {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: h-label-arrow 0.3s 0.2s ease-out both;
+}
+
+.h-map-picked.is-flash tspan {
+  animation: h-letter 0.35s ease both;
+  animation-delay: calc(0.12s + var(--letter, 0) * 28ms);
+}
+
+@keyframes h-label-open {
+  from {
+    opacity: 0;
+    transform: scaleX(0.15) scaleY(0.6);
+  }
+}
+
+@keyframes h-label-arrow {
+  from {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+}
+
+@keyframes h-letter {
+  from {
+    opacity: 0;
+  }
+}
+
+/* --- Kortelės ir sąrašas atsiranda po vieną pasirinkus seniūniją --- */
+.h-pop-in {
+  animation: h-rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 80ms);
+}
+
+/* Kortelės ir sritys kilsteli užvedus pelę */
+.h-card,
+.h-area {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.h-card:hover,
+.h-area:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 28px -18px rgb(16 41 29 / 45%);
+}
+
+.h-area:hover .h-area-dot {
+  transform: scale(1.25);
+}
+
+.h-area-dot {
+  transition: transform 0.2s ease;
+}
+
+.h-step-num {
+  display: inline-block;
+  transition: transform 0.25s ease;
+}
+
+.h-step-list > li:hover .h-step-num {
+  transform: translateY(-4px) rotate(-4deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .h-hero-text > *,
+  .h-hero-pin path:nth-last-of-type(1),
+  .h-pick,
+  .h-pop-in,
+  .h-map-svg.is-assembling .h-map-district,
+  .h-map-picked.is-flash rect,
+  .h-map-picked.is-flash path,
+  .h-map-picked.is-flash tspan {
+    animation: none;
+  }
+
+  .h-map-lift,
+  .h-map-outline,
+  .h-map-labels text,
+  .h-card,
+  .h-area,
+  .h-area-dot,
+  .h-step-num {
+    transition: none;
+  }
+
+  .h-map-lift.is-up,
+  .h-map-outline.is-up,
+  .h-map-labels text.is-hover,
+  .h-card:hover,
+  .h-area:hover,
+  .h-step-list > li:hover .h-step-num {
+    transform: none;
+  }
+}
