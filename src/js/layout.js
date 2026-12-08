@@ -2,6 +2,7 @@
 // dažnų klausimų blokas ir mažos pagalbinės funkcijos (el, icon, dialogai).
 import { contacts } from '../data/contacts.js';
 import { applyTranslations, getLang, setLang, t } from './i18n.js';
+import { enhanceSelects } from './select.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -259,6 +260,7 @@ export function setupPage({ page, render, mapCredit = false }) {
     draw();
   });
   draw();
+  enhanceSelects();
 }
 
 // ---------- Dažni klausimai ----------

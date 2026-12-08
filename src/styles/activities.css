@@ -41,7 +41,8 @@
 }
 
 .a-search input,
-.a-search select {
+.a-search select,
+.a-search .c-select-button {
   width: 100%;
   min-height: 52px;
   padding: 0 18px;
@@ -299,9 +300,10 @@
   font-weight: 600;
 }
 
-.a-sort select {
+.a-sort select,
+.a-sort .c-select-button {
   min-height: 44px;
-  padding: 0 14px;
+  padding: 0 8px 0 14px;
   border: 1.5px solid var(--color-text);
   border-radius: 999px;
   background: var(--color-white);
@@ -501,4 +503,14 @@
   .a-switch span {
     transition: none;
   }
+}
+
+/* Rikiavimo sąrašas – tik tokio pločio, kokio reikia */
+.a-sort .c-select {
+  width: auto;
+}
+
+.a-sort .c-select-list {
+  left: auto;
+  min-width: 220px;
 }
