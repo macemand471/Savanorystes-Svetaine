@@ -441,7 +441,21 @@ button {
   cursor: pointer;
 }
 
+/* „Registruotis“: telefone – meniu punktas, kompiuteryje – mygtukas viršuje dešinėje */
+.h-header-cta {
+  display: none;
+}
+
 @media (min-width: 900px) {
+  .h-header-cta {
+    display: inline-flex;
+    margin-right: 4px;
+  }
+
+  .h-nav .h-nav-register {
+    display: none;
+  }
+
   .h-header-inner {
     flex-wrap: nowrap;
     padding-block: 22px;

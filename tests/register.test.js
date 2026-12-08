@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { roleFields, validateRegistration } from '../src/js/validate.js';
+import { passwordStrength, roleFields, validateRegistration } from '../src/js/validate.js';
 import { messages } from '../src/js/i18n.js';
 
 const good = {
@@ -48,5 +48,15 @@ describe('validateRegistration', () => {
     const keys = Object.keys(messages.lt).filter((key) => key.startsWith('register.'));
     expect(keys.length).toBeGreaterThan(30);
     for (const key of keys) expect(messages.en[key], key).toBeTruthy();
+  });
+});
+
+describe('passwordStrength', () => {
+  it('tuščias – 0, trumpas – 1, paprastas – 2, ilgas ar įvairus – 3', () => {
+    expect(passwordStrength('')).toBe(0);
+    expect(passwordStrength('abc')).toBe(1);
+    expect(passwordStrength('slaptazodis')).toBe(2);
+    expect(passwordStrength('Slaptazodis1')).toBe(3);
+    expect(passwordStrength('labai ilgas sakinys')).toBe(3);
   });
 });

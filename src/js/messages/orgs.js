@@ -84,7 +84,8 @@ export default {
       'Tik užsiregistravusių mokinių vardą, pavardę, mokyklą ir klasę. Daugiau duomenų nerenkame.',
     'orgs.regEyebrow': 'Registracija',
     'orgs.regTitle': 'Tapkite Voluntis partneriu',
-    'orgs.regText': 'Užpildykite formą. Mūsų komanda patikrins duomenis ir su jumis susisieks.',
+    'orgs.regText':
+      'Užsiregistruokite per minutę. Mūsų komanda patikrins duomenis ir patvirtins jūsų organizaciją.',
     'orgs.orgName': 'Organizacijos pavadinimas',
     'orgs.orgCode': 'Juridinio asmens kodas',
     'orgs.orgCodeHint': '9 skaitmenys',
@@ -185,7 +186,8 @@ export default {
       'Only the first name, last name, school and class of students who signed up. We do not collect more.',
     'orgs.regEyebrow': 'Registration',
     'orgs.regTitle': 'Become a Voluntis partner',
-    'orgs.regText': 'Fill in the form. Our team will check your details and get in touch.',
+    'orgs.regText':
+      'Sign up in a minute. Our team will check your details and approve your organisation.',
     'orgs.orgName': 'Organisation name',
     'orgs.orgCode': 'Company code',
     'orgs.orgCodeHint': '9 digits',

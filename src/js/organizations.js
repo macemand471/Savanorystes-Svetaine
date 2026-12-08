@@ -1,5 +1,5 @@
 // Organizacijų puslapis: žingsniai, naujos veiklos forma su juodraščiu ir peržiūra,
-// valandų patvirtinimas, dažni klausimai ir organizacijos registracija.
+// valandų patvirtinimas ir dažni klausimai. Registracija – atskirame puslapyje /registracija.
 import '../styles/base.css';
 import '../styles/pages.css';
 import '../styles/tickets.css';
@@ -10,7 +10,7 @@ import { t } from './i18n.js';
 import { el, flashStatus, setupFaq, setupPage, showFormErrors, todayIso } from './layout.js';
 import { catalogOptions, formatDate } from './filter.js';
 import { createTicket } from './ticket.js';
-import { parseNumber, validateActivity, validateOrganization } from './validate.js';
+import { parseNumber, validateActivity } from './validate.js';
 
 const STEPS = 4;
 const DRAFT_KEY = 'voluntis-activity-draft';
@@ -25,7 +25,6 @@ const ACTIVITY_FIELDS = [
   'hours',
   'description',
 ];
-const ORG_FIELDS = ['orgName', 'orgCode', 'person', 'email', 'phone'];
 
 // Kiekvieno dalyvio būsena: 'pending', 'confirmed' arba 'rejected'.
 const decisions = new Map(orgPending.students.map((s) => [s.id, 'pending']));
@@ -211,26 +210,6 @@ function setupConfirmAll() {
   });
 }
 
-// ---------- Registracija ----------
-
-function setupRegister() {
-  const form = document.querySelector('[data-register]');
-  const status = document.querySelector('[data-register-status]');
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const errors = validateOrganization(Object.fromEntries(new FormData(form)));
-    const first = showFormErrors(form, ORG_FIELDS, errors, lang());
-    status.textContent = '';
-    if (first) {
-      form.elements[first].focus();
-      return;
-    }
-    // Serverio dar nėra, todėl niekur nesiunčiame ir sąžiningai tai parašome.
-    status.textContent = t('orgs.submitted', lang());
-    form.reset();
-  });
-}
-
 // ---------- Viskas kartu ----------
 
 const renderFaq = setupFaq(document.querySelector('[data-faq]'), 'orgs.faq', 5);
@@ -249,4 +228,3 @@ function render(language) {
 setupPage({ page: 'organizacijoms', render });
 setupActivityForm();
 setupConfirmAll();
-setupRegister();

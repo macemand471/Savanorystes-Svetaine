@@ -5,17 +5,9 @@ import '../styles/pages.css';
 import '../styles/schools.css';
 import { sampleSchool } from '../data/sampleSchool.js';
 import { t } from './i18n.js';
-import {
-  el,
-  icon,
-  flashStatus,
-  setupDialog,
-  setupFaq,
-  setupPage,
-  showFormErrors,
-} from './layout.js';
+import { el, icon, flashStatus, setupFaq, setupPage, showFormErrors } from './layout.js';
 import { classStatus, downloadCsv, filterClasses, schoolTotals, toCsv } from './progress.js';
-import { isEmail, validateInvite } from './validate.js';
+import { validateInvite } from './validate.js';
 
 const GROUPS = ['', '5-8', '1-2', '3-4'];
 const STATUSES = ['', 'behind', 'good'];
@@ -251,33 +243,6 @@ function renderCompare(lang) {
   }
 }
 
-// ---------- Langas „Prijungti mokyklą“ ----------
-
-function setupJoin() {
-  const dialog = document.getElementById('prijungti');
-  setupDialog(dialog);
-  const form = document.querySelector('[data-join]');
-  const status = document.querySelector('[data-join-status]');
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const lang = document.documentElement.lang;
-    const values = Object.fromEntries(new FormData(form));
-    const errors = {};
-    if (!values.school.trim()) errors.school = 'schools.errorSchool';
-    if (!values.person.trim()) errors.person = 'schools.errorPerson';
-    if (!isEmail(values.email)) errors.email = 'form.errorEmail';
-    const first = showFormErrors(form, ['school', 'person', 'email'], errors, lang);
-    status.textContent = '';
-    if (first) {
-      form.elements[first].focus();
-      return;
-    }
-    // Serverio dar nėra, todėl niekur nesiunčiame ir sąžiningai tai parašome.
-    status.textContent = t('form.sent', lang);
-    form.reset();
-  });
-}
-
 // ---------- Viskas kartu ----------
 
 const renderFaq = setupFaq(document.querySelector('[data-faq]'), 'schools.faq', 5);
@@ -295,5 +260,4 @@ function render(lang) {
 
 document.querySelector('[data-report]').addEventListener('click', downloadReport);
 setupInvite();
-setupJoin();
 setupPage({ page: 'mokykloms', render });

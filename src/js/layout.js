@@ -50,6 +50,32 @@ const ICONS = {
     ['path', { d: 'M16 16l4.5 4.5' }],
   ],
   filter: [['path', { d: 'M4 6h16M7 12h10M10 18h4' }]],
+  // Registracijos rolės
+  student: [
+    ['path', { d: 'M3 9l9-4.5L21 9l-9 4.5z' }],
+    ['path', { d: 'M7 11v4.5c1.4 1.3 3 2 5 2s3.6-.7 5-2V11M21 9v5' }],
+  ],
+  teacher: [
+    [
+      'path',
+      {
+        d: 'M4 5.5h6.5a2 2 0 0 1 1.5.7 2 2 0 0 1 1.5-.7H20v12.5h-6.5a1.5 1.5 0 0 0-1.5 1.5 1.5 1.5 0 0 0-1.5-1.5H4z',
+      },
+    ],
+    ['path', { d: 'M12 6.2v13.3' }],
+  ],
+  organization: [
+    [
+      'path',
+      {
+        d: 'M12 19.5s-7.5-4.4-7.5-9.8A4.2 4.2 0 0 1 12 7.2a4.2 4.2 0 0 1 7.5 2.5c0 5.4-7.5 9.8-7.5 9.8z',
+      },
+    ],
+  ],
+  school: [
+    ['path', { d: 'M3.5 20h17M5 20V10l7-4.5 7 4.5v10' }],
+    ['path', { d: 'M10 20v-4.5h4V20M12 10.5h.01' }],
+  ],
   verified: [
     ['circle', { cx: 12, cy: 12, r: 9, class: 'i-fill' }],
     ['path', { d: 'M8 12.3l2.7 2.7L16 9.7', class: 'i-on-fill' }],
@@ -140,7 +166,20 @@ function buildHeader(header, activePage) {
     }
   });
 
-  tools.append(lang, menu);
+  // „Registruotis“: kompiuteryje – mygtukas viršuje, telefone – meniu punktas (žr. CSS).
+  const register = el('a', 'h-btn h-btn-dark h-btn-small h-header-cta');
+  register.href = '/registracija';
+  register.dataset.i18n = 'nav.register';
+  if (activePage === 'registracija') register.setAttribute('aria-current', 'page');
+  const registerLink = el('a', 'h-nav-register');
+  registerLink.href = '/registracija';
+  const registerText = el('span');
+  registerText.dataset.i18n = 'nav.register';
+  registerLink.append(registerText);
+  if (activePage === 'registracija') registerLink.setAttribute('aria-current', 'page');
+  nav.append(registerLink);
+
+  tools.append(register, lang, menu);
   inner.append(logo, nav, tools);
   header.replaceChildren(inner);
 }

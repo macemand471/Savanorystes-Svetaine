@@ -25,12 +25,11 @@
             <h1 class="h-display" data-i18n="schools.title"></h1>
             <p class="h-lead" data-i18n="schools.lead"></p>
             <div class="p-actions">
-              <button
+              <a
                 class="h-btn h-btn-yellow"
-                type="button"
-                data-open="prijungti"
+                href="/registracija?role=school"
                 data-i18n="schools.join"
-              ></button>
+              ></a>
               <a class="h-btn h-btn-line" href="#suvestine" data-i18n="schools.demo"></a>
             </div>
           </div>
@@ -206,12 +205,11 @@
             <p data-i18n="schools.ctaText"></p>
           </div>
           <div class="p-actions">
-            <button
+            <a
               class="h-btn h-btn-dark"
-              type="button"
-              data-open="prijungti"
+              href="/registracija?role=school"
               data-i18n="schools.join"
-            ></button>
+            ></a>
             <a class="h-btn h-btn-light" href="/#kontaktai" data-i18n="schools.contact"></a>
           </div>
         </div>
@@ -219,55 +217,5 @@
     </main>
 
     <footer data-site-footer></footer>
-
-    <!-- Langas „Prijungti mokyklą“ -->
-    <dialog class="p-dialog" id="prijungti" aria-labelledby="prijungti-pavadinimas">
-      <form class="p-dialog-inner p-form" data-join novalidate>
-        <div class="p-dialog-head">
-          <h2 id="prijungti-pavadinimas" data-i18n="schools.dialogTitle"></h2>
-          <button class="p-close" type="button" data-close data-i18n-label="common.close">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-          </button>
-        </div>
-        <p data-i18n="schools.dialogText"></p>
-        <label class="h-field">
-          <span data-i18n="schools.schoolName"></span>
-          <input
-            type="text"
-            name="school"
-            maxlength="150"
-            required
-            aria-describedby="klaida-join-school"
-          />
-          <span class="h-error" id="klaida-join-school" data-error="school"></span>
-        </label>
-        <label class="h-field">
-          <span data-i18n="schools.personName"></span>
-          <input
-            type="text"
-            name="person"
-            autocomplete="name"
-            maxlength="100"
-            required
-            aria-describedby="klaida-join-person"
-          />
-          <span class="h-error" id="klaida-join-person" data-error="person"></span>
-        </label>
-        <label class="h-field">
-          <span data-i18n="contact.email"></span>
-          <input
-            type="email"
-            name="email"
-            autocomplete="email"
-            maxlength="200"
-            required
-            aria-describedby="klaida-join-email"
-          />
-          <span class="h-error" id="klaida-join-email" data-error="email"></span>
-        </label>
-        <button class="h-btn h-btn-green" type="submit" data-i18n="schools.send"></button>
-        <p class="p-status" role="status" data-join-status></p>
-      </form>
-    </dialog>
   </body>
 </html>
