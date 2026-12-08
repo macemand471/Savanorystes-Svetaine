@@ -54,3 +54,8 @@ jobs:
           php -S localhost:8000 -t public &
           sleep 1
           curl -sf localhost:8000/api/busena.php | tee /dev/stderr | grep -q '"ok":true'
+      - name: API patikra (CSRF, registracija bandomajame režime)
+        run: |
+          bash tests/api.sh
+          # Bandomajame režime po registracijų duomenų bazėje neturi likti nė vieno vartotojo.
+          test "$(mysql -h 127.0.0.1 -u voluntis -pvietinis voluntis -N -e 'SELECT COUNT(*) FROM users')" = 0

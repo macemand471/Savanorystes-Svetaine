@@ -9,4 +9,6 @@ return [
     'db_name' => 'voluntis',
     'db_user' => 'voluntis',
     'db_password' => 'vietinis',
+    // Bandomasis režimas: registracijos patikrinamos, bet neišsaugomos. Tikram paleidimui – false.
+    'test_mode' => true,
 ];
