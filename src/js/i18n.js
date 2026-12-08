@@ -91,9 +91,8 @@ export const messages = {
     'home.faq4.q': 'Kokius mano duomenis renkate?',
     'home.faq4.a':
       'Tik tuos, kurių reikia valandoms skaičiuoti: vardą, pavardę, klasę ir el. paštą. Daugiau rasi puslapyje „Privatumas“.',
-    'home.faq5.q': 'Ką daryti, jei mano seniūnijoje nėra veiklų?',
-    'home.faq5.a':
-      'Pažiūrėk kaimyninėse seniūnijose arba ieškok pagal sritį visame Vilniuje. Naujų veiklų atsiranda nuolat.',
+    'home.faq5.q': 'Užduoti klausimą',
+    'home.faq5.a': '[Tekstas]',
     'home.joinTitle': 'Prisijunkite prie Voluntis',
     'home.joinLead':
       'Esate mokykla ar organizacija? Skelbkite veiklas mokiniams arba matykite visos klasės valandas vienoje vietoje. Parašykite mums.',
@@ -206,9 +205,8 @@ export const messages = {
     'home.faq4.q': 'What data do you collect about me?',
     'home.faq4.a':
       'Only what hour tracking needs: first name, last name, class and email. Read more on the Privacy page.',
-    'home.faq5.q': 'What if there are no activities in my district?',
-    'home.faq5.a':
-      'Look in neighbouring districts or search by area across all of Vilnius. New activities are added all the time.',
+    'home.faq5.q': 'Ask a question',
+    'home.faq5.a': '[Text]',
     'home.joinTitle': 'Join Voluntis',
     'home.joinLead':
       'Are you a school or an organisation? Post activities for students or see your whole class’s hours in one place. Write to us.',
