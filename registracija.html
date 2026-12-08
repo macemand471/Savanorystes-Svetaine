@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="lt">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Registracija Voluntis platformoje." />
+    <meta name="theme-color" content="#10291d" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>Registracija – Voluntis</title>
+    <script type="module" src="/src/js/register.js"></script>
+  </head>
+  <body class="page-register">
+    <a class="skip" href="#turinys" data-i18n="skip">Pereiti prie turinio</a>
+    <header data-site-header></header>
+
+    <main id="turinys">
+      <section class="p-section">
+        <div class="h-wrap p-split">
+          <div class="p-split-side">
+            <p class="h-eyebrow h-eyebrow-dark" data-i18n="register.eyebrow"></p>
+            <h1 class="h-display" data-i18n="register.title"></h1>
+            <p data-i18n="register.lead"></p>
+            <p class="p-demo-note" data-test-note hidden data-i18n="register.testNote"></p>
+          </div>
+
+          <form class="p-form p-panel r-form" data-register novalidate>
+            <fieldset class="r-roles" aria-describedby="klaida-role">
+              <legend class="r-legend" data-i18n="register.roleLegend"></legend>
+              <div class="r-role-grid" data-roles></div>
+              <span class="h-error" id="klaida-role" data-error="role"></span>
+            </fieldset>
+
+            <div class="p-form-row">
+              <label class="h-field">
+                <span data-i18n="register.firstName"></span>
+                <input
+                  type="text"
+                  name="firstName"
+                  autocomplete="given-name"
+                  maxlength="60"
+                  required
+                  aria-describedby="klaida-firstName"
+                />
+                <span class="h-error" id="klaida-firstName" data-error="firstName"></span>
+              </label>
+              <label class="h-field">
+                <span data-i18n="register.lastName"></span>
+                <input
+                  type="text"
+                  name="lastName"
+                  autocomplete="family-name"
+                  maxlength="60"
+                  required
+                  aria-describedby="klaida-lastName"
+                />
+                <span class="h-error" id="klaida-lastName" data-error="lastName"></span>
+              </label>
+            </div>
+
+            <!-- Rodoma mokytojui, organizacijai ir mokyklai. Užrašas keičiasi pagal rolę. -->
+            <div class="p-form-row" data-role-extra hidden>
+              <label class="h-field" data-field="placeName">
+                <span data-place-label></span>
+                <input
+                  type="text"
+                  name="placeName"
+                  autocomplete="organization"
+                  maxlength="150"
+                  aria-describedby="klaida-placeName"
+                />
+                <span class="h-error" id="klaida-placeName" data-error="placeName"></span>
+              </label>
+              <label class="h-field" data-field="code">
+                <span data-code-label></span>
+                <input
+                  type="text"
+                  name="code"
+                  inputmode="numeric"
+                  maxlength="9"
+                  aria-describedby="patarimas-code klaida-code"
+                />
+                <span class="p-hint" id="patarimas-code" data-i18n="register.codeHint"></span>
+                <span class="h-error" id="klaida-code" data-error="code"></span>
+              </label>
+            </div>
+
+            <label class="h-field">
+              <span data-i18n="register.email"></span>
+              <input
+                type="email"
+                name="email"
+                autocomplete="email"
+                maxlength="254"
+                required
+                aria-describedby="klaida-email"
+              />
+              <span class="h-error" id="klaida-email" data-error="email"></span>
+            </label>
+
+            <label class="h-field">
+              <span data-i18n="register.password"></span>
+              <input
+                type="password"
+                name="password"
+                autocomplete="new-password"
+                maxlength="72"
+                required
+                aria-describedby="patarimas-password klaida-password"
+              />
+              <span class="p-hint" id="patarimas-password" data-i18n="register.passwordHint"></span>
+              <span class="h-error" id="klaida-password" data-error="password"></span>
+            </label>
+            <label class="r-check">
+              <input type="checkbox" data-show-password />
+              <span data-i18n="register.showPassword"></span>
+            </label>
+
+            <div class="r-agree">
+              <label class="r-check">
+                <input type="checkbox" name="agree" required aria-describedby="klaida-agree" />
+                <span>
+                  <span data-i18n="register.agree"></span>
+                  <a href="/privatumas" target="_blank" data-i18n="register.agreeLink"></a>
+                </span>
+              </label>
+              <span class="h-error" id="klaida-agree" data-error="agree"></span>
+            </div>
+
+            <button class="h-btn h-btn-green" type="submit" data-i18n="register.submit"></button>
+            <p class="p-status" role="status" data-register-status></p>
+            <p class="h-error" role="alert" data-register-failed></p>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer data-site-footer></footer>
+  </body>
+</html>

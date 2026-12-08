@@ -21,7 +21,9 @@ kur logika nėra akivaizdi. Kai baigi užduotį, trumpai lietuviškai paaiškink
 - Saugykloje yra statinė Vite svetainė (HTML, CSS, JavaScript) su pavyzdiniais duomenimis:
   pradžia, veiklos su filtrais, mokykloms, mokytojams, organizacijoms, privatumas. LT/EN vertimai
   `src/js/i18n.js` ir `src/js/messages/` (kiekvieno puslapio tekstai atskirame faile).
-- Prisijungimų ir duomenų bazės dar nėra.
+- Duomenų bazė veikia Hostinger. Yra registracija (`/registracija`, `public/api/registracija.php`) bandomajame
+  režime: duomenys patikrinami, bet atšaukiami (rollback). Režimas – `test_mode` faile `config.php` (numatyta `true`).
+  Prisijungimo dar nėra.
 - Talpinimas: **Hostinger** (domenas voluntis.lt). Kiekvienas sujungimas į `main` paleidžia
   `.github/workflows/deploy-hostinger.yml`: jis sukuria `dist/` ir įkelia per FTP į `public_html`.
   `public/.htaccess` tvarko švarius adresus (`/veiklos` vietoj `/veiklos.html`) ir HTTPS.
@@ -76,7 +78,8 @@ GitHub Actions tikrina tą patį kiekvienam pull request.
   kuria mokyklos veiklas ir pats jas patvirtina, eksportuoja valandas (CSV) į dienyną.
 - **organizacija**: įkelia veiklas, mato užsiregistravusius, po veiklos patvirtina arba atmeta valandas.
   Valandas tvirtinti gali TIK administratoriaus patvirtinta organizacija.
-- **admin** (komanda): patvirtina organizacijas.
+- **mokykla** (mokyklos atstovas): registruojasi su mokyklos kodu, komanda ją patvirtina. Ką mato – nuspręsime vėliau.
+- **admin** (komanda): patvirtina organizacijas ir mokyklas.
 
 Refleksijų funkcijos NĖRA ir nekuriame. Jei esamame kode ar tekstuose randi refleksijos paminėjimų,
 pašalink juos, kai dirbi su tuo puslapiu.

@@ -1,7 +1,15 @@
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 
-const pages = ['index', 'veiklos', 'mokykloms', 'mokytojams', 'organizacijoms', 'privatumas'];
+const pages = [
+  'index',
+  'veiklos',
+  'mokykloms',
+  'mokytojams',
+  'organizacijoms',
+  'privatumas',
+  'registracija',
+];
 
 export default defineConfig({
   build: {

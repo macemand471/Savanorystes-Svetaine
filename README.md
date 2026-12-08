@@ -47,13 +47,22 @@ docker run -d --name voluntis-db -p 3306:3306 \
 
 # migracijos – kiekvienas failas iš eilės, po vieną kartą
 docker exec -i voluntis-db mariadb -uvoluntis -pvietinis voluntis < database/migrations/001_paskyros.sql
+docker exec -i voluntis-db mariadb -uvoluntis -pvietinis voluntis < database/migrations/002_mokyklos_ir_mokytojai.sql
 
 cp config.example.php config.php   # ir pakeisk db_host į 127.0.0.1
 npm run api                         # PHP: http://localhost:8000
 npm run dev                         # svetainė; /api/... perduodama PHP serveriui
 ```
 
-Patikra: http://localhost:5173/api/busena.php turi atsakyti `{"ok":true,...}`.
+Patikra: http://localhost:5173/api/busena.php turi atsakyti `{"ok":true,...}`, o `npm run test:api`
+patikrina CSRF apsaugą ir registraciją. Registracijos puslapis: http://localhost:5173/registracija.html.
+
+### Bandomasis režimas
+
+Kol svetainė nepaleista, registracija veikia bandomajame režime: duomenys patikrinami ir įrašomi,
+bet iškart atšaukiami (rollback), todėl duomenų bazėje nieko nelieka. Režimas įjungtas, kol
+`config.php` neparašyta `'test_mode' => false`. Net ir išjungus, mokinių registracija atmetama,
+kol komanda su mokyklomis nesutars dėl sutikimų.
 
 ## Talpinimas Hostinger
 
@@ -63,7 +72,7 @@ ir per FTP įkelia į `public_html`. Kartu įkeliami ir `public/api/` PHP failai
 Duomenų bazė serveryje (vieną kartą):
 
 1. hPanel → **Duomenų bazės → Valdymas**: sukurkite bazę ir vartotoją (stiprus slaptažodis).
-2. **phpMyAdmin** → pasirinkite bazę → **SQL** → įklijuokite `database/migrations/001_paskyros.sql` → **Vykdyti**.
+2. **Duomenų bazės → Importuoti duomenis** (arba phpMyAdmin → SQL): įkelkite `database/migrations/001_paskyros.sql`, paskui `002_...` ir t. t.
    Kiekvieną naują migracijos failą paleiskite taip pat, po vieną kartą. Lentelė `migrations` rodo, kas jau paleista.
 3. **Failų tvarkyklė** → aplankas **virš** `public_html` (`domains/voluntis.lt/`) → sukurkite `config.php`
    pagal `config.example.php` su tikrais duomenimis. Į GitHub jo nekelkite.

@@ -74,3 +74,47 @@ export function validateOrganization(values = {}) {
 export function validateEmailOnly({ email = '' } = {}) {
   return isEmail(email) ? {} : { email: 'form.errorEmail' };
 }
+
+// ---------- Registracija ----------
+
+export const REGISTER_ROLES = ['student', 'teacher', 'organization', 'school'];
+export const PASSWORD_LIMITS = { min: 8, max: 72 };
+
+/** Kurie papildomi laukai reikalingi kiekvienai rolei. */
+export function roleFields(role) {
+  if (role === 'organization' || role === 'school') return ['placeName', 'code'];
+  if (role === 'teacher') return ['placeName'];
+  return [];
+}
+
+/**
+ * Registracijos forma. Tos pačios taisyklės kaip serveryje (public/api/_lib/validate.php).
+ * `agree` – ar pažymėtas sutikimas su privatumo politika (true/false).
+ */
+export function validateRegistration(values = {}) {
+  const errors = {};
+  const role = values.role ?? '';
+  if (!REGISTER_ROLES.includes(role)) errors.role = 'register.errorRole';
+
+  const first = text(values.firstName);
+  const last = text(values.lastName);
+  if (first.length < 2 || first.length > 60) errors.firstName = 'register.errorFirstName';
+  if (last.length < 2 || last.length > 60) errors.lastName = 'register.errorLastName';
+  if (!isEmail(values.email)) errors.email = 'form.errorEmail';
+
+  // Slaptažodžio netrimuojame. Ilgis baitais (UTF-8), nes taip skaičiuoja serveris.
+  const password = String(values.password ?? '');
+  const bytes = new TextEncoder().encode(password).length;
+  if ([...password].length < PASSWORD_LIMITS.min || bytes > PASSWORD_LIMITS.max)
+    errors.password = 'register.errorPassword';
+
+  const needed = roleFields(role);
+  const place = text(values.placeName);
+  if (needed.includes('placeName') && (place.length < 2 || place.length > 150))
+    errors.placeName = 'register.errorPlaceName';
+  if (needed.includes('code') && !/^\d{9}$/.test(text(values.code)))
+    errors.code = 'register.errorCode';
+
+  if (values.agree !== true) errors.agree = 'register.errorAgree';
+  return errors;
+}

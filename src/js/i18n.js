@@ -3,6 +3,7 @@ import schools from './messages/schools.js';
 import teachers from './messages/teachers.js';
 import orgs from './messages/orgs.js';
 import activities from './messages/activities.js';
+import register from './messages/register.js';
 
 export const LANGS = ['lt', 'en'];
 const STORAGE_KEY = 'voluntis-lang';
@@ -240,7 +241,7 @@ export const messages = {
 };
 
 // Puslapių tekstai laikomi atskiruose failuose (src/js/messages/), čia sujungiami į vieną vietą.
-for (const part of [schools, teachers, orgs, activities]) {
+for (const part of [schools, teachers, orgs, activities, register]) {
   Object.assign(messages.lt, part.lt);
   Object.assign(messages.en, part.en);
 }

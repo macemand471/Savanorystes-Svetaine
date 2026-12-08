@@ -11,4 +11,4 @@ coverage/
 .idea/
 
 # PHP nustatymai su slaptažodžiais
-config.php
+/config.php
