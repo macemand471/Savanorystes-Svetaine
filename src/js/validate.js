@@ -118,3 +118,15 @@ export function validateRegistration(values = {}) {
   if (values.agree !== true) errors.agree = 'register.errorAgree';
   return errors;
 }
+
+/**
+ * Slaptažodžio stiprumo užuomina 0–3: ilgis ir ar yra skirtingų rūšių simbolių
+ * (mažosios, didžiosios raidės, skaičiai, kiti ženklai). Naudojama tik juostelei.
+ */
+export function passwordStrength(password = '') {
+  if ([...password].length < PASSWORD_LIMITS.min) return password ? 1 : 0;
+  const kinds = [/[a-ząčęėįšųūž]/, /[A-ZĄČĘĖĮŠŲŪŽ]/, /\d/, /[^\p{L}\d]/u].filter((re) =>
+    re.test(password),
+  ).length;
+  return password.length >= 12 || kinds >= 3 ? 3 : 2;
+}
