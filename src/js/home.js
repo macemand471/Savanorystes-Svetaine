@@ -1,5 +1,5 @@
 // Pagrindinio puslapio logika: žemėlapis, seniūnijos veiklos,
-// paieška, sritys, dažni klausimai ir kontaktų forma.
+// ir dažni klausimai.
 import '../styles/base.css';
 import '../styles/home.css';
 import { opportunities } from '../data/opportunities.js';
@@ -7,8 +7,7 @@ import { districts, categories } from '../data/catalog.js';
 import { districtShapes, MAP_VIEWBOX } from '../data/vilniusMap.js';
 import { countText, getLang, t } from './i18n.js';
 import { el, icon, setupFaq, setupPage } from './layout.js';
-import { catalogOptions, filterOpportunities, formatDate, searchUrl } from './filter.js';
-import { validateContact } from './contact.js';
+import { filterOpportunities, formatDate, searchUrl } from './filter.js';
 import { prefersReducedMotion, replayClass, setupReveal } from './motion.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -303,84 +302,6 @@ function renderDistrict(lang) {
   );
 }
 
-// ---------- Paieška ----------
-
-function fillDistrictSelect(lang) {
-  const select = document.querySelector('[data-search] select[name=district]');
-  const value = select.value;
-  const first = select.options[0];
-  select.replaceChildren(
-    first,
-    ...catalogOptions(districts, lang).map(([key, name]) => new Option(name, key)),
-  );
-  select.value = value;
-}
-
-function setupSearch() {
-  const form = document.querySelector('[data-search]');
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const { query, district } = Object.fromEntries(new FormData(form));
-    location.href = searchUrl({ query, district });
-  });
-}
-
-// ---------- Sritys ----------
-
-function renderAreas(lang) {
-  const list = document.querySelector('[data-areas]');
-  list.replaceChildren(
-    ...Object.entries(categories).map(([key, names]) => {
-      const li = el('li', 'h-area');
-      li.dataset.category = key;
-      const text = el('div');
-      text.append(el('strong', '', names[lang]), el('span', '', t(`home.area.${key}`, lang)));
-      li.append(el('span', 'h-area-dot'), text);
-      return li;
-    }),
-  );
-}
-
-// ---------- Kontaktų forma ----------
-
-function showErrors(form, errors, lang) {
-  for (const field of ['name', 'email', 'message']) {
-    const input = form.elements[field];
-    const message = errors[field] ? t(errors[field], lang) : '';
-    document.getElementById(`klaida-${field}`).textContent = message;
-    input.setAttribute('aria-invalid', String(Boolean(errors[field])));
-  }
-}
-
-function setupContact() {
-  const form = document.querySelector('[data-contact]');
-  const status = document.querySelector('[data-contact-status]');
-  const button = form.querySelector('button[type=submit]');
-  let sending = false;
-
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
-    if (sending) return; // apsauga nuo dvigubo paspaudimo
-    const lang = getLang();
-    const errors = validateContact(Object.fromEntries(new FormData(form)));
-    showErrors(form, errors, lang);
-    status.textContent = '';
-    const firstError = Object.keys(errors)[0];
-    if (firstError) {
-      form.elements[firstError].focus();
-      return;
-    }
-
-    sending = true;
-    button.disabled = true;
-    // Serverio dar nėra, todėl žinutė niekur nesiunčiama. Sąžiningai tai ir parašome.
-    status.textContent = t('contact.notConnected', lang);
-    form.reset();
-    sending = false;
-    button.disabled = false;
-  });
-}
-
 // ---------- Viskas kartu ----------
 
 const renderFaq = setupFaq(document.querySelector('[data-faq]'), 'home.faq', FAQ_COUNT);
@@ -388,13 +309,7 @@ const renderFaq = setupFaq(document.querySelector('[data-faq]'), 'home.faq', FAQ
 function render(lang) {
   updateMap(lang);
   renderDistrict(lang);
-  fillDistrictSelect(lang);
-  renderAreas(lang);
   renderFaq(lang);
-  // Jei forma rodė klaidas, išverčiame jas į naują kalbą.
-  const form = document.querySelector('[data-contact]');
-  if (form.querySelector('[aria-invalid=true]'))
-    showErrors(form, validateContact(Object.fromEntries(new FormData(form))), lang);
 }
 
 const mapBox = document.querySelector('[data-map]');
@@ -405,20 +320,12 @@ assembleMap(mapBox.querySelector('svg'));
 globalThis
   .matchMedia?.('(min-width: 600px)')
   .addEventListener('change', () => updateMap(getLang()));
-setupSearch();
-setupContact();
 setupPage({ page: 'map', render, mapCredit: true });
 // Sekcijos ir jų dalys švelniai iškyla, kai nuslenki iki jų.
 setupReveal([
   { selector: '.h-district-head' },
-  { selector: '.h-search .h-display, .h-search .h-split-body, .h-slogan' },
   { selector: '.h-photo' },
-  { selector: '.h-areas .h-display' },
-  { selector: '.h-area', stagger: true },
-  { selector: '.h-steps .h-display, .h-steps-lead' },
-  { selector: '.h-step-list > li', stagger: true },
   { selector: '.h-faq-head, .h-faq' },
-  { selector: '.h-join-text, .h-contact', stagger: true },
 ]);
 // Kai šriftai įsikelia, teksto plotis pasikeičia, todėl pavadinimo lentelę perpiešiame.
 document.fonts?.ready.then(() => updateMap(getLang()));
