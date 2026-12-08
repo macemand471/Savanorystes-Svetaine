@@ -48,15 +48,14 @@ describe('paieškos nuoroda', () => {
 });
 
 describe('validateContact', () => {
-  const good = { name: 'Ona', email: 'ona@mokykla.lt', message: 'Norime skelbti veiklas.' };
+  const good = { email: 'ona@gmail.com', message: 'Kiek valandų reikia aštuntokui?' };
 
   it('teisingai užpildyta forma neturi klaidų', () => {
     expect(validateContact(good)).toEqual({});
   });
 
   it('randa tuščius ir neteisingus laukus', () => {
-    expect(validateContact({ name: '  ', email: 'ona@', message: 'trumpa' })).toEqual({
-      name: 'contact.errorName',
+    expect(validateContact({ email: 'ona@', message: 'trumpa' })).toEqual({
       email: 'contact.errorEmail',
       message: 'contact.errorMessage',
     });

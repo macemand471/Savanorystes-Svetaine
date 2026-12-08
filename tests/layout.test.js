@@ -22,10 +22,10 @@ describe('dažni klausimai', () => {
 
   it('pradžioje atidarytas pirmas klausimas, paspaudus – kitas', () => {
     const box = document.getElementById('duk');
-    setupFaq(box, 'home.faq', 5)('lt');
+    setupFaq(box, 'home.faq', 4)('lt');
     const buttons = box.querySelectorAll('.h-faq-q');
     const answers = box.querySelectorAll('.h-faq-a');
-    expect(buttons).toHaveLength(5);
+    expect(buttons).toHaveLength(4);
     expect(buttons[0].getAttribute('aria-expanded')).toBe('true');
     expect(answers[1].hidden).toBe(true);
 
@@ -38,11 +38,25 @@ describe('dažni klausimai', () => {
 
   it('rodyklė žemyn pereina prie kito klausimo', () => {
     const box = document.getElementById('duk');
-    setupFaq(box, 'home.faq', 5)('lt');
+    setupFaq(box, 'home.faq', 4)('lt');
     const buttons = box.querySelectorAll('.h-faq-q');
-    buttons[4].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    buttons[3].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
     expect(buttons[0].getAttribute('aria-expanded')).toBe('true');
     expect(document.activeElement).toBe(buttons[0]);
+  });
+
+  it('„Užduoti klausimą“ yra paskutinis mygtukas ir iškviečia onClick', () => {
+    const box = document.getElementById('duk');
+    let clicks = 0;
+    const ask = { labelKey: 'ask.title', onClick: () => clicks++ };
+    setupFaq(box, 'home.faq', 4, { ask })('lt');
+    const buttons = box.querySelectorAll('.h-faq-q');
+    expect(buttons).toHaveLength(5);
+    expect(buttons[4].textContent).toBe('05' + messages.lt['ask.title']);
+    buttons[4].click();
+    expect(clicks).toBe(1);
+    expect(box.querySelectorAll('.h-faq-a')).toHaveLength(4);
+    expect(buttons[0].getAttribute('aria-expanded')).toBe('true');
   });
 });
 

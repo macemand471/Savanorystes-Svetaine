@@ -613,6 +613,16 @@
   line-height: 1;
 }
 
+/* Klausimo lango būsena („Siunčiama…“, „Ačiū!“) */
+.p-ask-status {
+  margin: 0;
+  font-weight: 600;
+}
+
+.p-ask-status:empty {
+  display: none;
+}
+
 .p-close {
   flex: 0 0 44px;
   width: 44px;

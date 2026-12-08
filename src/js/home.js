@@ -1,17 +1,27 @@
 // Pagrindinio puslapio logika: žemėlapis, seniūnijos veiklos,
 // ir dažni klausimai.
 import '../styles/base.css';
+import '../styles/pages.css';
 import '../styles/home.css';
 import { opportunities } from '../data/opportunities.js';
 import { districts, categories } from '../data/catalog.js';
 import { districtShapes, MAP_VIEWBOX } from '../data/vilniusMap.js';
 import { countText, getLang, t } from './i18n.js';
-import { el, icon, setupFaq, setupPage } from './layout.js';
+import {
+  el,
+  icon,
+  openDialog,
+  setupDialog,
+  setupFaq,
+  setupPage,
+  showFormErrors,
+} from './layout.js';
+import { validateContact } from './contact.js';
 import { filterOpportunities, formatDate, searchUrl } from './filter.js';
 import { prefersReducedMotion, replayClass, setupReveal } from './motion.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
-const FAQ_COUNT = 5;
+const FAQ_COUNT = 4; // penktas mygtukas – „Užduoti klausimą“
 const CARDS_PER_DISTRICT = 3;
 
 // Pradžioje rodome seniūniją, kurioje yra artimiausia veikla.
@@ -304,8 +314,67 @@ function renderDistrict(lang) {
 
 // ---------- Viskas kartu ----------
 
+// ---------- „Užduoti klausimą“ langas ----------
+
+const askDialog = document.getElementById('klausimas');
+const askForm = askDialog.querySelector('[data-ask]');
+const askStatus = askForm.querySelector('[data-ask-status]');
+const ASK_FIELDS = ['email', 'message'];
+setupDialog(askDialog);
+
+function openAsk() {
+  askStatus.textContent = '';
+  openDialog(askDialog);
+}
+
+/** Gauna CSRF žetoną ir išsiunčia klausimą į serverį. Grąžina HTTP būseną. */
+async function sendQuestion(values) {
+  const tokenResponse = await fetch('/api/csrf.php', { credentials: 'same-origin' });
+  if (!tokenResponse.ok) throw new Error('csrf');
+  const { token } = await tokenResponse.json();
+  const response = await fetch('/api/klausimas.php', {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': token },
+    body: JSON.stringify(values),
+  });
+  return response.status;
+}
+
+askForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const lang = getLang();
+  const values = {
+    email: askForm.elements.email.value.trim(),
+    message: askForm.elements.message.value.trim(),
+  };
+  const errors = validateContact(values);
+  const first = showFormErrors(askForm, ASK_FIELDS, errors, lang);
+  if (first) {
+    askForm.elements[first].focus();
+    return;
+  }
+
+  const submit = askForm.querySelector('[type=submit]');
+  submit.disabled = true;
+  askStatus.textContent = t('ask.sending', lang);
+  let status = 0;
+  try {
+    status = await sendQuestion(values);
+  } catch {
+    // Serveris nepasiekiamas – parodysime bendrą klaidą.
+  }
+  submit.disabled = false;
+  if (status === 200) {
+    askForm.reset();
+    askStatus.textContent = t('ask.sent', lang);
+  } else {
+    askStatus.textContent = t(status === 429 ? 'ask.tooMany' : 'ask.failed', lang);
+  }
+});
+
 const renderFaq = setupFaq(document.querySelector('[data-faq]'), 'home.faq', FAQ_COUNT, {
-  highlight: 5,
+  ask: { labelKey: 'ask.title', onClick: openAsk },
 });
 
 function render(lang) {

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # PHP API patikra: paleisk `npm run api` (ar php -S) ir duomenų bazę su migracijomis, tada:
 #   bash tests/api.sh            (numatytas adresas http://localhost:8000)
-# Tikrina /api/busena.php, CSRF apsaugą ir registraciją bandomajame režime.
+# Tikrina /api/busena.php, CSRF apsaugą, registraciją bandomajame režime ir klausimų siuntimą.
 set -euo pipefail
 
 BASE="${API_URL:-http://localhost:8000}/api"
@@ -36,4 +36,17 @@ for role in student teacher organization school; do
   [ "$(tail -n1 <<<"$out")" = 200 ] || fail "$role: $out"
   grep -q '"test":true' <<<"$out" || fail "$role: ne bandomasis režimas: $out"
 done
+echo "5. klausimas: netinkami duomenys -> 422, teisingi -> 200, ketvirtas iš eilės -> 429"
+ask() {
+  curl -s -w '\n%{http_code}' -c "$JAR" -b "$JAR" -X POST -H 'Content-Type: application/json' \
+    -H "X-CSRF-Token: $token" -d "$1" "$BASE/klausimas.php"
+}
+out=$(ask '{"email":"ne-pastas","message":"trumpa"}')
+[ "$(tail -n1 <<<"$out")" = 422 ] || fail "klausimas: tikėtasi 422: $out"
+for i in 1 2 3; do
+  out=$(ask '{"email":"testas@pvz.lt","message":"Bandomasis klausimas"}')
+  [ "$(tail -n1 <<<"$out")" = 200 ] || fail "klausimas $i: $out"
+done
+out=$(ask '{"email":"testas@pvz.lt","message":"Bandomasis klausimas"}')
+[ "$(tail -n1 <<<"$out")" = 429 ] || fail "klausimas: tikėtasi 429: $out"
 echo "Viskas gerai."
