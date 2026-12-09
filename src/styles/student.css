@@ -1,0 +1,95 @@
+/* Mokinio profilis (mokinys/index.html). Bendros dalys (p-hero, p-dark-card, p-bar, p-badge)
+   yra pages.css, čia – tik šio puslapio dalys. Mobile-first. */
+
+.s-hours-big {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  font-family: var(--font-poster);
+  font-weight: var(--font-poster-weight);
+  font-size: clamp(72px, 14vw, 112px);
+  line-height: 0.9;
+  color: var(--color-accent);
+}
+
+.s-hours-of {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--color-on-dark);
+}
+
+.s-hours-status {
+  margin: 0;
+  font-weight: 700;
+}
+
+.s-list-section {
+  padding-bottom: var(--section-space);
+}
+
+.s-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* Telefone: pavadinimas viršuje, po juo data, valandos ir būsena vienoje eilutėje */
+.s-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 16px;
+  align-items: center;
+  padding: 16px 0;
+  border-top: 1px solid var(--color-line-light);
+}
+
+.s-row-main {
+  grid-column: 1 / -1;
+}
+
+.s-row-title {
+  margin: 0 0 2px;
+  font-weight: 700;
+  font-size: 17px;
+}
+
+.s-row-date {
+  font-size: 14px;
+  color: var(--color-muted);
+}
+
+.s-row-hours {
+  margin: 0;
+  font-family: var(--font-poster);
+  font-weight: var(--font-poster-weight);
+  font-size: 22px;
+  text-align: right;
+}
+
+.s-row .p-badge {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+.s-empty {
+  padding: 16px 0;
+  color: var(--color-muted);
+}
+
+/* Kompiuteryje: viena eilutė – veikla, data, valandos, būsena */
+@media (min-width: 720px) {
+  .s-row {
+    grid-template-columns: minmax(0, 1fr) 170px 80px 120px;
+  }
+
+  .s-row-main,
+  .s-row .p-badge {
+    grid-column: auto;
+  }
+
+  .s-row .p-badge {
+    justify-self: end;
+  }
+}

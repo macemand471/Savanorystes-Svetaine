@@ -306,9 +306,13 @@ function renderDistrict(lang) {
 
 // ---------- Viskas kartu ----------
 
-const renderFaq = setupFaq(document.querySelector('[data-faq]'), 'home.faq', FAQ_COUNT, {
-  ask: { labelKey: 'ask.title', onClick: setupAsk() },
-});
+// Mokinio erdvės žemėlapio puslapyje (mokinys/zemelapis.html) dažnų klausimų nėra.
+const faqBox = document.querySelector('[data-faq]');
+const renderFaq = faqBox
+  ? setupFaq(faqBox, 'home.faq', FAQ_COUNT, {
+      ask: { labelKey: 'ask.title', onClick: setupAsk() },
+    })
+  : () => {};
 
 function render(lang) {
   updateMap(lang);

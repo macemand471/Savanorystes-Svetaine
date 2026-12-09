@@ -16,6 +16,33 @@ const NAV_LINKS = [
   { href: '/organizacijoms', key: 'nav.organizations', page: 'organizacijoms' },
 ];
 
+/**
+ * Mokinio erdvės meniu (puslapiai aplanke mokinys/). Čia TIK trys dalys:
+ * veiklos, žemėlapis ir mokinio profilis su valandomis.
+ */
+const STUDENT_NAV_LINKS = [
+  { href: '/mokinys/veiklos', key: 'nav.opportunities', page: 'veiklos' },
+  { href: '/mokinys/zemelapis', key: 'nav.map', page: 'map' },
+  { href: '/mokinys', key: 'nav.profile', page: 'profilis' },
+];
+
+/** Ar šis puslapis yra mokinio erdvėje (<body data-area="student">). */
+export function isStudentArea(doc = document) {
+  return doc.body?.dataset.area === 'student';
+}
+
+/**
+ * Kur nukreipti, jei į mokinio erdvę užeina ne mokinys.
+ * Neprisijungęs – į prisijungimą (po jo grįš atgal), kita rolė – į pradžią.
+ * Grąžina null, jei mokinys gali likti.
+ * Tai tik sąsaja: mokinio duomenis serveris turės saugoti pats (require_role('student')).
+ */
+export function studentAreaRedirect(user, currentPath) {
+  if (!user) return `/prisijungti?next=${encodeURIComponent(currentPath)}`;
+  if (user.role !== 'student') return '/';
+  return null;
+}
+
 /** Sukuria HTML elementą. Tekstas visada per textContent, kad nebūtų vykdomas kaip HTML. */
 export function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -129,16 +156,17 @@ function watchHeaderScroll(header) {
 function buildHeader(header, activePage) {
   header.className = 'h-header';
   const inner = el('div', 'h-wrap h-header-inner');
+  const student = isStudentArea();
 
   const logo = el('a', 'h-logo');
-  logo.href = '/';
+  logo.href = student ? '/mokinys' : '/';
   logo.dataset.i18nLabel = 'logo.label';
   logo.append(el('span', 'h-logo-v', 'v'), 'olunt', el('span', 'h-logo-i', 'ı'), 's');
 
   const nav = el('nav', 'h-nav');
   nav.id = 'meniu';
   nav.dataset.i18nLabel = 'nav.main';
-  for (const link of NAV_LINKS) {
+  for (const link of student ? STUDENT_NAV_LINKS : NAV_LINKS) {
     const a = el('a');
     a.href = link.href;
     const text = el('span');
@@ -290,6 +318,21 @@ export function showAccount(header, user) {
   }
 }
 
+/**
+ * Mokinio erdvės sargas: turinys (<main hidden>) parodomas tik prisijungusiam mokiniui,
+ * kitus nukreipiame. location.replace – kad mygtukas „Atgal“ nesugrąžintų čia.
+ */
+async function guardStudentArea() {
+  const user = await getCurrentUser();
+  const { pathname, search } = globalThis.location;
+  const target = studentAreaRedirect(user, pathname + search);
+  if (target) {
+    globalThis.location.replace(target);
+    return;
+  }
+  document.querySelector('main').hidden = false;
+}
+
 /** Piešia apačią: kontaktai (jei užpildyti) ir teisinė informacija. */
 function buildFooter(footer, { mapCredit = false } = {}) {
   footer.className = 'h-footer';
@@ -347,6 +390,7 @@ export function setupPage({ page, render, mapCredit = false }) {
     buildHeader(header, page);
     getCurrentUser().then((user) => showAccount(header, user));
   }
+  if (isStudentArea()) guardStudentArea();
   if (footer) buildFooter(footer, { mapCredit });
 
   const draw = () => {
