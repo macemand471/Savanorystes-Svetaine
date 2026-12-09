@@ -100,7 +100,9 @@
   --color-text: #1c2321;
   --color-muted: #5b6662;
   --color-accent: #e0a526;
-  --color-white: #ffffff;
+  --color-white: #ffffff; /* kortelių ir laukų fonas (tamsioje temoje – tamsus) */
+  --color-on-primary: #ffffff; /* tekstas ant žalio ar raudono mygtuko */
+  --color-bright: #ffffff; /* ryškiausias tekstas ant tamsaus fono (abiejose temose baltas) */
 
   /* Naujo stiliaus spalvos iš maketo */
   --color-cream: #f7f5ec; /* puslapio fonas */
@@ -266,12 +268,12 @@ button {
 
 .h-btn-green {
   background: var(--color-primary);
-  color: var(--color-white);
+  color: var(--color-on-primary);
 }
 
 .h-btn-dark {
   background: var(--color-forest);
-  color: var(--color-cream);
+  color: var(--color-on-dark);
 }
 
 .h-btn-cream {
@@ -285,14 +287,17 @@ button {
 }
 
 .h-btn-outline {
-  border: 1.5px solid var(--color-cream);
-  color: var(--color-cream);
+  border: 1.5px solid var(--color-on-dark);
+  color: var(--color-on-dark);
 }
 
-.h-btn-green:hover,
+.h-btn-green:hover {
+  color: var(--color-on-primary);
+}
+
 .h-btn-dark:hover,
 .h-btn-outline:hover {
-  color: var(--color-white);
+  color: var(--color-bright);
 }
 
 .h-btn-yellow:hover,
@@ -318,7 +323,7 @@ button {
 }
 
 .h-error {
-  color: #a3261b;
+  color: var(--color-error, #a3261b);
   font-weight: 600;
   font-size: 14px;
 }
@@ -433,7 +438,7 @@ html {
 .h-menu-btn[aria-expanded='true'] {
   background: var(--color-forest);
   border-color: var(--color-forest);
-  color: var(--color-cream);
+  color: var(--color-on-dark);
 }
 
 .h-nav {
@@ -687,7 +692,7 @@ html[lang='lt'] .h-flag-lt {
 }
 
 .h-faq-q:hover {
-  background: rgb(255 255 255 / 55%);
+  background: color-mix(in srgb, var(--color-white) 55%, transparent);
 }
 
 .h-faq-q[aria-expanded='true'] {
@@ -810,7 +815,7 @@ html[lang='lt'] .h-flag-lt {
 }
 
 .h-footer a:hover {
-  color: var(--color-white);
+  color: var(--color-bright);
 }
 
 .h-footer-contacts {

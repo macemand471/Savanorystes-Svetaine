@@ -129,7 +129,7 @@
 .g-danger {
   background: var(--color-error);
   border-color: var(--color-error);
-  color: var(--color-white);
+  color: var(--color-on-primary);
 }
 
 /* Atšaukta veikla – pilkesnė, pavadinimas perbrauktas */

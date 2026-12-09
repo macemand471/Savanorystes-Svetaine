@@ -158,12 +158,12 @@
 /* Tas pats ant tamsaus fono */
 .h-btn-line-light {
   background: transparent;
-  color: var(--color-cream);
-  box-shadow: inset 0 0 0 1.5px var(--color-cream);
+  color: var(--color-on-dark);
+  box-shadow: inset 0 0 0 1.5px var(--color-on-dark);
 }
 
 .h-btn-line-light:hover {
-  color: var(--color-white);
+  color: var(--color-bright);
   background: rgb(255 255 255 / 8%);
 }
 
@@ -319,7 +319,7 @@
 .p-chip[aria-pressed='true'] {
   background: var(--color-forest);
   border-color: var(--color-forest);
-  color: var(--color-cream);
+  color: var(--color-on-dark);
 }
 
 .p-chip .h-icon {
@@ -354,7 +354,7 @@
 .p-segmented button[aria-selected='true'],
 .p-segmented button[aria-pressed='true'] {
   background: var(--color-forest);
-  color: var(--color-cream);
+  color: var(--color-on-dark);
 }
 
 .p-count {
@@ -674,7 +674,7 @@
 }
 
 .h-icon .i-on-fill {
-  stroke: var(--color-white);
+  stroke: var(--color-on-primary);
 }
 
 @media (prefers-reduced-motion: reduce) {

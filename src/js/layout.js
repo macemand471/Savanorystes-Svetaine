@@ -4,6 +4,9 @@ import { contacts } from '../data/contacts.js';
 import { fetchCurrentUser, homeFor, logOut } from './auth.js';
 import { applyTranslations, getLang, setLang, t } from './i18n.js';
 import { enhanceSelects } from './select.js';
+import '../styles/settings.css';
+import { buildSettings } from './settings.js';
+import { refreshTips, startTips } from './tips.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -294,7 +297,8 @@ function buildHeader(header, activePage) {
     navItem('button', 'nav.logout', 'user'),
   );
 
-  tools.append(login, register, areaSwitch, account, logout, lang, menu);
+  // Nustatymų mygtukas (tema ir patarimai) – visada matomas, šalia kalbos.
+  tools.append(login, register, areaSwitch, account, logout, buildSettings(activePage), lang, menu);
   inner.append(logo, nav, tools);
   header.replaceChildren(inner);
   watchHeaderScroll(header);
@@ -420,10 +424,11 @@ async function guardArea(area) {
   const target = areaRedirect(user, pathname + search, area.role);
   if (target) {
     globalThis.location.replace(target);
-    return;
+    return false;
   }
   document.querySelector('main').hidden = false;
   scrollToHash();
+  return true;
 }
 
 /**
@@ -494,7 +499,8 @@ export function setupPage({ page, render, mapCredit = false }) {
     getCurrentUser().then((user) => showAccount(header, user));
   }
   const area = currentArea();
-  if (area) guardArea(area);
+  // Patarimų debesėlis rodomas tik tada, kai turinys jau matomas.
+  if (area) guardArea(area).then((shown) => shown && setTimeout(() => startTips(page), 300));
   if (footer) buildFooter(footer, { mapCredit });
 
   const draw = () => {
@@ -502,6 +508,7 @@ export function setupPage({ page, render, mapCredit = false }) {
     applyTranslations(document, lang);
     renderContacts(lang);
     render(lang);
+    refreshTips(lang);
   };
   document.querySelector('[data-lang-toggle]')?.addEventListener('click', () => {
     setLang(getLang() === 'lt' ? 'en' : 'lt');
