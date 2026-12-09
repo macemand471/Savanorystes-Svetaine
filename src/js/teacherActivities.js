@@ -29,11 +29,13 @@ const openDialog = setupActivityDialog({
 
 function render(language) {
   document.title = t('tch.activitiesPageTitle', language);
-  renderActivityList(document.querySelector('[data-activity-list]'), {
+  const count = renderActivityList(document.querySelector('[data-activity-list]'), {
     classes,
     language,
     onCreate: openDialog,
   });
+  // Kai veiklų nėra, mygtukas „Sukurti veiklą“ rodomas tuščioje būsenoje, todėl viršuje jo nekartojame.
+  document.querySelector('[data-top-create]').hidden = count === 0;
 }
 
 setupPage({ page: 'mokyklos-veiklos', render });
