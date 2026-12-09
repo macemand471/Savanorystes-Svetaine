@@ -6,9 +6,19 @@ import '../styles/pages.css';
 import '../styles/organizations.css';
 import '../styles/organization.css';
 import { sampleOrganization } from '../data/sampleOrganization.js';
+import { categories, districts } from '../data/catalog.js';
 import { t } from './i18n.js';
-import { el, setupPage } from './layout.js';
-import { formatDate } from './filter.js';
+import {
+  el,
+  flashStatus,
+  openDialog,
+  setupDialog,
+  setupPage,
+  showFormErrors,
+  todayIso,
+} from './layout.js';
+import { catalogOptions, formatDate } from './filter.js';
+import { validateActivity } from './validate.js';
 
 // Žymos spalva pagal veiklos būseną (klasės iš pages.css).
 const STATUS_BADGE = { upcoming: 'progress', draft: 'muted', past: 'done' };
@@ -17,6 +27,21 @@ const STATUS_BADGE = { upcoming: 'progress', draft: 'muted', past: 'done' };
 const decisions = new Map(sampleOrganization.pending.students.map((s) => [s.id, 'pending']));
 
 const lang = () => document.documentElement.lang;
+
+// Veiklos, kurias rodo sąrašas. Kopija, kad galėtume pridėti naujų (kol kas tik naršyklėje).
+const activities = sampleOrganization.activities.map((a) => ({ ...a }));
+
+const ACTIVITY_FIELDS = [
+  'title',
+  'category',
+  'district',
+  'address',
+  'date',
+  'time',
+  'spots',
+  'hours',
+  'description',
+];
 
 /** Skydelio skaičiai: aktyvios veiklos (ne juodraščiai, dar neįvykusios) ir užsiregistravę mokiniai. */
 export function orgSummary(activities) {
@@ -42,7 +67,7 @@ function renderHead(language) {
   document.querySelector('[data-org-status]').textContent = t('org.verified', language);
   document.querySelector('[data-org-meta]').textContent = ` ${sampleOrganization.city}`;
 
-  const { active, students } = orgSummary(sampleOrganization.activities);
+  const { active, students } = orgSummary(activities);
   document.querySelector('[data-waiting-count]').textContent = String(waitingCount());
   document.querySelector('[data-stat-active]').textContent = String(active);
   document.querySelector('[data-stat-students]').textContent = String(students);
@@ -107,7 +132,7 @@ function renderConfirm(language) {
 /** Veiklų sąrašas: artimiausios viršuje, įvykusios apačioje. */
 function renderActivities(language) {
   const list = document.querySelector('[data-org-list]');
-  const items = [...sampleOrganization.activities].sort(
+  const items = [...activities].sort(
     (a, b) => (a.status === 'past') - (b.status === 'past') || a.date.localeCompare(b.date),
   );
   if (items.length === 0) {
@@ -139,8 +164,81 @@ function renderActivities(language) {
   );
 }
 
+// ---------- Nauja veikla ----------
+
+/** Užpildo pasirinkimų sąrašą (sritis ar rajonas) dabartine kalba, išlaikydamas pasirinkimą. */
+function fillSelect(select, catalog, placeholderKey, language) {
+  const value = select.value;
+  const first = select.options[0];
+  first.textContent = t(placeholderKey, language);
+  select.replaceChildren(
+    first,
+    ...catalogOptions(catalog, language).map(([key, name]) => new Option(name, key)),
+  );
+  select.value = value;
+}
+
+function renderActivityForm(language) {
+  const form = document.querySelector('[data-new-activity]');
+  fillSelect(form.elements.category, categories, 'orgs.pickCategory', language);
+  fillSelect(form.elements.district, districts, 'orgs.pickDistrict', language);
+}
+
+/** Atidaro langą, jei adresas baigiasi #nauja-veikla (pvz. paspaudus meniu „Nauja veikla“). */
+function openFromHash() {
+  if (globalThis.location.hash === '#nauja-veikla') {
+    openDialog(document.getElementById('nauja-veikla'));
+    // Nuimame #, kad paspaudus meniu punktą dar kartą langas vėl atsidarytų.
+    history.replaceState(null, '', globalThis.location.pathname);
+  }
+}
+
+function setupNewActivity() {
+  const dialog = document.getElementById('nauja-veikla');
+  setupDialog(dialog);
+  const form = document.querySelector('[data-new-activity]');
+  form.elements.date.min = todayIso();
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const language = lang();
+    const values = Object.fromEntries(new FormData(form));
+    const errors = validateActivity(values, todayIso());
+    const first = showFormErrors(form, ACTIVITY_FIELDS, errors, language);
+    if (first) {
+      form.elements[first].focus();
+      return;
+    }
+    // Kuris mygtukas paspaustas: „Išsaugoti juodraštį“ ar „Paskelbti“.
+    const draft = event.submitter?.hasAttribute('data-draft') ?? false;
+    const title = values.title.trim();
+    activities.push({
+      id: Math.max(0, ...activities.map((a) => a.id)) + 1,
+      title,
+      date: values.date,
+      registered: 0,
+      spots: Number(values.spots),
+      status: draft ? 'draft' : 'upcoming',
+    });
+    form.reset();
+    dialog.close();
+    render(language);
+    flashStatus(
+      document.querySelector('[data-activity-status]'),
+      `${t(draft ? 'org.drafted' : 'org.published', language)}: ${title}. ${t('demo.local', language)}`,
+      8000,
+    );
+    document.getElementById('veiklos').focus();
+  });
+
+  globalThis.addEventListener('hashchange', openFromHash);
+}
+
+// ---------- Viskas kartu ----------
+
 function render(language) {
   document.title = t('org.pageTitle', language);
+  renderActivityForm(language);
   renderHead(language);
   renderConfirm(language);
   renderActivities(language);
@@ -152,3 +250,5 @@ document.querySelector('[data-confirm-all]').addEventListener('click', () => {
 });
 
 setupPage({ page: 'skydelis', render });
+setupNewActivity();
+openFromHash();

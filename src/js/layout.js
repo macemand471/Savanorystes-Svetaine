@@ -31,7 +31,7 @@ const STUDENT_NAV_LINKS = [
  */
 const ORG_NAV_LINKS = [
   { href: '/organizacija', key: 'nav.dashboard', page: 'skydelis' },
-  { href: '/organizacijoms#nauja-veikla', key: 'nav.newActivity', page: 'nauja' },
+  { href: '/organizacija#nauja-veikla', key: 'nav.newActivity', page: 'nauja' },
 ];
 
 /**

@@ -18,6 +18,8 @@ export default {
     'org.status.upcoming': 'Artėja',
     'org.status.draft': 'Juodraštis',
     'org.status.past': 'Įvyko',
+    'org.published': 'Veikla paskelbta',
+    'org.drafted': 'Juodraštis išsaugotas',
     'org.empty': 'Dar neįkėlėte veiklų. Pradėkite nuo mygtuko „Įkelti naują veiklą“.',
   },
   en: {
@@ -38,6 +40,8 @@ export default {
     'org.status.upcoming': 'Upcoming',
     'org.status.draft': 'Draft',
     'org.status.past': 'Done',
+    'org.published': 'Activity published',
+    'org.drafted': 'Draft saved',
     'org.empty': 'You have not posted any activities yet. Start with “Post a new activity”.',
   },
 };
