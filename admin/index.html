@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="lt">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#232b14" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>Administratoriaus skydelis – Voluntis</title>
+    <script type="module" src="/src/js/admin.js"></script>
+  </head>
+  <body class="page-admin" data-area="admin">
+    <a class="skip" href="#turinys" data-i18n="skip">Pereiti prie turinio</a>
+    <header data-site-header></header>
+
+    <!-- Administratoriaus (komandos) erdvė. Turinys parodomas tik rolei „admin“ (žr. guardArea layout.js).
+         Visus duomenis serveris duoda tik administratoriui (public/api/admin/). -->
+    <main id="turinys" hidden>
+      <!-- 1. Viršus: pasisveikinimas ir svarbiausi skaičiai -->
+      <section class="h-wrap p-hero">
+        <div class="p-hero-grid">
+          <div class="p-hero-text">
+            <p class="h-eyebrow" data-i18n="adm.eyebrow"></p>
+            <h1 class="h-display" data-i18n="adm.title"></h1>
+            <p class="h-lead" data-i18n="adm.lead"></p>
+            <p class="adm-status" role="status" aria-live="polite" data-load-status></p>
+          </div>
+
+          <div class="p-dark-card">
+            <p class="h-eyebrow" data-i18n="adm.summaryEyebrow"></p>
+            <dl class="p-stats">
+              <div>
+                <dt data-i18n="adm.statUsers"></dt>
+                <dd data-stat="users">–</dd>
+              </div>
+              <div>
+                <dt data-i18n="adm.statWaiting"></dt>
+                <dd data-stat="waiting">–</dd>
+              </div>
+              <div>
+                <dt data-i18n="adm.statQuestions"></dt>
+                <dd data-stat="questions">–</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Nuorodos į visas kitas erdves (administratorius gali jas atidaryti) -->
+      <section class="h-wrap g-section" id="erdves" tabindex="-1">
+        <div class="p-panel">
+          <div class="p-panel-head">
+            <div>
+              <h2 class="p-panel-title" data-i18n="adm.areasTitle"></h2>
+              <p class="p-small" data-i18n="adm.areasText"></p>
+            </div>
+          </div>
+          <ul class="adm-areas" data-areas></ul>
+        </div>
+      </section>
+
+      <!-- 3. Organizacijų ir mokyklų patvirtinimas -->
+      <section class="h-wrap g-section" id="patvirtinimas" tabindex="-1">
+        <div class="p-panel">
+          <div class="p-panel-head">
+            <div>
+              <h2 class="p-panel-title" data-i18n="adm.orgTitle"></h2>
+              <p class="p-small" data-i18n="adm.orgText"></p>
+            </div>
+          </div>
+          <ul class="g-list" data-places="organization"></ul>
+        </div>
+      </section>
+
+      <section class="h-wrap g-section">
+        <div class="p-panel">
+          <div class="p-panel-head">
+            <div>
+              <h2 class="p-panel-title" data-i18n="adm.schoolTitle"></h2>
+              <p class="p-small" data-i18n="adm.schoolText"></p>
+            </div>
+          </div>
+          <ul class="g-list" data-places="school"></ul>
+        </div>
+      </section>
+
+      <!-- 4. Visi vartotojai su paieška ir rolės filtru -->
+      <section class="h-wrap g-section" id="vartotojai" tabindex="-1">
+        <div class="p-panel">
+          <div class="p-panel-head">
+            <div>
+              <h2 class="p-panel-title" data-i18n="adm.usersTitle"></h2>
+              <p class="p-small" data-users-count></p>
+            </div>
+          </div>
+          <div class="adm-filters">
+            <label class="h-field">
+              <span data-i18n="adm.search"></span>
+              <input
+                class="p-input"
+                type="search"
+                name="search"
+                data-user-search
+                autocomplete="off"
+              />
+            </label>
+            <label class="h-field">
+              <span data-i18n="adm.roleFilter"></span>
+              <select name="role" data-user-role></select>
+            </label>
+          </div>
+          <ul class="g-list" data-users></ul>
+        </div>
+      </section>
+
+      <!-- 5. Klausimai iš pagrindinio puslapio -->
+      <section class="h-wrap g-section" id="klausimai" tabindex="-1">
+        <div class="p-panel">
+          <div class="p-panel-head">
+            <div>
+              <h2 class="p-panel-title" data-i18n="adm.questionsTitle"></h2>
+              <p class="p-small" data-i18n="adm.questionsText"></p>
+            </div>
+          </div>
+          <ul class="g-list" data-questions></ul>
+        </div>
+      </section>
+
+      <!-- 6. Sistemos būsena: bandomasis režimas, PHP versija, migracijos -->
+      <section class="h-wrap g-section g-last" id="sistema" tabindex="-1">
+        <div class="p-panel">
+          <div class="p-panel-head">
+            <div>
+              <h2 class="p-panel-title" data-i18n="adm.systemTitle"></h2>
+              <p class="p-small" data-i18n="adm.systemText"></p>
+            </div>
+          </div>
+          <dl class="adm-system" data-system></dl>
+        </div>
+      </section>
+    </main>
+
+    <footer data-site-footer></footer>
+  </body>
+</html>

@@ -1,0 +1,327 @@
+// Administratoriaus skydelis (admin/index.html): organizacijų ir mokyklų patvirtinimas,
+// vartotojai, klausimai, sistemos būsena ir nuorodos į visas kitas erdves.
+// Puslapį mato tik rolė „admin“ (guardArea faile layout.js), o duomenis serveris duoda
+// tik administratoriui (public/api/admin/, require_role('admin')).
+import '../styles/base.css';
+import '../styles/pages.css';
+import '../styles/organization.css';
+import '../styles/admin.css';
+import { postJson } from './auth.js';
+import { t } from './i18n.js';
+import { el, setupPage } from './layout.js';
+import { formatDate } from './filter.js';
+
+/** Migracijos, kurios turi būti paleistos serveryje (database/migrations/). Pridėjus naują – įrašyti čia. */
+export const EXPECTED_MIGRATIONS = [
+  '001_paskyros',
+  '002_mokyklos_ir_mokytojai',
+  '003_klausimai',
+  '004_slaptazodzio_atkurimas',
+];
+
+export const ROLES = ['student', 'teacher', 'organization', 'school', 'admin'];
+
+/** Erdvės, kurias administratorius gali atidaryti. */
+const AREA_LINKS = [
+  { href: '/mokinys', key: 'adm.area.student' },
+  { href: '/mokytojas', key: 'adm.area.teacher' },
+  { href: '/organizacija', key: 'adm.area.organization' },
+  { href: '/', key: 'adm.area.public' },
+  { href: '/registracija', key: 'adm.area.register' },
+];
+
+/**
+ * Vartotojų paieška: `query` ieškomas varde ir el. pašte (be didžiųjų/mažųjų raidžių skirtumo),
+ * `role` – tik ta rolė ('' – visos).
+ */
+export function filterUsers(users, query = '', role = '') {
+  const needle = query.trim().toLocaleLowerCase();
+  return users.filter((user) => {
+    if (role && user.role !== role) return false;
+    if (!needle) return true;
+    return `${user.name} ${user.email}`.toLocaleLowerCase().includes(needle);
+  });
+}
+
+/** Kurių migracijų dar nėra serveryje (pagal EXPECTED_MIGRATIONS). */
+export function missingMigrations(applied, expected = EXPECTED_MIGRATIONS) {
+  return expected.filter((name) => !applied.includes(name));
+}
+
+/** Viršaus skaičiai: visi vartotojai, laukiančios patvirtinimo vietos ir neatsakyti klausimai. */
+export function adminSummary(data) {
+  const waiting = (list) => list.filter((item) => !item.approvedAt).length;
+  return {
+    users: Object.values(data.roles).reduce((total, n) => total + n, 0),
+    waiting: waiting(data.organizations) + waiting(data.schools),
+    questions: data.questions.filter((q) => !q.answeredAt).length,
+  };
+}
+
+let data = null; // serverio atsakymas (/api/admin/apzvalga.php)
+let loadFailed = false;
+const lang = () => document.documentElement.lang;
+
+/** Data iš duomenų bazės („2026-12-09 19:22:30“) gražiu formatu. */
+function dateText(value, language) {
+  return value ? formatDate(value.slice(0, 10), language) : '';
+}
+
+async function load() {
+  try {
+    const response = await fetch('/api/admin/apzvalga.php', { credentials: 'same-origin' });
+    const body = await response.json();
+    if (!response.ok || !body.ok) throw new Error(String(response.status));
+    data = body;
+    loadFailed = false;
+  } catch {
+    loadFailed = true;
+  }
+  render(lang());
+}
+
+/**
+ * Siunčia pakeitimą į serverį. Kol laukiame, mygtukas išjungtas (dvigubas paspaudimas nieko nesugadina).
+ * Pavykus – atnaujina įrašą ir perpiešia puslapį, nepavykus – parodo klaidą šalia.
+ */
+async function save(button, errorBox, path, body, apply) {
+  if (button.disabled) return;
+  button.disabled = true;
+  errorBox.textContent = '';
+  try {
+    const { status, data: result } = await postJson(path, body);
+    if (status !== 200 || !result.ok) throw new Error(String(status));
+    apply(result);
+    render(lang());
+  } catch {
+    button.disabled = false;
+    errorBox.textContent = t('adm.saveError', lang());
+  }
+}
+
+function renderSummary(language) {
+  const status = document.querySelector('[data-load-status]');
+  status.textContent = loadFailed
+    ? t('adm.loadError', language)
+    : data
+      ? ''
+      : t('adm.loading', language);
+  if (!data) return;
+  const summary = adminSummary(data);
+  for (const [key, value] of Object.entries(summary)) {
+    document.querySelector(`[data-stat="${key}"]`).textContent = String(value);
+  }
+}
+
+function renderAreas(language) {
+  const list = document.querySelector('[data-areas]');
+  list.replaceChildren(
+    ...AREA_LINKS.map((link) => {
+      const item = el('li');
+      const a = el('a', 'h-btn h-btn-line', t(link.key, language));
+      a.href = link.href;
+      item.append(a);
+      return item;
+    }),
+  );
+}
+
+/** Viena organizacija ar mokykla su būsena ir mygtuku „Patvirtinti“ / „Atšaukti patvirtinimą“. */
+function placeRow(type, place, language) {
+  const row = el('li', 'g-row adm-row');
+  const main = el('div', 'g-row-main');
+  main.append(el('p', 'g-row-title', place.name));
+  const meta = [
+    t('adm.code', language).replace('{code}', place.code),
+    t('adm.contact', language).replace('{name}', place.contact),
+    t('adm.registered', language).replace('{date}', dateText(place.createdAt, language)),
+  ];
+  main.append(el('p', 'p-small', meta.join(' · ')));
+  const mail = el('a', 'adm-mail', place.email);
+  mail.href = `mailto:${place.email}`;
+  main.append(mail);
+
+  const approved = Boolean(place.approvedAt);
+  const badge = el(
+    'span',
+    `p-badge ${approved ? 'p-badge-confirmed' : 'p-badge-pending'}`,
+    t(approved ? 'adm.approved' : 'adm.waiting', language),
+  );
+  const button = el(
+    'button',
+    `h-btn h-btn-small ${approved ? 'h-btn-line' : 'h-btn-green'}`,
+    t(approved ? 'adm.revoke' : 'adm.approve', language),
+  );
+  button.type = 'button';
+  button.setAttribute('aria-label', `${button.textContent}: ${place.name}`);
+  const error = el('p', 'h-error adm-row-error');
+  error.setAttribute('role', 'alert');
+  button.addEventListener('click', () =>
+    save(
+      button,
+      error,
+      '/api/admin/patvirtinti.php',
+      { type, id: place.id, approve: !approved },
+      (result) => {
+        place.approvedAt = result.approvedAt;
+      },
+    ),
+  );
+
+  const actions = el('div', 'adm-actions');
+  actions.append(badge, button);
+  row.append(main, actions, error);
+  return row;
+}
+
+function renderPlaces(language) {
+  const lists = { organization: data?.organizations, school: data?.schools };
+  const empty = { organization: 'adm.emptyOrg', school: 'adm.emptySchool' };
+  for (const [type, places] of Object.entries(lists)) {
+    const list = document.querySelector(`[data-places="${type}"]`);
+    if (!places) {
+      list.replaceChildren();
+    } else if (places.length === 0) {
+      list.replaceChildren(el('li', 'p-small', t(empty[type], language)));
+    } else {
+      list.replaceChildren(...places.map((place) => placeRow(type, place, language)));
+    }
+  }
+}
+
+/** Rolių pasirinkimas užpildomas vieną kartą (select.js jį paverčia gražiu sąrašu). */
+function setupRoleSelect(language) {
+  const select = document.querySelector('[data-user-role]');
+  const value = select.value;
+  select.replaceChildren(
+    new Option(t('adm.roleAll', language), ''),
+    ...ROLES.map((role) => new Option(t(`adm.role.${role}`, language), role)),
+  );
+  select.value = value;
+}
+
+function renderUsers(language) {
+  const list = document.querySelector('[data-users]');
+  const count = document.querySelector('[data-users-count]');
+  if (!data) {
+    list.replaceChildren();
+    count.textContent = '';
+    return;
+  }
+  const query = document.querySelector('[data-user-search]').value;
+  const role = document.querySelector('[data-user-role]').value;
+  const found = filterUsers(data.users, query, role);
+  count.textContent = t('adm.usersCount', language)
+    .replace('{n}', String(found.length))
+    .replace('{m}', String(data.users.length));
+  if (found.length === 0) {
+    list.replaceChildren(el('li', 'p-small', t('adm.emptyUsers', language)));
+    return;
+  }
+  list.replaceChildren(
+    ...found.map((user) => {
+      const row = el('li', 'g-row adm-row');
+      const main = el('div', 'g-row-main');
+      main.append(el('p', 'g-row-title', user.name));
+      const mail = el('a', 'adm-mail', user.email);
+      mail.href = `mailto:${user.email}`;
+      main.append(mail);
+      const actions = el('div', 'adm-actions');
+      actions.append(
+        el('span', 'p-badge', t(`adm.role.${user.role}`, language)),
+        el('span', 'p-small', dateText(user.createdAt, language)),
+      );
+      row.append(main, actions);
+      return row;
+    }),
+  );
+}
+
+function questionRow(question, language) {
+  const answered = Boolean(question.answeredAt);
+  const row = el('li', `g-row adm-row adm-question${answered ? ' is-answered' : ''}`);
+  const main = el('div', 'g-row-main');
+  main.append(el('p', 'p-small', `${question.email} · ${dateText(question.createdAt, language)}`));
+  // Klausimo tekstas – per textContent (el), todėl jame esantis HTML nevykdomas.
+  main.append(el('p', 'adm-question-text', question.message));
+
+  const reply = el('a', 'h-btn h-btn-small h-btn-dark', t('adm.reply', language));
+  reply.href = `mailto:${question.email}?subject=${encodeURIComponent('Voluntis')}`;
+  const button = el(
+    'button',
+    'h-btn h-btn-small h-btn-line',
+    t(answered ? 'adm.markOpen' : 'adm.markAnswered', language),
+  );
+  button.type = 'button';
+  const error = el('p', 'h-error adm-row-error');
+  error.setAttribute('role', 'alert');
+  button.addEventListener('click', () =>
+    save(
+      button,
+      error,
+      '/api/admin/klausimas.php',
+      { id: question.id, answered: !answered },
+      (result) => {
+        question.answeredAt = result.answeredAt;
+      },
+    ),
+  );
+  const badge = el(
+    'span',
+    `p-badge ${answered ? 'p-badge-confirmed' : 'p-badge-pending'}`,
+    t(answered ? 'adm.answered' : 'adm.open', language),
+  );
+  const actions = el('div', 'adm-actions');
+  actions.append(badge, reply, button);
+  row.append(main, actions, error);
+  return row;
+}
+
+function renderQuestions(language) {
+  const list = document.querySelector('[data-questions]');
+  if (!data) return list.replaceChildren();
+  if (data.questions.length === 0) {
+    return list.replaceChildren(el('li', 'p-small', t('adm.emptyQuestions', language)));
+  }
+  list.replaceChildren(...data.questions.map((q) => questionRow(q, language)));
+}
+
+function renderSystem(language) {
+  const box = document.querySelector('[data-system]');
+  if (!data) return box.replaceChildren();
+  const { testMode, php, migrations } = data.system;
+  const missing = missingMigrations(migrations);
+  const item = (labelKey, value, warn = false) => {
+    const wrap = el('div', warn ? 'is-warning' : '');
+    wrap.append(el('dt', '', t(labelKey, language)), el('dd', '', value));
+    return wrap;
+  };
+  box.replaceChildren(
+    item('adm.testMode', t(testMode ? 'adm.testOn' : 'adm.testOff', language)),
+    item('adm.php', php),
+    item('adm.migrations', migrations.join(', ') || t('adm.none', language)),
+    item('adm.missing', missing.join(', ') || t('adm.none', language), missing.length > 0),
+  );
+}
+
+function render(language) {
+  renderSummary(language);
+  renderAreas(language);
+  renderPlaces(language);
+  setupRoleSelect(language);
+  renderUsers(language);
+  renderQuestions(language);
+  renderSystem(language);
+}
+
+// Paieška ir rolės filtras perpiešia tik vartotojų sąrašą.
+function setupFilters() {
+  document.querySelector('[data-user-search]').addEventListener('input', () => renderUsers(lang()));
+  document.querySelector('[data-user-role]').addEventListener('change', () => renderUsers(lang()));
+}
+
+if (document.querySelector('.page-admin')) {
+  setupPage({ page: 'admin', render });
+  setupFilters();
+  load();
+}
