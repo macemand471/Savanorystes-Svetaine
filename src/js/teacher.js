@@ -17,8 +17,16 @@ import {
   setupDialog,
   setupPage,
   showFormErrors,
+  todayIso,
 } from './layout.js';
 import { formatDate } from './filter.js';
+import {
+  addAnnouncement,
+  announcementsFor,
+  deleteAnnouncement,
+  loadAnnouncements,
+  validateAnnouncement,
+} from './classAnnouncements.js';
 import {
   classToCsv,
   downloadCsv,
@@ -30,7 +38,7 @@ import { parseNumber, validateClassEdit, validateNewClass } from './validate.js'
 import { setupActivityDialog } from './schoolActivities.js';
 import { loadAllClasses, saveClassEdit, saveCreatedClass } from './teacherClasses.js';
 
-const TABS = ['students', 'pending', 'export'];
+const TABS = ['students', 'pending', 'announcements', 'export'];
 
 // Puslapio būsena: kopijos, kad galėtume keisti valandas ir sąrašus.
 const classes = loadAllClasses().map((c) => ({
@@ -345,6 +353,65 @@ function setupNewClass() {
   });
 }
 
+// ---------- Skelbimai klasei ----------
+
+/** Pasirinktos klasės skelbimai: data, tekstas ir „Ištrinti“. */
+function renderAnnouncements(klass, language) {
+  const list = document.querySelector('[data-announcements]');
+  const items = announcementsFor(klass.id, loadAnnouncements());
+  if (items.length === 0) {
+    list.replaceChildren(el('li', 'g-empty', t('tch.announcementsEmpty', language)));
+    return;
+  }
+  list.replaceChildren(
+    ...items.map((item) => {
+      const row = el('li', 'm-announcement');
+      const date = el('time', 'p-small', formatDate(item.date, language));
+      date.dateTime = item.date;
+      // Tekstas per textContent (el), todėl HTML žymės skelbime nevykdomos.
+      const text = el('p', 'm-announcement-text', item.text);
+      const remove = el('button', 'g-link', t('tch.announcementDelete', language));
+      remove.type = 'button';
+      remove.setAttribute(
+        'aria-label',
+        `${t('tch.announcementDelete', language)}: ${formatDate(item.date, language)}`,
+      );
+      remove.addEventListener('click', () => {
+        deleteAnnouncement(item.id);
+        renderAnnouncements(klass, lang());
+        flashStatus(
+          document.querySelector('[data-class-status]'),
+          t('tch.announcementDeleted', lang()),
+        );
+        document.querySelector('[data-announce-form] textarea').focus();
+      });
+      row.append(date, text, remove);
+      return row;
+    }),
+  );
+}
+
+function setupAnnouncements() {
+  const form = document.querySelector('[data-announce-form]');
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const language = lang();
+    const errors = validateAnnouncement(form.elements.text.value);
+    if (showFormErrors(form, ['text'], errors, language)) {
+      form.elements.text.focus();
+      return;
+    }
+    const klass = selectedClass();
+    addAnnouncement(klass.id, form.elements.text.value, todayIso());
+    form.reset();
+    renderAnnouncements(klass, language);
+    flashStatus(
+      document.querySelector('[data-class-status]'),
+      `${t('tch.announcementPosted', language)}: ${klass.name}`,
+    );
+  });
+}
+
 // ---------- Klasės redagavimas ----------
 
 const EDIT_FIELDS = ['className', 'requiredHours', 'description'];
@@ -411,6 +478,7 @@ function render(language) {
   renderStudents(klass, language);
   renderPending(klass, language);
   renderExport(language);
+  renderAnnouncements(klass, language);
 }
 
 document.querySelector('[data-copy]').addEventListener('click', copyCode);
@@ -418,6 +486,7 @@ document.querySelector('[data-export]').addEventListener('click', downloadClass)
 setupTabs();
 setupNewClass();
 setupEditClass();
+setupAnnouncements();
 setupActivityDialog({
   getClasses: () => classes,
   getLanguage: lang,

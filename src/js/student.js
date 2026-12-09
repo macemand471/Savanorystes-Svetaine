@@ -21,6 +21,7 @@ import { formatDate } from './filter.js';
 import { progressPercent } from './progress.js';
 import { loadAllClasses } from './teacherClasses.js';
 import { loadActivities } from './schoolActivities.js';
+import { announcementsFor, loadAnnouncements } from './classAnnouncements.js';
 import {
   findClassByCode,
   loadJoinedClassId,
@@ -130,6 +131,22 @@ function classActivityRow(item, lang) {
   return row;
 }
 
+/** Klasės aprašymas ir mokytojo skelbimai (naujausi viršuje). Be klasės – nieko. */
+function renderClassNews(klass, lang) {
+  document.querySelector('[data-class-desc]').textContent = klass?.description ?? '';
+  const items = klass ? announcementsFor(klass.id, loadAnnouncements()) : [];
+  document.querySelector('[data-class-news]').hidden = items.length === 0;
+  document.querySelector('[data-class-news-list]').replaceChildren(
+    ...items.map((item) => {
+      const row = el('li', 's-news-item');
+      const date = el('time', 'p-small', formatDate(item.date, lang));
+      date.dateTime = item.date;
+      row.append(date, el('p', 's-news-text', item.text));
+      return row;
+    }),
+  );
+}
+
 function renderClass(lang) {
   const klass = joinedClass();
   const title = document.querySelector('[data-class-title]');
@@ -138,6 +155,7 @@ function renderClass(lang) {
   // Neprisijungusiam – mygtukas viršuje „Prisijungti prie klasės“, prisijungusiam – „Keisti klasę“.
   document.querySelector('[data-class-change]').hidden = !klass;
   document.querySelector('[data-join-button]').hidden = Boolean(klass);
+  renderClassNews(klass, lang);
 
   if (!klass) {
     title.textContent = t('join.noClassTitle', lang);
