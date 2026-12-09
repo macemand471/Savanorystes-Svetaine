@@ -1,0 +1,141 @@
+# Voluntis
+
+Voluntis yra socialinės-pilietinės veiklos platforma Vilniaus (vėliau ir Kauno) mokykloms.
+Mokiniai (5–12 klasės) randa savanorystės veiklas, patikrintos organizacijos jas įkelia ir po veiklos
+patvirtina valandas, o mokytojai mato visos klasės valandas vienoje vietoje ir perkelia jas į el. dienyną.
+
+Komanda: 2–3 gimnazistai (IB). Dirbame po pamokų, todėl paprastumas svarbiau už „tobulą“ architektūrą.
+Rašyk taip, kad kodą suprastų pradedantysis: aiškūs pavadinimai, trumpos funkcijos, komentarai ten,
+kur logika nėra akivaizdi. Kai baigi užduotį, trumpai lietuviškai paaiškink, ką pakeitei ir kodėl.
+
+## Kaip dirbame: po vieną žingsnį
+
+- Svetainę kuriame palaipsniui. Pirmas žingsnis – pagrindinis puslapis. Kitus žingsnius pasako komanda.
+- Daryk tik tai, ko prašoma dabartinėje užduotyje. Nekurk kitų puslapių ar funkcijų „iš anksto“,
+  net jei jos yra plane žemiau.
+- Baigęs žingsnį sustok, parodyk, kas padaryta, ir palauk kito nurodymo.
+- Jei pastebi, ką dar reikėtų padaryti, pasiūlyk sąrašu pabaigoje, bet nedaryk.
+
+## Dabartinė būsena
+
+- Saugykloje yra statinė Vite svetainė (HTML, CSS, JavaScript) su pavyzdiniais duomenimis:
+  pradžia, veiklos su filtrais, mokykloms, mokytojams, organizacijoms, privatumas. LT/EN vertimai
+  `src/js/i18n.js` ir `src/js/messages/` (kiekvieno puslapio tekstai atskirame faile).
+- Duomenų bazė veikia Hostinger. Yra registracija (`/registracija`, `public/api/registracija.php`) bandomajame
+  režime: duomenys patikrinami, bet atšaukiami (rollback). Režimas – `test_mode` faile `config.php` (numatyta `true`).
+  Prisijungimas veikia: `/prisijungti` (`public/api/prisijungti.php`, sesija), atsijungimas viršuje,
+  slaptažodžio atkūrimas laišku `/slaptazodis`. Serverio teisių tikrinimas – `public/api/_lib/auth.php`
+  (`require_login()`, `require_role()`). Laiškai siunčiami per Hostinger SMTP
+  (`public/api/_lib/mail.php`; `mail_from` ir `smtp_password` faile `config.php`).
+- Talpinimas: **Hostinger** (domenas voluntis.lt). Kiekvienas sujungimas į `main` paleidžia
+  `.github/workflows/deploy-hostinger.yml`: jis sukuria `dist/` ir įkelia per FTP į `public_html`.
+  `public/.htaccess` tvarko švarius adresus (`/veiklos` vietoj `/veiklos.html`) ir HTTPS.
+- Mokinio erdvė (`mokinys/`): `/mokinys` (profilis su valandomis), `/mokinys/veiklos`, `/mokinys/zemelapis`.
+  Meniu ten tik šie trys punktai. Puslapiai pažymėti `<body data-area="student">`, turinį mato tik
+  prisijungęs mokinys (`guardArea` faile `src/js/layout.js`). Valandos kol kas pavyzdinės.
+- Organizacijos erdvė (`organizacija/`): `/organizacija` (skydelis: valandų tvirtinimas ir veiklų sąrašas).
+  Meniu ten „Skydelis“ ir „Nauja veikla“. Puslapis pažymėtas `<body data-area="organization">`, turinį mato tik
+  prisijungusi organizacija, ji čia patenka iškart po prisijungimo. Duomenys kol kas pavyzdiniai.
+- Mokytojo erdvė (`mokytojas/`): `/mokytojas` (kelios klasės su kodais, mokinių valandos, mokyklos veiklų
+  valandų tvirtinimas, CSV eksportas, naujos klasės ir mokyklos veiklos kūrimas). Meniu ten „Klasės“ ir
+  „Mokyklos veiklos“. Puslapis pažymėtas `<body data-area="teacher">`, turinį mato tik prisijungęs mokytojas,
+  jis čia patenka iškart po prisijungimo. Duomenys kol kas pavyzdiniai (`src/data/sampleTeacher.js`).
+- Nekeisk karkaso (pvz., nepereik į Next.js ar React).
+
+## Duomenų bazė ir prisijungimai (planas): Hostinger MySQL + PHP
+
+Komanda nusprendė viską laikyti Hostinger, ne Supabase. Nepridėk Supabase ar kitų išorinių paslaugų.
+
+- Duomenų bazė: Hostinger MySQL (MariaDB). Lentelių kūrimas ir pakeitimai – SQL failais
+  `database/migrations/` (numeruoti: `001_vartotojai.sql`, `002_...`), kad būtų aišku, kas ir kada pakeista.
+- Serverio dalis: paprastas PHP (8.x) be karkaso. Failai `public/api/` (Vite juos nukopijuoja į `dist/api/`),
+  pvz., `public/api/prisijungti.php`. Kiekvienas failas atsako JSON formatu.
+- Svetainė (JavaScript) kreipiasi į `/api/...` su `fetch`. Lokaliai Vite peradresuoja `/api` į `php -S`.
+- PHP ir MySQL pradėsime diegti tik tada, kai komanda paprašys konkretaus žingsnio.
+- Composer paketams galioja ta pati taisyklė kaip npm: prieš pridėdamas paklausk ir paaiškink, kodėl.
+
+## Komandos
+
+```bash
+npm run dev           # paleisti lokaliai: http://localhost:5173
+npm test              # testai (Vitest)
+npm run lint          # ESLint
+npm run format        # Prettier
+npm run build         # rezultatas dist/
+```
+
+Prieš sakydamas, kad užduotis baigta, paleisk `npm run lint`, `npm run format:check`, `npm test` ir `npm run build`.
+GitHub Actions tikrina tą patį kiekvienam pull request.
+
+## Logotipas ir spalvos
+
+- Logotipas – tik žodis **voluntis** mažosiomis raidėmis, storu geometriniu šriftu:
+  pirma raidė „v“ žalia, likusios raidės tamsios, virš „i“ – geltonas apskritas taškas (vietoj įprasto taško).
+- Spalvos (jau `src/styles/base.css`): žalia `#1f7a4d`, tamsiai žalia `#155c39`, tekstas `#1c2321`,
+  fonas `#f7f8f6`, šviesiai žalias fonas `#eaf4ee`. Akcentas geltonas `#F2B705` (ant geltono tik tamsus tekstas).
+- Naudok CSS kintamuosius, ne „įkaltas“ spalvas.
+
+## Dizainas
+
+- Mobile-first: dauguma mokinių naudosis telefonu.
+- Prieinamumas (WCAG 2.1 AA): kontrastas ≥ 4.5:1, mygtukai ≥ 44 px, tikri `<button>` / `<a>` / `<label>`,
+  `alt` tekstai, veikia su klaviatūra. Platformą naudos ir viešasis sektorius, todėl prieinamumas privalomas.
+- Jokių emoji sąsajoje. Ikonos – SVG.
+- Visi vartotojui matomi tekstai – per `src/js/i18n.js` (lt ir en), ne tiesiai HTML.
+- Tekstai paprasti, suprantami 5 klasės mokiniui. Kreipiamės „tu“ į mokinius ir „jūs“ į mokytojus bei organizacijas.
+
+## Vartotojai ir vaidmenys (planas)
+
+- **mokinys**: prisijungia prie klasės su kodu, randa veiklas, registruojasi, mato savo valandas.
+- **mokytojas**: kuria klases (6 simbolių kodas ir QR), mato savo klasių mokinių valandas,
+  kuria mokyklos veiklas ir pats jas patvirtina, eksportuoja valandas (CSV) į dienyną.
+- **organizacija**: įkelia veiklas, mato užsiregistravusius, po veiklos patvirtina arba atmeta valandas.
+  Valandas tvirtinti gali TIK administratoriaus patvirtinta organizacija.
+- **mokykla** (mokyklos atstovas): registruojasi su mokyklos kodu, komanda ją patvirtina. Ką mato – nuspręsime vėliau.
+- **admin** (komanda): patvirtina organizacijas ir mokyklas.
+
+Refleksijų funkcijos NĖRA ir nekuriame. Jei esamame kode ar tekstuose randi refleksijos paminėjimų,
+pašalink juos, kai dirbi su tuo puslapiu.
+
+## Terminai
+
+- socialinė-pilietinė veikla (ne „savanorystės valandos“ oficialiuose tekstuose)
+- valandos: patvirtintos = patvirtintos organizacijos arba mokytojo
+- Privalomas valandų skaičius pagal klasę nustatomas Bendrųjų ugdymo planų 90 ir 101 punktuose.
+  TODO: komanda turi patikrinti tikslius skaičius. Kol nepatikrinta, nekoduok jų „įkaltų“: laikyk konfigūracijoje.
+- Vilniaus seniūnijos (21): Antakalnis, Fabijoniškės, Grigiškės, Justiniškės, Karoliniškės, Lazdynai,
+  Naujamiestis, Naujininkai, Naujoji Vilnia, Paneriai, Pašilaičiai, Pilaitė, Rasos, Senamiestis, Šeškinė,
+  Šnipiškės, Verkiai, Vilkpėdė, Viršuliškės, Žirmūnai, Žvėrynas.
+
+## Saugumas ir privatumas (privaloma, kai bus duomenų bazė)
+
+Tvarkysime nepilnamečių duomenis, o prisijungimą rašome patys, todėl šios taisyklės privalomos:
+
+- **Teisės tikrinamos serveryje.** Kiekvienas PHP failas pirmiausia patikrina, kas prisijungęs ir kokia jo rolė
+  (bendra funkcija, pvz., `require_role('teacher')`). Kiekviena užklausa filtruojama pagal prisijungusį vartotoją:
+  mokinys mato tik savo duomenis, mokytojas – tik savo klasių mokinius, organizacija – tik savo veiklų registracijas.
+  Naršyklės kodu nepasitikime: tai, kas paslėpta sąsajoje, vis tiek turi būti uždrausta serveryje.
+- **SQL tik per PDO su paruoštomis užklausomis** (`prepare` + parametrai). Niekada nejunk vartotojo įvesties į SQL eilutę.
+- **Slaptažodžiai** tik per `password_hash()` ir `password_verify()`. Niekada nesaugok ir nerašyk į logus atviru tekstu.
+- **Sesijos:** slapukas `HttpOnly`, `Secure`, `SameSite=Lax`; po prisijungimo `session_regenerate_id(true)`.
+  Duomenis keičiantys veiksmai – tik `POST` su CSRF žetonu.
+- **Prisijungimo bandymų ribojimas** (pvz., 5 nesėkmingi bandymai – palaukti 15 min.), slaptažodžio atkūrimo
+  nuorodos vienkartinės ir galioja ribotą laiką.
+- **Saugykla vieša, todėl jokių slaptažodžių ar raktų kode.** Duomenų bazės prisijungimai – faile
+  `config.php`, kuris laikomas serveryje **už `public_html` ribų** ir niekada nekeliamas į GitHub.
+  Lokaliai – `.env.local` / `config.local.php` (įrašyti į `.gitignore`).
+- Klaidos vartotojui rodomos bendros („Kažkas nepavyko“), be SQL ar failų kelių.
+- Naršyklėje tekstą iš serverio dedame per `textContent`, ne `innerHTML`.
+- Renkame minimaliai: vardas, pavardė, klasė, el. paštas. Jokių asmens kodų, adresų ar telefonų.
+- Mokinių duomenų nerašome į logus ir neperduodame analitikos ar reklamos paslaugoms.
+- Lietuvoje vaikas pats sutikimą dėl duomenų gali duoti tik nuo 14 m. Mokinių paskyros ir mokinio erdvė
+  (`/mokinys`) kuriamos, bet kol komanda su mokykla nesutarė, kaip gaunamas sutikimas jaunesniems nei 14 m.,
+  tikrų mokinių duomenų (valandų, registracijų) į duomenų bazę nerašome – erdvėje rodomi pavyzdiniai duomenys.
+
+## Darbo taisyklės
+
+- Niekada nerašyk tiesiai į `main`. Kiekvienai užduočiai nauja šaka, pvz., `pagrindinis-puslapis`.
+- Maži pull request'ai: vienas žingsnis – vienas PR.
+- Commit žinutės trumpos, aiškios, lietuviškai: „Atnaujintas pagrindinio puslapio viršus“.
+- Prieš pridėdamas naują npm paketą, paklausk ir paaiškink, kodėl jo reikia.
+- Jei kažkas neaišku apie mokyklų tvarką ar verslo logiką, klausk, o ne spėk.

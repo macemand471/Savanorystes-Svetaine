@@ -1,0 +1,517 @@
+/* Registracijos puslapis: herojus su dekoratyviais taškais,
+   rolių kortelės, slaptažodžio laukas, sėkmės pranešimas ir animacijos. */
+
+/* Paslėpti blokai (pvz. kitos rolės laukai) neturi matytis, net jei klasė nustato display. */
+.page-register [hidden] {
+  display: none !important;
+}
+
+/* ---------- Išdėstymas ---------- */
+
+/* Dekoratyvūs taškai išlenda už krašto – nepaliekame horizontalaus slinkimo telefone */
+.page-register main {
+  overflow-x: clip;
+}
+
+.r-hero {
+  position: relative;
+}
+
+.r-grid {
+  position: relative; /* virš dekoratyvių taškų */
+  display: grid;
+  gap: 28px;
+}
+
+.r-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.r-intro .h-display {
+  font-size: clamp(48px, 10vw, 84px);
+}
+
+.r-intro .h-lead {
+  max-width: 480px;
+}
+
+@media (min-width: 960px) {
+  .r-grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 56px;
+    row-gap: 32px;
+  }
+
+  .r-intro {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .r-side {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}
+
+/* Dekoratyvūs geltoni taškai fone – lėtai plaukioja */
+.r-blob {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--color-accent);
+  opacity: 0.18;
+  pointer-events: none;
+  animation: r-float 9s ease-in-out infinite;
+}
+
+.r-blob-1 {
+  width: 220px;
+  height: 220px;
+  top: -40px;
+  right: -60px;
+}
+
+.r-blob-2 {
+  width: 90px;
+  height: 90px;
+  bottom: 40px;
+  left: -30px;
+  opacity: 0.25;
+  animation-delay: -4s;
+}
+
+@media (min-width: 960px) {
+  .r-blob-1 {
+    width: 360px;
+    height: 360px;
+    top: -80px;
+    right: auto;
+    left: 34%;
+  }
+}
+
+/* ---------- Forma ---------- */
+
+.r-form {
+  gap: 20px;
+}
+
+.r-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  font-weight: 800;
+  font-size: 17px;
+}
+
+.r-step-num {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: var(--color-text);
+  font-size: 14px;
+}
+
+.r-roles {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.r-roles legend {
+  margin-bottom: 12px;
+}
+
+.r-role-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (min-width: 720px) {
+  .r-role-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Kiekviena rolė – didelė paspaudžiama kortelė su paslėptu (bet pasiekiamu) radio lauku */
+.r-role {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 112px;
+  padding: 14px;
+  border: 1.5px solid var(--color-line-light);
+  border-radius: 20px;
+  background: var(--color-cream);
+  cursor: pointer;
+  transition:
+    transform 0.18s ease,
+    border-color 0.18s ease,
+    background-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.r-role:hover {
+  transform: translateY(-3px);
+  border-color: var(--color-text);
+  box-shadow: 0 10px 22px -16px rgb(16 41 29 / 60%);
+}
+
+.r-role input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.r-role-icon {
+  width: 40px;
+  height: 40px;
+  padding: 8px;
+  border-radius: 14px;
+  background: var(--color-white);
+  stroke: var(--color-primary);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+.r-role-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.r-role-name {
+  font-weight: 800;
+}
+
+.r-role-hint {
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+.r-role:has(input:checked) {
+  background: var(--color-forest);
+  border-color: var(--color-forest);
+  color: var(--color-on-dark);
+}
+
+.r-role:has(input:checked) .r-role-hint {
+  color: var(--color-on-dark-muted);
+}
+
+.r-role:has(input:checked) .r-role-icon {
+  background: var(--color-accent);
+  stroke: var(--color-forest);
+  animation: r-pop 0.35s ease-out;
+}
+
+.r-role:has(input:focus-visible) {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Papildomi laukai atsiranda švelniai */
+.r-extra:not([hidden]) {
+  animation: r-rise 0.35s ease both;
+}
+
+/* Slaptažodis su akies mygtuku */
+.r-password {
+  position: relative;
+}
+
+.r-password input {
+  padding-right: 60px;
+}
+
+.r-eye {
+  position: absolute;
+  top: 3px;
+  right: 4px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.r-eye svg {
+  width: 22px;
+  height: 22px;
+  stroke: var(--color-text);
+  stroke-width: 1.8;
+  fill: none;
+}
+
+.r-eye[aria-pressed='true'] {
+  background: var(--color-butter);
+}
+
+/* Stiprumo juostelė: 1 – raudona, 2 – geltona, 3 – žalia */
+.r-meter {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--color-line-light);
+  overflow: hidden;
+}
+
+.r-meter span {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  transition:
+    width 0.3s ease,
+    background-color 0.3s ease;
+}
+
+.r-meter span[data-level='1'] {
+  width: 33%;
+  background: var(--color-error);
+}
+
+.r-meter span[data-level='2'] {
+  width: 66%;
+  background: var(--color-accent);
+}
+
+.r-meter span[data-level='3'] {
+  width: 100%;
+  background: var(--color-primary);
+}
+
+/* Varnelė „Sutinku“ */
+.r-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Tikslesnis selektorius, kad .p-form input (100 % plotis, 50 px aukštis) neperrašytų */
+.p-form .r-check {
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.p-form .r-check input {
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border-radius: 4px;
+  flex: none;
+  accent-color: var(--color-primary);
+}
+
+.r-agree {
+  display: grid;
+  gap: 4px;
+}
+
+/* Siuntimo mygtukas: rodyklė pasislenka užvedus, siunčiant – besisukantis ratukas */
+.r-submit {
+  justify-self: stretch;
+  gap: 10px;
+}
+
+@media (min-width: 720px) {
+  .r-submit {
+    justify-self: start;
+  }
+}
+
+.r-arrow {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  transition: transform 0.2s ease;
+}
+
+.r-submit:hover .r-arrow {
+  transform: translateX(4px);
+}
+
+.r-submit.is-loading .r-arrow {
+  display: none;
+}
+
+.r-submit.is-loading::after {
+  content: '';
+  width: 18px;
+  height: 18px;
+  border: 2.5px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: r-spin 0.7s linear infinite;
+}
+
+.r-form.is-shaking {
+  animation: r-shake 0.4s ease;
+}
+
+/* ---------- Sėkmė ---------- */
+
+.r-success {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  animation: r-rise 0.45s ease both;
+}
+
+.r-success .h-display {
+  font-size: clamp(44px, 8vw, 64px);
+}
+
+.r-success p {
+  margin: 0;
+  max-width: 460px;
+}
+
+.r-check-big {
+  width: 84px;
+  height: 84px;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.r-check-big circle {
+  fill: var(--color-accent);
+  stroke: var(--color-forest);
+  stroke-width: 2;
+  stroke-dasharray: 190;
+  stroke-dashoffset: 190;
+  animation: r-draw 0.6s ease-out forwards;
+}
+
+.r-check-big path {
+  stroke: var(--color-forest);
+  stroke-width: 4.5;
+  stroke-dasharray: 50;
+  stroke-dashoffset: 50;
+  animation: r-draw 0.4s 0.45s ease-out forwards;
+}
+
+/* ---------- Atsiradimas įkėlus puslapį ---------- */
+
+.r-rise {
+  animation: r-rise 0.6s ease both;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+
+@keyframes r-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes r-float {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(-14px, 18px);
+  }
+}
+
+@keyframes r-pop {
+  0% {
+    transform: scale(0.7);
+  }
+  60% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes r-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes r-shake {
+  20%,
+  60% {
+    transform: translateX(-6px);
+  }
+  40%,
+  80% {
+    transform: translateX(6px);
+  }
+}
+
+@keyframes r-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Kas nenori judesio (sistemos nustatymas), tam nieko nejudiname */
+@media (prefers-reduced-motion: reduce) {
+  .r-rise,
+  .r-blob,
+  .r-extra:not([hidden]),
+  .r-success,
+  .r-form.is-shaking,
+  .r-role:has(input:checked) .r-role-icon {
+    animation: none;
+  }
+
+  .r-check-big circle,
+  .r-check-big path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+
+  .r-role,
+  .r-role:hover,
+  .r-arrow,
+  .r-meter span {
+    transition: none;
+    transform: none;
+  }
+
+  .r-submit.is-loading::after {
+    animation-duration: 2s;
+  }
+}

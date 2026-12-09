@@ -6,9 +6,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "api": "php -S localhost:8000 -t public",
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
+    "test:api": "bash tests/api.sh",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check ."

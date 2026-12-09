@@ -1,0 +1,205 @@
+/* Veiklos „bilietas“ (veiklų puslapis ir organizacijų peržiūra). */
+
+.v-ticket {
+  --stub: var(--area-social);
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  min-height: 220px;
+  filter: drop-shadow(0 1px 0 rgb(16 41 29 / 6%));
+  animation: v-in 0.25s ease;
+}
+
+@keyframes v-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.v-cat-animals {
+  --stub: var(--area-animals);
+}
+
+.v-cat-education {
+  --stub: var(--area-education);
+}
+
+.v-cat-environment {
+  --stub: var(--area-environment);
+}
+
+.v-cat-culture {
+  --stub: var(--area-culture);
+}
+
+.v-cat-sport {
+  --stub: var(--area-sport);
+}
+
+/* Kairė dalis su data ir „nuplėšimo“ linija */
+.v-stub {
+  position: relative;
+  background: var(--stub);
+  border-radius: 22px 0 0 22px;
+  border-right: 2px dashed rgb(255 255 255 / 70%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 12px 6px;
+  color: var(--color-text);
+}
+
+.v-day {
+  font-family: var(--font-poster);
+  font-size: 44px;
+  line-height: 1;
+}
+
+.v-month {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+
+.v-time {
+  margin-top: 10px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* Bilieto „įkirtimai“ viršuje ir apačioje */
+.v-stub::before,
+.v-stub::after {
+  content: '';
+  position: absolute;
+  right: -11px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--ticket-hole, var(--color-cream));
+}
+
+.v-stub::before {
+  top: -10px;
+}
+
+.v-stub::after {
+  bottom: -10px;
+}
+
+.v-body {
+  background: var(--color-white);
+  border-radius: 0 22px 22px 0;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.v-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.v-area {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.v-save {
+  width: 44px;
+  height: 44px;
+  margin: -10px -10px -10px 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.v-save:hover {
+  background: var(--color-cream);
+}
+
+.v-save .h-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.v-save[aria-pressed='true'] .h-icon {
+  fill: var(--color-accent);
+}
+
+.v-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--font-display-weight);
+  font-size: 28px;
+  line-height: 1.05;
+}
+
+.v-line {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--color-muted);
+}
+
+.v-line .h-icon {
+  width: 16px;
+  height: 16px;
+  color: var(--color-primary);
+}
+
+.v-unverified {
+  color: var(--color-muted) !important;
+}
+
+.v-foot {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-line-light);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.v-hours {
+  font-family: var(--font-poster);
+  font-size: 24px;
+  line-height: 1;
+  color: var(--color-primary);
+}
+
+.v-spots {
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+.v-register {
+  margin-left: auto;
+}
+
+.v-register:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-ticket {
+    animation: none;
+  }
+}

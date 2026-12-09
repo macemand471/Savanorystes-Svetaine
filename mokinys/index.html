@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="lt">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#232b14" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>Mano profilis – Voluntis</title>
+    <script type="module" src="/src/js/student.js"></script>
+  </head>
+  <body class="page-student" data-area="student">
+    <a class="skip" href="#turinys" data-i18n="skip">Pereiti prie turinio</a>
+    <header data-site-header></header>
+
+    <!-- Mokinio erdvė. Turinys parodomas tik prisijungusiam mokiniui (žr. guardStudentArea layout.js). -->
+    <main id="turinys" hidden>
+      <!-- 1. Vardas ir surinktos valandos -->
+      <section class="h-wrap p-hero">
+        <div class="p-hero-grid">
+          <div class="p-hero-text">
+            <p class="h-eyebrow" data-i18n="student.eyebrow"></p>
+            <h1 class="h-display" data-student-name></h1>
+            <p class="h-lead" data-student-meta></p>
+            <div class="p-actions">
+              <a class="h-btn h-btn-yellow" href="/mokinys/veiklos" data-i18n="student.find"></a>
+              <a class="h-btn h-btn-line" href="/mokinys/zemelapis" data-i18n="student.map"></a>
+            </div>
+          </div>
+
+          <div class="p-dark-card s-hours">
+            <p class="h-eyebrow" data-i18n="student.hoursEyebrow"></p>
+            <p class="s-hours-big">
+              <span data-hours-confirmed></span>
+              <span class="s-hours-of" data-hours-of></span>
+            </p>
+            <div
+              class="p-bar"
+              role="progressbar"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              data-hours-bar
+            >
+              <span></span>
+            </div>
+            <p class="s-hours-status" data-hours-status></p>
+            <dl class="p-stats">
+              <div>
+                <dt data-i18n="student.confirmed"></dt>
+                <dd data-stat-confirmed></dd>
+              </div>
+              <div>
+                <dt data-i18n="student.pending"></dt>
+                <dd data-stat-pending></dd>
+              </div>
+              <div>
+                <dt data-i18n="student.required"></dt>
+                <dd data-stat-required></dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Mano veiklos -->
+      <section class="h-wrap s-list-section">
+        <div class="p-panel">
+          <div class="p-panel-head">
+            <div>
+              <h2 class="p-panel-title" data-i18n="student.listTitle"></h2>
+              <p class="p-small" data-i18n="student.listText"></p>
+            </div>
+            <span class="p-badge" data-i18n="demo.note"></span>
+          </div>
+          <ul class="s-list" data-student-list></ul>
+        </div>
+      </section>
+    </main>
+
+    <footer data-site-footer></footer>
+  </body>
+</html>

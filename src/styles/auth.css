@@ -1,0 +1,59 @@
+/* Prisijungimo ir slaptažodžio puslapiai. Išdėstymas ir animacijos – iš register.css. */
+
+/* Forma siauresnė nei registracijos: tik keli laukai */
+.page-auth .r-side {
+  max-width: 520px;
+  width: 100%;
+}
+
+@media (min-width: 960px) {
+  .page-auth .r-side {
+    grid-row: 1;
+    align-self: center;
+    justify-self: end;
+  }
+}
+
+/* „Slaptažodis“ kairėje, „Pamiršai slaptažodį?“ dešinėje */
+.a-label-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.a-link {
+  color: var(--color-primary);
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+
+.a-link:hover {
+  color: var(--color-text);
+}
+
+/* Nuorodos mygtukų aukščio taisyklei: paspaudžiamas plotas bent 44 px */
+.a-label-row .a-link,
+.a-switch .a-link,
+[data-ask-again] {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.a-switch {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 6px;
+  font-size: 15px;
+}
+
+/* Prisijungusio vartotojo vardas kortelėje „Jau prisijungta“ */
+.a-name {
+  margin: 0;
+  font-size: clamp(40px, 7vw, 56px);
+  overflow-wrap: anywhere;
+}

@@ -7,73 +7,252 @@
       name="description"
       content="Klasės valandų apskaita ir eksportas į elektroninį dienyną."
     />
-    <meta name="theme-color" content="#1f7a4d" />
+    <meta name="theme-color" content="#232b14" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>Mokytojams – Voluntis</title>
-    <script type="module" src="/src/js/main.js"></script>
+    <script type="module" src="/src/js/teachers.js"></script>
   </head>
-  <body>
+  <body class="page-teachers">
     <a class="skip" href="#turinys" data-i18n="skip">Pereiti prie turinio</a>
-    <header class="site-header">
-      <div class="container header-inner">
-        <a class="logo" href="/">Voluntis</a>
-        <nav class="nav" aria-label="Meniu">
-          <a href="veiklos" data-i18n="nav.opportunities">Veiklos</a>
-          <a href="mokytojams" data-i18n="nav.teachers">Mokytojams</a>
-          <a href="organizacijoms" data-i18n="nav.organizations">Organizacijoms</a>
-          <button
-            class="lang"
-            type="button"
-            data-lang-toggle
-            data-i18n="lang.switch"
-            data-i18n-label="lang.label"
-          >
-            EN
-          </button>
-        </nav>
-      </div>
-    </header>
+    <header data-site-header></header>
+
     <main id="turinys">
-      <section class="container section">
-        <h1 data-i18n="teachers.title">Mokytojams</h1>
-        <p class="lead" data-i18n="teachers.lead"></p>
-        <div class="panel">
-          <h2 data-i18n="teachers.demo">Klasės pavyzdys</h2>
-          <p class="meta" data-i18n="teachers.demoNote"></p>
-          <dl class="class-info">
-            <div>
-              <dt data-i18n="teachers.code">Prisijungimo kodas</dt>
-              <dd class="code" data-class-code></dd>
+      <!-- 1. Viršus su klasės kodu -->
+      <section class="h-wrap p-hero">
+        <div class="p-hero-grid">
+          <div class="p-hero-text">
+            <p class="h-eyebrow" data-i18n="teachers.eyebrow"></p>
+            <h1 class="h-display" data-i18n="teachers.title"></h1>
+            <p class="h-lead" data-i18n="teachers.lead"></p>
+            <div class="p-actions">
+              <button
+                class="h-btn h-btn-yellow"
+                type="button"
+                data-open="nauja-klase"
+                data-i18n="teachers.create"
+              ></button>
+              <a class="h-btn h-btn-line" href="#kaip" data-i18n="teachers.how"></a>
             </div>
-            <div>
-              <dt data-i18n="teachers.norm">Privaloma norma</dt>
-              <dd data-class-norm></dd>
-            </div>
-          </dl>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th data-i18n="teachers.student">Mokinys</th>
-                  <th data-i18n="teachers.hours">Patvirtintos valandos</th>
-                  <th data-i18n="teachers.reflections">Refleksijos</th>
-                  <th data-i18n="teachers.progress">Pažanga</th>
-                </tr>
-              </thead>
-              <tbody data-class-rows></tbody>
-            </table>
           </div>
-          <button class="button" type="button" data-export data-i18n="teachers.export">
-            Eksportuoti CSV dienynui
-          </button>
+          <div class="p-dark-card t-code-card">
+            <div class="t-code-top">
+              <p class="h-eyebrow" data-i18n="teachers.codeLabel"></p>
+              <p class="t-code-count" data-student-count></p>
+            </div>
+            <p class="t-code" data-class-code></p>
+            <p class="t-code-meta" data-class-meta></p>
+            <div class="p-actions">
+              <button
+                class="h-btn h-btn-yellow h-btn-small"
+                type="button"
+                data-copy
+                data-i18n="teachers.copy"
+              ></button>
+              <button
+                class="h-btn h-btn-line-light h-btn-small"
+                type="button"
+                data-print
+                data-i18n="teachers.print"
+              ></button>
+            </div>
+            <p class="t-code-status" role="status" data-code-status></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Kaip tai veikia -->
+      <section class="p-section p-butter" id="kaip" tabindex="-1">
+        <div class="h-wrap">
+          <div class="p-head">
+            <h2 class="h-display" data-i18n="teachers.howTitle"></h2>
+            <p class="p-head-text" data-i18n="teachers.howText"></p>
+          </div>
+          <ol class="p-steps t-steps" data-steps></ol>
+        </div>
+      </section>
+
+      <!-- 3. Klasės suvestinė -->
+      <section class="p-section" id="suvestine">
+        <div class="h-wrap">
+          <div class="p-head">
+            <div class="p-head-title">
+              <p class="h-eyebrow" data-i18n="teachers.summaryEyebrow"></p>
+              <h2 class="h-display" data-i18n="teachers.summaryTitle"></h2>
+            </div>
+            <p class="p-head-text" data-i18n="teachers.summaryText"></p>
+          </div>
+
+          <div class="p-panel">
+            <div class="p-panel-head">
+              <div>
+                <h3 class="p-panel-title" data-class-name></h3>
+                <p class="p-small" data-class-year></p>
+              </div>
+              <div class="p-segmented" role="tablist" data-i18n-label="teachers.tabsLabel">
+                <button type="button" role="tab" id="tab-students" aria-controls="panel-students">
+                  <span data-i18n="teachers.tab.students"></span>
+                </button>
+                <button type="button" role="tab" id="tab-pending" aria-controls="panel-pending">
+                  <span data-i18n="teachers.tab.pending"></span>
+                  <span class="p-count" data-pending-count></span>
+                </button>
+                <button type="button" role="tab" id="tab-export" aria-controls="panel-export">
+                  <span data-i18n="teachers.tab.export"></span>
+                </button>
+              </div>
+            </div>
+
+            <div role="tabpanel" id="panel-students" aria-labelledby="tab-students">
+              <div class="t-table-wrap">
+                <table class="t-table">
+                  <thead>
+                    <tr>
+                      <th scope="col" data-i18n="teachers.student"></th>
+                      <th scope="col" data-i18n="teachers.hours"></th>
+                      <th scope="col" data-i18n="teachers.status"></th>
+                    </tr>
+                  </thead>
+                  <tbody data-students></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div role="tabpanel" id="panel-pending" aria-labelledby="tab-pending" hidden>
+              <p class="p-small" data-i18n="teachers.pendingText"></p>
+              <ul class="t-pending" data-pending></ul>
+            </div>
+
+            <div role="tabpanel" id="panel-export" aria-labelledby="tab-export" hidden>
+              <div class="t-export">
+                <p data-i18n="teachers.exportText"></p>
+                <p class="p-small" data-i18n="teachers.exportColumns"></p>
+                <ul class="t-columns" data-columns></ul>
+                <button
+                  class="h-btn h-btn-dark"
+                  type="button"
+                  data-export
+                  data-i18n="teachers.download"
+                ></button>
+              </div>
+            </div>
+
+            <div class="t-footnote">
+              <p class="p-demo-note" data-i18n="demo.local"></p>
+              <p class="p-status" role="status" data-class-status></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Dažni klausimai -->
+      <section class="h-faq-section">
+        <div class="h-wrap">
+          <div class="h-faq-head">
+            <div>
+              <p class="h-eyebrow" data-i18n="teachers.faqEyebrow"></p>
+              <h2 class="h-display" data-i18n="teachers.faqTitle"></h2>
+            </div>
+          </div>
+          <div class="h-faq" id="duk-mokytojams" data-faq></div>
+        </div>
+      </section>
+
+      <!-- 5. Kvietimas -->
+      <section class="p-cta">
+        <div class="h-wrap p-cta-inner">
+          <h2 class="h-display" data-i18n="teachers.ctaTitle"></h2>
+          <button
+            class="h-btn h-btn-dark"
+            type="button"
+            data-open="nauja-klase"
+            data-i18n="teachers.create"
+          ></button>
         </div>
       </section>
     </main>
-    <footer class="site-footer">
-      <div class="container footer-inner">
-        <p data-i18n="footer">Voluntis – socialinė-pilietinė veikla Vilniaus mokykloms.</p>
-        <a href="privatumas" data-i18n="nav.privacy">Privatumas</a>
-      </div>
-    </footer>
+
+    <footer data-site-footer></footer>
+
+    <!-- Spausdinamas kvietimas mokiniams (matomas tik spausdinant) -->
+    <div class="t-print" aria-hidden="true">
+      <p class="t-print-logo">voluntis</p>
+      <h2 data-print-title></h2>
+      <p data-i18n="teachers.printText"></p>
+      <p class="t-print-code" data-print-code></p>
+    </div>
+
+    <!-- Langas „Nauja klasė“ -->
+    <dialog class="p-dialog" id="nauja-klase" aria-labelledby="nauja-klase-pavadinimas">
+      <form class="p-dialog-inner p-form" data-new-class novalidate>
+        <div class="p-dialog-head">
+          <h2 id="nauja-klase-pavadinimas" data-i18n="teachers.dialogTitle"></h2>
+          <button class="p-close" type="button" data-close data-i18n-label="common.close">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </div>
+        <p data-i18n="teachers.dialogText"></p>
+        <label class="h-field">
+          <span data-i18n="teachers.className"></span>
+          <input
+            type="text"
+            name="className"
+            maxlength="10"
+            required
+            data-i18n-placeholder="teachers.classHint"
+            aria-describedby="klaida-className"
+          />
+          <span class="h-error" id="klaida-className" data-error="className"></span>
+        </label>
+        <label class="h-field">
+          <span data-i18n="teachers.school"></span>
+          <input
+            type="text"
+            name="school"
+            maxlength="150"
+            required
+            aria-describedby="klaida-school"
+          />
+          <span class="h-error" id="klaida-school" data-error="school"></span>
+        </label>
+        <button class="h-btn h-btn-green" type="submit" data-i18n="teachers.createButton"></button>
+      </form>
+    </dialog>
+
+    <!-- „Užduoti klausimą“ langas (atidaromas iš dažnų klausimų) -->
+    <dialog class="p-dialog" id="klausimas" aria-labelledby="klausimas-pavadinimas">
+      <form class="p-dialog-inner p-form" data-ask novalidate>
+        <div class="p-dialog-head">
+          <h2 id="klausimas-pavadinimas" data-i18n="ask.title"></h2>
+          <button class="p-close" type="button" data-close data-i18n-label="common.close">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </div>
+        <p data-i18n="ask.textYou"></p>
+        <label class="h-field">
+          <span data-i18n="contact.email"></span>
+          <input
+            type="email"
+            name="email"
+            autocomplete="email"
+            maxlength="254"
+            required
+            aria-describedby="klaida-email"
+          />
+          <span class="h-error" id="klaida-email" data-error="email"></span>
+        </label>
+        <label class="h-field">
+          <span data-i18n="contact.message"></span>
+          <textarea
+            name="message"
+            maxlength="2000"
+            required
+            aria-describedby="klaida-message"
+          ></textarea>
+          <span class="h-error" id="klaida-message" data-error="message"></span>
+        </label>
+        <p class="p-ask-status" role="status" data-ask-status></p>
+        <button class="h-btn h-btn-green" type="submit" data-i18n="contact.send"></button>
+      </form>
+    </dialog>
   </body>
 </html>

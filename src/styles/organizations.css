@@ -1,0 +1,191 @@
+/* Organizacijų puslapio stilius: ženklas, žingsniai, peržiūra, dalyvių sąrašas, registracija. */
+
+.o-hero .h-lead {
+  color: var(--color-on-dark-muted);
+}
+
+.o-hero .h-display {
+  color: var(--color-cream);
+}
+
+.p-dark a.h-btn-yellow:hover {
+  color: var(--color-text);
+}
+
+/* Ženklas „Patikrinta organizacija“ */
+.o-stamp {
+  width: min(280px, 70vw);
+  height: auto;
+  justify-self: center;
+}
+
+.o-stamp-bg {
+  fill: var(--color-accent);
+}
+
+.o-stamp-dash {
+  fill: none;
+  stroke: var(--color-forest);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+
+.o-stamp-core {
+  fill: var(--color-forest);
+}
+
+.o-stamp-check {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.o-stamp-text {
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 13.5px;
+  fill: var(--color-forest);
+}
+
+/* Žingsniai su linija viršuje */
+.o-step {
+  border-top: 2px solid var(--color-text);
+  padding-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.o-step-num {
+  font-family: var(--font-display);
+  font-weight: var(--font-display-weight);
+  font-size: 56px;
+  line-height: 1;
+  color: var(--color-primary);
+}
+
+/* Veiklos peržiūra po paskelbimo */
+.o-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  --ticket-hole: var(--color-butter);
+}
+
+.o-preview[hidden] {
+  display: none;
+}
+
+.o-preview > div {
+  width: 100%;
+  max-width: 520px;
+}
+
+.o-preview-note {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--color-white);
+  font-weight: 600;
+}
+
+.p-form[hidden] {
+  display: none;
+}
+
+/* Valandų patvirtinimas */
+.o-waiting {
+  font-family: var(--font-poster);
+  font-size: 28px;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+
+.o-confirm-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid var(--color-text);
+}
+
+.o-people {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.o-person {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--color-line-light);
+}
+
+.o-person-who {
+  flex: 1 1 180px;
+  display: flex;
+  flex-direction: column;
+}
+
+.o-person-who span {
+  font-size: 14px;
+  color: var(--color-muted);
+}
+
+.o-person-hours {
+  font-family: var(--font-poster);
+  font-size: 22px;
+  color: var(--color-primary);
+}
+
+.o-person-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.o-person.is-rejected .o-person-who strong {
+  text-decoration: line-through;
+  color: var(--color-muted);
+}
+
+.o-undo {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  font-weight: 700;
+  font-size: 14px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.o-note {
+  margin-top: 16px;
+}
+
+/* Registracijos forma ant tamsaus fono */
+.o-register {
+  background: var(--color-butter);
+  color: var(--color-text);
+  border-radius: 28px;
+  padding: 24px;
+}
+
+.o-register input {
+  border-color: var(--color-input-border);
+}
+
+@media (min-width: 720px) {
+  .o-register {
+    padding: 32px;
+  }
+}

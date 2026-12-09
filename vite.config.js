@@ -1,7 +1,25 @@
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 
-const pages = ['index', 'veiklos', 'mokytojams', 'organizacijoms', 'privatumas'];
+const pages = [
+  'index',
+  'veiklos',
+  'mokykloms',
+  'mokytojams',
+  'organizacijoms',
+  'privatumas',
+  'registracija',
+  'prisijungti',
+  'slaptazodis',
+  // Mokinio erdvė (tik prisijungusiam mokiniui)
+  'mokinys/index',
+  'mokinys/veiklos',
+  'mokinys/zemelapis',
+  // Organizacijos erdvė (tik prisijungusiai organizacijai)
+  'organizacija/index',
+  // Mokytojo erdvė (tik prisijungusiam mokytojui)
+  'mokytojas/index',
+];
 
 export default defineConfig({
   build: {
@@ -10,6 +28,10 @@ export default defineConfig({
         pages.map((name) => [name, resolve(import.meta.dirname, `${name}.html`)]),
       ),
     },
+  },
+  // Lokaliai /api/... užklausas perduodame PHP serveriui (npm run api).
+  server: {
+    proxy: { '/api': 'http://localhost:8000' },
   },
   test: {
     environment: 'jsdom',

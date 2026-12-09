@@ -1,0 +1,171 @@
+/* Mokyklų puslapio stilius: klasių kortelės, mokytojų sąrašas, palyginimas. */
+
+.s-filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-bottom: 20px;
+}
+
+/* Klasių kortelės: telefone dvi eilėje, kompiuteryje penkios */
+.s-classes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 12px;
+}
+
+@media (min-width: 1100px) {
+  .s-classes {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+.s-class {
+  background: var(--color-cream);
+  border: 1px solid var(--color-line-light);
+  border-radius: 20px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: s-in 0.25s ease;
+}
+
+@keyframes s-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.s-class-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.s-class-name {
+  margin: 0;
+  font-family: var(--font-poster);
+  font-weight: var(--font-poster-weight);
+  font-size: 36px;
+  line-height: 1;
+}
+
+.s-class-teacher,
+.s-class-count {
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-muted);
+}
+
+.s-class-count strong {
+  color: var(--color-text);
+}
+
+.s-class-behind .p-bar span {
+  background: #c4523f;
+}
+
+.s-class-progress .p-bar span {
+  background: #8a7000;
+}
+
+.s-empty {
+  grid-column: 1 / -1;
+  padding: 32px 16px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.s-empty p {
+  margin: 0;
+  font-weight: 600;
+}
+
+.s-footnote {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+/* ---------- Mokytojų kvietimas ---------- */
+
+.s-invite {
+  margin-top: 8px;
+  background: var(--color-butter);
+  border-radius: 24px;
+  padding: 20px;
+}
+
+.s-teachers {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.s-teacher {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--color-line-light);
+  animation: s-in 0.25s ease;
+}
+
+.s-teacher:first-child {
+  padding-top: 0;
+}
+
+.s-teacher-who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.s-teacher-who span {
+  font-size: 14px;
+  color: var(--color-muted);
+  overflow-wrap: anywhere;
+}
+
+.s-teacher-side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.s-teacher-class {
+  font-family: var(--font-poster);
+  font-size: 24px;
+  line-height: 1;
+  min-width: 48px;
+  text-align: right;
+}
+
+.s-teacher .h-btn .h-icon {
+  margin-right: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .s-class,
+  .s-teacher {
+    animation: none;
+  }
+}

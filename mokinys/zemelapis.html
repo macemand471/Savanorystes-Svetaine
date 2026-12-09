@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="lt">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Socialinė-pilietinė veikla 5–12 klasių Vilniaus mokiniams." />
+    <meta name="theme-color" content="#232b14" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>Žemėlapis – Voluntis</title>
+    <script type="module" src="/src/js/home.js"></script>
+  </head>
+  <body class="home" data-area="student">
+    <a class="skip" href="#turinys" data-i18n="skip">Pereiti prie turinio</a>
+
+    <header data-site-header></header>
+
+    <!-- Mokinio erdvė: žemėlapis su seniūnijų veiklomis (be dažnų klausimų).
+         Turinys parodomas tik prisijungusiam mokiniui (žr. guardStudentArea layout.js). -->
+    <main id="turinys" hidden>
+      <!-- 1. Viršus su žemėlapiu -->
+      <section class="h-wrap h-hero">
+        <div class="h-hero-grid">
+          <div class="h-hero-text">
+            <p class="h-eyebrow" data-i18n="home.eyebrow">5–12 klasių Vilniaus mokiniams</p>
+            <h1 class="h-display" data-i18n="home.title">Rask savanorystę savo rajone</h1>
+            <p class="h-lead" data-i18n="home.lead"></p>
+            <div class="h-hero-actions">
+              <a class="h-btn h-btn-yellow" href="#rajonas" data-i18n="home.cta">
+                Rasti veiklą rajone
+              </a>
+              <svg
+                class="h-hero-pin"
+                width="150"
+                height="130"
+                viewBox="0 0 220 190"
+                aria-hidden="true"
+              >
+                <path d="M30 130 L30 142 L110 172 L110 160 Z" fill="#efe6b8" />
+                <path d="M190 130 L190 142 L110 172 L110 160 Z" fill="#e3d89f" />
+                <path d="M110 100 L190 130 L110 160 L30 130 Z" fill="#fbf4d3" />
+                <path
+                  d="M70 122 L110 107 M90 140 L150 118 M118 150 L165 132"
+                  fill="none"
+                  opacity="0.5"
+                />
+                <ellipse
+                  cx="110"
+                  cy="131"
+                  rx="16"
+                  ry="6"
+                  fill="#1f7a4d"
+                  opacity="0.25"
+                  stroke="none"
+                />
+                <path
+                  d="M110 128 C92 100 84 86 84 70 a26 26 0 0 1 52 0 c0 16-8 30-26 58 Z"
+                  fill="#f2b705"
+                />
+                <circle cx="110" cy="70" r="10" fill="#faf6ef" />
+              </svg>
+            </div>
+          </div>
+          <div class="h-map">
+            <p class="h-map-hint">
+              <span class="h-map-hint-dot" aria-hidden="true"></span>
+              <span data-i18n="home.mapHint">Paspausk kitą seniūniją, kad pakeistum.</span>
+            </p>
+            <div class="h-map-scroll" data-map></div>
+            <p class="h-map-credit" data-i18n="home.mapCredit"></p>
+          </div>
+          <!-- Aiškiai parodo, kuri seniūnija pasirinkta ir kiek joje veiklų -->
+          <div class="h-pick" aria-live="polite">
+            <span class="h-pick-pin" aria-hidden="true"></span>
+            <div class="h-pick-text">
+              <span class="h-pick-label" data-i18n="home.picked">Pasirinkta seniūnija</span>
+              <strong class="h-pick-name" data-pick-name></strong>
+              <span class="h-pick-count" data-pick-count></span>
+            </div>
+            <a class="h-btn h-btn-dark h-btn-small" href="#rajonas" data-i18n="home.showActivities">
+              Rodyti veiklas
+            </a>
+            <ul class="h-pick-list" data-pick-list></ul>
+          </div>
+        </div>
+
+        <!-- Pasirinktos seniūnijos veiklos -->
+        <div class="h-district" id="rajonas" tabindex="-1">
+          <div class="h-district-head">
+            <h2 class="h-display" data-district-name></h2>
+            <span class="h-eyebrow h-eyebrow-dark" data-district-count></span>
+          </div>
+          <div class="h-cards" data-district-list></div>
+        </div>
+      </section>
+    </main>
+
+    <footer data-site-footer></footer>
+  </body>
+</html>

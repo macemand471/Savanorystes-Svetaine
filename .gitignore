@@ -9,3 +9,6 @@ coverage/
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+# PHP nustatymai su slaptažodžiais
+/config.php

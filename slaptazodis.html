@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="lt">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Naujas Voluntis slaptažodis." />
+    <meta name="theme-color" content="#2e1a12" />
+    <meta name="robots" content="noindex" />
+    <!-- Adrese gali būti slapta nuoroda iš laiško – jos neperduodame kitoms svetainėms -->
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>Slaptažodis – Voluntis</title>
+    <script type="module" src="/src/js/password.js"></script>
+  </head>
+  <body class="page-register page-auth">
+    <a class="skip" href="#turinys" data-i18n="skip">Pereiti prie turinio</a>
+    <header data-site-header></header>
+
+    <main id="turinys">
+      <section class="h-wrap p-hero r-hero">
+        <span class="r-blob r-blob-1" aria-hidden="true"></span>
+        <span class="r-blob r-blob-2" aria-hidden="true"></span>
+
+        <div class="r-grid">
+          <!-- Antraštė keičiasi: „Pamiršai slaptažodį?“ arba „Naujas slaptažodis“ (žr. password.js) -->
+          <div class="r-intro">
+            <p class="h-eyebrow h-eyebrow-dark r-rise" data-i18n="reset.eyebrow"></p>
+            <h1 class="h-display r-rise" style="--i: 1" data-title></h1>
+            <p class="h-lead r-rise" style="--i: 2" data-lead></p>
+          </div>
+
+          <div class="r-side r-rise" style="--i: 2">
+            <!-- 1. Prašymas atsiųsti nuorodą -->
+            <form class="p-form p-panel r-form a-form" data-request hidden novalidate>
+              <label class="h-field">
+                <span data-i18n="login.email"></span>
+                <input
+                  type="email"
+                  name="email"
+                  autocomplete="email"
+                  maxlength="254"
+                  required
+                  aria-describedby="klaida-email"
+                />
+                <span class="h-error" id="klaida-email" data-error="email"></span>
+              </label>
+              <button class="h-btn h-btn-green r-submit" type="submit">
+                <span data-i18n="reset.send"></span>
+                <svg class="r-arrow" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
+              </button>
+              <p class="h-error" role="alert" data-form-failed></p>
+              <p class="a-switch">
+                <a class="a-link" href="/prisijungti" data-i18n="reset.backToLogin"></a>
+              </p>
+            </form>
+
+            <!-- 2. Naujas slaptažodis (atidarius nuorodą iš laiško) -->
+            <form class="p-form p-panel r-form a-form" data-new hidden novalidate>
+              <div class="h-field">
+                <label for="slaptazodis" data-i18n="reset.newPassword"></label>
+                <div class="r-password">
+                  <input
+                    id="slaptazodis"
+                    type="password"
+                    name="password"
+                    autocomplete="new-password"
+                    maxlength="72"
+                    required
+                    aria-describedby="patarimas-password klaida-password"
+                  />
+                  <button
+                    class="r-eye"
+                    type="button"
+                    aria-pressed="false"
+                    data-show-password
+                    data-i18n-label="register.showPassword"
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path
+                        d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"
+                      />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                  </button>
+                </div>
+                <span class="r-meter" aria-hidden="true"><span data-meter></span></span>
+                <span
+                  class="p-hint"
+                  id="patarimas-password"
+                  data-i18n="register.passwordHint"
+                ></span>
+                <span class="h-error" id="klaida-password" data-error="password"></span>
+              </div>
+              <button class="h-btn h-btn-green r-submit" type="submit">
+                <span data-i18n="reset.save"></span>
+                <svg class="r-arrow" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
+              </button>
+              <div role="alert">
+                <p class="h-error" data-form-failed></p>
+                <a
+                  class="a-link"
+                  href="/slaptazodis"
+                  data-ask-again
+                  hidden
+                  data-i18n="reset.askAgain"
+                ></a>
+              </div>
+            </form>
+
+            <!-- Sėkmė: tekstas ir mygtukas priklauso nuo to, kuri forma buvo išsiųsta -->
+            <div class="p-panel r-success" data-success hidden tabindex="-1">
+              <svg class="r-check-big" viewBox="0 0 64 64" aria-hidden="true">
+                <circle cx="32" cy="32" r="29" />
+                <path d="M19 33l9 9 17-19" />
+              </svg>
+              <h2 class="h-display" data-success-title></h2>
+              <p data-success-text></p>
+              <div class="p-actions">
+                <a class="h-btn h-btn-dark" href="/prisijungti" data-success-link></a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer data-site-footer></footer>
+  </body>
+</html>

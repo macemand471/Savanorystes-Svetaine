@@ -3,60 +3,145 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Socialinė-pilietinė veikla 14–18 metų Vilniaus mokiniams." />
-    <meta name="theme-color" content="#1f7a4d" />
+    <meta name="description" content="Socialinė-pilietinė veikla 5–12 klasių Vilniaus mokiniams." />
+    <meta name="theme-color" content="#232b14" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>Voluntis – savanorystė Vilniaus mokiniams</title>
-    <script type="module" src="/src/js/main.js"></script>
+    <script type="module" src="/src/js/home.js"></script>
   </head>
-  <body>
+  <body class="home">
     <a class="skip" href="#turinys" data-i18n="skip">Pereiti prie turinio</a>
-    <header class="site-header">
-      <div class="container header-inner">
-        <a class="logo" href="/">Voluntis</a>
-        <nav class="nav" aria-label="Meniu">
-          <a href="veiklos" data-i18n="nav.opportunities">Veiklos</a>
-          <a href="mokytojams" data-i18n="nav.teachers">Mokytojams</a>
-          <a href="organizacijoms" data-i18n="nav.organizations">Organizacijoms</a>
-          <button
-            class="lang"
-            type="button"
-            data-lang-toggle
-            data-i18n="lang.switch"
-            data-i18n-label="lang.label"
-          >
-            EN
-          </button>
-        </nav>
-      </div>
-    </header>
+
+    <header data-site-header></header>
+
     <main id="turinys">
-      <section class="hero">
-        <div class="container">
-          <h1 data-i18n="home.title">Rask savanorystę savo rajone</h1>
-          <p data-i18n="home.lead"></p>
-          <a class="button" href="veiklos" data-i18n="home.cta">Peržiūrėti veiklas</a>
+      <!-- 1. Viršus su žemėlapiu -->
+      <section class="h-wrap h-hero">
+        <div class="h-hero-grid">
+          <div class="h-hero-text">
+            <h1 class="h-display" data-i18n="home.title">Rask savanorystę savo rajone</h1>
+            <p class="h-lead" data-i18n="home.lead"></p>
+            <div class="h-hero-actions">
+              <a class="h-btn h-btn-yellow" href="#rajonas" data-i18n="home.cta">
+                Rasti veiklą rajone
+              </a>
+              <svg
+                class="h-hero-pin"
+                width="150"
+                height="130"
+                viewBox="0 0 220 190"
+                aria-hidden="true"
+              >
+                <path d="M30 130 L30 142 L110 172 L110 160 Z" fill="#efe6b8" />
+                <path d="M190 130 L190 142 L110 172 L110 160 Z" fill="#e3d89f" />
+                <path d="M110 100 L190 130 L110 160 L30 130 Z" fill="#fbf4d3" />
+                <path
+                  d="M70 122 L110 107 M90 140 L150 118 M118 150 L165 132"
+                  fill="none"
+                  opacity="0.5"
+                />
+                <ellipse
+                  cx="110"
+                  cy="131"
+                  rx="16"
+                  ry="6"
+                  fill="#1f7a4d"
+                  opacity="0.25"
+                  stroke="none"
+                />
+                <path
+                  d="M110 128 C92 100 84 86 84 70 a26 26 0 0 1 52 0 c0 16-8 30-26 58 Z"
+                  fill="#f2b705"
+                />
+                <circle cx="110" cy="70" r="10" fill="#faf6ef" />
+              </svg>
+            </div>
+          </div>
+          <div class="h-map">
+            <div class="h-map-scroll" data-map></div>
+            <p class="h-map-credit" data-i18n="home.mapCredit"></p>
+          </div>
+          <!-- Aiškiai parodo, kuri seniūnija pasirinkta ir kiek joje veiklų -->
+          <div class="h-pick" aria-live="polite">
+            <span class="h-pick-pin" aria-hidden="true"></span>
+            <div class="h-pick-text">
+              <span class="h-pick-label" data-i18n="home.picked">Pasirinkta seniūnija</span>
+              <strong class="h-pick-name" data-pick-name></strong>
+              <span class="h-pick-count" data-pick-count></span>
+            </div>
+            <a class="h-btn h-btn-dark h-btn-small" href="#rajonas" data-i18n="home.showActivities">
+              Rodyti veiklas
+            </a>
+            <ul class="h-pick-list" data-pick-list></ul>
+          </div>
+        </div>
+
+        <!-- Pasirinktos seniūnijos veiklos -->
+        <div class="h-district" id="rajonas" tabindex="-1">
+          <div class="h-district-head">
+            <h2 class="h-display" data-district-name></h2>
+            <span class="h-eyebrow h-eyebrow-dark" data-district-count></span>
+          </div>
+          <div class="h-cards" data-district-list></div>
         </div>
       </section>
-      <section class="container section">
-        <h2 data-i18n="home.how">Kaip tai veikia</h2>
-        <ol class="steps">
-          <li data-i18n="home.step1"></li>
-          <li data-i18n="home.step2"></li>
-          <li data-i18n="home.step3"></li>
-          <li data-i18n="home.step4"></li>
-        </ol>
-      </section>
-      <section class="container section">
-        <h2 data-i18n="home.upcoming">Artimiausios veiklos</h2>
-        <div class="grid" data-featured></div>
+
+      <!-- 3. Plati juosta su citata (vėliau fone – nuotrauka iš talkos ar renginio) -->
+      <div class="h-photo">
+        <p class="h-slogan" data-i18n="home.slogan"></p>
+      </div>
+
+      <!-- 6. Dažni klausimai -->
+      <section class="h-faq-section">
+        <div class="h-wrap">
+          <div class="h-faq-head">
+            <div>
+              <p class="h-eyebrow" data-i18n="home.faqEyebrow">Dažni klausimai</p>
+              <h2 class="h-display" data-i18n="home.faqTitle">Turi klausimų?</h2>
+            </div>
+          </div>
+          <div class="h-faq" id="duk" data-faq></div>
+        </div>
       </section>
     </main>
-    <footer class="site-footer">
-      <div class="container footer-inner">
-        <p data-i18n="footer">Voluntis – socialinė-pilietinė veikla Vilniaus mokykloms.</p>
-        <a href="privatumas" data-i18n="nav.privacy">Privatumas</a>
-      </div>
-    </footer>
+
+    <footer data-site-footer></footer>
+
+    <!-- „Užduoti klausimą“ langas (atidaromas iš dažnų klausimų) -->
+    <dialog class="p-dialog" id="klausimas" aria-labelledby="klausimas-pavadinimas">
+      <form class="p-dialog-inner p-form" data-ask novalidate>
+        <div class="p-dialog-head">
+          <h2 id="klausimas-pavadinimas" data-i18n="ask.title"></h2>
+          <button class="p-close" type="button" data-close data-i18n-label="common.close">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </div>
+        <p data-i18n="ask.text"></p>
+        <label class="h-field">
+          <span data-i18n="contact.email"></span>
+          <input
+            type="email"
+            name="email"
+            autocomplete="email"
+            maxlength="254"
+            required
+            aria-describedby="klaida-email"
+          />
+          <span class="h-error" id="klaida-email" data-error="email"></span>
+        </label>
+        <label class="h-field">
+          <span data-i18n="contact.message"></span>
+          <textarea
+            name="message"
+            maxlength="2000"
+            required
+            aria-describedby="klaida-message"
+          ></textarea>
+          <span class="h-error" id="klaida-message" data-error="message"></span>
+        </label>
+        <p class="p-ask-status" role="status" data-ask-status></p>
+        <button class="h-btn h-btn-green" type="submit" data-i18n="contact.send"></button>
+      </form>
+    </dialog>
   </body>
 </html>

@@ -22,3 +22,40 @@ jobs:
       - run: npm run format:check
       - run: npm test
       - run: npm run build
+
+  # PHP ir duomenų bazė: sintaksė, migracijos tuščioje MariaDB ir /api/busena.php atsakymas.
+  php:
+    runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:11
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: voluntis
+          MARIADB_USER: voluntis
+          MARIADB_PASSWORD: vietinis
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=10
+    steps:
+      - uses: actions/checkout@v4
+      - name: PHP sintaksė
+        run: find public/api -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Migracijos
+        run: |
+          for file in database/migrations/*.sql; do
+            echo "$file"
+            mysql -h 127.0.0.1 -u voluntis -pvietinis voluntis < "$file"
+          done
+      - name: /api/busena.php atsako ok
+        run: |
+          sed "s/'localhost'/'127.0.0.1'/" config.example.php > config.php
+          php -S localhost:8000 -t public &
+          sleep 1
+          curl -sf localhost:8000/api/busena.php | tee /dev/stderr | grep -q '"ok":true'
+      - name: API patikra (CSRF, registracija bandomajame režime)
+        run: |
+          bash tests/api.sh
+          # Bandomajame režime po registracijų duomenų bazėje neturi likti nė vieno vartotojo.
+          test "$(mysql -h 127.0.0.1 -u voluntis -pvietinis voluntis -N -e 'SELECT COUNT(*) FROM users')" = 0

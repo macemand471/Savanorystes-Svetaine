@@ -1,0 +1,742 @@
+/* Pagrindinio puslapio stilius. Bendros taisyklės (šriftai, spalvos, viršus, apačia) – base.css. */
+
+:root {
+  --color-accent-soft: #efcf7d; /* žemėlapio „banga“ */
+}
+
+/* ---------- Herojus su žemėlapiu ---------- */
+
+.h-hero {
+  padding-top: 16px;
+  padding-bottom: var(--section-space);
+}
+
+.h-hero-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Telefone žemėlapis iškart po antrašte, kad visas tilptų į pirmą ekraną:
+   antraštė, žemėlapis, tekstas ir mygtukas, pasirinkimo juosta. */
+.h-hero-text {
+  display: contents;
+}
+
+.h-hero-text > .h-display {
+  order: 2;
+}
+
+.h-map {
+  order: 3;
+}
+
+.h-hero-text > .h-lead {
+  order: 4;
+}
+
+.h-hero-actions {
+  order: 5;
+}
+
+.h-pick {
+  order: 6;
+}
+
+.h-hero .h-display {
+  font-size: clamp(42px, 11vw, 84px);
+}
+
+.h-hero .h-lead {
+  max-width: 420px;
+}
+
+.h-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.h-hero-pin {
+  stroke: var(--color-primary);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.h-hero-pin {
+  width: 110px;
+  height: auto;
+}
+
+/* Žemėlapis – pagrindinis akcentas: visas telpa į pirmą ekraną.
+   Telefone pasirinkimo juosta po žemėlapiu, kompiuteryje – kairėje po tekstu. */
+.h-map {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Juosta: kuri seniūnija pasirinkta ir kiek joje veiklų */
+.h-pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  padding: 14px 16px;
+  background: var(--color-white);
+  border: 2px solid var(--color-text);
+  border-radius: 20px;
+}
+
+.h-pick-pin {
+  flex: 0 0 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  border: 2px solid var(--color-text);
+}
+
+.h-pick-text {
+  flex: 1 1 160px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+}
+
+.h-pick-label {
+  flex: 1 1 100%;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+
+.h-pick-name {
+  font-family: var(--font-display);
+  font-weight: var(--font-display-weight);
+  font-size: 32px;
+  line-height: 1.1;
+}
+
+.h-pick-count {
+  font-weight: 700;
+}
+
+.h-pick-list {
+  flex: 1 1 100%;
+  margin: 0;
+  padding: 10px 0 0;
+  list-style: none;
+  border-top: 1px solid var(--color-line-light);
+  display: flex;
+  flex-direction: column;
+}
+
+.h-pick-list li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 12px;
+  font-size: 15px;
+}
+
+.h-pick-list a {
+  font-weight: 700;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.h-pick-list span {
+  color: var(--color-muted);
+  align-self: center;
+}
+
+.h-pick-list .h-pick-empty {
+  color: var(--color-muted);
+  padding: 4px 0;
+}
+
+/* Trumpas geltonas blyksnis, kai pasikeičia seniūnija */
+.is-flash {
+  animation: h-flash 0.9s ease-out;
+}
+
+@keyframes h-flash {
+  from {
+    background-color: var(--color-butter);
+    box-shadow: 0 0 0 6px var(--color-accent);
+  }
+}
+
+.h-map-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible; /* pakelta seniūnija ir lentelė gali šiek tiek išlįsti */
+}
+
+/* Telefone visas žemėlapis telpa į ekrano plotį. Smulkūs pavadinimai būtų neįskaitomi,
+   todėl rodome tik pasirinktos seniūnijos lentelę (didesnę). */
+@media (max-width: 599px) {
+  .h-map-scroll {
+    margin-inline: calc(-0.5 * var(--gutter));
+  }
+
+  .h-map-labels {
+    display: none;
+  }
+
+  .h-map-picked text {
+    font-size: 24px !important;
+  }
+}
+
+.home .h-map-district {
+  outline: none; /* fokusą rodome storu kontūru, ne stačiakampiu */
+}
+
+/* Paspaudus tuščią žemėlapio vietą, naršyklė fokusuoja visą žemėlapį ir apveda jį rėmeliu.
+   Pats žemėlapis nėra mygtukas, todėl rėmelio nerodome (seniūnijos savo fokusą rodo pačios). */
+.home .h-map-svg:focus {
+  outline: none;
+}
+
+.h-map-district {
+  fill: var(--color-mint);
+  stroke: var(--color-cream);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  cursor: pointer;
+  outline: none;
+  transition: fill 0.15s ease;
+}
+
+.h-map-district:hover {
+  fill: var(--color-mint-hover);
+}
+
+.h-map-district.is-selected {
+  fill: var(--color-accent);
+}
+
+/* Klaviatūros fokusas žemėlapyje: storas tamsus kontūras */
+.h-map-district:focus-visible {
+  stroke: var(--color-text);
+  stroke-width: 4;
+}
+
+/* Pasirinktos seniūnijos „siūlės“ kontūras */
+.h-map-outline {
+  fill: none;
+  stroke: var(--color-text);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 7 5;
+  pointer-events: none;
+  animation: h-march 1s linear infinite;
+}
+
+@keyframes h-march {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+.h-map-labels text {
+  font-family: var(--font-body);
+  font-weight: 700;
+  fill: var(--color-text);
+  stroke: var(--color-cream);
+  stroke-width: 3px;
+  paint-order: stroke;
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.h-map-labels text.is-hidden {
+  display: none;
+}
+
+/* Užvedus pelę ant seniūnijos, jos pavadinimas tampa žalias */
+.h-map-labels text.is-hover {
+  fill: var(--color-primary-dark);
+  font-weight: 800;
+}
+
+/* Paspaudus seniūniją, didelis pavadinimas trumpai „iššoka“ */
+.h-map-picked.is-flash {
+  animation: h-pop 0.35s ease-out;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes h-pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+
+/* Didelis pasirinktos seniūnijos pavadinimas ant žemėlapio */
+.h-map-picked rect,
+.h-map-picked path {
+  fill: var(--color-text);
+}
+
+.h-map-picked text {
+  font:
+    700 16px var(--font-body),
+    sans-serif;
+  fill: var(--color-white);
+  text-anchor: middle;
+  dominant-baseline: middle;
+  pointer-events: none;
+}
+
+.h-map-picked {
+  pointer-events: none;
+}
+
+.h-map-credit {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--color-muted);
+  text-align: right;
+}
+
+@media (min-width: 900px) {
+  .h-hero {
+    padding-top: 8px;
+  }
+
+  /* Kairėje tekstas ir pasirinkimo juosta, dešinėje – didelis žemėlapis per visą aukštį */
+  .h-hero-text {
+    grid-area: text;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .h-map {
+    grid-area: map;
+  }
+
+  .h-pick {
+    grid-area: pick;
+  }
+
+  .h-hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'text map'
+      'pick map';
+    column-gap: 48px;
+    row-gap: 24px;
+  }
+
+  .h-hero-text {
+    align-self: end;
+  }
+
+  .h-pick {
+    align-self: start;
+  }
+
+  .h-map {
+    align-self: start;
+  }
+
+  /* Žemėlapis toks aukštas, kad visas tilptų ekrane po viršutiniu meniu */
+  .h-map-svg {
+    max-height: calc(100svh - 150px);
+  }
+
+  .h-hero-pin {
+    width: 150px;
+  }
+}
+
+/* ---------- Pasirinktos seniūnijos veiklos ---------- */
+
+.h-district {
+  margin-top: 32px;
+  border-top: 2px solid var(--color-text);
+  padding-top: 24px;
+  scroll-margin-top: 16px;
+}
+
+.h-district:focus {
+  outline: none;
+}
+
+.h-district-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px 12px;
+  margin-bottom: 20px;
+}
+
+.h-district-head .h-display {
+  font-size: clamp(44px, 8vw, 56px);
+  line-height: 1;
+}
+
+.h-district-head .h-eyebrow {
+  font-size: 13px;
+}
+
+.h-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+  gap: 20px;
+}
+
+.h-card {
+  background: var(--color-white);
+  border-radius: var(--radius-card);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 15px;
+}
+
+.h-card p {
+  margin: 0;
+}
+
+.h-card-area {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+
+.h-card-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--font-display-weight);
+  font-size: 30px;
+  line-height: 1.05;
+}
+
+.h-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.h-icon {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.h-card-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-line-light);
+}
+
+.h-card-hours {
+  font-family: var(--font-poster);
+  font-size: 22px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+
+.h-empty {
+  grid-column: 1 / -1;
+  background: var(--color-white);
+  border-radius: var(--radius-card);
+  padding: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.h-empty p {
+  margin: 0;
+  max-width: 520px;
+}
+
+/* ---------- Plati juosta ----------
+   Kai turėsite nuotrauką iš talkos ar renginio, įdėkite ją į public/images/ ir pridėkite:
+   background: url('/images/talka.jpg') center / cover; */
+
+.h-photo {
+  min-height: 140px;
+  padding: 32px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-moss);
+  background-image: radial-gradient(var(--color-line-dark) 2px, transparent 2.5px);
+  background-size: 22px 22px;
+}
+
+/* Citata juostos viduryje */
+.h-slogan {
+  margin: 0;
+  max-width: 900px;
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: var(--font-display-weight);
+  font-style: italic;
+  font-size: clamp(30px, 5vw, 52px);
+  line-height: 1.1;
+  color: var(--color-on-dark);
+}
+
+@media (min-width: 720px) {
+  .h-photo {
+    min-height: 260px;
+  }
+}
+
+/* =====================================================================
+   Animacijos: herojus, žemėlapio susirinkimas, seniūnijos pakilimas,
+   pasirinkto pavadinimo atsiradimas, kortelės ir mygtukai.
+   Viskas išjungiama, jei sistemoje įjungta „mažiau judesio“ (apačioje).
+   ===================================================================== */
+
+/* Herojaus tekstas iškyla po vieną eilutę */
+.h-hero-text > * {
+  animation: h-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.h-hero-text > :nth-child(2) {
+  animation-delay: 0.08s;
+}
+
+.h-hero-text > :nth-child(3) {
+  animation-delay: 0.16s;
+}
+
+.h-hero-text > :nth-child(4) {
+  animation-delay: 0.24s;
+}
+
+/* Smeigtukas prie mygtuko lengvai „kvėpuoja“ */
+.h-hero-pin path:nth-last-of-type(1) {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: h-bob 2.8s ease-in-out 1s infinite;
+}
+
+.h-pick {
+  animation: h-rise 0.7s 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes h-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+@keyframes h-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+/* --- Žemėlapio susirinkimas: seniūnijos atskrenda iš šonų --- */
+.h-map-svg.is-assembling .h-map-district {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: h-assemble 0.85s cubic-bezier(0.2, 0.8, 0.25, 1.05) both;
+  animation-delay: var(--delay, 0ms);
+}
+
+@keyframes h-assemble {
+  from {
+    opacity: 0;
+    transform: translate(var(--from-x, 0), var(--from-y, 0)) rotate(var(--from-rot, 0deg))
+      scale(0.55);
+  }
+  60% {
+    opacity: 1;
+  }
+}
+
+/* Kol žemėlapis renkasi, pavadinimų ir punktyro nerodome; po to jie švelniai atsiranda */
+.h-map-labels,
+.h-map-outline {
+  transition: opacity 0.5s ease;
+}
+
+.h-map-svg.is-assembling .h-map-labels,
+.h-map-svg.is-assembling .h-map-outline,
+.h-map-svg.is-assembling .h-map-picked {
+  opacity: 0;
+}
+
+/* Po susirinkimo nuo centro į kraštus nubėga šviesiai geltona banga */
+.h-map-svg.is-wave .h-map-district:not(.is-selected) {
+  animation: h-wave 0.7s ease both;
+  animation-delay: var(--wave, 0ms);
+}
+
+@keyframes h-wave {
+  40% {
+    fill: var(--color-accent-soft);
+  }
+}
+
+/* --- Seniūnijos pakilimas užvedus pelę --- */
+.h-map-lift {
+  fill: var(--color-mint-hover);
+  stroke: var(--color-cream);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    transform 0.25s cubic-bezier(0.2, 0.8, 0.3, 1.2),
+    opacity 0.15s ease;
+}
+
+.h-map-lift.is-selected {
+  fill: var(--color-accent);
+}
+
+.h-map-lift.is-up {
+  opacity: 1;
+  transform: translateY(-7px);
+  filter: drop-shadow(0 8px 6px rgb(16 41 29 / 28%));
+}
+
+.h-map-outline {
+  transition:
+    transform 0.25s cubic-bezier(0.2, 0.8, 0.3, 1.2),
+    opacity 0.5s ease;
+}
+
+.h-map-outline.is-up {
+  transform: translateY(-7px);
+}
+
+.h-map-labels text {
+  transition:
+    transform 0.25s cubic-bezier(0.2, 0.8, 0.3, 1.2),
+    fill 0.15s ease;
+}
+
+.h-map-labels text.is-hover {
+  transform: translateY(-7px);
+}
+
+/* --- Pasirinktos seniūnijos pavadinimas: lentelė išsiskleidžia, raidės atsiranda po vieną --- */
+.h-map-picked.is-flash {
+  animation: none; /* senas „iššokimas“ pakeistas sklandesniu */
+}
+
+.h-map-picked.is-flash rect {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: h-label-open 0.4s cubic-bezier(0.2, 0.8, 0.25, 1) both;
+}
+
+.h-map-picked.is-flash path {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: h-label-arrow 0.3s 0.2s ease-out both;
+}
+
+.h-map-picked.is-flash tspan {
+  animation: h-letter 0.35s ease both;
+  animation-delay: calc(0.12s + var(--letter, 0) * 28ms);
+}
+
+@keyframes h-label-open {
+  from {
+    opacity: 0;
+    transform: scaleX(0.15) scaleY(0.6);
+  }
+}
+
+@keyframes h-label-arrow {
+  from {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+}
+
+@keyframes h-letter {
+  from {
+    opacity: 0;
+  }
+}
+
+/* --- Kortelės ir sąrašas atsiranda po vieną pasirinkus seniūniją --- */
+.h-pop-in {
+  animation: h-rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 80ms);
+}
+
+/* Kortelės ir sritys kilsteli užvedus pelę */
+.h-card {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.h-card:hover:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 28px -18px rgb(16 41 29 / 45%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .h-hero-text > *,
+  .h-hero-pin path:nth-last-of-type(1),
+  .h-pick,
+  .h-pop-in,
+  .h-map-svg.is-assembling .h-map-district,
+  .h-map-svg.is-wave .h-map-district:not(.is-selected),
+  .h-map-picked.is-flash rect,
+  .h-map-picked.is-flash path,
+  .h-map-picked.is-flash tspan {
+    animation: none;
+  }
+
+  .h-map-lift,
+  .h-map-outline,
+  .h-map-labels text,
+  .h-card {
+    transition: none;
+  }
+
+  .h-map-lift.is-up,
+  .h-map-outline.is-up,
+  .h-map-labels text.is-hover,
+  .h-card:hover {
+    transform: none;
+  }
+}
