@@ -26,7 +26,12 @@ export default {
     'tch.forClasses': 'Klasės',
     'tch.status.upcoming': 'Artėja',
     'tch.status.past': 'Įvyko',
-    'tch.empty': 'Dar nesukūrėte mokyklos veiklų.',
+    'tch.empty': 'Kol kas nėra sukurtų veiklų',
+    'tch.emptyText': 'Sukurkite pirmąją mokyklos veiklą, pvz. talką ar renginį.',
+    'tch.activitiesPageTitle': 'Mokyklos veiklos – Voluntis',
+    'tch.yourActivities': 'Jūsų sukurtos veiklos',
+    'tch.savedLocally': 'Kol kas veiklos išsaugomos tik šioje naršyklėje. Mokiniai jų dar nemato.',
+    'tch.seeActivities': 'Peržiūrėti mokyklos veiklas',
     'tch.activityDialogTitle': 'Nauja mokyklos veikla',
     'tch.activityDialogText':
       'Pvz. talka, renginys ar pagalba bibliotekoje. Veiklą matys tik pažymėtų klasių mokiniai.',
@@ -66,7 +71,13 @@ export default {
     'tch.forClasses': 'Classes',
     'tch.status.upcoming': 'Upcoming',
     'tch.status.past': 'Done',
-    'tch.empty': 'You have not created any school activities yet.',
+    'tch.empty': 'No activities created yet',
+    'tch.emptyText': 'Create your first school activity, for example a clean-up or an event.',
+    'tch.activitiesPageTitle': 'School activities – Voluntis',
+    'tch.yourActivities': 'Activities you created',
+    'tch.savedLocally':
+      'For now, activities are saved only in this browser. Students cannot see them yet.',
+    'tch.seeActivities': 'See school activities',
     'tch.activityDialogTitle': 'New school activity',
     'tch.activityDialogText':
       'For example a clean-up, an event or helping in the library. Only students in the selected classes will see it.',

@@ -36,6 +36,7 @@
                 data-i18n="tch.newClass"
               ></button>
             </div>
+            <p class="p-status m-created" role="status" data-activity-status></p>
           </div>
 
           <div class="p-dark-card g-summary">
@@ -63,7 +64,7 @@
       </section>
 
       <!-- 2. Klasės: pasirinkta klasė, jos mokiniai, tvirtinimas ir eksportas -->
-      <section class="h-wrap g-section" id="klases" tabindex="-1">
+      <section class="h-wrap g-section g-last" id="klases" tabindex="-1">
         <div class="p-panel">
           <div class="p-panel-head">
             <div>
@@ -145,26 +146,6 @@
               <p class="p-status" role="status" data-class-status></p>
             </div>
           </div>
-        </div>
-      </section>
-
-      <!-- 3. Mokyklos veiklos, kurias sukūrė mokytojas -->
-      <section class="h-wrap g-section g-last" id="veiklos" tabindex="-1">
-        <div class="p-panel">
-          <div class="p-panel-head">
-            <div>
-              <h2 class="p-panel-title" data-i18n="tch.listTitle"></h2>
-              <p class="p-small" data-i18n="tch.listText"></p>
-            </div>
-            <button
-              class="h-btn h-btn-dark h-btn-small"
-              type="button"
-              data-open="nauja-veikla"
-              data-i18n="tch.createActivity"
-            ></button>
-          </div>
-          <ul class="g-list" data-activity-list></ul>
-          <p class="p-status" role="status" data-activity-status></p>
         </div>
       </section>
     </main>

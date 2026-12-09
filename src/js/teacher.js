@@ -1,5 +1,5 @@
 // Mokytojo erdvė (mokytojas/index.html): kelios klasės, mokinių valandos, mokyklos veiklų
-// valandų tvirtinimas, eksportas ir naujos mokyklos veiklos kūrimas.
+// valandų tvirtinimas, eksportas ir naujos mokyklos veiklos kūrimas (veiklų sąrašas – mokytojas/veiklos.html).
 // Puslapį mato tik prisijungęs mokytojas (žr. guardArea faile layout.js).
 // Duomenys kol kas pavyzdiniai (src/data/sampleTeacher.js), kol jų nesaugome duomenų bazėje.
 import '../styles/base.css';
@@ -9,7 +9,7 @@ import '../styles/organization.css';
 import '../styles/teacher.css';
 import { sampleTeacher } from '../data/sampleTeacher.js';
 import { countText, t } from './i18n.js';
-import { el, flashStatus, setupDialog, setupPage, showFormErrors, todayIso } from './layout.js';
+import { el, flashStatus, setupDialog, setupPage, showFormErrors } from './layout.js';
 import { formatDate } from './filter.js';
 import {
   classToCsv,
@@ -18,7 +18,8 @@ import {
   progressPercent,
   studentStatus,
 } from './progress.js';
-import { validateNewClass, validateSchoolActivity, parseNumber } from './validate.js';
+import { validateNewClass } from './validate.js';
+import { setupActivityDialog } from './schoolActivities.js';
 
 const TABS = ['students', 'pending', 'export'];
 
@@ -28,7 +29,6 @@ const classes = sampleTeacher.classes.map((c) => ({
   students: c.students.map((s) => ({ ...s })),
   pending: [...c.pending],
 }));
-const activities = sampleTeacher.activities.map((a) => ({ ...a }));
 let selectedId = classes[0]?.id;
 let activeTab = 'students';
 
@@ -36,11 +36,6 @@ const lang = () => document.documentElement.lang;
 const number = (n, language) => n.toLocaleString(language === 'en' ? 'en-GB' : 'lt-LT');
 const hoursText = (n, language) => `${number(n, language)} ${t('teachers.hoursShort', language)}`;
 const selectedClass = () => classes.find((c) => c.id === selectedId);
-const activityTitle = (id, language) => {
-  const activity = activities.find((a) => a.id === id);
-  return activity ? (activity.title[language] ?? activity.title.lt) : '';
-};
-
 /** Kiek klasės mokinių jau įvykdė normą. */
 export function doneCount(klass) {
   return klass.students.filter((s) => s.confirmedHours >= klass.requiredHours).length;
@@ -233,7 +228,6 @@ function renderPending(klass, language) {
   list.replaceChildren(
     ...klass.pending.map((item) => {
       const student = klass.students.find((s) => s.id === item.studentId);
-      const activity = activities.find((a) => a.id === item.activityId);
       const row = el('li', 't-pending-row');
       const who = el('div', 't-pending-who');
       who.append(
@@ -241,7 +235,7 @@ function renderPending(klass, language) {
         el(
           'span',
           '',
-          `${activityTitle(item.activityId, language)} · ${formatDate(activity.date, language)}`,
+          `${item.activity[language] ?? item.activity.lt} · ${formatDate(item.date, language)}`,
         ),
       );
       const hours = el('span', 't-pending-hours', `+${hoursText(item.hours, language)}`);
@@ -296,115 +290,6 @@ async function copyCode() {
   }
 }
 
-// ---------- Mokyklos veiklos ----------
-
-function renderActivities(language) {
-  const list = document.querySelector('[data-activity-list]');
-  // Artėjančios viršuje, įvykusios apačioje.
-  const items = [...activities].sort(
-    (a, b) => (a.status === 'past') - (b.status === 'past') || a.date.localeCompare(b.date),
-  );
-  if (items.length === 0) {
-    list.replaceChildren(el('li', 'g-empty', t('tch.empty', language)));
-    return;
-  }
-  list.replaceChildren(
-    ...items.map((item) => {
-      const row = el('li', 'g-row');
-      const main = el('div', 'g-row-main');
-      const names = item.classIds
-        .map((id) => classes.find((c) => c.id === id)?.name)
-        .filter(Boolean)
-        .join(', ');
-      main.append(
-        el('p', 'g-row-title', item.title[language] ?? item.title.lt),
-        el(
-          'p',
-          'p-small m-row-meta',
-          `${formatDate(item.date, language)} · ${hoursText(item.hours, language)} · ${t('tch.forClasses', language)}: ${names}`,
-        ),
-      );
-      const spots = el(
-        'p',
-        'g-row-spots',
-        t('tch.registered', language)
-          .replace('{n}', String(item.registered))
-          .replace('{m}', String(item.spots)),
-      );
-      const badge = el(
-        'span',
-        `p-badge p-badge-${item.status === 'past' ? 'done' : 'progress'}`,
-        t(`tch.status.${item.status}`, language),
-      );
-      row.append(main, spots, badge);
-      return row;
-    }),
-  );
-}
-
-/** Klasių varnelės naujos veiklos lange. */
-function renderClassChecks() {
-  const box = document.querySelector('[data-class-checks]');
-  const checked = new Set(
-    [...box.querySelectorAll('input:checked')].map((input) => Number(input.value)),
-  );
-  box.replaceChildren(
-    ...classes.map((klass) => {
-      const label = el('label', 'm-check');
-      const input = el('input');
-      input.type = 'checkbox';
-      input.name = 'classIds';
-      input.value = String(klass.id);
-      input.checked = checked.has(klass.id);
-      label.append(input, el('span', '', klass.name));
-      return label;
-    }),
-  );
-}
-
-function setupNewActivity() {
-  const dialog = document.getElementById('nauja-veikla');
-  setupDialog(dialog);
-  const form = document.querySelector('[data-new-activity]');
-  form.elements.date.min = todayIso();
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const language = lang();
-    const data = new FormData(form);
-    const values = {
-      ...Object.fromEntries(data),
-      classIds: data.getAll('classIds').map(Number),
-    };
-    const errors = validateSchoolActivity(values, todayIso());
-    const fields = ['title', 'date', 'hours', 'spots', 'classIds'];
-    const first = showFormErrors(form, fields, errors, language);
-    if (first) {
-      (form.elements[first]?.[0] ?? form.elements[first])?.focus();
-      return;
-    }
-    const title = values.title.trim();
-    activities.push({
-      id: Math.max(0, ...activities.map((a) => a.id)) + 1,
-      title: { lt: title, en: title },
-      date: values.date,
-      hours: parseNumber(values.hours),
-      spots: Number(values.spots),
-      registered: 0,
-      classIds: values.classIds,
-      status: 'upcoming',
-    });
-    form.reset();
-    dialog.close();
-    render(language);
-    flashStatus(
-      document.querySelector('[data-activity-status]'),
-      `${t('tch.activityCreated', language)}: ${title}`,
-      8000,
-    );
-    document.getElementById('veiklos').focus();
-  });
-}
-
 // ---------- Nauja klasė ----------
 
 function setupNewClass() {
@@ -442,6 +327,17 @@ function setupNewClass() {
   });
 }
 
+// ---------- Nauja mokyklos veikla ----------
+
+/** Po sukūrimo: „Veikla sukurta: …“ ir nuoroda į mokyklos veiklų puslapį. */
+function showCreated(activity) {
+  const language = lang();
+  const status = document.querySelector('[data-activity-status]');
+  const link = el('a', '', t('tch.seeActivities', language));
+  link.href = '/mokytojas/veiklos';
+  status.replaceChildren(`${t('tch.activityCreated', language)}: ${activity.title}. `, link);
+}
+
 // ---------- Viskas kartu ----------
 
 function render(language) {
@@ -453,13 +349,15 @@ function render(language) {
   renderStudents(klass, language);
   renderPending(klass, language);
   renderExport(language);
-  renderActivities(language);
-  renderClassChecks();
 }
 
 document.querySelector('[data-copy]').addEventListener('click', copyCode);
 document.querySelector('[data-export]').addEventListener('click', downloadClass);
 setupTabs();
 setupNewClass();
-setupNewActivity();
+setupActivityDialog({
+  getClasses: () => classes,
+  getLanguage: lang,
+  onCreated: (activity) => showCreated(activity),
+});
 setupPage({ page: 'klases', render });

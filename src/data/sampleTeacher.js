@@ -20,10 +20,29 @@ export const sampleTeacher = {
         { id: 6, name: 'Mokinė F', confirmedHours: 0 },
       ],
       // Mokyklos veiklų valandos, kurias mokytojas tvirtina pats.
+      // Mokyklos veiklos pačios saugomos naršyklėje (žr. schoolActivities.js), čia tik pavadinimas ir data.
       pending: [
-        { id: 1, studentId: 3, activityId: 1, hours: 2 },
-        { id: 2, studentId: 5, activityId: 1, hours: 2 },
-        { id: 3, studentId: 6, activityId: 2, hours: 1.5 },
+        {
+          id: 1,
+          studentId: 3,
+          activity: { lt: 'Mokyklos kiemo talka', en: 'School yard clean-up' },
+          date: '2026-12-04',
+          hours: 2,
+        },
+        {
+          id: 2,
+          studentId: 5,
+          activity: { lt: 'Mokyklos kiemo talka', en: 'School yard clean-up' },
+          date: '2026-12-04',
+          hours: 2,
+        },
+        {
+          id: 3,
+          studentId: 6,
+          activity: { lt: 'Pagalba mokyklos bibliotekoje', en: 'Helping in the school library' },
+          date: '2026-12-02',
+          hours: 1.5,
+        },
       ],
     },
     {
@@ -38,7 +57,15 @@ export const sampleTeacher = {
         { id: 10, name: 'Mokinys L', confirmedHours: 6 },
         { id: 11, name: 'Mokinė M', confirmedHours: 3 },
       ],
-      pending: [{ id: 4, studentId: 10, activityId: 1, hours: 2 }],
+      pending: [
+        {
+          id: 4,
+          studentId: 10,
+          activity: { lt: 'Mokyklos kiemo talka', en: 'School yard clean-up' },
+          date: '2026-12-04',
+          hours: 2,
+        },
+      ],
     },
     {
       id: 3,
@@ -51,41 +78,15 @@ export const sampleTeacher = {
         { id: 14, name: 'Mokinys P', confirmedHours: 9.5 },
         { id: 15, name: 'Mokinė R', confirmedHours: 0 },
       ],
-      pending: [{ id: 5, studentId: 13, activityId: 2, hours: 1.5 }],
-    },
-  ],
-  // Mokyklos veiklos, kurias sukūrė mokytojas. classIds – kurių klasių mokiniai jas mato.
-  // status: 'upcoming' (artėja), 'past' (įvyko)
-  activities: [
-    {
-      id: 1,
-      title: { lt: 'Mokyklos kiemo talka', en: 'School yard clean-up' },
-      date: '2026-12-04',
-      hours: 2,
-      spots: 20,
-      registered: 14,
-      classIds: [1, 2],
-      status: 'past',
-    },
-    {
-      id: 2,
-      title: { lt: 'Pagalba mokyklos bibliotekoje', en: 'Helping in the school library' },
-      date: '2026-12-02',
-      hours: 1.5,
-      spots: 6,
-      registered: 6,
-      classIds: [1, 3],
-      status: 'past',
-    },
-    {
-      id: 3,
-      title: { lt: 'Kalėdinė mugė labdarai', en: 'Christmas charity fair' },
-      date: '2026-12-18',
-      hours: 3,
-      spots: 25,
-      registered: 11,
-      classIds: [1, 2, 3],
-      status: 'upcoming',
+      pending: [
+        {
+          id: 5,
+          studentId: 13,
+          activity: { lt: 'Pagalba mokyklos bibliotekoje', en: 'Helping in the school library' },
+          date: '2026-12-02',
+          hours: 1.5,
+        },
+      ],
     },
   ],
 };
