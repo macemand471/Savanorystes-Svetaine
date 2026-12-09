@@ -16,8 +16,9 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 const FAQ_COUNT = 4; // penktas mygtukas – „Užduoti klausimą“
 const CARDS_PER_DISTRICT = 3;
 
-// Pradžioje rodome seniūniją, kurioje yra artimiausia veikla.
-let selectedDistrict = filterOpportunities(opportunities)[0]?.district ?? 'senamiestis';
+// Pradžioje jokia seniūnija nepasirinkta (null): mokinys pats ją paspaudžia žemėlapyje.
+// Kol nieko nepasirinkta, po žemėlapiu rodome artimiausias visų seniūnijų veiklas.
+let selectedDistrict = null;
 
 const districtName = (key, lang) => districts[key]?.[lang] ?? key;
 
@@ -167,6 +168,9 @@ function updateMap(lang) {
     // Pasirinktos seniūnijos mažą pavadinimą slepiame, nes ją rodo didelė lentelė.
     text.classList.toggle('is-hidden', text.dataset.district === selectedDistrict);
   });
+  // Kontūrą ir didelį pavadinimą rodome tik tada, kai seniūnija pasirinkta (CSS klasė has-pick).
+  svg.classList.toggle('has-pick', Boolean(selectedDistrict));
+  if (!selectedDistrict) return;
   svg.querySelector('.h-map-outline').setAttribute('href', `#sen-${selectedDistrict}`);
   placePickedLabel(svg, lang);
 }
@@ -274,16 +278,34 @@ function createCard(item, lang) {
   return card;
 }
 
+/** Juosta prie žemėlapio, kai seniūnija dar nepasirinkta: tik kvietimas paspausti žemėlapį. */
+function renderPickPrompt(lang) {
+  document.querySelector('[data-pick-label]').textContent = t('home.pickPrompt', lang);
+  document.querySelector('[data-pick-name]').textContent = '';
+  document.querySelector('[data-pick-count]').textContent = t('home.pickHint', lang);
+  document.querySelector('[data-pick-list]').replaceChildren();
+}
+
 function renderDistrict(lang) {
-  const items = filterOpportunities(opportunities, { district: selectedDistrict }, lang);
-  const name = districtName(selectedDistrict, lang);
+  const hasPick = Boolean(selectedDistrict);
+  // Be pasirinkimo – visos artimiausios veiklos, su pasirinkimu – tik tos seniūnijos.
+  const filters = hasPick ? { district: selectedDistrict } : {};
+  const items = filterOpportunities(opportunities, filters, lang);
   const count = countText(items.length, 'home.count', lang);
-  document.querySelector('[data-district-name]').textContent = name;
+  const heading = hasPick ? districtName(selectedDistrict, lang) : t('home.upcoming', lang);
+  document.querySelector('[data-district-name]').textContent = heading;
   document.querySelector('[data-district-count]').textContent = count;
-  // Ta pati informacija ir prie žemėlapio, kad būtų matyti iš karto.
-  document.querySelector('[data-pick-name]').textContent = name;
-  document.querySelector('[data-pick-count]').textContent = count;
-  renderPickList(items, lang);
+  document.querySelector('.h-pick').classList.toggle('is-empty', !hasPick);
+
+  if (hasPick) {
+    // Ta pati informacija ir prie žemėlapio, kad būtų matyti iš karto.
+    document.querySelector('[data-pick-label]').textContent = t('home.picked', lang);
+    document.querySelector('[data-pick-name]').textContent = heading;
+    document.querySelector('[data-pick-count]').textContent = count;
+    renderPickList(items, lang);
+  } else {
+    renderPickPrompt(lang);
+  }
 
   const list = document.querySelector('[data-district-list]');
   if (items.length === 0) {
