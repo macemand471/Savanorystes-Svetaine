@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { activityStatus, addActivity, loadActivities } from '../src/js/schoolActivities.js';
+import {
+  activityStatus,
+  addActivity,
+  listStatus,
+  loadActivities,
+  setActivityCancelled,
+  updateActivity,
+} from '../src/js/schoolActivities.js';
+import { upcomingClassActivities } from '../src/js/studentClass.js';
 
 // Paprasta atminties „saugykla“ vietoj localStorage.
 function memoryStorage() {
@@ -35,5 +43,34 @@ describe('mokyklos veiklos', () => {
   it('būsena pagal datą', () => {
     expect(activityStatus('2026-12-01', '2026-12-09')).toBe('past');
     expect(activityStatus('2026-12-09', '2026-12-09')).toBe('upcoming');
+  });
+
+  it('veiklą galima redaguoti', () => {
+    const storage = memoryStorage();
+    const base = { title: 'Talka', date: '2027-01-20', hours: '2', spots: '10', classIds: [1] };
+    const { id } = addActivity(base, storage);
+    updateActivity(
+      id,
+      { ...base, title: ' Didžioji talka ', hours: '2,5', classIds: [1, 2] },
+      storage,
+    );
+    expect(loadActivities(storage)[0]).toMatchObject({
+      title: 'Didžioji talka',
+      hours: 2.5,
+      classIds: [1, 2],
+      registered: 0,
+    });
+  });
+
+  it('atšaukta veikla lieka sąraše, bet mokiniai jos nemato; ją galima atkurti', () => {
+    const storage = memoryStorage();
+    const base = { title: 'Talka', date: '2027-01-20', hours: '2', spots: '10', classIds: [1] };
+    const { id } = addActivity(base, storage);
+    setActivityCancelled(id, true, storage);
+    const [cancelled] = loadActivities(storage);
+    expect(listStatus(cancelled, '2027-01-01')).toBe('cancelled');
+    expect(upcomingClassActivities(1, loadActivities(storage), '2027-01-01')).toEqual([]);
+    setActivityCancelled(id, false, storage);
+    expect(upcomingClassActivities(1, loadActivities(storage), '2027-01-01')).toHaveLength(1);
   });
 });

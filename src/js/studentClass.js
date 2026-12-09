@@ -40,6 +40,6 @@ export function saveJoinedClassId(id, storage = globalThis.localStorage) {
 /** Būsimos mokytojo veiklos šiai klasei, artimiausios pirmos. Praėjusių nerodome. */
 export function upcomingClassActivities(classId, activities, today) {
   return activities
-    .filter((a) => a.classIds.includes(classId) && a.date >= today)
+    .filter((a) => a.classIds.includes(classId) && a.date >= today && !a.cancelled)
     .sort((a, b) => a.date.localeCompare(b.date));
 }
