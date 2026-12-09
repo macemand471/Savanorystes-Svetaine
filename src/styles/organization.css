@@ -155,3 +155,8 @@
 .o-confirm-head [hidden] {
   display: none;
 }
+
+/* Redaguojant paskelbtą veiklą mygtukas „Išsaugoti juodraštį“ paslepiamas */
+.page-organization .p-form-actions [hidden] {
+  display: none;
+}
