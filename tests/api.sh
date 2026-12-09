@@ -2,7 +2,7 @@
 # PHP API patikra: paleisk `npm run api` (ar php -S) ir duomenų bazę su migracijomis, tada:
 #   bash tests/api.sh            (numatytas adresas http://localhost:8000)
 # Tikrina /api/busena.php, CSRF apsaugą, registraciją bandomajame režime, klausimų siuntimą,
-# prisijungimą, atsijungimą ir slaptažodžio atkūrimą.
+# prisijungimą, atsijungimą, slaptažodžio atkūrimą ir administratoriaus API.
 # Prisijungimo testams reikia tiesioginės prieigos prie bazės (MYSQL – komanda, kuri skaito SQL iš stdin):
 #   MYSQL="docker exec -i db mariadb -uvoluntis -pvietinis voluntis" bash tests/api.sh
 set -euo pipefail
@@ -59,7 +59,9 @@ out=$(ask '{"email":"testas@pvz.lt","message":"Bandomasis klausimas"}')
 # ---------- Prisijungimas ----------
 EMAIL='prisijungimas@pvz.lt'
 JAR2="$(mktemp)"
-trap 'rm -f "$JAR" "$JAR2"; sql "DELETE FROM users WHERE email = '"'$EMAIL'"'; DELETE FROM login_attempts WHERE email = '"'$EMAIL'"';" || true' EXIT
+ADMIN_EMAIL='admin-testas@pvz.lt'
+ORG_EMAIL='org-testas@pvz.lt'
+trap 'rm -f "$JAR" "$JAR2"; sql "DELETE FROM users WHERE email IN ('"'$EMAIL', '$ADMIN_EMAIL', '$ORG_EMAIL'"'); DELETE FROM login_attempts WHERE email IN ('"'$EMAIL', '$ADMIN_EMAIL'"');" || true' EXIT
 hash=$(php -r 'echo password_hash("senas-slaptazodis", PASSWORD_DEFAULT);')
 sql "DELETE FROM users WHERE email = '$EMAIL'; DELETE FROM login_attempts WHERE email = '$EMAIL';
      INSERT INTO users (email, password_hash, role, first_name, last_name)
@@ -128,4 +130,47 @@ out=$(api prisijungti.php "{\"email\":\"$EMAIL\",\"password\":\"senas-slaptazodi
 [ "$(status "$out")" = 401 ] || fail "senas slaptažodis vis dar tinka: $out"
 out=$(api prisijungti.php "{\"email\":\"$EMAIL\",\"password\":\"naujas-slaptazodis\"}")
 [ "$(status "$out")" = 200 ] || fail "naujas slaptažodis netinka: $out"
+
+# ---------- Administratorius ----------
+echo "12. admin API: neprisijungęs -> 401, kita rolė -> 403"
+code=$(curl -s -o /dev/null -w '%{http_code}' -b "$JAR2" "$BASE/admin/apzvalga.php")
+[ "$code" = 401 ] || fail "admin be prisijungimo: $code"
+code=$(curl -s -o /dev/null -w '%{http_code}' -b "$JAR" "$BASE/admin/apzvalga.php")
+[ "$code" = 403 ] || fail "admin kaip mokytojas: tikėtasi 403, gauta $code"
+out=$(api admin/patvirtinti.php '{"type":"organization","id":1,"approve":true}')
+[ "$(status "$out")" = 403 ] || fail "mokytojas patvirtino organizaciją: $out"
+
+echo "13. admin mato apžvalgą ir tvirtina organizaciją"
+hash=$(php -r 'echo password_hash("admin-slaptazodis", PASSWORD_DEFAULT);')
+sql "DELETE FROM users WHERE email IN ('$ADMIN_EMAIL', '$ORG_EMAIL');
+     INSERT INTO users (email, password_hash, role, first_name, last_name)
+     VALUES ('$ADMIN_EMAIL', '$hash', 'admin', 'Ada', 'Admin'),
+            ('$ORG_EMAIL', '$hash', 'organization', 'Olga', 'Org');
+     INSERT INTO organizations (user_id, name, legal_code)
+     SELECT id, 'Bandymų organizacija', '999999999' FROM users WHERE email = '$ORG_EMAIL';"
+org_id=$(sql "SELECT o.id FROM organizations o JOIN users u ON u.id = o.user_id WHERE u.email = '$ORG_EMAIL';")
+JAR3="$(mktemp)"
+out=$(api prisijungti.php "{\"email\":\"$ADMIN_EMAIL\",\"password\":\"admin-slaptazodis\"}" "$JAR3")
+[ "$(status "$out")" = 200 ] || fail "admin prisijungimas: $out"
+overview=$(curl -sf -b "$JAR3" "$BASE/admin/apzvalga.php") || fail "admin apžvalga nepasiekiama"
+grep -q '"Bandymų organizacija"' <<<"$overview" || fail "apžvalgoje nėra organizacijos"
+grep -q '"004_slaptazodzio_atkurimas"' <<<"$overview" || fail "apžvalgoje nėra migracijų"
+grep -q 'password' <<<"$overview" && fail "apžvalgoje neturi būti slaptažodžių"
+out=$(api admin/patvirtinti.php '{"type":"users","id":1,"approve":true}' "$JAR3")
+[ "$(status "$out")" = 422 ] || fail "netinkamas tipas: $out"
+out=$(api admin/patvirtinti.php "{\"type\":\"organization\",\"id\":$org_id,\"approve\":true}" "$JAR3")
+[ "$(status "$out")" = 200 ] || fail "patvirtinimas: $out"
+[ "$(sql "SELECT approved_at IS NOT NULL FROM organizations WHERE id = $org_id;")" = 1 ] || fail "organizacija nepatvirtinta"
+out=$(api admin/patvirtinti.php "{\"type\":\"organization\",\"id\":$org_id,\"approve\":false}" "$JAR3")
+[ "$(sql "SELECT approved_at IS NULL FROM organizations WHERE id = $org_id;")" = 1 ] || fail "patvirtinimas neatšauktas: $out"
+
+echo "14. admin pažymi klausimą atsakytu"
+q_id=$(sql "SELECT MAX(id) FROM questions;")
+out=$(api admin/klausimas.php "{\"id\":$q_id,\"answered\":true}" "$JAR3")
+[ "$(status "$out")" = 200 ] || fail "klausimas atsakytas: $out"
+[ "$(sql "SELECT answered_at IS NOT NULL FROM questions WHERE id = $q_id;")" = 1 ] || fail "answered_at neįrašytas"
+out=$(api admin/klausimas.php '{"id":999999,"answered":true}' "$JAR3")
+[ "$(status "$out")" = 404 ] || fail "nežinomas klausimas: $out"
+rm -f "$JAR3"
+
 echo "Viskas gerai."

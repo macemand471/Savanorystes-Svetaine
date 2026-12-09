@@ -19,6 +19,8 @@ const pages = [
   'organizacija/index',
   // Mokytojo erdvė (tik prisijungusiam mokytojui)
   'mokytojas/index',
+  // Administratoriaus erdvė (tik komandai, rolė admin)
+  'admin/index',
 ];
 
 export default defineConfig({

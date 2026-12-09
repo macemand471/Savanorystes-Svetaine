@@ -43,13 +43,24 @@ const TEACHER_NAV_LINKS = [
 ];
 
 /**
+ * Administratoriaus erdvės meniu (admin/): skydelis, vartotojai ir klausimai.
+ */
+const ADMIN_NAV_LINKS = [
+  { href: '/admin', key: 'nav.admin', page: 'admin' },
+  { href: '/admin#vartotojai', key: 'nav.users', page: 'vartotojai' },
+  { href: '/admin#klausimai', key: 'nav.questions', page: 'klausimai' },
+];
+
+/**
  * Uždaros erdvės: kokia rolė gali jas matyti, kur veda logotipas ir koks meniu.
- * Puslapis pažymimas <body data-area="student">, "organization" arba "teacher".
+ * Puslapis pažymimas <body data-area="student">, "organization", "teacher" arba "admin".
+ * Administratorius (komanda) gali atidaryti kiekvieną erdvę (žr. areaRedirect).
  */
 const AREAS = {
   student: { role: 'student', home: '/mokinys', links: STUDENT_NAV_LINKS },
   organization: { role: 'organization', home: '/organizacija', links: ORG_NAV_LINKS },
   teacher: { role: 'teacher', home: '/mokytojas', links: TEACHER_NAV_LINKS },
+  admin: { role: 'admin', home: '/admin', links: ADMIN_NAV_LINKS },
 };
 
 /** Kurios erdvės puslapis tai yra (AREAS įrašas) arba null, jei paprastas viešas puslapis. */
@@ -65,12 +76,13 @@ export function isStudentArea(doc = document) {
 /**
  * Kur nukreipti, jei į uždarą erdvę užeina ne tos rolės vartotojas.
  * Neprisijungęs – į prisijungimą (po jo grįš atgal), kita rolė – į pradžią.
+ * Administratorius gali likti bet kurioje erdvėje (kad matytų, ką mato kiti).
  * Grąžina null, jei vartotojas gali likti.
  * Tai tik sąsaja: duomenis serveris turės saugoti pats (require_role(...)).
  */
 export function areaRedirect(user, currentPath, role) {
   if (!user) return `/prisijungti?next=${encodeURIComponent(currentPath)}`;
-  if (user.role !== role) return '/';
+  if (user.role !== role && user.role !== 'admin') return '/';
   return null;
 }
 
