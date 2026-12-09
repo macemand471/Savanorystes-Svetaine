@@ -3,21 +3,23 @@
 
 /* ---------- Šriftai (savo serveryje, be Google užklausų) ---------- */
 
+/* latin – pagrindinės raidės, latin-ext – lietuviškos (ą, č, ę, ė, į, š, ų, ū, ž). */
+
 @font-face {
-  font-family: 'Plus Jakarta Sans';
+  font-family: 'Montserrat';
   font-weight: 400 800;
   font-display: swap;
-  src: url('../fonts/plus-jakarta-sans-latin.woff2') format('woff2');
+  src: url('../fonts/montserrat-latin.woff2') format('woff2');
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
-  font-family: 'Plus Jakarta Sans';
+  font-family: 'Montserrat';
   font-weight: 400 800;
   font-display: swap;
-  src: url('../fonts/plus-jakarta-sans-latin-ext.woff2') format('woff2');
+  src: url('../fonts/montserrat-latin-ext.woff2') format('woff2');
   unicode-range:
     U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
     U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
@@ -25,39 +27,22 @@
 }
 
 @font-face {
-  font-family: 'Instrument Serif';
-  font-display: swap;
-  src: url('../fonts/instrument-serif-latin.woff2') format('woff2');
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
-    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: 'Instrument Serif';
-  font-display: swap;
-  src: url('../fonts/instrument-serif-latin-ext.woff2') format('woff2');
-  unicode-range:
-    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
-    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
-    U+A720-A7FF;
-}
-
-@font-face {
-  font-family: 'Instrument Serif';
+  font-family: 'Montserrat';
   font-style: italic;
+  font-weight: 400 800;
   font-display: swap;
-  src: url('../fonts/instrument-serif-italic-latin.woff2') format('woff2');
+  src: url('../fonts/montserrat-italic-latin.woff2') format('woff2');
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
-  font-family: 'Instrument Serif';
+  font-family: 'Montserrat';
   font-style: italic;
+  font-weight: 400 800;
   font-display: swap;
-  src: url('../fonts/instrument-serif-italic-latin-ext.woff2') format('woff2');
+  src: url('../fonts/montserrat-italic-latin-ext.woff2') format('woff2');
   unicode-range:
     U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
     U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
@@ -65,18 +50,41 @@
 }
 
 @font-face {
-  font-family: 'Anton';
+  font-family: 'Roboto';
+  font-weight: 400 700;
   font-display: swap;
-  src: url('../fonts/anton-latin.woff2') format('woff2');
+  src: url('../fonts/roboto-latin.woff2') format('woff2');
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
-  font-family: 'Anton';
+  font-family: 'Roboto';
+  font-weight: 400 700;
   font-display: swap;
-  src: url('../fonts/anton-latin-ext.woff2') format('woff2');
+  src: url('../fonts/roboto-latin-ext.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Roboto Condensed';
+  font-weight: 700;
+  font-display: swap;
+  src: url('../fonts/roboto-condensed-latin.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Roboto Condensed';
+  font-weight: 700;
+  font-display: swap;
+  src: url('../fonts/roboto-condensed-latin-ext.woff2') format('woff2');
   unicode-range:
     U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
     U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
@@ -115,9 +123,13 @@
   --area-culture: #9cc3ee;
   --area-sport: #7fd1c4;
 
-  --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
-  --font-display: 'Instrument Serif', Georgia, serif;
-  --font-poster: 'Anton', Impact, sans-serif;
+  --font-body: 'Roboto', system-ui, sans-serif;
+  --font-display: 'Montserrat', system-ui, sans-serif;
+  --font-poster: 'Roboto Condensed', 'Arial Narrow', sans-serif;
+  /* Montserrat antraštėms naudojame pusiau storą (600) */
+  --font-display-weight: 600;
+  /* Roboto Condensed turime tik storą (700) */
+  --font-poster-weight: 700;
 
   --max-width: 1240px;
   --gutter: 20px;
@@ -198,7 +210,7 @@ button {
 .h-display {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: var(--font-display-weight);
   line-height: 0.95;
   letter-spacing: -0.02em;
   font-size: clamp(44px, 9vw, 72px);
@@ -701,7 +713,7 @@ html[lang='lt'] .h-flag-lt {
   flex: 0 0 auto;
   min-width: 26px;
   font-family: var(--font-poster);
-  font-weight: 400;
+  font-weight: var(--font-poster-weight);
   font-size: 22px;
   color: var(--color-muted);
 }
@@ -742,6 +754,7 @@ html[lang='lt'] .h-flag-lt {
 
 .h-faq-a .h-faq-title {
   font-family: var(--font-display);
+  font-weight: var(--font-display-weight);
   font-size: 32px;
   line-height: 1.05;
   margin-bottom: 16px;

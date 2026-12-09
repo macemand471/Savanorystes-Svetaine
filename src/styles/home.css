@@ -121,7 +121,7 @@
 
 .h-pick-name {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: var(--font-display-weight);
   font-size: 32px;
   line-height: 1.1;
 }
@@ -291,7 +291,7 @@
 }
 
 .h-map-labels text {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--font-body);
   font-weight: 700;
   fill: var(--color-text);
   stroke: var(--color-cream);
@@ -333,7 +333,7 @@
 
 .h-map-picked text {
   font:
-    800 16px 'Plus Jakarta Sans',
+    700 16px var(--font-body),
     sans-serif;
   fill: var(--color-white);
   text-anchor: middle;
@@ -468,7 +468,7 @@
 .h-card-title {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: var(--font-display-weight);
   font-size: 30px;
   line-height: 1.05;
 }
@@ -546,6 +546,7 @@
   max-width: 900px;
   text-align: center;
   font-family: var(--font-display);
+  font-weight: var(--font-display-weight);
   font-style: italic;
   font-size: clamp(30px, 5vw, 52px);
   line-height: 1.1;

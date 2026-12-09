@@ -191,12 +191,12 @@
 .p-card-title {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: var(--font-display-weight);
   font-size: clamp(30px, 5vw, 40px);
   line-height: 1.05;
 }
 
-/* Dideli skaičiai Anton šriftu */
+/* Dideli skaičiai siauru šriftu (--font-poster) */
 .p-stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -279,7 +279,7 @@
 .p-panel-title {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: var(--font-display-weight);
   font-size: 34px;
   line-height: 1.05;
 }
@@ -608,7 +608,7 @@
 .p-dialog-head h2 {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: var(--font-display-weight);
   font-size: 38px;
   line-height: 1;
 }
