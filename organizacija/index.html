@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="lt">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#232b14" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>Organizacijos skydelis – Voluntis</title>
+    <script type="module" src="/src/js/organization.js"></script>
+  </head>
+  <body class="page-organization" data-area="organization">
+    <a class="skip" href="#turinys" data-i18n="skip">Pereiti prie turinio</a>
+    <header data-site-header></header>
+
+    <!-- Organizacijos erdvė. Turinys parodomas tik prisijungusiai organizacijai (žr. guardArea layout.js). -->
+    <main id="turinys" hidden>
+      <!-- 1. Organizacijos pavadinimas ir skaičiai -->
+      <section class="h-wrap p-hero">
+        <div class="p-hero-grid">
+          <div class="p-hero-text">
+            <p class="h-eyebrow" data-i18n="org.eyebrow"></p>
+            <h1 class="h-display" data-org-name></h1>
+            <p class="h-lead">
+              <span class="p-badge p-badge-confirmed" data-org-status></span>
+              <span data-org-meta></span>
+            </p>
+            <div class="p-actions">
+              <a
+                class="h-btn h-btn-yellow"
+                href="/organizacijoms#nauja-veikla"
+                data-i18n="org.newActivity"
+              ></a>
+              <a class="h-btn h-btn-line" href="#patvirtinti" data-i18n="org.toConfirm"></a>
+            </div>
+          </div>
+
+          <div class="p-dark-card g-summary">
+            <p class="h-eyebrow" data-i18n="org.summaryEyebrow"></p>
+            <p class="g-summary-big">
+              <span data-waiting-count></span>
+              <span class="g-summary-of" data-i18n="org.waitingBig"></span>
+            </p>
+            <dl class="p-stats">
+              <div>
+                <dt data-i18n="org.statActive"></dt>
+                <dd data-stat-active></dd>
+              </div>
+              <div>
+                <dt data-i18n="org.statStudents"></dt>
+                <dd data-stat-students></dd>
+              </div>
+              <div>
+                <dt data-i18n="org.statHours"></dt>
+                <dd data-stat-hours></dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Valandų patvirtinimas po įvykusios veiklos -->
+      <section class="h-wrap g-section" id="patvirtinti" tabindex="-1">
+        <div class="p-panel">
+          <div class="o-confirm-head">
+            <div>
+              <h2 class="p-panel-title" data-i18n="org.confirmTitle"></h2>
+              <p class="p-small" data-confirm-meta></p>
+            </div>
+            <button
+              class="h-btn h-btn-dark h-btn-small"
+              type="button"
+              data-confirm-all
+              data-i18n="orgs.confirmAll"
+            ></button>
+          </div>
+          <p class="o-waiting" aria-live="polite" data-waiting></p>
+          <ul class="o-people" data-people></ul>
+          <p class="p-demo-note o-note" data-i18n="demo.local"></p>
+        </div>
+      </section>
+
+      <!-- 3. Organizacijos veiklos -->
+      <section class="h-wrap g-section g-last">
+        <div class="p-panel">
+          <div class="p-panel-head">
+            <div>
+              <h2 class="p-panel-title" data-i18n="org.listTitle"></h2>
+              <p class="p-small" data-i18n="org.listText"></p>
+            </div>
+            <span class="p-badge" data-i18n="demo.note"></span>
+          </div>
+          <ul class="g-list" data-org-list></ul>
+        </div>
+      </section>
+    </main>
+
+    <footer data-site-footer></footer>
+  </body>
+</html>

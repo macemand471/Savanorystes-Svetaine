@@ -51,7 +51,9 @@ export function safeNextPath(value) {
   return value;
 }
 
-/** Kur vartotojas patenka po prisijungimo, jei nenurodyta kitaip: mokinys – į savo erdvę. */
+/** Kur vartotojas patenka po prisijungimo, jei nenurodyta kitaip: mokinys ir organizacija – į savo erdvę. */
 export function homeFor(user) {
-  return user?.role === 'student' ? '/mokinys' : '/';
+  if (user?.role === 'student') return '/mokinys';
+  if (user?.role === 'organization') return '/organizacija';
+  return '/';
 }
