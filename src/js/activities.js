@@ -9,6 +9,7 @@ import { categories, districts } from '../data/catalog.js';
 import { countText, t } from './i18n.js';
 import {
   el,
+  getCurrentUser,
   icon,
   openDialog,
   setupDialog,
@@ -181,6 +182,16 @@ function clearFilters() {
 
 // ---------- Rezultatai ----------
 
+// Neprisijungęs lankytojas, paspaudęs „Registruotis“, keliauja į registraciją su jau pasirinkta
+// mokinio role. Prisijungusiam (pvz. mokiniui) kol kas parodome veiklos informaciją.
+const STUDENT_SIGNUP = '/registracija?role=student';
+
+async function registerForActivity(item) {
+  const user = await getCurrentUser();
+  if (user) openDetails(item);
+  else globalThis.location.assign(STUDENT_SIGNUP);
+}
+
 function openDetails(item) {
   const language = lang();
   const dialog = document.getElementById('veikla');
@@ -249,7 +260,7 @@ function renderList(language) {
           button.setAttribute('aria-pressed', String(on));
           button.title = t(on ? 'acts.saved' : 'acts.save', language);
         },
-        onRegister: openDetails,
+        onRegister: registerForActivity,
       }),
     ),
   );
