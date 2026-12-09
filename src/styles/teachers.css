@@ -118,6 +118,14 @@
   min-width: 100px;
 }
 
+/* Skaičiai vienodo pločio, kad visų mokinių juostos būtų vienodo ilgio */
+@media (min-width: 560px) {
+  .t-hours > span {
+    min-width: 9ch;
+    text-align: right;
+  }
+}
+
 .t-empty {
   text-align: center;
   color: var(--color-muted);

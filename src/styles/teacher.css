@@ -148,12 +148,6 @@
     display: none;
   }
 
-  /* Be juostos langelis gali likti įprastu lentelės langeliu, tada linijos sutampa */
-  .page-teacher .t-hours {
-    display: table-cell;
-    vertical-align: middle;
-  }
-
   .page-teacher .p-segmented {
     border-radius: 24px;
   }
