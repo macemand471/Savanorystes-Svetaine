@@ -139,7 +139,7 @@
             </div>
 
             <div role="tabpanel" id="panel-pending" aria-labelledby="tab-pending" hidden>
-              <p class="p-small" data-i18n="teachers.pendingText"></p>
+              <p class="p-small" data-i18n="tch.pendingText"></p>
               <ul class="t-pending" data-pending></ul>
             </div>
 
@@ -196,6 +196,37 @@
     </main>
 
     <footer data-site-footer></footer>
+
+    <!-- Langas „Mokinio valandos“: ką patvirtino organizacijos ir ką – mokytojas (tik peržiūra) -->
+    <dialog class="p-dialog" id="mokinio-valandos" aria-labelledby="mokinio-valandos-vardas">
+      <div class="p-dialog-inner">
+        <div class="p-dialog-head">
+          <h2 id="mokinio-valandos-vardas" data-hours-name></h2>
+          <button class="p-close" type="button" data-close data-i18n-label="common.close">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </div>
+        <p class="p-small" data-hours-meta></p>
+
+        <section class="t-records" aria-labelledby="valandos-organizacijos">
+          <div class="t-records-head">
+            <h3 id="valandos-organizacijos" data-i18n="tch.orgHoursTitle"></h3>
+            <span class="p-badge p-badge-done" data-hours-org-total></span>
+          </div>
+          <p class="p-small" data-i18n="tch.orgHoursText"></p>
+          <ul class="t-record-list" data-hours-org></ul>
+        </section>
+
+        <section class="t-records" aria-labelledby="valandos-mokykla">
+          <div class="t-records-head">
+            <h3 id="valandos-mokykla" data-i18n="tch.schoolHoursTitle"></h3>
+            <span class="p-badge p-badge-done" data-hours-school-total></span>
+          </div>
+          <p class="p-small" data-i18n="tch.schoolHoursText"></p>
+          <ul class="t-record-list" data-hours-school></ul>
+        </section>
+      </div>
+    </dialog>
 
     <!-- Langas „Nauja klasė“ -->
     <dialog class="p-dialog" id="nauja-klase" aria-labelledby="nauja-klase-pavadinimas">

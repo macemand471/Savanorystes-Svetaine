@@ -376,3 +376,78 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+/* ---------- Mokinio valandos (lentelė ir langas „Mokinio valandos“) ---------- */
+
+/* Mokinio vardas lentelėje – mygtukas, kuris atidaro jo valandas */
+.t-student-link {
+  min-height: 44px;
+  margin-left: -8px;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.t-student-link:hover {
+  color: var(--color-primary);
+}
+
+/* „Iš jų organizacijose: 8 val.“ po valandų juosta */
+.t-hours-from {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+.t-records {
+  margin-top: 24px;
+}
+
+.t-records-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.t-records-head h3 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.t-record-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+.t-record {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--color-line-light);
+}
+
+.t-record-what {
+  display: flex;
+  flex-direction: column;
+}
+
+.t-record .t-pending-hours {
+  font-size: 18px;
+  white-space: nowrap;
+}
+
+.t-record-list .t-pending-empty {
+  padding: 16px 0;
+}

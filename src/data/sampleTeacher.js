@@ -1,7 +1,37 @@
 // Pavyzdiniai mokytojo erdvės duomenys, kol klasių ir valandų nesaugome duomenų bazėje.
-// Vardai išgalvoti, tekstai [Mokykla] – tušti laukeliai.
+// Vardai išgalvoti, tekstai [Mokykla] – tušti laukeliai. Organizacijos – bendri pavyzdžiai, ne tikros.
 // TODO: privalomas valandų skaičius priklauso nuo klasės (Bendrųjų ugdymo planų 90 ir 101 p.).
 // Komanda turi patikrinti tikslius skaičius. Kol kas requiredHours – tik pavyzdys.
+
+// Pavyzdinės organizacijos ir jų veiklos (lt ir en).
+const SHELTER = { lt: 'Gyvūnų prieglauda', en: 'Animal shelter' };
+const SENIORS = { lt: 'Senjorų namai', en: 'Care home' };
+const FOOD = { lt: 'Maisto dalijimo punktas', en: 'Food sharing point' };
+const COMMUNITY = { lt: 'Bendruomenės centras', en: 'Community centre' };
+
+const DOGS = { lt: 'Šunų vedžiojimas', en: 'Walking dogs' };
+const AFTERNOON = { lt: 'Popietė su senjorais', en: 'Afternoon with older people' };
+const CARDS = { lt: 'Kalėdinių atvirukų dirbtuvės', en: 'Christmas card workshop' };
+const SORTING = { lt: 'Maisto rūšiavimas', en: 'Sorting food' };
+const PARK = { lt: 'Parko tvarkymas', en: 'Park clean-up' };
+
+// Mokyklos veiklos, kurių valandas mokytojas jau patvirtino.
+const OPEN_DAY = { lt: 'Atvirų durų diena', en: 'School open day' };
+const LIBRARY = { lt: 'Pagalba mokyklos bibliotekoje', en: 'Helping in the school library' };
+
+/** Valandos, kurias patvirtino organizacija (mokytojas jas tik mato). */
+const org = (organization, activity, date, hours) => ({
+  source: 'organization',
+  organization,
+  activity,
+  date,
+  hours,
+});
+/** Mokyklos veiklos valandos, kurias patvirtino mokytojas. */
+const school = (activity, date, hours) => ({ source: 'school', activity, date, hours });
+
+// Kiekvienas mokinys turi confirmed – patvirtintų valandų sąrašą.
+// Bendrą valandų skaičių (confirmedHours) apskaičiuoja teacherClasses.js.
 export const sampleTeacher = {
   school: '[Mokykla]',
   schoolYear: '2026–2027',
@@ -12,12 +42,40 @@ export const sampleTeacher = {
       joinCode: 'K7B4QX',
       requiredHours: 10,
       students: [
-        { id: 1, name: 'Mokinys A', confirmedHours: 12 },
-        { id: 2, name: 'Mokinė B', confirmedHours: 10 },
-        { id: 3, name: 'Mokinys C', confirmedHours: 7 },
-        { id: 4, name: 'Mokinė D', confirmedHours: 4.5 },
-        { id: 5, name: 'Mokinys E', confirmedHours: 2 },
-        { id: 6, name: 'Mokinė F', confirmedHours: 0 },
+        {
+          id: 1,
+          name: 'Mokinys A',
+          confirmed: [
+            org(SHELTER, DOGS, '2026-10-18', 3),
+            org(FOOD, SORTING, '2026-11-08', 4),
+            org(SENIORS, AFTERNOON, '2026-11-22', 2),
+            school(OPEN_DAY, '2026-10-10', 3),
+          ],
+        },
+        {
+          id: 2,
+          name: 'Mokinė B',
+          confirmed: [
+            org(SHELTER, DOGS, '2026-10-18', 3),
+            org(COMMUNITY, PARK, '2026-11-15', 4),
+            school(OPEN_DAY, '2026-10-10', 3),
+          ],
+        },
+        {
+          id: 3,
+          name: 'Mokinys C',
+          confirmed: [org(FOOD, SORTING, '2026-11-08', 4), school(OPEN_DAY, '2026-10-10', 3)],
+        },
+        {
+          id: 4,
+          name: 'Mokinė D',
+          confirmed: [
+            org(SENIORS, AFTERNOON, '2026-11-22', 2),
+            org(FOOD, SORTING, '2026-11-29', 2.5),
+          ],
+        },
+        { id: 5, name: 'Mokinys E', confirmed: [org(SHELTER, DOGS, '2026-11-01', 2)] },
+        { id: 6, name: 'Mokinė F', confirmed: [] },
       ],
       // Mokyklos veiklų valandos, kurias mokytojas tvirtina pats.
       // Mokyklos veiklos pačios saugomos naršyklėje (žr. schoolActivities.js), čia tik pavadinimas ir data.
@@ -51,11 +109,39 @@ export const sampleTeacher = {
       joinCode: 'M8A2RT',
       requiredHours: 10,
       students: [
-        { id: 7, name: 'Mokinė G', confirmedHours: 11 },
-        { id: 8, name: 'Mokinys H', confirmedHours: 10 },
-        { id: 9, name: 'Mokinė K', confirmedHours: 10 },
-        { id: 10, name: 'Mokinys L', confirmedHours: 6 },
-        { id: 11, name: 'Mokinė M', confirmedHours: 3 },
+        {
+          id: 7,
+          name: 'Mokinė G',
+          confirmed: [
+            org(COMMUNITY, PARK, '2026-10-25', 4),
+            org(SHELTER, DOGS, '2026-11-01', 3),
+            org(FOOD, SORTING, '2026-11-29', 4),
+          ],
+        },
+        {
+          id: 8,
+          name: 'Mokinys H',
+          confirmed: [
+            org(COMMUNITY, PARK, '2026-10-25', 4),
+            org(SHELTER, DOGS, '2026-11-01', 3),
+            school(OPEN_DAY, '2026-10-10', 3),
+          ],
+        },
+        {
+          id: 9,
+          name: 'Mokinė K',
+          confirmed: [
+            org(SENIORS, AFTERNOON, '2026-11-22', 2),
+            org(FOOD, SORTING, '2026-11-08', 4),
+            org(COMMUNITY, PARK, '2026-10-25', 4),
+          ],
+        },
+        {
+          id: 10,
+          name: 'Mokinys L',
+          confirmed: [org(SHELTER, DOGS, '2026-11-01', 3), school(OPEN_DAY, '2026-10-10', 3)],
+        },
+        { id: 11, name: 'Mokinė M', confirmed: [school(OPEN_DAY, '2026-10-10', 3)] },
       ],
       pending: [
         {
@@ -73,10 +159,39 @@ export const sampleTeacher = {
       joinCode: 'P2C9WN',
       requiredHours: 20,
       students: [
-        { id: 12, name: 'Mokinys N', confirmedHours: 20 },
-        { id: 13, name: 'Mokinė O', confirmedHours: 14 },
-        { id: 14, name: 'Mokinys P', confirmedHours: 9.5 },
-        { id: 15, name: 'Mokinė R', confirmedHours: 0 },
+        {
+          id: 12,
+          name: 'Mokinys N',
+          confirmed: [
+            org(SHELTER, DOGS, '2026-10-18', 3),
+            org(SENIORS, AFTERNOON, '2026-11-22', 2),
+            org(FOOD, SORTING, '2026-11-08', 4),
+            org(COMMUNITY, PARK, '2026-10-25', 4),
+            org(SENIORS, CARDS, '2026-12-06', 4),
+            school(OPEN_DAY, '2026-10-10', 3),
+          ],
+        },
+        {
+          id: 13,
+          name: 'Mokinė O',
+          confirmed: [
+            org(FOOD, SORTING, '2026-11-08', 4),
+            org(COMMUNITY, PARK, '2026-10-25', 4),
+            org(SHELTER, DOGS, '2026-11-01', 3),
+            school(OPEN_DAY, '2026-10-10', 3),
+          ],
+        },
+        {
+          id: 14,
+          name: 'Mokinys P',
+          confirmed: [
+            org(SENIORS, AFTERNOON, '2026-11-22', 2),
+            org(FOOD, SORTING, '2026-11-29', 4),
+            org(SHELTER, DOGS, '2026-11-01', 2),
+            school(LIBRARY, '2026-11-20', 1.5),
+          ],
+        },
+        { id: 15, name: 'Mokinė R', confirmed: [] },
       ],
       pending: [
         {
