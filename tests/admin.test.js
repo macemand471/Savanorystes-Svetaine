@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   adminSummary,
+  pickActiveSection,
   filterUsers,
   missingMigrations,
   placeStatus,
@@ -42,6 +43,18 @@ describe('administratoriaus skydelis', () => {
     expect(after.users.map((u) => u.id)).toEqual([8]);
     expect(after.roles).toEqual({ organization: 0, teacher: 1 });
     expect(after.organizations).toEqual([{ id: 2, email: 'kita@org.lt' }]);
+  });
+
+  it('meniu paryškina tą dalį, kuri jau pakilo po viršaus juosta', () => {
+    const sections = (users, questions) => [
+      { key: 'top', top: -Infinity },
+      { key: 'vartotojai', top: users },
+      { key: 'klausimai', top: questions },
+    ];
+    expect(pickActiveSection(sections(900, 1800), 100)).toBe('top');
+    expect(pickActiveSection(sections(80, 900), 100)).toBe('vartotojai');
+    expect(pickActiveSection(sections(-900, 40), 100)).toBe('klausimai');
+    expect(pickActiveSection([], 100)).toBeNull();
   });
 
   it('randa trūkstamas migracijas', () => {

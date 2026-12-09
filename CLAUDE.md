@@ -109,6 +109,7 @@ pašalink juos, kai dirbi su tuo puslapiu.
 - valandos: patvirtintos = patvirtintos organizacijos arba mokytojo
 - Privalomas valandų skaičius pagal klasę nustatomas Bendrųjų ugdymo planų 90 ir 101 punktuose.
   TODO: komanda turi patikrinti tikslius skaičius. Kol nepatikrinta, nekoduok jų „įkaltų“: laikyk konfigūracijoje.
+- Sąsajos tekstuose sakome **rajonas** (ne „seniūnija“): „Pasirink rajoną“, „Šiame rajone“. Kode pavadinimai lieka (`district`).
 - Vilniaus seniūnijos (21): Antakalnis, Fabijoniškės, Grigiškės, Justiniškės, Karoliniškės, Lazdynai,
   Naujamiestis, Naujininkai, Naujoji Vilnia, Paneriai, Pašilaičiai, Pilaitė, Rasos, Senamiestis, Šeškinė,
   Šnipiškės, Verkiai, Vilkpėdė, Viršuliškės, Žirmūnai, Žvėrynas.

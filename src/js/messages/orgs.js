@@ -17,7 +17,7 @@ export default {
     'orgs.step2.text': 'Komanda patikrina duomenis ir patvirtina organizaciją.',
     'orgs.step3.title': 'Skelbkite veiklas',
     'orgs.step3.text':
-      'Nurodykite seniūniją, datą, vietas ir valandas. Mokiniai veiklas ras žemėlapyje.',
+      'Nurodykite rajoną, datą, vietas ir valandas. Mokiniai veiklas ras žemėlapyje.',
     'orgs.step4.title': 'Patvirtinkite valandas',
     'orgs.step4.text':
       'Po veiklos pažymėkite, kas dalyvavo. Valandas iš karto pamatys mokinio mokytojas.',
@@ -28,8 +28,8 @@ export default {
     'orgs.fieldTitle': 'Veiklos pavadinimas',
     'orgs.fieldCategory': 'Sritis',
     'orgs.pickCategory': 'Pasirinkite sritį',
-    'orgs.fieldDistrict': 'Seniūnija',
-    'orgs.pickDistrict': 'Pasirinkite seniūniją',
+    'orgs.fieldDistrict': 'Rajonas',
+    'orgs.pickDistrict': 'Pasirinkite rajoną',
     'orgs.fieldAddress': 'Adresas',
     'orgs.fieldDate': 'Data',
     'orgs.fieldTime': 'Laikas',
@@ -47,7 +47,7 @@ export default {
     'orgs.yourOrg': 'Jūsų organizacija',
     'orgs.errorTitle': 'Įrašykite pavadinimą (bent 5 simboliai).',
     'orgs.errorCategory': 'Pasirinkite sritį.',
-    'orgs.errorDistrict': 'Pasirinkite seniūniją.',
+    'orgs.errorDistrict': 'Pasirinkite rajoną.',
     'orgs.errorAddress': 'Įrašykite adresą.',
     'orgs.errorDate': 'Pasirinkite šiandienos arba vėlesnę datą.',
     'orgs.errorTime': 'Nurodykite pradžios laiką.',
