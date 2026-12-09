@@ -30,9 +30,9 @@ export default {
     'tips.klases.5.title': 'Mokyklos veikla',
     'tips.klases.5.text':
       'Sukurkite veiklą savo mokykloje, pvz. šventės ruošimą. Jos valandas patvirtinsite patys.',
-    'tips.klases.6.title': 'Patarimus galite išjungti',
+    'tips.klases.6.title': 'Patarimai baigti',
     'tips.klases.6.text':
-      'Šiame mygtuke yra nustatymai: tamsi tema ir patarimai. Čia patarimus galite įjungti iš naujo.',
+      'Paspaudus „Baigti“, patarimai išsijungs. Jei norėsite juos pamatyti dar kartą, įjunkite juos čia, nustatymuose.',
 
     'tips.mokyklos-veiklos.1.title': 'Nauja veikla',
     'tips.mokyklos-veiklos.1.text':
@@ -40,8 +40,9 @@ export default {
     'tips.mokyklos-veiklos.2.title': 'Jūsų veiklos',
     'tips.mokyklos-veiklos.2.text':
       'Čia matote sukurtas veiklas. Jei veikla neįvyks, ją galite atšaukti.',
-    'tips.mokyklos-veiklos.3.title': 'Patarimus galite išjungti',
-    'tips.mokyklos-veiklos.3.text': 'Šiame mygtuke yra nustatymai: tamsi tema ir patarimai.',
+    'tips.mokyklos-veiklos.3.title': 'Patarimai baigti',
+    'tips.mokyklos-veiklos.3.text':
+      'Paspaudus „Baigti“, patarimai išsijungs. Jei norėsite juos pamatyti dar kartą, įjunkite juos čia, nustatymuose.',
   },
   en: {
     'settings.open': 'Settings',
@@ -71,9 +72,9 @@ export default {
     'tips.klases.5.title': 'School activity',
     'tips.klases.5.text':
       'Create an activity at your school, e.g. preparing a celebration. You approve its hours yourself.',
-    'tips.klases.6.title': 'You can turn tips off',
+    'tips.klases.6.title': 'That’s all',
     'tips.klases.6.text':
-      'This button opens settings: dark theme and tips. You can turn the tips on again here.',
+      'When you click “Finish”, the tips turn off. To see them again, turn them on here in the settings.',
 
     'tips.mokyklos-veiklos.1.title': 'New activity',
     'tips.mokyklos-veiklos.1.text':
@@ -81,7 +82,8 @@ export default {
     'tips.mokyklos-veiklos.2.title': 'Your activities',
     'tips.mokyklos-veiklos.2.text':
       'Here you see the activities you created. If an activity will not happen, you can cancel it.',
-    'tips.mokyklos-veiklos.3.title': 'You can turn tips off',
-    'tips.mokyklos-veiklos.3.text': 'This button opens settings: dark theme and tips.',
+    'tips.mokyklos-veiklos.3.title': 'That’s all',
+    'tips.mokyklos-veiklos.3.text':
+      'When you click “Finish”, the tips turn off. To see them again, turn them on here in the settings.',
   },
 };
