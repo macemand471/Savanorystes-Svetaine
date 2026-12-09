@@ -93,3 +93,25 @@
     justify-self: end;
   }
 }
+
+/* Mano klasė: tarpas iki „Mano veiklos“ */
+.s-class-section {
+  padding-bottom: 24px;
+}
+
+/* Klasės kodas: didžiosios raidės ir platesni tarpai, kad lengviau perskaityti */
+.s-code-input {
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  font-weight: 700;
+}
+
+/* Paslėpti mygtukai (h-btn turi savo display, todėl [hidden] reikia nurodyti atskirai) */
+.page-student .h-btn[hidden] {
+  display: none;
+}
+
+/* Prisijungus puslapis nuslenka prie „Mano klasė“; viršutinė juosta neturi uždengti antraštės */
+.s-class-section .p-panel-title {
+  scroll-margin-top: 96px;
+}

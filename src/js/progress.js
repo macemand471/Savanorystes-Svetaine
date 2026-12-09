@@ -47,7 +47,7 @@ export function filterClasses(classes, { group = '', status = '' } = {}) {
 }
 
 // Raidės ir skaičiai klasės kodui. Be 0/O, 1/I/L, kad mokiniai nesupainiotų.
-const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+export const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 /** Sukuria atsitiktinį 6 simbolių klasės kodą, pvz. „K7B4QX“. */
 export function generateClassCode(random = Math.random) {
