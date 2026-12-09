@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { adminSummary, filterUsers, missingMigrations, withoutUser } from '../src/js/admin.js';
-import { areaRedirect } from '../src/js/layout.js';
+import {
+  adminSummary,
+  filterUsers,
+  missingMigrations,
+  placeStatus,
+  rejectionReasonError,
+  withoutUser,
+} from '../src/js/admin.js';
+import { areaRedirect, areaSwitchLink, showAdminLink } from '../src/js/layout.js';
 import { homeFor } from '../src/js/auth.js';
 
 const users = [
@@ -45,7 +52,11 @@ describe('administratoriaus skydelis', () => {
   it('skaičiuoja vartotojus, laukiančius patvirtinimo ir neatsakytus klausimus', () => {
     const summary = adminSummary({
       roles: { student: 2, teacher: 1, organization: 2, school: 1, admin: 1 },
-      organizations: [{ approvedAt: null }, { approvedAt: '2026-12-09 10:00:00' }],
+      organizations: [
+        { approvedAt: null },
+        { approvedAt: '2026-12-09 10:00:00' },
+        { approvedAt: null, rejectedAt: '2026-12-09 11:00:00' },
+      ],
       schools: [{ approvedAt: null }],
       questions: [{ answeredAt: null }, { answeredAt: '2026-12-09 10:00:00' }],
     });
@@ -63,5 +74,31 @@ describe('administratoriaus skydelis', () => {
 
   it('po prisijungimo administratorius patenka į /admin', () => {
     expect(homeFor({ role: 'admin' })).toBe('/admin');
+  });
+
+  it('organizacijos būsena: patvirtinta, atmesta arba laukia', () => {
+    expect(placeStatus({ approvedAt: '2026-12-09 10:00:00', rejectedAt: null })).toBe('approved');
+    expect(placeStatus({ approvedAt: null, rejectedAt: '2026-12-09 10:00:00' })).toBe('rejected');
+    expect(placeStatus({ approvedAt: null })).toBe('waiting');
+  });
+
+  it('atmetimo priežastis privaloma: 5–500 simbolių', () => {
+    expect(rejectionReasonError('')).toBe('adm.rejectReasonError');
+    expect(rejectionReasonError('   abc  ')).toBe('adm.rejectReasonError');
+    expect(rejectionReasonError('Neradome tokio kodo.')).toBeNull();
+    expect(rejectionReasonError('a'.repeat(501))).toBe('adm.rejectReasonError');
+  });
+
+  it('„Administratoriaus skydelis“ rodomas administratoriui visur, išskyrus patį skydelį', () => {
+    const admin = { role: 'admin' };
+    expect(showAdminLink(admin, undefined)).toBe(true);
+    expect(showAdminLink(admin, 'student')).toBe(true);
+    expect(showAdminLink(admin, 'organization')).toBe(true);
+    expect(showAdminLink(admin, 'admin')).toBe(false);
+    expect(showAdminLink({ role: 'teacher' }, undefined)).toBe(false);
+    expect(showAdminLink(null, undefined)).toBe(false);
+    // Viešame puslapyje antro „Valdymo skydelis“ mygtuko nebereikia, skydelyje – „Į svetainę“.
+    expect(areaSwitchLink(admin, false)).toBeNull();
+    expect(areaSwitchLink(admin, true)).toEqual({ href: '/', key: 'nav.toSite' });
   });
 });

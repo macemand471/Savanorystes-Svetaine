@@ -575,6 +575,7 @@ html {
   .h-header-cta {
     display: inline-flex;
     margin-right: 4px;
+    white-space: nowrap;
   }
 
   .h-nav .h-nav-mobile,

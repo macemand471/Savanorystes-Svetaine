@@ -21,3 +21,16 @@ function db(): PDO
     ]);
     return $pdo;
 }
+
+/**
+ * Ar serveryje jau paleista migracija (pvz., '005_atmetimai'). Naudojame, kad nauji stulpeliai
+ * nebūtų skaitomi, kol komanda dar nepaleido SQL failo: tada svetainė veikia kaip anksčiau.
+ */
+function has_migration(string $name): bool
+{
+    static $applied = null;
+    if ($applied === null) {
+        $applied = db()->query('SELECT name FROM migrations')->fetchAll(PDO::FETCH_COLUMN);
+    }
+    return in_array($name, $applied, true);
+}
