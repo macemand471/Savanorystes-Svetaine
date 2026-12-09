@@ -58,6 +58,20 @@ export function withoutUser(overview, user) {
   };
 }
 
+/**
+ * Kuri skydelio dalis dabar matoma (pagal ją paryškinamas meniu punktas).
+ * `sections` – [{ key, top }], kur `top` – dalies viršaus atstumas nuo lango viršaus.
+ * Aktyvi paskutinė dalis, kurios viršus jau pakilo iki `offset` (po viršaus juosta);
+ * jei nė viena – pirmoji (puslapio viršus).
+ */
+export function pickActiveSection(sections, offset) {
+  let active = sections[0]?.key ?? null;
+  for (const section of sections) {
+    if (section.top <= offset) active = section.key;
+  }
+  return active;
+}
+
 /** Kurių migracijų dar nėra serveryje (pagal EXPECTED_MIGRATIONS). */
 export function missingMigrations(applied, expected = EXPECTED_MIGRATIONS) {
   return expected.filter((name) => !applied.includes(name));
@@ -74,6 +88,7 @@ export function adminSummary(data) {
 }
 
 let data = null; // serverio atsakymas (/api/admin/apzvalga.php)
+let refreshActiveSection = () => {}; // perskaičiuoja aktyvų meniu punktą (žr. setupSectionNav)
 let confirmDeleteId = null; // kurio vartotojo trynimą dabar reikia patvirtinti
 let loadFailed = false;
 const lang = () => document.documentElement.lang;
@@ -94,6 +109,7 @@ async function load() {
     loadFailed = true;
   }
   render(lang());
+  refreshActiveSection(); // sąrašai užpildyti – dalių vietos pasikeitė
 }
 
 /**
@@ -390,8 +406,96 @@ function setupFilters() {
   document.querySelector('[data-user-role]').addEventListener('change', () => renderUsers(lang()));
 }
 
+// ---------- Meniu: sklandus slinkimas ir žalia juosta po matoma dalimi ----------
+
+const prefersReducedMotion = () =>
+  globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+
+/** Viršaus meniu nuorodos į šio puslapio dalis: /admin (viršus), /admin#vartotojai, /admin#klausimai. */
+function sectionLinks() {
+  return [...document.querySelectorAll('.h-nav a[href^="/admin"]')].map((link) => {
+    const id = link.getAttribute('href').split('#')[1] ?? '';
+    return { link, key: id || 'top', target: id ? document.getElementById(id) : null };
+  });
+}
+
+/** Pažymi aktyvų meniu punktą (aria-current – nuo jo priklauso žalia juosta apačioje). */
+function markActive(items, key) {
+  for (const item of items) {
+    if (item.key === key) item.link.setAttribute('aria-current', 'page');
+    else item.link.removeAttribute('aria-current');
+  }
+}
+
+function setupSectionNav() {
+  const items = sectionLinks();
+  const header = document.querySelector('[data-site-header]');
+  const menuButton = document.querySelector('.h-menu-btn');
+  let lockedKey = null; // paspaustas punktas, kol puslapis dar slenka prie jo
+  let unlockTimer = 0;
+
+  for (const item of items) {
+    item.link.addEventListener('click', (event) => {
+      event.preventDefault();
+      // Telefone meniu uždarome, kad matytųsi, kur nuslinkome.
+      header.querySelector('.h-nav')?.classList.remove('is-open');
+      menuButton?.setAttribute('aria-expanded', 'false');
+
+      const behavior = prefersReducedMotion() ? 'auto' : 'smooth';
+      if (item.target) item.target.scrollIntoView({ behavior, block: 'start' });
+      else globalThis.scrollTo({ top: 0, behavior });
+      // Fokusas pereina į dalį (klaviatūrai ir ekrano skaitytuvams), bet puslapis nešokteli.
+      item.target?.focus({ preventScroll: true });
+      globalThis.history.replaceState(null, '', item.link.getAttribute('href'));
+      lockedKey = item.key;
+      clearTimeout(unlockTimer);
+      unlockTimer = setTimeout(unlock, 1500);
+      markActive(items, item.key);
+    });
+  }
+
+  // Slenkant juosta „keliauja“ prie tos dalies, kuri dabar matoma viršutiniame ekrano trečdalyje.
+  // Kol vyksta paspaudimo sukeltas slinkimas, juosta lieka ties paspaustu punktu (lockedKey).
+  let queued = false;
+  const update = () => {
+    queued = false;
+    if (document.querySelector('main').hidden) return; // turinys dar neparodytas
+    if (lockedKey) return markActive(items, lockedKey);
+    const page = document.documentElement;
+    const atBottom = globalThis.scrollY + globalThis.innerHeight >= page.scrollHeight - 4;
+    // Puslapio apačioje paskutinės dalys gali nepakilti iki viršaus – tada tinka bet kuri matoma.
+    const offset = atBottom
+      ? globalThis.innerHeight
+      : Math.max(header.getBoundingClientRect().height + 32, globalThis.innerHeight * 0.35);
+    const sections = items.map((item) => ({
+      key: item.key,
+      top: item.target ? item.target.getBoundingClientRect().top : -Infinity,
+    }));
+    markActive(items, pickActiveSection(sections, offset));
+  };
+  globalThis.addEventListener(
+    'scroll',
+    () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(update);
+    },
+    { passive: true },
+  );
+  // Slinkimas baigėsi: juosta vėl seka ekraną (scrollend nepalaiko senesnės naršyklės – tada laikmatis).
+  function unlock() {
+    clearTimeout(unlockTimer);
+    lockedKey = null;
+    update();
+  }
+  globalThis.addEventListener('scrollend', unlock);
+  refreshActiveSection = update;
+  update();
+}
+
 if (document.querySelector('.page-admin')) {
   setupPage({ page: 'admin', render });
+  setupSectionNav();
   setupFilters();
   load();
 }

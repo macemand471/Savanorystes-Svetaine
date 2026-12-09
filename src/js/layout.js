@@ -165,6 +165,14 @@ const ICONS = {
     ['circle', { cx: 12, cy: 8.5, r: 3.5 }],
     ['path', { d: 'M5 20c.8-3.8 3.6-6 7-6s6.2 2.2 7 6' }],
   ],
+  // Viršaus mygtukai „Valdymo skydelis“ (keturi langeliai) ir „Į svetainę“ (namelis)
+  dashboard: [
+    ['rect', { x: 4, y: 4, width: 6.5, height: 6.5, rx: 1.5 }],
+    ['rect', { x: 13.5, y: 4, width: 6.5, height: 6.5, rx: 1.5 }],
+    ['rect', { x: 4, y: 13.5, width: 6.5, height: 6.5, rx: 1.5 }],
+    ['rect', { x: 13.5, y: 13.5, width: 6.5, height: 6.5, rx: 1.5 }],
+  ],
+  home: [['path', { d: 'M4 11l8-6.5 8 6.5M6.5 9.5V20h11V9.5M10 20v-5h4v5' }]],
   verified: [
     ['circle', { cx: 12, cy: 12, r: 9, class: 'i-fill' }],
     ['path', { d: 'M8 12.3l2.7 2.7L16 9.7', class: 'i-on-fill' }],
@@ -285,9 +293,14 @@ function buildHeader(header, activePage) {
 
   // „Valdymo skydelis“ (viešuose puslapiuose) arba „Į svetainę“ (savo erdvėje).
   // Adresą ir tekstą nustato showAccount, kai žinome, kas prisijungęs.
-  const areaSwitch = headerButton('a', 'nav.controlPanel', 'user');
-  areaSwitch.classList.add('h-btn-line');
+  // Mygtuke – ikona ir tekstas vienoje eilutėje (žr. .h-area-switch base.css).
+  const areaSwitch = el('a', 'h-btn h-btn-small h-btn-dark h-header-cta h-area-switch');
+  areaSwitch.dataset.auth = 'user';
+  areaSwitch.hidden = true;
   areaSwitch.dataset.areaSwitch = '';
+  const areaText = el('span');
+  areaText.dataset.i18n = 'nav.controlPanel';
+  areaSwitch.append(icon('dashboard'), areaText);
 
   nav.append(
     navItem('a', 'nav.login', 'guest', '/prisijungti', activePage === 'prisijungti'),
@@ -356,6 +369,9 @@ function updateAreaSwitch(header, user) {
     node.hidden = !link;
     if (!link) continue;
     node.href = link.href;
+    // Viršaus mygtuko ikona: skydelis arba namelis (telefono meniu punktas ikonos neturi).
+    const oldIcon = node.querySelector('svg');
+    if (oldIcon) oldIcon.replaceWith(icon(link.key === 'nav.toSite' ? 'home' : 'dashboard'));
     const text = node.querySelector('[data-i18n]') ?? node;
     text.dataset.i18n = link.key;
     text.textContent = t(link.key, getLang());

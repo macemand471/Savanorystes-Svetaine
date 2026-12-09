@@ -162,3 +162,18 @@
   background: var(--color-text);
   color: var(--color-on-primary);
 }
+
+/* Meniu: žalia juosta po aktyvia dalimi atsiranda ir dingsta sklandžiai */
+.page-admin .h-nav a,
+.page-admin .h-nav a span {
+  transition:
+    color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-admin .h-nav a,
+  .page-admin .h-nav a span {
+    transition: none;
+  }
+}

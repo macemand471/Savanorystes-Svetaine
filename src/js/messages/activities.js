@@ -5,7 +5,7 @@ export default {
     'acts.eyebrow': '5–12 klasių Vilniaus mokiniams',
     'acts.title': 'Veiklos',
     'acts.lead':
-      'Rask, kur gali padėti: pagal seniūniją, sritį ir laiką. Valandas patvirtina organizacijos.',
+      'Rask, kur gali padėti: pagal rajoną, sritį ir laiką. Valandas patvirtina organizacijos.',
     'acts.searchLabel': 'Ieškoti veiklos',
     'acts.searchPlaceholder': 'Ieškoti veiklos',
     'acts.allVilnius': 'Visas Vilnius',
