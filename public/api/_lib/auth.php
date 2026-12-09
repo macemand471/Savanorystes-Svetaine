@@ -1,0 +1,154 @@
+<?php
+// Prisijungimas: kas dabar prisijungęs, prisijungimas, atsijungimas ir bandymų ribojimas.
+//
+// Kiekviename api/ faile, kuriam reikia prisijungusio vartotojo:
+//   $user = require_login();             // bet kuris prisijungęs
+//   $user = require_role('teacher');     // tik mokytojas (galima kelios rolės)
+declare(strict_types=1);
+
+require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/session.php';
+
+// Spėliojimo ribojimas: 5 nesėkmingi bandymai tam pačiam el. paštui arba 20 iš to paties IP
+// per 15 minučių – tada laukti, kol seni bandymai „atvės“.
+const LOGIN_MAX_FAILS_EMAIL = 5;
+const LOGIN_MAX_FAILS_IP = 20;
+const LOGIN_WINDOW_MINUTES = 15;
+
+// Netikras slaptažodžio maišas: tikriname su juo, kai tokio el. pašto nėra, kad atsakymas
+// užtruktų tiek pat ir pagal laiką nebūtų galima atspėti, kurie el. paštai užregistruoti.
+const DUMMY_PASSWORD_HASH = '$2y$10$iyjfZQ7SQYjdNAXGAaljcewvdQsx0nUgkvG4mEsxlLAIOUSO4HBi6';
+
+/**
+ * Trumpas slaptažodžio maišo „antspaudas“ sesijoje. Pakeitus slaptažodį jis nebesutampa,
+ * todėl visos kitos to vartotojo sesijos (pvz., pavogtos) automatiškai atjungiamos.
+ */
+function password_fingerprint(string $passwordHash): string
+{
+    return substr(hash('sha256', $passwordHash), 0, 16);
+}
+
+/** Prisijungęs vartotojas arba null. Duomenys imami iš duomenų bazės kiekvienai užklausai. */
+function current_user(): ?array
+{
+    // Be sesijos slapuko niekas negali būti prisijungęs – naujos sesijos nekuriame.
+    if (session_status() !== PHP_SESSION_ACTIVE && !isset($_COOKIE[SESSION_NAME])) {
+        return null;
+    }
+    start_session();
+    $id = $_SESSION['user_id'] ?? null;
+    if (!is_int($id)) {
+        return null;
+    }
+    $stmt = db()->prepare(
+        'SELECT id, email, role, first_name, last_name, password_hash FROM users WHERE id = ?'
+    );
+    $stmt->execute([$id]);
+    $user = $stmt->fetch();
+    $stamp = $_SESSION['pw'] ?? '';
+    if (!$user || !is_string($stamp) || !hash_equals(password_fingerprint($user['password_hash']), $stamp)) {
+        log_out(); // paskyra ištrinta arba slaptažodis pakeistas
+        return null;
+    }
+    unset($user['password_hash']);
+    return $user;
+}
+
+/** Sustabdo užklausą (401), jei niekas neprisijungęs. Grąžina vartotoją. */
+function require_login(): array
+{
+    $user = current_user();
+    if ($user === null) {
+        json_response(['ok' => false, 'error' => 'login'], 401);
+    }
+    return $user;
+}
+
+/** Sustabdo užklausą (403), jei vartotojo rolė ne viena iš nurodytų. */
+function require_role(string ...$roles): array
+{
+    $user = require_login();
+    if (!in_array($user['role'], $roles, true)) {
+        json_response(['ok' => false, 'error' => 'role'], 403);
+    }
+    return $user;
+}
+
+/** Prijungia vartotoją: nauja sesijos ID (apsauga nuo sesijos „pakišimo“) ir švarūs duomenys. */
+function log_in(array $user): void
+{
+    start_session();
+    session_regenerate_id(true);
+    // Senas CSRF žetonas taip pat dingsta – svetainė prieš kitą formą pasiims naują.
+    $_SESSION = [
+        'user_id' => (int) $user['id'],
+        'pw' => password_fingerprint($user['password_hash']),
+    ];
+}
+
+/** Atjungia: ištrina sesijos duomenis ir slapuką. */
+function log_out(): void
+{
+    start_session();
+    $_SESSION = [];
+    $params = session_get_cookie_params();
+    setcookie(session_name(), '', [
+        'expires' => time() - 3600,
+        'path' => $params['path'],
+        'secure' => $params['secure'],
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
+    session_destroy();
+}
+
+/** Tai, ką apie vartotoją galima rodyti svetainėje (be el. pašto ir ID). */
+function public_user(array $user): array
+{
+    return [
+        'firstName' => $user['first_name'],
+        'lastName' => $user['last_name'],
+        'role' => $user['role'],
+    ];
+}
+
+/** Lankytojo IP dvejetaine forma (kaip login_attempts.ip stulpelyje). */
+function client_ip(): string
+{
+    $ip = inet_pton($_SERVER['REMOTE_ADDR'] ?? '');
+    return $ip === false ? inet_pton('0.0.0.0') : $ip;
+}
+
+/** Ar per daug nesėkmingų bandymų šiam el. paštui arba iš šio IP. */
+function login_blocked(string $email): bool
+{
+    $pdo = db();
+    // Seni įrašai nebereikalingi – tvarkomės iš karto.
+    $pdo->exec('DELETE FROM login_attempts WHERE attempted_at < NOW() - INTERVAL 1 DAY');
+
+    $byEmail = $pdo->prepare(
+        'SELECT COUNT(*) FROM login_attempts
+         WHERE email = ? AND attempted_at > NOW() - INTERVAL ' . LOGIN_WINDOW_MINUTES . ' MINUTE'
+    );
+    $byEmail->execute([$email]);
+    if ((int) $byEmail->fetchColumn() >= LOGIN_MAX_FAILS_EMAIL) {
+        return true;
+    }
+    $byIp = $pdo->prepare(
+        'SELECT COUNT(*) FROM login_attempts
+         WHERE ip = ? AND attempted_at > NOW() - INTERVAL ' . LOGIN_WINDOW_MINUTES . ' MINUTE'
+    );
+    $byIp->execute([client_ip()]);
+    return (int) $byIp->fetchColumn() >= LOGIN_MAX_FAILS_IP;
+}
+
+function record_failed_login(string $email): void
+{
+    db()->prepare('INSERT INTO login_attempts (email, ip) VALUES (?, ?)')
+        ->execute([$email, client_ip()]);
+}
+
+function clear_failed_logins(string $email): void
+{
+    db()->prepare('DELETE FROM login_attempts WHERE email = ?')->execute([$email]);
+}

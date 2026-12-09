@@ -1,0 +1,60 @@
+<?php
+// POST /api/prisijungti.php – prisijungimas: { email, password }.
+// Atsakymas: { ok: true, user: { firstName, lastName, role } } arba klaida.
+// Neteisingas el. paštas ir neteisingas slaptažodis atsako vienodai, kad nebūtų galima
+// sužinoti, kas užsiregistravęs.
+declare(strict_types=1);
+
+require __DIR__ . '/_lib/auth.php';
+require __DIR__ . '/_lib/validate.php';
+
+require_method('POST');
+require_csrf();
+
+$input = read_json_body();
+$email = mb_strtolower(text_value($input, 'email'));
+$password = is_string($input['password'] ?? null) ? $input['password'] : '';
+
+$errors = [];
+if ($email === '' || strlen($email) > 254) {
+    $errors['email'] = 'form.errorEmail';
+}
+if ($password === '' || strlen($password) > PASSWORD_MAX) {
+    $errors['password'] = 'login.errorPassword';
+}
+if ($errors) {
+    json_response(['ok' => false, 'errors' => $errors], 422);
+}
+
+try {
+    if (login_blocked($email)) {
+        json_response(['ok' => false, 'error' => 'login.errorTooMany'], 429);
+    }
+
+    $stmt = db()->prepare(
+        'SELECT id, email, role, first_name, last_name, password_hash FROM users WHERE email = ?'
+    );
+    $stmt->execute([$email]);
+    $user = $stmt->fetch();
+
+    // password_verify kviečiame visada (net kai vartotojo nėra), kad laikas būtų vienodas.
+    $valid = password_verify($password, $user['password_hash'] ?? DUMMY_PASSWORD_HASH) && $user;
+    if (!$valid) {
+        record_failed_login($email);
+        json_response(['ok' => false, 'error' => 'login.errorWrong'], 401);
+    }
+
+    // Jei PHP pradėjo naudoti stipresnį maišymo būdą, atnaujiname slaptažodžio maišą.
+    if (password_needs_rehash($user['password_hash'], PASSWORD_DEFAULT)) {
+        $user['password_hash'] = password_hash($password, PASSWORD_DEFAULT);
+        db()->prepare('UPDATE users SET password_hash = ? WHERE id = ?')
+            ->execute([$user['password_hash'], $user['id']]);
+    }
+
+    clear_failed_logins($email);
+    log_in($user);
+    json_response(['ok' => true, 'user' => public_user($user)]);
+} catch (Throwable $error) {
+    error_log('prisijungti.php: ' . $error->getCode()); // be vartotojo duomenų
+    json_response(['ok' => false], 500);
+}

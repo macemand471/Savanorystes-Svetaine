@@ -126,7 +126,7 @@
   --header-space: 76px; /* lipnaus viršaus aukštis telefone */
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1180px) {
   :root {
     --header-space: 88px; /* lipnaus viršaus aukštis kompiuteryje */
   }
@@ -477,18 +477,91 @@ html {
   cursor: pointer;
 }
 
-/* „Registruotis“: telefone – meniu punktas, kompiuteryje – mygtukas viršuje dešinėje */
+/* Paskyros mygtukai („Prisijungti“, „Registruotis“, vardas, „Atsijungti“):
+   telefone ir planšetėje – meniu punktai, plačiame ekrane – mygtukai viršuje dešinėje.
+   Viršaus riba 1180 px: siauresniame ekrane meniu ir keturi mygtukai netelpa į vieną eilutę. */
 .h-header-cta {
   display: none;
 }
 
-@media (min-width: 900px) {
+/* Paslėpti paskyros mygtukai neturi matytis, net jei klasė nustato display */
+.h-header [hidden] {
+  display: none !important;
+}
+
+/* Tekstas tik ekrano skaitytuvams */
+.h-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Telefono meniu „Atsijungti“ – mygtukas, bet atrodo kaip kiti meniu punktai */
+.h-nav button.h-nav-mobile {
+  min-height: 48px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  border: 0;
+  border-bottom: 1px solid var(--color-line-light);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.h-nav button.h-nav-mobile:hover {
+  color: var(--color-primary);
+}
+
+.h-nav-user {
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-bottom: 1px solid var(--color-line-light);
+  letter-spacing: 0.04em;
+  text-transform: none;
+  font-weight: 500;
+}
+
+.h-header-user {
+  align-items: center;
+  gap: 6px;
+  margin-right: 8px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.h-header-user strong {
+  max-width: 12ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.h-header-user .h-icon {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  stroke-width: 2;
+  fill: none;
+}
+
+@media (min-width: 1180px) {
   .h-header-cta {
     display: inline-flex;
     margin-right: 4px;
   }
 
-  .h-nav .h-nav-register {
+  .h-nav .h-nav-mobile,
+  .h-nav button.h-nav-mobile {
     display: none;
   }
 

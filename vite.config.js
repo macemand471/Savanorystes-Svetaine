@@ -9,6 +9,8 @@ const pages = [
   'organizacijoms',
   'privatumas',
   'registracija',
+  'prisijungti',
+  'slaptazodis',
 ];
 
 export default defineConfig({

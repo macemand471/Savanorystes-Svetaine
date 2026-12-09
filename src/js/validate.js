@@ -130,3 +130,22 @@ export function passwordStrength(password = '') {
   ).length;
   return password.length >= 12 || kinds >= 3 ? 3 : 2;
 }
+
+// ---------- Prisijungimas ir slaptažodis ----------
+
+/** Prisijungimo forma. Slaptažodžio taisyklių čia netikriname – tik ar jis įrašytas. */
+export function validateLogin({ email = '', password = '' } = {}) {
+  const errors = {};
+  if (!isEmail(email)) errors.email = 'form.errorEmail';
+  if (!String(password)) errors.password = 'login.errorPassword';
+  return errors;
+}
+
+/** Naujo slaptažodžio forma. Tos pačios taisyklės kaip registracijoje. */
+export function validateNewPassword({ password = '' } = {}) {
+  const value = String(password);
+  const bytes = new TextEncoder().encode(value).length;
+  return [...value].length < PASSWORD_LIMITS.min || bytes > PASSWORD_LIMITS.max
+    ? { password: 'register.errorPassword' }
+    : {};
+}

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="lt">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Prisijungimas prie Voluntis platformos." />
+    <meta name="theme-color" content="#2e1a12" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>Prisijungimas – Voluntis</title>
+    <script type="module" src="/src/js/login.js"></script>
+  </head>
+  <body class="page-register page-auth">
+    <a class="skip" href="#turinys" data-i18n="skip">Pereiti prie turinio</a>
+    <header data-site-header></header>
+
+    <main id="turinys">
+      <section class="h-wrap p-hero r-hero">
+        <span class="r-blob r-blob-1" aria-hidden="true"></span>
+        <span class="r-blob r-blob-2" aria-hidden="true"></span>
+
+        <div class="r-grid">
+          <div class="r-intro">
+            <p class="h-eyebrow h-eyebrow-dark r-rise" data-i18n="login.eyebrow"></p>
+            <h1 class="h-display r-rise" style="--i: 1" data-i18n="login.title"></h1>
+            <p class="h-lead r-rise" style="--i: 2" data-i18n="login.lead"></p>
+            <p
+              class="p-demo-note r-rise"
+              style="--i: 3"
+              data-test-note
+              hidden
+              data-i18n="login.testNote"
+            ></p>
+          </div>
+
+          <div class="r-side r-rise" style="--i: 2">
+            <form class="p-form p-panel r-form a-form" data-login novalidate>
+              <label class="h-field">
+                <span data-i18n="login.email"></span>
+                <input
+                  type="email"
+                  name="email"
+                  autocomplete="username"
+                  maxlength="254"
+                  required
+                  aria-describedby="klaida-email"
+                />
+                <span class="h-error" id="klaida-email" data-error="email"></span>
+              </label>
+
+              <div class="h-field">
+                <div class="a-label-row">
+                  <label for="slaptazodis" data-i18n="login.password"></label>
+                  <a class="a-link" href="/slaptazodis" data-i18n="login.forgot"></a>
+                </div>
+                <div class="r-password">
+                  <input
+                    id="slaptazodis"
+                    type="password"
+                    name="password"
+                    autocomplete="current-password"
+                    maxlength="72"
+                    required
+                    aria-describedby="klaida-password"
+                  />
+                  <button
+                    class="r-eye"
+                    type="button"
+                    aria-pressed="false"
+                    data-show-password
+                    data-i18n-label="register.showPassword"
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path
+                        d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"
+                      />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                  </button>
+                </div>
+                <span class="h-error" id="klaida-password" data-error="password"></span>
+              </div>
+
+              <button class="h-btn h-btn-green r-submit" type="submit">
+                <span data-i18n="login.submit"></span>
+                <svg class="r-arrow" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
+              </button>
+              <p class="h-error" role="alert" data-form-failed></p>
+              <p class="a-switch">
+                <span data-i18n="login.noAccount"></span>
+                <a class="a-link" href="/registracija" data-i18n="login.toRegister"></a>
+              </p>
+            </form>
+
+            <!-- Rodoma, jei šioje naršyklėje jau prisijungta -->
+            <div class="p-panel r-success" data-already hidden>
+              <p class="h-eyebrow h-eyebrow-dark" data-i18n="login.already"></p>
+              <p class="h-display a-name" data-already-name></p>
+              <div class="p-actions">
+                <a class="h-btn h-btn-dark" href="/" data-i18n="login.toHome"></a>
+                <button
+                  class="h-btn h-btn-line"
+                  type="button"
+                  data-logout
+                  data-i18n="nav.logout"
+                ></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer data-site-footer></footer>
+  </body>
+</html>
