@@ -155,10 +155,10 @@
 
 .adm-btn-danger {
   background: var(--color-error);
-  color: var(--color-white);
+  color: var(--color-on-primary);
 }
 
 .adm-btn-danger:hover {
   background: var(--color-text);
-  color: var(--color-white);
+  color: var(--color-on-primary);
 }

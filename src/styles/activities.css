@@ -264,7 +264,7 @@
   border: 0;
   border-radius: 999px;
   background: var(--color-forest);
-  color: var(--color-cream);
+  color: var(--color-on-dark);
   font-size: 13px;
   font-weight: 700;
   display: inline-flex;
@@ -435,7 +435,7 @@
 
 .a-notify .h-display {
   font-size: clamp(42px, 8vw, 64px);
-  color: var(--color-cream);
+  color: var(--color-on-dark);
 }
 
 .a-notify-form {

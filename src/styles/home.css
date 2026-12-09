@@ -292,7 +292,7 @@
   font:
     700 16px var(--font-body),
     sans-serif;
-  fill: var(--color-white);
+  fill: var(--color-cream);
   text-anchor: middle;
   dominant-baseline: middle;
   pointer-events: none;

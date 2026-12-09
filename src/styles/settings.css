@@ -1,0 +1,364 @@
+/* Tamsi tema, nustatymų langelis viršuje dešinėje ir patarimų debesėlis (src/js/settings.js, tips.js).
+   Tamsioje temoje keičiame tik CSS kintamuosius, todėl kiti stiliai lieka tokie patys. */
+
+/* ---------- Tamsi tema ---------- */
+
+/* Visi kontrastai tikrinti: tekstas ant fono ≥ 4.5:1 (WCAG AA). */
+html[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-primary: #b4c97c; /* šviesi alyvuogių žalia: nuorodoms ir žaliems mygtukams */
+  --color-primary-dark: #cfdc9f;
+  --color-text: #ecebe0;
+  --color-muted: #aeb4a0;
+  --color-white: #1f2517; /* kortelės ir laukai */
+  --color-on-primary: #15190f; /* tamsus tekstas ant šviesiai žalio mygtuko */
+
+  --color-cream: #13170d; /* puslapio fonas */
+  --color-butter: #222a18;
+  --color-forest: #2a331d; /* tamsios kortelės ir apačia – šiek tiek šviesesnės už foną */
+  --color-moss: #333e24;
+  --color-mint: #2e3822;
+  --color-mint-hover: #3c4a2b;
+  --color-line-dark: #48562f;
+  --color-line-light: #30392a;
+  --color-input-border: #5d6446;
+
+  --color-error: #ff9f8f;
+  --color-track: #30392a;
+  --color-accent-soft: #8a6f2a;
+
+  --badge-good-bg: #20391f;
+  --badge-good-text: #a9dcb4;
+  --badge-progress-bg: #3a3213;
+  --badge-progress-text: #f2d675;
+  --badge-behind-bg: #45201a;
+  --badge-behind-text: #ffb4a8;
+  --badge-muted-bg: #30392a;
+  --badge-muted-text: #c9cdbd;
+}
+
+/* Ant geltono fono tekstas visada tamsus (ir tamsioje temoje). Užuot keitę kiekvieną taisyklę,
+   šiems elementams tiesiog grąžiname tamsią --color-text reikšmę. */
+html[data-theme='dark'] :is(.h-btn-yellow, .p-cta, .p-count, .r-step-num, .v-stub, .t-step-num) {
+  --color-text: #1c2321;
+}
+
+/* Tamsūs mygtukai ant tamsaus fono gauna ploną kraštą, kad išsiskirtų. */
+html[data-theme='dark'] .h-btn-dark {
+  box-shadow: inset 0 0 0 1px var(--color-line-dark);
+}
+
+/* ---------- Nustatymų mygtukas ir langelis ---------- */
+
+.st {
+  position: relative;
+}
+
+.st-btn {
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.st-btn:hover,
+.st-btn[aria-expanded='true'] {
+  background: var(--color-butter);
+}
+
+.st-btn svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+.st-panel {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 8px);
+  right: -60px;
+  width: min(300px, calc(100vw - 24px));
+  padding: 18px;
+  display: grid;
+  gap: 16px;
+  background: var(--color-white);
+  border: 1.5px solid var(--color-text);
+  border-radius: 22px;
+  box-shadow: 0 22px 40px -22px rgb(16 41 29 / 55%);
+}
+
+.st-panel[hidden] {
+  display: none;
+}
+
+@media (min-width: 1180px) {
+  .st-panel {
+    right: 0;
+  }
+}
+
+.st-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--font-display-weight);
+  font-size: 20px;
+}
+
+.st-group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.st-label {
+  padding: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* Šviesi / Tamsi – du mygtukai vienoje juostoje */
+.st-themes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--color-cream);
+}
+
+.st-theme {
+  position: relative;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+/* Tikras radijo mygtukas lieka (klaviatūrai ir ekrano skaitytuvams), tik nematomas */
+.st-theme input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.st-theme:has(input:checked) {
+  background: var(--color-forest);
+  color: var(--color-on-dark);
+}
+
+.st-theme:has(input:focus-visible) {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Patarimų jungiklis */
+.st-switch {
+  position: relative;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.st-switch input {
+  position: absolute;
+  right: 0;
+  width: 52px;
+  height: 30px;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.st-switch-track {
+  flex: none;
+  position: relative;
+  width: 52px;
+  height: 30px;
+  border-radius: 999px;
+  background: var(--color-track);
+  border: 1.5px solid var(--color-input-border);
+  transition: background 0.2s ease;
+}
+
+.st-switch-track::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  background: var(--color-text);
+  transition: transform 0.2s ease;
+}
+
+.st-switch input:checked + .st-switch-track {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.st-switch input:checked + .st-switch-track::after {
+  transform: translateX(22px);
+  background: var(--color-on-primary);
+}
+
+.st-switch input:focus-visible + .st-switch-track {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.st-hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+/* ---------- Patarimų debesėlis ---------- */
+
+.tip {
+  position: fixed;
+  z-index: 50;
+  width: min(340px, calc(100vw - 24px));
+  padding: 20px 20px 16px;
+  background: var(--color-forest);
+  color: var(--color-on-dark);
+  border-radius: 22px;
+  box-shadow: 0 24px 50px -20px rgb(0 0 0 / 55%);
+  animation: tip-in 0.25s ease;
+}
+
+/* Rodyklė į elementą: virš debesėlio arba po juo (kai .is-above) */
+.tip::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: calc(var(--tip-arrow, 40px) - 9px);
+  width: 18px;
+  height: 18px;
+  background: inherit;
+  transform: rotate(45deg);
+  border-radius: 3px;
+}
+
+.tip.is-above::before {
+  top: auto;
+  bottom: -8px;
+}
+
+.tip.no-arrow::before {
+  display: none;
+}
+
+.tip-step {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.tip-title {
+  margin: 0 40px 6px 0;
+  font-family: var(--font-display);
+  font-weight: var(--font-display-weight);
+  font-size: 20px;
+  line-height: 1.2;
+}
+
+.tip-text {
+  margin: 0;
+  color: var(--color-on-dark-muted);
+}
+
+.tip-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.tip-actions [hidden] {
+  display: none;
+}
+
+/* „Atgal“ ant tamsaus debesėlio – šviesus kraštas */
+.tip .tip-back {
+  background: transparent;
+  color: var(--color-on-dark);
+  box-shadow: inset 0 0 0 1.5px var(--color-on-dark);
+}
+
+.tip-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-on-dark);
+  cursor: pointer;
+}
+
+.tip-close:hover {
+  background: rgb(255 255 255 / 10%);
+}
+
+.tip-close svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* Elementas, apie kurį dabar pasakoja debesėlis */
+.tip-target {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 4px;
+}
+
+@keyframes tip-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tip {
+    animation: none;
+  }
+
+  .st-switch-track,
+  .st-switch-track::after {
+    transition: none;
+  }
+}
