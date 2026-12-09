@@ -39,7 +39,7 @@ const ORG_NAV_LINKS = [
  */
 const TEACHER_NAV_LINKS = [
   { href: '/mokytojas', key: 'nav.classes', page: 'klases' },
-  { href: '/mokytojas#veiklos', key: 'nav.schoolActivities', page: 'mokyklos-veiklos' },
+  { href: '/mokytojas/veiklos', key: 'nav.schoolActivities', page: 'mokyklos-veiklos' },
 ];
 
 /**
