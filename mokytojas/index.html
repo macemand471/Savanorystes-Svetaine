@@ -109,6 +109,14 @@
                 <span data-i18n="teachers.tab.pending"></span>
                 <span class="p-count" data-pending-count></span>
               </button>
+              <button
+                type="button"
+                role="tab"
+                id="tab-announcements"
+                aria-controls="panel-announcements"
+              >
+                <span data-i18n="tch.tabAnnouncements"></span>
+              </button>
               <button type="button" role="tab" id="tab-export" aria-controls="panel-export">
                 <span data-i18n="teachers.tab.export"></span>
               </button>
@@ -132,6 +140,35 @@
             <div role="tabpanel" id="panel-pending" aria-labelledby="tab-pending" hidden>
               <p class="p-small" data-i18n="teachers.pendingText"></p>
               <ul class="t-pending" data-pending></ul>
+            </div>
+
+            <div
+              role="tabpanel"
+              id="panel-announcements"
+              aria-labelledby="tab-announcements"
+              hidden
+            >
+              <p class="p-small" data-i18n="tch.announcementsText"></p>
+              <form class="p-form m-announce-form" data-announce-form novalidate>
+                <label class="h-field">
+                  <span data-i18n="tch.announcementLabel"></span>
+                  <textarea
+                    name="text"
+                    rows="3"
+                    maxlength="500"
+                    required
+                    data-i18n-placeholder="tch.announcementHint"
+                    aria-describedby="klaida-announcement"
+                  ></textarea>
+                  <span class="h-error" id="klaida-announcement" data-error="text"></span>
+                </label>
+                <button
+                  class="h-btn h-btn-green"
+                  type="submit"
+                  data-i18n="tch.announcementPost"
+                ></button>
+              </form>
+              <ul class="m-announcements" data-announcements></ul>
             </div>
 
             <div role="tabpanel" id="panel-export" aria-labelledby="tab-export" hidden>
