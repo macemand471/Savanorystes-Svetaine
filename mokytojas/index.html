@@ -81,6 +81,13 @@
               <div>
                 <h3 class="m-class-name" data-class-name></h3>
                 <p class="p-small" data-class-year></p>
+                <p class="m-class-desc" data-class-desc></p>
+                <button
+                  class="m-edit-class"
+                  type="button"
+                  data-edit-class
+                  data-i18n="tch.editClass"
+                ></button>
               </div>
               <div class="m-code">
                 <span class="m-code-label" data-i18n="teachers.codeLabel"></span>
@@ -175,6 +182,54 @@
           <span class="h-error" id="klaida-className" data-error="className"></span>
         </label>
         <button class="h-btn h-btn-green" type="submit" data-i18n="teachers.createButton"></button>
+      </form>
+    </dialog>
+
+    <!-- Langas „Redaguoti klasę“: pavadinimas, valandų norma, aprašymas -->
+    <dialog class="p-dialog" id="redaguoti-klase" aria-labelledby="redaguoti-klase-pavadinimas">
+      <form class="p-dialog-inner p-form" data-edit-class-form novalidate>
+        <div class="p-dialog-head">
+          <h2 id="redaguoti-klase-pavadinimas" data-i18n="tch.editClassTitle"></h2>
+          <button class="p-close" type="button" data-close data-i18n-label="common.close">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </div>
+        <label class="h-field">
+          <span data-i18n="teachers.className"></span>
+          <input
+            type="text"
+            name="className"
+            maxlength="10"
+            required
+            aria-describedby="klaida-edit-className"
+          />
+          <span class="h-error" id="klaida-edit-className" data-error="className"></span>
+        </label>
+        <label class="h-field">
+          <span data-i18n="tch.fieldNorm"></span>
+          <input
+            type="text"
+            name="requiredHours"
+            inputmode="decimal"
+            maxlength="5"
+            required
+            aria-describedby="patarimas-requiredHours klaida-requiredHours"
+          />
+          <span class="p-hint" id="patarimas-requiredHours" data-i18n="tch.fieldNormHint"></span>
+          <span class="h-error" id="klaida-requiredHours" data-error="requiredHours"></span>
+        </label>
+        <label class="h-field">
+          <span data-i18n="tch.fieldClassDescription"></span>
+          <textarea
+            name="description"
+            rows="3"
+            maxlength="300"
+            data-i18n-placeholder="tch.fieldClassDescriptionHint"
+            aria-describedby="klaida-description-klase"
+          ></textarea>
+          <span class="h-error" id="klaida-description-klase" data-error="description"></span>
+        </label>
+        <button class="h-btn h-btn-green" type="submit" data-i18n="tch.saveClass"></button>
       </form>
     </dialog>
 
