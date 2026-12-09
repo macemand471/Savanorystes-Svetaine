@@ -25,12 +25,12 @@
             <h1 class="h-display" data-i18n="teachers.title"></h1>
             <p class="h-lead" data-i18n="teachers.lead"></p>
             <div class="p-actions">
-              <button
+              <a
                 class="h-btn h-btn-yellow"
-                type="button"
-                data-open="nauja-klase"
+                href="/prisijungti?next=%2Fmokytojas"
+                data-create-class
                 data-i18n="teachers.create"
-              ></button>
+              ></a>
               <a class="h-btn h-btn-line" href="#kaip" data-i18n="teachers.how"></a>
             </div>
           </div>
@@ -161,12 +161,12 @@
       <section class="p-cta">
         <div class="h-wrap p-cta-inner">
           <h2 class="h-display" data-i18n="teachers.ctaTitle"></h2>
-          <button
+          <a
             class="h-btn h-btn-dark"
-            type="button"
-            data-open="nauja-klase"
+            href="/prisijungti?next=%2Fmokytojas"
+            data-create-class
             data-i18n="teachers.create"
-          ></button>
+          ></a>
         </div>
       </section>
     </main>
@@ -180,43 +180,6 @@
       <p data-i18n="teachers.printText"></p>
       <p class="t-print-code" data-print-code></p>
     </div>
-
-    <!-- Langas „Nauja klasė“ -->
-    <dialog class="p-dialog" id="nauja-klase" aria-labelledby="nauja-klase-pavadinimas">
-      <form class="p-dialog-inner p-form" data-new-class novalidate>
-        <div class="p-dialog-head">
-          <h2 id="nauja-klase-pavadinimas" data-i18n="teachers.dialogTitle"></h2>
-          <button class="p-close" type="button" data-close data-i18n-label="common.close">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-          </button>
-        </div>
-        <p data-i18n="teachers.dialogText"></p>
-        <label class="h-field">
-          <span data-i18n="teachers.className"></span>
-          <input
-            type="text"
-            name="className"
-            maxlength="10"
-            required
-            data-i18n-placeholder="teachers.classHint"
-            aria-describedby="klaida-className"
-          />
-          <span class="h-error" id="klaida-className" data-error="className"></span>
-        </label>
-        <label class="h-field">
-          <span data-i18n="teachers.school"></span>
-          <input
-            type="text"
-            name="school"
-            maxlength="150"
-            required
-            aria-describedby="klaida-school"
-          />
-          <span class="h-error" id="klaida-school" data-error="school"></span>
-        </label>
-        <button class="h-btn h-btn-green" type="submit" data-i18n="teachers.createButton"></button>
-      </form>
-    </dialog>
 
     <!-- „Užduoti klausimą“ langas (atidaromas iš dažnų klausimų) -->
     <dialog class="p-dialog" id="klausimas" aria-labelledby="klausimas-pavadinimas">

@@ -58,3 +58,11 @@ export function homeFor(user) {
   if (user?.role === 'organization') return '/organizacija';
   return '/';
 }
+
+/**
+ * Klasę kuria tik prisijungęs mokytojas savo erdvėje (/mokytojas).
+ * Neprisijungusį mygtukas veda į prisijungimą, o po jo – į mokytojo erdvę.
+ */
+export function createClassHref(user) {
+  return user?.role === 'teacher' ? '/mokytojas' : '/prisijungti?next=%2Fmokytojas';
+}

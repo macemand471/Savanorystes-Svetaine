@@ -411,6 +411,17 @@ async function guardArea(area) {
     return;
   }
   document.querySelector('main').hidden = false;
+  scrollToHash();
+}
+
+/**
+ * Kol turinys paslėptas, naršyklė negali nuslinkti iki #skyriaus (pvz. /mokytojas#veiklos).
+ * Todėl parodę turinį nuslenkame patys.
+ */
+function scrollToHash() {
+  const id = decodeURIComponent(globalThis.location.hash.slice(1));
+  const target = id && document.getElementById(id);
+  if (target) target.scrollIntoView();
 }
 
 /** Piešia apačią: kontaktai (jei užpildyti) ir teisinė informacija. */

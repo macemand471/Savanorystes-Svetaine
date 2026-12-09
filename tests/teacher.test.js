@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { homeFor } from '../src/js/auth.js';
+import { createClassHref, homeFor } from '../src/js/auth.js';
 import { areaRedirect } from '../src/js/layout.js';
 import { validateSchoolActivity } from '../src/js/validate.js';
 
@@ -27,5 +27,11 @@ describe('mokytojo erdvė', () => {
       classIds: 'tch.errorClasses',
     });
     expect(validateSchoolActivity({ ...ok, date: '2026-12-01' }, '2026-12-09').date).toBeTruthy();
+  });
+
+  it('„Sukurti klasę“ viešame puslapyje: neprisijungusį veda prisijungti, mokytoją – į jo erdvę', () => {
+    expect(createClassHref(null)).toBe('/prisijungti?next=%2Fmokytojas');
+    expect(createClassHref({ role: 'student' })).toBe('/prisijungti?next=%2Fmokytojas');
+    expect(createClassHref({ role: 'teacher' })).toBe('/mokytojas');
   });
 });
