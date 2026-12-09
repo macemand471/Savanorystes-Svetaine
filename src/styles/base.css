@@ -87,25 +87,25 @@
 
 :root {
   /* Pagrindinės spalvos iš CLAUDE.md */
-  --color-primary: #a84a25;
-  --color-primary-dark: #86391b;
+  --color-primary: #556b2f;
+  --color-primary-dark: #435523;
   --color-text: #1c2321;
   --color-muted: #5b6662;
-  --color-accent: #e8b33a;
+  --color-accent: #e0a526;
   --color-white: #ffffff;
 
   /* Naujo stiliaus spalvos iš maketo */
-  --color-cream: #f8f1e7; /* puslapio fonas */
-  --color-butter: #f6e3c8; /* šviesiai geltonas fonas */
-  --color-forest: #2e1a12; /* tamsiausia ruda */
-  --color-moss: #47322a; /* tamsiai pilkai ruda */
-  --color-mint: #ecd6c4; /* žemėlapio seniūnijos */
-  --color-mint-hover: #e0bea4;
-  --color-on-dark: #f8efe4; /* tekstas ant tamsaus fono */
-  --color-on-dark-muted: #d3b9a6;
-  --color-line-dark: #4f3326;
+  --color-cream: #f7f5ec; /* puslapio fonas */
+  --color-butter: #efe9cf; /* šviesiai geltonas fonas */
+  --color-forest: #232b14; /* tamsiausia alyvuogių */
+  --color-moss: #3a4428; /* tamsiai pilkai alyvuogių */
+  --color-mint: #e1e6cc; /* žemėlapio seniūnijos */
+  --color-mint-hover: #ccd5ae;
+  --color-on-dark: #f4f2e6; /* tekstas ant tamsaus fono */
+  --color-on-dark-muted: #c4cbae;
+  --color-line-dark: #3c4a26;
   --color-line-light: #ece6da;
-  --color-input-border: #cdb08f;
+  --color-input-border: #c9bf94;
 
   /* Sričių taškų spalvos */
   --area-social: #f2b705;
