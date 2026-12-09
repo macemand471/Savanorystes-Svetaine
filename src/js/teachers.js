@@ -1,22 +1,16 @@
-// Mokytojų puslapis: klasės kodas (kopijuoti, spausdinti, sukurti naują klasę),
+// Mokytojų puslapis: klasės kodas (kopijuoti, spausdinti), „Sukurti klasę“ (veda į mokytojo erdvę),
 // žingsniai, klasės suvestinė su skiltimis (mokiniai, laukia patvirtinimo, eksportas) ir DUK.
 import '../styles/base.css';
 import '../styles/pages.css';
 import '../styles/teachers.css';
 import { sampleClass } from '../data/sampleClass.js';
 import { countText, t } from './i18n.js';
-import { el, flashStatus, setupDialog, setupFaq, setupPage, showFormErrors } from './layout.js';
+import { createClassHref } from './auth.js';
+import { el, flashStatus, getCurrentUser, setupFaq, setupPage } from './layout.js';
 import { setupAsk } from './ask.js';
 import { setupPageMotion } from './motion.js';
 import { formatDate } from './filter.js';
-import {
-  classToCsv,
-  downloadCsv,
-  generateClassCode,
-  progressPercent,
-  studentStatus,
-} from './progress.js';
-import { validateNewClass } from './validate.js';
+import { classToCsv, downloadCsv, progressPercent, studentStatus } from './progress.js';
 
 const STEPS = 4;
 const TABS = ['students', 'pending', 'export'];
@@ -235,38 +229,12 @@ function downloadClass() {
   flashStatus(document.querySelector('[data-class-status]'), t('teachers.downloaded', language));
 }
 
-// ---------- Nauja klasė ----------
+// ---------- „Sukurti klasę“ ----------
 
-function setupNewClass() {
-  const dialog = document.getElementById('nauja-klase');
-  setupDialog(dialog);
-  const form = document.querySelector('[data-new-class]');
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const language = lang();
-    const values = Object.fromEntries(new FormData(form));
-    const errors = validateNewClass(values);
-    const first = showFormErrors(form, ['className', 'school'], errors, language);
-    if (first) {
-      form.elements[first].focus();
-      return;
-    }
-    // Nauja klasė: naujas kodas, o mokinių kol kas nėra.
-    klass.name = values.className.trim();
-    klass.school = { lt: values.school.trim(), en: values.school.trim() };
-    klass.joinCode = generateClassCode();
-    klass.students = [];
-    klass.pending = [];
-    form.reset();
-    dialog.close();
-    render(language);
-    flashStatus(
-      document.querySelector('[data-code-status]'),
-      `${t('teachers.created', language)}: ${klass.joinCode}`,
-      8000,
-    );
-    document.querySelector('[data-copy]').focus();
-  });
+// Klasę kuria tik prisijungęs mokytojas savo erdvėje (žr. createClassHref faile auth.js).
+async function setupCreateClassLinks() {
+  const href = createClassHref(await getCurrentUser());
+  for (const link of document.querySelectorAll('[data-create-class]')) link.href = href;
 }
 
 // ---------- Viskas kartu ----------
@@ -289,6 +257,6 @@ document.querySelector('[data-copy]').addEventListener('click', copyCode);
 document.querySelector('[data-print]').addEventListener('click', () => window.print());
 document.querySelector('[data-export]').addEventListener('click', downloadClass);
 setupTabs();
-setupNewClass();
+setupCreateClassLinks();
 setupPage({ page: 'mokytojams', render });
 setupPageMotion();
