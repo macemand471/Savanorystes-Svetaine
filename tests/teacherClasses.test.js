@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { loadAllClasses, saveClassEdit, saveCreatedClass } from '../src/js/teacherClasses.js';
+import { hoursBySource } from '../src/js/progress.js';
 import { validateClassEdit } from '../src/js/validate.js';
 
 // Paprasta atminties „saugykla“ vietoj localStorage.
@@ -45,5 +46,32 @@ describe('klasės redagavimas', () => {
     expect(validateClassEdit({ className: '7b', requiredHours: '10,3' }).requiredHours).toBe(
       'tch.errorNorm',
     );
+  });
+});
+
+describe('organizacijų patvirtintos valandos mokytojo erdvėje', () => {
+  it('mokinio valandų suma = organizacijų + mokyklos veiklų valandos', () => {
+    const klass = loadAllClasses(memoryStorage()).find((c) => c.id === 1);
+    const student = klass.students.find((s) => s.name === 'Mokinys A');
+    expect(hoursBySource(student.confirmed)).toEqual({ organization: 9, school: 3, total: 12 });
+    expect(student.confirmedHours).toBe(12);
+  });
+
+  it('kiekviena organizacijos patvirtinta veikla turi organizaciją, pavadinimą ir datą', () => {
+    const records = loadAllClasses(memoryStorage())
+      .flatMap((c) => c.students)
+      .flatMap((s) => s.confirmed)
+      .filter((r) => r.source === 'organization');
+    expect(records.length).toBeGreaterThan(0);
+    for (const record of records) {
+      expect(record.organization.lt).toBeTruthy();
+      expect(record.activity.lt).toBeTruthy();
+      expect(record.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    }
+  });
+
+  it('naujos klasės mokiniai be valandų nesulūžta', () => {
+    expect(hoursBySource([])).toEqual({ organization: 0, school: 0, total: 0 });
+    expect(hoursBySource()).toEqual({ organization: 0, school: 0, total: 0 });
   });
 });

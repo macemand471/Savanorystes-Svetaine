@@ -1,5 +1,5 @@
 // Mokytojo erdvė (mokytojas/index.html): kelios klasės, mokinių valandos, mokyklos veiklų
-// valandų tvirtinimas, eksportas ir naujos mokyklos veiklos kūrimas (veiklų sąrašas – mokytojas/veiklos.html).
+// valandų tvirtinimas, organizacijų patvirtintų valandų peržiūra, eksportas ir naujos mokyklos veiklos kūrimas (veiklų sąrašas – mokytojas/veiklos.html).
 // Puslapį mato tik prisijungęs mokytojas (žr. guardArea faile layout.js).
 // Duomenys kol kas pavyzdiniai (src/data/sampleTeacher.js), kol jų nesaugome duomenų bazėje.
 import '../styles/base.css';
@@ -31,6 +31,7 @@ import {
   classToCsv,
   downloadCsv,
   generateClassCode,
+  hoursBySource,
   progressPercent,
   studentStatus,
 } from './progress.js';
@@ -43,7 +44,7 @@ const TABS = ['students', 'pending', 'announcements', 'export'];
 // Puslapio būsena: kopijos, kad galėtume keisti valandas ir sąrašus.
 const classes = loadAllClasses().map((c) => ({
   ...c,
-  students: c.students.map((s) => ({ ...s })),
+  students: c.students.map((s) => ({ ...s, confirmed: [...s.confirmed] })),
   pending: [...c.pending],
 }));
 let selectedId = classes[0]?.id;
@@ -214,8 +215,25 @@ function renderStudents(klass, language) {
       state.append(
         el('span', `p-badge p-badge-${status}`, t(`teachers.status.${status}`, language)),
       );
-      const name = el('th', '', student.name);
+      // Kiek iš visų valandų patvirtino organizacijos (mokytojas jų netvirtina, tik mato).
+      const fromOrgs = hoursBySource(student.confirmed).organization;
+      hours.append(
+        el(
+          'span',
+          't-hours-from',
+          `${t('tch.fromOrgs', language)}: ${hoursText(fromOrgs, language)}`,
+        ),
+      );
+
+      // Vardas – mygtukas: atidaro langą su visomis mokinio patvirtintomis valandomis.
+      const name = el('th');
       name.scope = 'row';
+      const open = el('button', 't-student-link', student.name);
+      open.type = 'button';
+      open.dataset.studentId = String(student.id);
+      open.setAttribute('aria-label', `${student.name}: ${t('tch.seeHours', language)}`);
+      open.addEventListener('click', () => showStudentHours(student, open));
+      name.append(open);
       row.append(name, hours, state);
       return row;
     }),
@@ -227,7 +245,15 @@ function decide(item, confirmed) {
   const klass = selectedClass();
   const student = klass.students.find((s) => s.id === item.studentId);
   klass.pending = klass.pending.filter((p) => p !== item);
-  if (confirmed) student.confirmedHours += item.hours;
+  if (confirmed) {
+    student.confirmed.push({
+      source: 'school',
+      activity: item.activity,
+      date: item.date,
+      hours: item.hours,
+    });
+    student.confirmedHours += item.hours;
+  }
   const label = confirmed
     ? `${t('teachers.confirmed', language)}: ${student.name} +${hoursText(item.hours, language)}`
     : `${t('teachers.rejected', language)}: ${student.name}`;
@@ -312,6 +338,83 @@ async function copyCode() {
   } catch {
     flashStatus(status, t('teachers.copyFailed', lang()), 6000);
   }
+}
+
+// ---------- Vieno mokinio valandos ----------
+
+/** Viena patvirtinta veikla: pavadinimas, kas patvirtino (organizacija) ir data, valandos. */
+function recordRow(record, language) {
+  const row = el('li', 't-record');
+  const what = el('div', 't-record-what');
+  const details = [formatDate(record.date, language)];
+  if (record.organization) {
+    details.unshift(record.organization[language] ?? record.organization.lt);
+  }
+  what.append(
+    el('strong', '', record.activity[language] ?? record.activity.lt),
+    el('span', 'p-small', details.join(' · ')),
+  );
+  row.append(what, el('span', 't-pending-hours', hoursText(record.hours, language)));
+  return row;
+}
+
+/** Vienos grupės (organizacijų arba mokyklos) sąrašas; naujausios veiklos viršuje. */
+function renderRecords(list, records, emptyKey, language) {
+  if (records.length === 0) {
+    list.replaceChildren(el('li', 't-pending-empty', t(emptyKey, language)));
+    return;
+  }
+  const newestFirst = [...records].sort((a, b) => b.date.localeCompare(a.date));
+  list.replaceChildren(...newestFirst.map((record) => recordRow(record, language)));
+}
+
+let shownStudent = null;
+
+function renderStudentHours(language) {
+  if (!shownStudent) return;
+  const klass = selectedClass();
+  const records = shownStudent.confirmed;
+  const totals = hoursBySource(records);
+  document.querySelector('[data-hours-name]').textContent = shownStudent.name;
+  document.querySelector('[data-hours-meta]').textContent =
+    `${klass.name} · ${number(totals.total, language)} / ${hoursText(klass.requiredHours, language)}`;
+  document.querySelector('[data-hours-org-total]').textContent = hoursText(
+    totals.organization,
+    language,
+  );
+  document.querySelector('[data-hours-school-total]').textContent = hoursText(
+    totals.school,
+    language,
+  );
+  renderRecords(
+    document.querySelector('[data-hours-org]'),
+    records.filter((r) => r.source === 'organization'),
+    'tch.orgHoursEmpty',
+    language,
+  );
+  renderRecords(
+    document.querySelector('[data-hours-school]'),
+    records.filter((r) => r.source === 'school'),
+    'tch.schoolHoursEmpty',
+    language,
+  );
+}
+
+function showStudentHours(student, opener) {
+  shownStudent = student;
+  renderStudentHours(lang());
+  const dialog = document.getElementById('mokinio-valandos');
+  // Uždarius langą fokusas grįžta į mokinio vardą (ieškome iš naujo, nes lentelė galėjo persipiešti).
+  dialog.addEventListener(
+    'close',
+    () => {
+      shownStudent = null;
+      const again = document.querySelector(`[data-student-id="${student.id}"]`);
+      (again ?? opener).focus();
+    },
+    { once: true },
+  );
+  openDialog(dialog);
 }
 
 // ---------- Nauja klasė ----------
@@ -479,12 +582,14 @@ function render(language) {
   renderPending(klass, language);
   renderExport(language);
   renderAnnouncements(klass, language);
+  renderStudentHours(language);
 }
 
 document.querySelector('[data-copy]').addEventListener('click', copyCode);
 document.querySelector('[data-export]').addEventListener('click', downloadClass);
 setupTabs();
 setupNewClass();
+setupDialog(document.getElementById('mokinio-valandos'));
 setupEditClass();
 setupAnnouncements();
 setupActivityDialog({

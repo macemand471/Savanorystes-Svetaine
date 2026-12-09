@@ -85,6 +85,19 @@ export function classToCsv(klass, headers) {
   ]);
 }
 
+/**
+ * Mokinio patvirtintos valandos pagal tai, kas jas patvirtino:
+ * organization – organizacijų veiklos, school – mokyklos veiklos (patvirtino mokytojas).
+ */
+export function hoursBySource(records = []) {
+  const totals = { organization: 0, school: 0, total: 0 };
+  for (const record of records) {
+    totals[record.source] += record.hours;
+    totals.total += record.hours;
+  }
+  return totals;
+}
+
 /** Atsisiunčia CSV failą naršyklėje. BOM – kad Excel teisingai rodytų lietuviškas raides. */
 export function downloadCsv(filename, csv) {
   const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' });

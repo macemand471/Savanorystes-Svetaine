@@ -2,6 +2,7 @@
 // Kol klasių nesaugome duomenų bazėje, naujos klasės laikomos šioje naršyklėje (localStorage),
 // kad neišnyktų perkrovus puslapį ir kad mokinys galėtų prie jų prisijungti su kodu.
 import { sampleTeacher } from '../data/sampleTeacher.js';
+import { hoursBySource } from './progress.js';
 
 const STORAGE_KEY = 'voluntis.teacherClasses';
 // Mokytojo pakeitimai klasėms (pavadinimas, norma, aprašymas): { [klasės id]: { ... } }.
@@ -54,6 +55,7 @@ export function saveCreatedClass(klass, storage = globalThis.localStorage) {
 /**
  * Visos klasės: pirmiausia pavyzdinės, po jų – sukurtos, su mokytojo pakeitimais.
  * Kiekviena turi students ir pending sąrašus ir description (gali būti tuščias).
+ * Kiekvienas mokinys turi confirmed (patvirtintų valandų sąrašą) ir confirmedHours (jų suma).
  */
 export function loadAllClasses(storage = globalThis.localStorage) {
   const created = loadCreatedClasses(storage).map((c) => ({ ...c, students: [], pending: [] }));
@@ -62,5 +64,12 @@ export function loadAllClasses(storage = globalThis.localStorage) {
     description: '',
     ...c,
     ...edits[c.id],
+    students: c.students.map(withTotal),
   }));
+}
+
+/** Mokinys su patvirtintų valandų suma (organizacijų ir mokyklos veiklų kartu). */
+function withTotal(student) {
+  const confirmed = student.confirmed ?? [];
+  return { ...student, confirmed, confirmedHours: hoursBySource(confirmed).total };
 }

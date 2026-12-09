@@ -80,6 +80,17 @@ export default {
     'tch.createButton': 'Sukurti veiklą',
     'tch.activityCreated': 'Veikla sukurta',
     'tch.errorClasses': 'Pažymėkite bent vieną klasę.',
+    'tch.pendingText':
+      'Mokyklos veiklos, kurių valandas patvirtinate jūs. Organizacijų veiklų valandas patvirtina pačios organizacijos: jas matote skiltyje „Mokiniai“, paspaudę mokinio vardą.',
+    'tch.fromOrgs': 'Iš jų organizacijose',
+    'tch.seeHours': 'peržiūrėti valandas',
+    'tch.orgHoursTitle': 'Patvirtino organizacijos',
+    'tch.orgHoursText':
+      'Šias valandas po veiklos patvirtino pačios organizacijos. Jums jų tvirtinti nereikia.',
+    'tch.orgHoursEmpty': 'Organizacijų veiklose valandų dar nėra.',
+    'tch.schoolHoursTitle': 'Mokyklos veiklos',
+    'tch.schoolHoursText': 'Šias valandas patvirtinote jūs.',
+    'tch.schoolHoursEmpty': 'Patvirtintų mokyklos veiklų valandų dar nėra.',
   },
   en: {
     'tch.pageTitle': 'Teacher space – Voluntis',
@@ -160,5 +171,16 @@ export default {
     'tch.createButton': 'Create activity',
     'tch.activityCreated': 'Activity created',
     'tch.errorClasses': 'Select at least one class.',
+    'tch.pendingText':
+      'School activities whose hours you confirm. Organisations confirm hours for their own activities: you can see them under “Students” by selecting a student’s name.',
+    'tch.fromOrgs': 'Of these, with organisations',
+    'tch.seeHours': 'see hours',
+    'tch.orgHoursTitle': 'Confirmed by organisations',
+    'tch.orgHoursText':
+      'The organisations confirmed these hours themselves after the activity. You do not need to confirm them.',
+    'tch.orgHoursEmpty': 'No hours from organisation activities yet.',
+    'tch.schoolHoursTitle': 'School activities',
+    'tch.schoolHoursText': 'You confirmed these hours.',
+    'tch.schoolHoursEmpty': 'No confirmed school activity hours yet.',
   },
 };
