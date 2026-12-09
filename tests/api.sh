@@ -171,6 +171,20 @@ out=$(api admin/klausimas.php "{\"id\":$q_id,\"answered\":true}" "$JAR3")
 [ "$(sql "SELECT answered_at IS NOT NULL FROM questions WHERE id = $q_id;")" = 1 ] || fail "answered_at neįrašytas"
 out=$(api admin/klausimas.php '{"id":999999,"answered":true}' "$JAR3")
 [ "$(status "$out")" = 404 ] || fail "nežinomas klausimas: $out"
+
+echo "15. admin trina vartotoją: mokytojas negali (403), savęs negalima (422), kitą – galima"
+admin_id=$(sql "SELECT id FROM users WHERE email = '$ADMIN_EMAIL';")
+org_user_id=$(sql "SELECT id FROM users WHERE email = '$ORG_EMAIL';")
+out=$(api admin/trinti-vartotoja.php "{\"id\":$org_user_id}")
+[ "$(status "$out")" = 403 ] || fail "mokytojas ištrynė vartotoją: $out"
+out=$(api admin/trinti-vartotoja.php "{\"id\":$admin_id}" "$JAR3")
+[ "$(status "$out")" = 422 ] || fail "admin ištrynė save: $out"
+out=$(api admin/trinti-vartotoja.php "{\"id\":$org_user_id}" "$JAR3")
+[ "$(status "$out")" = 200 ] || fail "trynimas: $out"
+[ "$(sql "SELECT COUNT(*) FROM users WHERE id = $org_user_id;")" = 0 ] || fail "vartotojas neištrintas"
+[ "$(sql "SELECT COUNT(*) FROM organizations WHERE id = $org_id;")" = 0 ] || fail "organizacija liko be paskyros"
+out=$(api admin/trinti-vartotoja.php "{\"id\":$org_user_id}" "$JAR3")
+[ "$(status "$out")" = 404 ] || fail "antras trynimas: $out"
 rm -f "$JAR3"
 
 echo "Viskas gerai."
