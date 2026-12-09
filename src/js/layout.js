@@ -26,9 +26,43 @@ const STUDENT_NAV_LINKS = [
   { href: '/mokinys', key: 'nav.profile', page: 'profilis' },
 ];
 
+/**
+ * Organizacijos erdvės meniu (puslapiai aplanke organizacija/): skydelis ir nauja veikla.
+ */
+const ORG_NAV_LINKS = [
+  { href: '/organizacija', key: 'nav.dashboard', page: 'skydelis' },
+  { href: '/organizacijoms#nauja-veikla', key: 'nav.newActivity', page: 'nauja' },
+];
+
+/**
+ * Uždaros erdvės: kokia rolė gali jas matyti, kur veda logotipas ir koks meniu.
+ * Puslapis pažymimas <body data-area="student"> arba <body data-area="organization">.
+ */
+const AREAS = {
+  student: { role: 'student', home: '/mokinys', links: STUDENT_NAV_LINKS },
+  organization: { role: 'organization', home: '/organizacija', links: ORG_NAV_LINKS },
+};
+
+/** Kurios erdvės puslapis tai yra (AREAS įrašas) arba null, jei paprastas viešas puslapis. */
+function currentArea(doc = document) {
+  return AREAS[doc.body?.dataset.area] ?? null;
+}
+
 /** Ar šis puslapis yra mokinio erdvėje (<body data-area="student">). */
 export function isStudentArea(doc = document) {
   return doc.body?.dataset.area === 'student';
+}
+
+/**
+ * Kur nukreipti, jei į uždarą erdvę užeina ne tos rolės vartotojas.
+ * Neprisijungęs – į prisijungimą (po jo grįš atgal), kita rolė – į pradžią.
+ * Grąžina null, jei vartotojas gali likti.
+ * Tai tik sąsaja: duomenis serveris turės saugoti pats (require_role(...)).
+ */
+export function areaRedirect(user, currentPath, role) {
+  if (!user) return `/prisijungti?next=${encodeURIComponent(currentPath)}`;
+  if (user.role !== role) return '/';
+  return null;
 }
 
 /**
@@ -38,9 +72,7 @@ export function isStudentArea(doc = document) {
  * Tai tik sąsaja: mokinio duomenis serveris turės saugoti pats (require_role('student')).
  */
 export function studentAreaRedirect(user, currentPath) {
-  if (!user) return `/prisijungti?next=${encodeURIComponent(currentPath)}`;
-  if (user.role !== 'student') return '/';
-  return null;
+  return areaRedirect(user, currentPath, 'student');
 }
 
 /** Sukuria HTML elementą. Tekstas visada per textContent, kad nebūtų vykdomas kaip HTML. */
@@ -156,17 +188,17 @@ function watchHeaderScroll(header) {
 function buildHeader(header, activePage) {
   header.className = 'h-header';
   const inner = el('div', 'h-wrap h-header-inner');
-  const student = isStudentArea();
+  const area = currentArea();
 
   const logo = el('a', 'h-logo');
-  logo.href = student ? '/mokinys' : '/';
+  logo.href = area ? area.home : '/';
   logo.dataset.i18nLabel = 'logo.label';
   logo.append(el('span', 'h-logo-v', 'v'), 'olunt', el('span', 'h-logo-i', 'ı'), 's');
 
   const nav = el('nav', 'h-nav');
   nav.id = 'meniu';
   nav.dataset.i18nLabel = 'nav.main';
-  for (const link of student ? STUDENT_NAV_LINKS : NAV_LINKS) {
+  for (const link of area ? area.links : NAV_LINKS) {
     const a = el('a');
     a.href = link.href;
     const text = el('span');
@@ -319,13 +351,14 @@ export function showAccount(header, user) {
 }
 
 /**
- * Mokinio erdvės sargas: turinys (<main hidden>) parodomas tik prisijungusiam mokiniui,
- * kitus nukreipiame. location.replace – kad mygtukas „Atgal“ nesugrąžintų čia.
+ * Uždaros erdvės sargas: turinys (<main hidden>) parodomas tik tinkamos rolės vartotojui
+ * (mokinio erdvėje – mokiniui, organizacijos – organizacijai), kitus nukreipiame.
+ * location.replace – kad mygtukas „Atgal“ nesugrąžintų čia.
  */
-async function guardStudentArea() {
+async function guardArea(area) {
   const user = await getCurrentUser();
   const { pathname, search } = globalThis.location;
-  const target = studentAreaRedirect(user, pathname + search);
+  const target = areaRedirect(user, pathname + search, area.role);
   if (target) {
     globalThis.location.replace(target);
     return;
@@ -390,7 +423,8 @@ export function setupPage({ page, render, mapCredit = false }) {
     buildHeader(header, page);
     getCurrentUser().then((user) => showAccount(header, user));
   }
-  if (isStudentArea()) guardStudentArea();
+  const area = currentArea();
+  if (area) guardArea(area);
   if (footer) buildFooter(footer, { mapCredit });
 
   const draw = () => {
