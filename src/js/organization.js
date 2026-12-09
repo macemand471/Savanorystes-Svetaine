@@ -42,10 +42,18 @@ const lang = () => document.documentElement.lang;
 
 // Prisijungusios organizacijos duomenys iš serverio (/api/vartotojas.php).
 // Kol jie neatėjo, rodome pavyzdinį pavadinimą ir laikome, kad organizacija dar nepatvirtinta.
-const account = { name: sampleOrganization.name, approved: false };
+// rejectionReason – jei komanda prašymą atmetė, jos parašyta priežastis (kitaip null).
+const account = { name: sampleOrganization.name, approved: false, rejectionReason: null };
 
 /** Valandas tvirtinti gali tik komandos patvirtinta organizacija (serveris tai tikrins taip pat). */
 const canConfirm = () => account.approved;
+
+/** Organizacijos būsenos ženklelis: patvirtinta, atmesta arba laukia. */
+function accountState() {
+  if (account.approved) return { badge: 'confirmed', key: 'org.verified' };
+  if (account.rejectionReason) return { badge: 'rejected', key: 'org.rejected' };
+  return { badge: 'pending', key: 'org.notVerified' };
+}
 
 function waitingCount() {
   return [...decisions.values()].filter((state) => state === 'pending').length;
@@ -60,8 +68,9 @@ function confirmedHours() {
 function renderHead(language) {
   document.querySelector('[data-org-name]').textContent = account.name;
   const status = document.querySelector('[data-org-status]');
-  status.className = `p-badge p-badge-${account.approved ? 'confirmed' : 'pending'}`;
-  status.textContent = t(account.approved ? 'org.verified' : 'org.notVerified', language);
+  const state = accountState();
+  status.className = `p-badge p-badge-${state.badge}`;
+  status.textContent = t(state.key, language);
   document.querySelector('[data-org-meta]').textContent = ` ${sampleOrganization.city}`;
 
   const { active, students } = orgSummary(loadOrgActivities());
@@ -127,7 +136,10 @@ function renderConfirm(language) {
   confirmAll.disabled = waiting === 0;
   const locked = document.querySelector('[data-confirm-locked]');
   locked.hidden = canConfirm();
-  locked.textContent = t('org.notVerifiedNote', language);
+  // Atmestai organizacijai parodome komandos parašytą priežastį (per textContent).
+  locked.textContent = account.rejectionReason
+    ? `${t('org.rejectedNote', language)} ${account.rejectionReason}`
+    : t('org.notVerifiedNote', language);
   document
     .querySelector('[data-people]')
     .replaceChildren(...pending.students.map((s) => personRow(s, language)));
@@ -426,6 +438,7 @@ setupPage({ page: 'skydelis', render });
 getCurrentUser().then((user) => {
   if (user?.organizationName) account.name = user.organizationName;
   account.approved = user?.organizationApproved === true;
+  account.rejectionReason = user?.organizationRejectionReason ?? null;
   render(lang());
 });
 setupActivityDialog();
