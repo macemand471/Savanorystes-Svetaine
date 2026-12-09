@@ -11,6 +11,7 @@ import { t } from './i18n.js';
 import {
   el,
   flashStatus,
+  getCurrentUser,
   openDialog,
   setupDialog,
   setupPage,
@@ -27,6 +28,13 @@ const STATUS_BADGE = { upcoming: 'progress', draft: 'muted', past: 'done' };
 const decisions = new Map(sampleOrganization.pending.students.map((s) => [s.id, 'pending']));
 
 const lang = () => document.documentElement.lang;
+
+// Prisijungusios organizacijos duomenys iš serverio (/api/vartotojas.php).
+// Kol jie neatėjo, rodome pavyzdinį pavadinimą ir laikome, kad organizacija dar nepatvirtinta.
+const account = { name: sampleOrganization.name, approved: false };
+
+/** Valandas tvirtinti gali tik komandos patvirtinta organizacija (serveris tai tikrins taip pat). */
+const canConfirm = () => account.approved;
 
 // Veiklos, kurias rodo sąrašas. Kopija, kad galėtume pridėti naujų (kol kas tik naršyklėje).
 const activities = sampleOrganization.activities.map((a) => ({ ...a }));
@@ -63,8 +71,10 @@ function confirmedHours() {
 }
 
 function renderHead(language) {
-  document.querySelector('[data-org-name]').textContent = sampleOrganization.name;
-  document.querySelector('[data-org-status]').textContent = t('org.verified', language);
+  document.querySelector('[data-org-name]').textContent = account.name;
+  const status = document.querySelector('[data-org-status]');
+  status.className = `p-badge p-badge-${account.approved ? 'confirmed' : 'pending'}`;
+  status.textContent = t(account.approved ? 'org.verified' : 'org.notVerified', language);
   document.querySelector('[data-org-meta]').textContent = ` ${sampleOrganization.city}`;
 
   const { active, students } = orgSummary(activities);
@@ -100,7 +110,9 @@ function personRow(student, language) {
     return node;
   };
 
-  if (state === 'pending') {
+  if (!canConfirm()) {
+    // Nepatvirtinta organizacija mato dalyvius, bet mygtukų „Patvirtinti“ ir „Atmesti“ neturi.
+  } else if (state === 'pending') {
     actions.append(
       button('h-btn h-btn-green h-btn-small', 'orgs.confirm', 'confirmed'),
       button('h-btn h-btn-line h-btn-small', 'orgs.reject', 'rejected'),
@@ -123,7 +135,12 @@ function renderConfirm(language) {
   const waiting = waitingCount();
   document.querySelector('[data-waiting]').textContent =
     waiting > 0 ? `${waiting} ${t('orgs.waiting', language)}` : t('orgs.allDone', language);
-  document.querySelector('[data-confirm-all]').disabled = waiting === 0;
+  const confirmAll = document.querySelector('[data-confirm-all]');
+  confirmAll.hidden = !canConfirm();
+  confirmAll.disabled = waiting === 0;
+  const locked = document.querySelector('[data-confirm-locked]');
+  locked.hidden = canConfirm();
+  locked.textContent = t('org.notVerifiedNote', language);
   document
     .querySelector('[data-people]')
     .replaceChildren(...pending.students.map((s) => personRow(s, language)));
@@ -250,5 +267,10 @@ document.querySelector('[data-confirm-all]').addEventListener('click', () => {
 });
 
 setupPage({ page: 'skydelis', render });
+getCurrentUser().then((user) => {
+  if (user?.organizationName) account.name = user.organizationName;
+  account.approved = user?.organizationApproved === true;
+  render(lang());
+});
 setupNewActivity();
 openFromHash();

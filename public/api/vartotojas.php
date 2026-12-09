@@ -9,7 +9,12 @@ require_method('GET');
 
 try {
     $user = current_user();
-    json_response(['ok' => true, 'user' => $user ? public_user($user) : null]);
+    // Organizacijai ir mokytojui pridedame pavadinimą (ir ar organizacija patvirtinta), kad erdvės
+    // viršuje nereikėtų rodyti pavyzdinio „[Organizacija]“ ar „[Mokykla]“.
+    json_response([
+        'ok' => true,
+        'user' => $user ? public_user($user) + account_details($user) : null,
+    ]);
 } catch (Throwable $error) {
     error_log('vartotojas.php: ' . $error->getCode());
     json_response(['ok' => false], 503);

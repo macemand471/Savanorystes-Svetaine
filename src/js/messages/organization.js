@@ -4,6 +4,9 @@ export default {
     'org.pageTitle': 'Organizacijos skydelis – Voluntis',
     'org.eyebrow': 'Organizacijos skydelis',
     'org.verified': 'Patvirtinta organizacija',
+    'org.notVerified': 'Laukia komandos patvirtinimo',
+    'org.notVerifiedNote':
+      'Mūsų komanda dar tikrina jūsų organizaciją. Kai ją patvirtinsime, čia galėsite patvirtinti mokinių valandas. Veiklas skelbti jau galite.',
     'org.newActivity': 'Įkelti naują veiklą',
     'org.toConfirm': 'Patvirtinti valandas',
     'org.summaryEyebrow': 'Šiuo metu',
@@ -26,6 +29,9 @@ export default {
     'org.pageTitle': 'Organisation dashboard – Voluntis',
     'org.eyebrow': 'Organisation dashboard',
     'org.verified': 'Verified organisation',
+    'org.notVerified': 'Awaiting team approval',
+    'org.notVerifiedNote':
+      'Our team is still checking your organisation. Once we approve it, you can confirm student hours here. You can already publish activities.',
     'org.newActivity': 'Post a new activity',
     'org.toConfirm': 'Confirm hours',
     'org.summaryEyebrow': 'Right now',

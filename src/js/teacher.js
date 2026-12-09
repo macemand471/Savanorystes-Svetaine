@@ -9,7 +9,14 @@ import '../styles/organization.css';
 import '../styles/teacher.css';
 import { sampleTeacher } from '../data/sampleTeacher.js';
 import { countText, t } from './i18n.js';
-import { el, flashStatus, setupDialog, setupPage, showFormErrors } from './layout.js';
+import {
+  el,
+  flashStatus,
+  getCurrentUser,
+  setupDialog,
+  setupPage,
+  showFormErrors,
+} from './layout.js';
 import { formatDate } from './filter.js';
 import {
   classToCsv,
@@ -34,6 +41,8 @@ let selectedId = classes[0]?.id;
 let activeTab = 'students';
 
 const lang = () => document.documentElement.lang;
+// Mokytojo mokykla iš serverio (/api/vartotojas.php). Kol neatėjo – pavyzdinis „[Mokykla]“.
+let schoolName = sampleTeacher.school;
 const number = (n, language) => n.toLocaleString(language === 'en' ? 'en-GB' : 'lt-LT');
 const hoursText = (n, language) => `${number(n, language)} ${t('teachers.hoursShort', language)}`;
 const selectedClass = () => classes.find((c) => c.id === selectedId);
@@ -56,7 +65,7 @@ export function teacherTotals(list) {
 
 function renderHead(language) {
   document.querySelector('[data-teacher-meta]').textContent =
-    `${sampleTeacher.school} · ${sampleTeacher.schoolYear} ${t('tch.schoolYear', language)}`;
+    `${schoolName} · ${sampleTeacher.schoolYear} ${t('tch.schoolYear', language)}`;
   const totals = teacherTotals(classes);
   document.querySelector('[data-waiting-count]').textContent = String(totals.waiting);
   document.querySelector('[data-stat-classes]').textContent = String(totals.classes);
@@ -367,3 +376,8 @@ setupActivityDialog({
   onCreated: (activity) => showCreated(activity),
 });
 setupPage({ page: 'klases', render });
+getCurrentUser().then((user) => {
+  if (!user?.schoolName) return;
+  schoolName = user.schoolName;
+  render(lang());
+});
