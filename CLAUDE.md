@@ -36,6 +36,10 @@ kur logika nėra akivaizdi. Kai baigi užduotį, trumpai lietuviškai paaiškink
 - Organizacijos erdvė (`organizacija/`): `/organizacija` (skydelis: valandų tvirtinimas ir veiklų sąrašas).
   Meniu ten „Skydelis“ ir „Nauja veikla“. Puslapis pažymėtas `<body data-area="organization">`, turinį mato tik
   prisijungusi organizacija, ji čia patenka iškart po prisijungimo. Duomenys kol kas pavyzdiniai.
+- Mokytojo erdvė (`mokytojas/`): `/mokytojas` (kelios klasės su kodais, mokinių valandos, mokyklos veiklų
+  valandų tvirtinimas, CSV eksportas, naujos klasės ir mokyklos veiklos kūrimas). Meniu ten „Klasės“ ir
+  „Mokyklos veiklos“. Puslapis pažymėtas `<body data-area="teacher">`, turinį mato tik prisijungęs mokytojas,
+  jis čia patenka iškart po prisijungimo. Duomenys kol kas pavyzdiniai (`src/data/sampleTeacher.js`).
 - Nekeisk karkaso (pvz., nepereik į Next.js ar React).
 
 ## Duomenų bazė ir prisijungimai (planas): Hostinger MySQL + PHP

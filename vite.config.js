@@ -17,6 +17,8 @@ const pages = [
   'mokinys/zemelapis',
   // Organizacijos erdvė (tik prisijungusiai organizacijai)
   'organizacija/index',
+  // Mokytojo erdvė (tik prisijungusiam mokytojui)
+  'mokytojas/index',
 ];
 
 export default defineConfig({

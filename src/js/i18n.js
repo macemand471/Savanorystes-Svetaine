@@ -7,6 +7,7 @@ import register from './messages/register.js';
 import auth from './messages/auth.js';
 import student from './messages/student.js';
 import organization from './messages/organization.js';
+import teacher from './messages/teacher.js';
 
 export const LANGS = ['lt', 'en'];
 const STORAGE_KEY = 'voluntis-lang';
@@ -30,6 +31,8 @@ export const messages = {
     'nav.profile': 'Mano profilis',
     'nav.dashboard': 'Skydelis',
     'nav.newActivity': 'Nauja veikla',
+    'nav.classes': 'Klasės',
+    'nav.schoolActivities': 'Mokyklos veiklos',
     'form.errorEmail': 'Įrašykite teisingą el. pašto adresą, pvz. vardas@mokykla.lt.',
     'form.sent': 'Ačiū! Žinučių siuntimas dar kuriamas, todėl ši žinutė kol kas niekur neišsiųsta.',
     'demo.note': 'Pavyzdiniai duomenys',
@@ -146,6 +149,8 @@ export const messages = {
     'nav.profile': 'My profile',
     'nav.dashboard': 'Dashboard',
     'nav.newActivity': 'New activity',
+    'nav.classes': 'Classes',
+    'nav.schoolActivities': 'School activities',
     'form.errorEmail': 'Please enter a valid email address, e.g. name@school.lt.',
     'form.sent':
       'Thank you! Sending messages is still being built, so this message has not been sent anywhere yet.',
@@ -246,7 +251,17 @@ export const messages = {
 };
 
 // Puslapių tekstai laikomi atskiruose failuose (src/js/messages/), čia sujungiami į vieną vietą.
-for (const part of [schools, teachers, orgs, activities, register, auth, student, organization]) {
+for (const part of [
+  schools,
+  teachers,
+  orgs,
+  activities,
+  register,
+  auth,
+  student,
+  organization,
+  teacher,
+]) {
   Object.assign(messages.lt, part.lt);
   Object.assign(messages.en, part.en);
 }

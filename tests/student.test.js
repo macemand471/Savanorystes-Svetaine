@@ -14,10 +14,11 @@ describe('mokinio erdvė', () => {
     expect(studentAreaRedirect({ role: 'student' }, '/mokinys')).toBeNull();
   });
 
-  it('po prisijungimo mokinys ir organizacija patenka į savo erdvę, kiti – į pradžią', () => {
+  it('po prisijungimo mokinys, mokytojas ir organizacija patenka į savo erdvę, kiti – į pradžią', () => {
     expect(homeFor({ role: 'student' })).toBe('/mokinys');
     expect(homeFor({ role: 'organization' })).toBe('/organizacija');
-    expect(homeFor({ role: 'teacher' })).toBe('/');
+    expect(homeFor({ role: 'teacher' })).toBe('/mokytojas');
+    expect(homeFor({ role: 'school' })).toBe('/');
     expect(homeFor(null)).toBe('/');
   });
 });
