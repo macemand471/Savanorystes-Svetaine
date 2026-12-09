@@ -27,3 +27,17 @@ RewriteRule ^ /%1 [L,R=301]
   Header always set X-Frame-Options "DENY"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
 </IfModule>
+
+# Talpykla (cache). Po kiekvieno įkėlimo senieji assets/ failai ištrinami, todėl HTML puslapiai
+# visada turi būti tikrinami iš naujo – kitaip naršyklė ar Hostinger talpykla rodo seną puslapį,
+# kuris nurodo jau ištrintus CSS/JS failus, ir svetainė atrodo „be stiliaus“.
+# assets/ failų pavadinimuose yra turinio maiša, todėl juos galima laikyti ilgai.
+<IfModule mod_headers.c>
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
+# Hostinger LiteSpeed puslapių talpyklos statinei svetainei nereikia.
+<IfModule LiteSpeed>
+  CacheLookup off
+</IfModule>
