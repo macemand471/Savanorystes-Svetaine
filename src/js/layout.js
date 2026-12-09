@@ -1,6 +1,7 @@
 // Bendros visų puslapių dalys: viršus su meniu, apačia, kalbos perjungimas,
 // dažnų klausimų blokas ir mažos pagalbinės funkcijos (el, icon, dialogai).
 import { contacts } from '../data/contacts.js';
+import { fetchCurrentUser, logOut } from './auth.js';
 import { applyTranslations, getLang, setLang, t } from './i18n.js';
 import { enhanceSelects } from './select.js';
 
@@ -76,6 +77,10 @@ const ICONS = {
   school: [
     ['path', { d: 'M3.5 20h17M5 20V10l7-4.5 7 4.5v10' }],
     ['path', { d: 'M10 20v-4.5h4V20M12 10.5h.01' }],
+  ],
+  user: [
+    ['circle', { cx: 12, cy: 8.5, r: 3.5 }],
+    ['path', { d: 'M5 20c.8-3.8 3.6-6 7-6s6.2 2.2 7 6' }],
   ],
   verified: [
     ['circle', { cx: 12, cy: 12, r: 9, class: 'i-fill' }],
@@ -174,23 +179,115 @@ function buildHeader(header, activePage) {
     }
   });
 
-  // „Registruotis“: kompiuteryje – mygtukas viršuje, telefone – meniu punktas (žr. CSS).
-  const register = el('a', 'h-btn h-btn-dark h-btn-small h-header-cta');
+  // Paskyros mygtukai. Kompiuteryje – viršuje dešinėje, telefone – meniu punktai (žr. CSS).
+  // data-auth="guest" rodomi neprisijungusiems, data-auth="user" – prisijungusiems (žr. showAccount).
+  const login = headerButton('a', 'nav.login', 'guest', activePage === 'prisijungti');
+  login.classList.add('h-btn-line');
+  login.href = '/prisijungti';
+  const register = headerButton('a', 'nav.register', 'guest', activePage === 'registracija');
+  register.classList.add('h-btn-dark');
   register.href = '/registracija';
-  register.dataset.i18n = 'nav.register';
-  if (activePage === 'registracija') register.setAttribute('aria-current', 'page');
-  const registerLink = el('a', 'h-nav-register');
-  registerLink.href = '/registracija';
-  const registerText = el('span');
-  registerText.dataset.i18n = 'nav.register';
-  registerLink.append(registerText);
-  if (activePage === 'registracija') registerLink.setAttribute('aria-current', 'page');
-  nav.append(registerLink);
 
-  tools.append(register, lang, menu);
+  const account = el('span', 'h-header-user h-header-cta');
+  account.dataset.auth = 'user';
+  account.hidden = true;
+  const accountLabel = el('span', 'h-sr');
+  accountLabel.dataset.i18n = 'nav.account';
+  account.append(icon('user', 'h-icon'), accountLabel, ' ', userName());
+  const logout = headerButton('button', 'nav.logout', 'user');
+  logout.classList.add('h-btn-line');
+  logout.type = 'button';
+  logout.dataset.logout = '';
+
+  nav.append(
+    navItem('a', 'nav.login', 'guest', '/prisijungti', activePage === 'prisijungti'),
+    navItem('a', 'nav.register', 'guest', '/registracija', activePage === 'registracija'),
+    accountNavItem(),
+    navItem('button', 'nav.logout', 'user'),
+  );
+
+  tools.append(login, register, account, logout, lang, menu);
   inner.append(logo, nav, tools);
   header.replaceChildren(inner);
   watchHeaderScroll(header);
+  setupLogout(header);
+}
+
+/** Viršaus mygtukas kompiuteriui („Prisijungti“, „Registruotis“, „Atsijungti“). */
+function headerButton(tag, key, auth, current = false) {
+  const node = el(tag, 'h-btn h-btn-small h-header-cta');
+  node.dataset.i18n = key;
+  node.dataset.auth = auth;
+  node.hidden = auth === 'user';
+  if (current) node.setAttribute('aria-current', 'page');
+  return node;
+}
+
+/** Tas pats telefono meniu punktas (kompiuteryje paslėptas). */
+function navItem(tag, key, auth, href, current = false) {
+  const node = el(tag, 'h-nav-mobile');
+  const text = el('span');
+  text.dataset.i18n = key;
+  node.append(text);
+  node.dataset.auth = auth;
+  node.hidden = auth === 'user';
+  if (tag === 'a') node.href = href;
+  else {
+    node.type = 'button';
+    node.dataset.logout = '';
+  }
+  if (current) node.setAttribute('aria-current', 'page');
+  return node;
+}
+
+/** Telefono meniu eilutė „Prisijungta kaip Vardas“. */
+function accountNavItem() {
+  const node = el('span', 'h-nav-mobile h-nav-user');
+  node.dataset.auth = 'user';
+  node.hidden = true;
+  const label = el('span');
+  label.dataset.i18n = 'nav.account';
+  node.append(label, ' ', userName());
+  return node;
+}
+
+function userName() {
+  const name = el('strong');
+  name.dataset.userName = '';
+  return name;
+}
+
+/** „Atsijungti“: atjungia ir grąžina į pradžią. Dvigubas paspaudimas nieko nesugadina. */
+function setupLogout(header) {
+  for (const button of header.querySelectorAll('[data-logout]')) {
+    button.addEventListener('click', async () => {
+      if (button.disabled) return;
+      button.disabled = true;
+      if (await logOut()) globalThis.location.assign('/');
+      else button.disabled = false;
+    });
+  }
+}
+
+let currentUser = null;
+
+/**
+ * Prisijungęs vartotojas arba null. Klausiame serverio vieną kartą puslapiui;
+ * kiti puslapio skriptai gali naudoti tą patį atsakymą.
+ */
+export function getCurrentUser() {
+  currentUser ??= fetchCurrentUser();
+  return currentUser;
+}
+
+/** Jei vartotojas prisijungęs, viršuje vietoj „Prisijungti“ ir „Registruotis“ rodo jo vardą ir „Atsijungti“. */
+export function showAccount(header, user) {
+  for (const node of header.querySelectorAll('[data-auth]')) {
+    node.hidden = node.dataset.auth !== (user ? 'user' : 'guest');
+  }
+  for (const node of header.querySelectorAll('[data-user-name]')) {
+    node.textContent = user ? user.firstName : '';
+  }
 }
 
 /** Piešia apačią: kontaktai (jei užpildyti) ir teisinė informacija. */
@@ -246,7 +343,10 @@ function renderContacts(lang) {
 export function setupPage({ page, render, mapCredit = false }) {
   const header = document.querySelector('[data-site-header]');
   const footer = document.querySelector('[data-site-footer]');
-  if (header) buildHeader(header, page);
+  if (header) {
+    buildHeader(header, page);
+    getCurrentUser().then((user) => showAccount(header, user));
+  }
   if (footer) buildFooter(footer, { mapCredit });
 
   const draw = () => {

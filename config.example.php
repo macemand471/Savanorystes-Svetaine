@@ -11,4 +11,10 @@ return [
     'db_password' => 'vietinis',
     // Bandomasis režimas: registracijos patikrinamos, bet neišsaugomos. Tikram paleidimui – false.
     'test_mode' => true,
+    // Slaptažodžio atkūrimo laiškai. Siuntėjas – pašto dėžutė, sukurta hPanel -> El. paštai.
+    'mail_from' => 'no-reply@voluntis.lt',
+    // Nuorodoms laiškuose (lokaliai – 'http://localhost:5173').
+    'site_url' => 'https://voluntis.lt',
+    // Tik kompiuteryje: true – laiškai nesiunčiami, o įrašomi į PHP klaidų žurnalą (terminale).
+    'mail_debug' => false,
 ];

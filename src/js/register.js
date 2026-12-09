@@ -3,9 +3,11 @@
 import '../styles/base.css';
 import '../styles/pages.css';
 import '../styles/register.css';
+import { postJson } from './auth.js';
 import { getLang, t } from './i18n.js';
 import { el, icon, setupPage, showFormErrors } from './layout.js';
-import { REGISTER_ROLES, passwordStrength, roleFields, validateRegistration } from './validate.js';
+import { setupPasswordField, shake } from './password-field.js';
+import { REGISTER_ROLES, roleFields, validateRegistration } from './validate.js';
 
 // Rolė – radio grupė, jos klaidą rodome atskirai (žr. showErrors).
 const FIELDS = ['firstName', 'lastName', 'placeName', 'code', 'email', 'password', 'agree'];
@@ -104,23 +106,6 @@ function renderPerks(lang) {
   list.replaceChildren(...items);
 }
 
-// ---------- Slaptažodis ----------
-
-function setupPassword() {
-  const input = form.elements.password;
-  const eye = document.querySelector('[data-show-password]');
-  eye.addEventListener('click', () => {
-    const show = input.type === 'password';
-    input.type = show ? 'text' : 'password';
-    eye.setAttribute('aria-pressed', String(show));
-  });
-  // Juostelė po slaptažodžiu: 0–3 pagal ilgį ir įvairumą (tik užuomina, ne taisyklė).
-  const meter = document.querySelector('[data-meter]');
-  input.addEventListener('input', () => {
-    meter.dataset.level = String(passwordStrength(input.value));
-  });
-}
-
 // ---------- Siuntimas ----------
 
 /** Formos reikšmės vienu objektu (sutikimas – true/false). */
@@ -129,21 +114,6 @@ function formValues() {
   values.role = selectedRole;
   values.agree = form.elements.agree.checked;
   return values;
-}
-
-/** Gauna CSRF žetoną ir išsiunčia registraciją. Grąžina { status, data }. */
-async function sendRegistration(values) {
-  const tokenResponse = await fetch('/api/csrf.php', { credentials: 'same-origin' });
-  if (!tokenResponse.ok) throw new Error('csrf');
-  const { token } = await tokenResponse.json();
-  const response = await fetch('/api/registracija.php', {
-    method: 'POST',
-    credentials: 'same-origin',
-    headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': token },
-    body: JSON.stringify(values),
-  });
-  const data = await response.json().catch(() => ({}));
-  return { status: response.status, data };
 }
 
 /** Parodo klaidas prie laukų ir rolių. Grąžina pirmo klaidingo lauko vardą. */
@@ -156,13 +126,6 @@ function showErrors(errors, lang) {
 function focusField(name) {
   if (name === 'role') form.querySelector('input[name=role]')?.focus();
   else form.elements[name]?.focus();
-}
-
-/** Kratymo animacija, kai forma turi klaidų. */
-function shake() {
-  form.classList.remove('is-shaking');
-  void form.offsetWidth; // leidžia animacijai prasidėti iš naujo
-  form.classList.add('is-shaking');
 }
 
 function showSuccess(lang) {
@@ -199,7 +162,7 @@ function setupForm() {
     const values = formValues();
     const first = showErrors(validateRegistration(values), lang);
     if (first) {
-      shake();
+      shake(form);
       focusField(first);
       return;
     }
@@ -207,12 +170,12 @@ function setupForm() {
     button.disabled = true;
     button.classList.add('is-loading');
     try {
-      const { status, data } = await sendRegistration(values);
+      const { status, data } = await postJson('/api/registracija.php', values);
       if (data.ok) {
         testMode = data.test === true;
         showSuccess(lang);
       } else if (status === 422 && data.errors) {
-        shake();
+        shake(form);
         focusField(showErrors(data.errors, lang));
       } else {
         failed.textContent = t('register.failed', lang);
@@ -259,6 +222,6 @@ function render(lang) {
 }
 
 setupPage({ page: 'registracija', render });
-setupPassword();
+setupPasswordField(form);
 setupForm();
 showTestNote();

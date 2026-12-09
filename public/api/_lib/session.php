@@ -6,6 +6,8 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/response.php';
 
+const SESSION_NAME = 'voluntis';
+
 function is_https(): bool
 {
     return (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
@@ -18,7 +20,7 @@ function start_session(): void
     if (session_status() === PHP_SESSION_ACTIVE) {
         return;
     }
-    session_name('voluntis');
+    session_name(SESSION_NAME);
     session_set_cookie_params([
         'lifetime' => 0,          // iki naršyklės uždarymo
         'path' => '/',
