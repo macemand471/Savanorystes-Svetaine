@@ -1,7 +1,7 @@
 // Bendros visų puslapių dalys: viršus su meniu, apačia, kalbos perjungimas,
 // dažnų klausimų blokas ir mažos pagalbinės funkcijos (el, icon, dialogai).
 import { contacts } from '../data/contacts.js';
-import { fetchCurrentUser, logOut } from './auth.js';
+import { fetchCurrentUser, homeFor, logOut } from './auth.js';
 import { applyTranslations, getLang, setLang, t } from './i18n.js';
 import { enhanceSelects } from './select.js';
 
@@ -268,14 +268,21 @@ function buildHeader(header, activePage) {
   logout.type = 'button';
   logout.dataset.logout = '';
 
+  // „Valdymo skydelis“ (viešuose puslapiuose) arba „Į svetainę“ (savo erdvėje).
+  // Adresą ir tekstą nustato showAccount, kai žinome, kas prisijungęs.
+  const areaSwitch = headerButton('a', 'nav.controlPanel', 'user');
+  areaSwitch.classList.add('h-btn-line');
+  areaSwitch.dataset.areaSwitch = '';
+
   nav.append(
     navItem('a', 'nav.login', 'guest', '/prisijungti', activePage === 'prisijungti'),
     navItem('a', 'nav.register', 'guest', '/registracija', activePage === 'registracija'),
     accountNavItem(),
+    areaSwitchNavItem(),
     navItem('button', 'nav.logout', 'user'),
   );
 
-  tools.append(login, register, account, logout, lang, menu);
+  tools.append(login, register, areaSwitch, account, logout, lang, menu);
   inner.append(logo, nav, tools);
   header.replaceChildren(inner);
   watchHeaderScroll(header);
@@ -307,6 +314,36 @@ function navItem(tag, key, auth, href, current = false) {
   }
   if (current) node.setAttribute('aria-current', 'page');
   return node;
+}
+
+/** Telefono meniu punktas „Valdymo skydelis“ / „Į svetainę“ (žr. updateAreaSwitch). */
+function areaSwitchNavItem() {
+  const node = navItem('a', 'nav.controlPanel', 'user', '/');
+  node.dataset.areaSwitch = '';
+  return node;
+}
+
+/**
+ * Kur veda perjungimo nuoroda: viešame puslapyje – į vartotojo erdvę („Valdymo skydelis“),
+ * erdvėje – į pagrindinį puslapį („Į svetainę“). null – nuorodos nerodome
+ * (vartotojas be savo erdvės arba mokinio erdvė, kur meniu tik trys punktai).
+ */
+export function areaSwitchLink(user, inArea, inStudentArea = false) {
+  const home = homeFor(user);
+  if (!user || home === '/' || inStudentArea) return null;
+  return inArea ? { href: '/', key: 'nav.toSite' } : { href: home, key: 'nav.controlPanel' };
+}
+
+function updateAreaSwitch(header, user) {
+  const link = areaSwitchLink(user, Boolean(currentArea()), isStudentArea());
+  for (const node of header.querySelectorAll('[data-area-switch]')) {
+    node.hidden = !link;
+    if (!link) continue;
+    node.href = link.href;
+    const text = node.querySelector('[data-i18n]') ?? node;
+    text.dataset.i18n = link.key;
+    text.textContent = t(link.key, getLang());
+  }
 }
 
 /** Telefono meniu eilutė „Prisijungta kaip Vardas“. */
@@ -357,6 +394,7 @@ export function showAccount(header, user) {
   for (const node of header.querySelectorAll('[data-user-name]')) {
     node.textContent = user ? user.firstName : '';
   }
+  updateAreaSwitch(header, user);
 }
 
 /**
