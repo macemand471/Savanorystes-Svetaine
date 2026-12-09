@@ -1,4 +1,4 @@
-/* Registracijos puslapis: herojus su dekoratyviais taškais, kortelė „Ką gausi“,
+/* Registracijos puslapis: herojus su dekoratyviais taškais,
    rolių kortelės, slaptažodžio laukas, sėkmės pranešimas ir animacijos. */
 
 /* Paslėpti blokai (pvz. kitos rolės laukai) neturi matytis, net jei klasė nustato display. */
@@ -37,11 +37,6 @@
   max-width: 480px;
 }
 
-/* Telefone: tekstas, forma, tada kortelė „Ką gausi“ */
-.r-perks {
-  order: 3;
-}
-
 @media (min-width: 960px) {
   .r-grid {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
@@ -53,13 +48,6 @@
   .r-intro {
     grid-column: 1;
     grid-row: 1;
-  }
-
-  .r-perks {
-    order: 0;
-    grid-column: 1;
-    grid-row: 2;
-    align-self: start;
   }
 
   .r-side {
@@ -102,47 +90,6 @@
     right: auto;
     left: 34%;
   }
-}
-
-/* ---------- Kortelė „Ką gausi“ ---------- */
-
-.r-perks .p-card-title {
-  font-size: clamp(30px, 5vw, 40px);
-}
-
-.r-perk-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 12px;
-}
-
-.r-perk-list:empty {
-  display: none;
-}
-
-.r-perk {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-weight: 600;
-  animation: r-rise 0.45s ease both;
-  animation-delay: calc(var(--i, 0) * 80ms);
-}
-
-.r-perk-icon {
-  flex: none;
-  width: 28px;
-  height: 28px;
-  padding: 5px;
-  border-radius: 50%;
-  background: var(--color-accent);
-  stroke: var(--color-forest);
-  stroke-width: 3;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  fill: none;
 }
 
 /* ---------- Forma ---------- */
@@ -542,7 +489,6 @@
 /* Kas nenori judesio (sistemos nustatymas), tam nieko nejudiname */
 @media (prefers-reduced-motion: reduce) {
   .r-rise,
-  .r-perk,
   .r-blob,
   .r-extra:not([hidden]),
   .r-success,

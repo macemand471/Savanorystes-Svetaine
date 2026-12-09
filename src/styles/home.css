@@ -23,10 +23,6 @@
   display: contents;
 }
 
-.h-hero-text > .h-eyebrow {
-  order: 1;
-}
-
 .h-hero-text > .h-display {
   order: 2;
 }
@@ -163,45 +159,6 @@
 .h-pick-list .h-pick-empty {
   color: var(--color-muted);
   padding: 4px 0;
-}
-
-.h-map-hint {
-  align-self: flex-start;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 6px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: var(--color-butter);
-  font-size: 13px;
-  font-weight: 700;
-}
-
-/* Pulsuojantis taškas – rodo, kad žemėlapį galima spausti */
-.h-map-hint-dot {
-  position: relative;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--color-accent);
-  box-shadow: 0 0 0 2px var(--color-text);
-}
-
-.h-map-hint-dot::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: var(--color-accent);
-  animation: h-ping 1.6s ease-out infinite;
-}
-
-@keyframes h-ping {
-  to {
-    transform: scale(3);
-    opacity: 0;
-  }
 }
 
 /* Trumpas geltonas blyksnis, kai pasikeičia seniūnija */
@@ -763,7 +720,6 @@
   .h-pop-in,
   .h-map-svg.is-assembling .h-map-district,
   .h-map-svg.is-wave .h-map-district:not(.is-selected),
-  .h-map-hint-dot::after,
   .h-map-picked.is-flash rect,
   .h-map-picked.is-flash path,
   .h-map-picked.is-flash tspan {

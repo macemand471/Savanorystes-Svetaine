@@ -1,5 +1,5 @@
 // Registracijos puslapis: rolės pasirinkimas (mokinys, mokytojas, organizacija, mokykla),
-// kortelė „Ką gausi“, formos patikrinimas ir siuntimas į /api/registracija.php.
+// formos patikrinimas ir siuntimas į /api/registracija.php.
 import '../styles/base.css';
 import '../styles/pages.css';
 import '../styles/register.css';
@@ -11,7 +11,6 @@ import { REGISTER_ROLES, roleFields, validateRegistration } from './validate.js'
 
 // Rolė – radio grupė, jos klaidą rodome atskirai (žr. showErrors).
 const FIELDS = ['firstName', 'lastName', 'placeName', 'code', 'email', 'password', 'agree'];
-const PERK_COUNT = 3;
 
 const form = document.querySelector('[data-register]');
 const failed = document.querySelector('[data-register-failed]');
@@ -55,7 +54,6 @@ function selectRole(role) {
   selectedRole = role;
   const lang = getLang();
   updateRoleFields(lang);
-  renderPerks(lang);
   // Jei rolės klaida buvo rodoma, ją paslepiame.
   form.querySelector('[data-error="role"]').textContent = '';
 }
@@ -81,29 +79,6 @@ function updateRoleFields(lang) {
       `register.code.${selectedRole}`,
       lang,
     );
-}
-
-/** Tamsi kortelė „Ką gausi“: trys punktai pasirinktai rolei (arba kvietimas pasirinkti). */
-function renderPerks(lang) {
-  const title = document.querySelector('[data-perks-title]');
-  const list = document.querySelector('[data-perks]');
-  if (!selectedRole) {
-    title.textContent = t('register.perksEmpty', lang);
-    list.replaceChildren();
-    return;
-  }
-  title.textContent = t(`register.role.${selectedRole}`, lang);
-  const items = [];
-  for (let n = 1; n <= PERK_COUNT; n++) {
-    const item = el('li', 'r-perk');
-    item.style.setProperty('--i', String(n));
-    item.append(
-      icon('check', 'r-perk-icon'),
-      el('span', '', t(`register.perk.${selectedRole}.${n}`, lang)),
-    );
-    items.push(item);
-  }
-  list.replaceChildren(...items);
 }
 
 // ---------- Siuntimas ----------
@@ -145,7 +120,6 @@ function resetForm() {
   const lang = getLang();
   renderRoles(lang);
   updateRoleFields(lang);
-  renderPerks(lang);
   success.hidden = true;
   form.hidden = false;
   form.querySelector('input[name=role]')?.focus();
@@ -207,7 +181,6 @@ function render(lang) {
   document.title = t('register.pageTitle', lang);
   renderRoles(lang);
   updateRoleFields(lang);
-  renderPerks(lang);
   if (!success.hidden)
     document.querySelector('[data-success-text]').textContent = t(
       testMode ? 'register.doneTest' : 'register.done',
