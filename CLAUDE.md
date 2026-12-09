@@ -32,7 +32,10 @@ kur logika nėra akivaizdi. Kai baigi užduotį, trumpai lietuviškai paaiškink
   `public/.htaccess` tvarko švarius adresus (`/veiklos` vietoj `/veiklos.html`) ir HTTPS.
 - Mokinio erdvė (`mokinys/`): `/mokinys` (profilis su valandomis), `/mokinys/veiklos`, `/mokinys/zemelapis`.
   Meniu ten tik šie trys punktai. Puslapiai pažymėti `<body data-area="student">`, turinį mato tik
-  prisijungęs mokinys (`guardStudentArea` faile `src/js/layout.js`). Valandos kol kas pavyzdinės.
+  prisijungęs mokinys (`guardArea` faile `src/js/layout.js`). Valandos kol kas pavyzdinės.
+- Organizacijos erdvė (`organizacija/`): `/organizacija` (skydelis: valandų tvirtinimas ir veiklų sąrašas).
+  Meniu ten „Skydelis“ ir „Nauja veikla“. Puslapis pažymėtas `<body data-area="organization">`, turinį mato tik
+  prisijungusi organizacija, ji čia patenka iškart po prisijungimo. Duomenys kol kas pavyzdiniai.
 - Nekeisk karkaso (pvz., nepereik į Next.js ar React).
 
 ## Duomenų bazė ir prisijungimai (planas): Hostinger MySQL + PHP
