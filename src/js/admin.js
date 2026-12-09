@@ -43,6 +43,21 @@ export function filterUsers(users, query = '', role = '') {
   });
 }
 
+/**
+ * Po trynimo pašalina vartotoją iš skydelio duomenų: iš sąrašo, rolių skaičiaus
+ * ir iš organizacijų ar mokyklų (jos ištrinamos kartu su paskyra).
+ */
+export function withoutUser(overview, user) {
+  const others = (list) => list.filter((item) => item.email !== user.email);
+  return {
+    ...overview,
+    users: overview.users.filter((item) => item.id !== user.id),
+    roles: { ...overview.roles, [user.role]: Math.max(0, (overview.roles[user.role] ?? 0) - 1) },
+    organizations: others(overview.organizations),
+    schools: others(overview.schools),
+  };
+}
+
 /** Kurių migracijų dar nėra serveryje (pagal EXPECTED_MIGRATIONS). */
 export function missingMigrations(applied, expected = EXPECTED_MIGRATIONS) {
   return expected.filter((name) => !applied.includes(name));
@@ -59,6 +74,7 @@ export function adminSummary(data) {
 }
 
 let data = null; // serverio atsakymas (/api/admin/apzvalga.php)
+let confirmDeleteId = null; // kurio vartotojo trynimą dabar reikia patvirtinti
 let loadFailed = false;
 const lang = () => document.documentElement.lang;
 
@@ -232,9 +248,63 @@ function renderUsers(language) {
         el('span', 'p-small', dateText(user.createdAt, language)),
       );
       row.append(main, actions);
+      if (user.id === data.meId) {
+        actions.append(el('span', 'p-badge p-badge-confirmed', t('adm.you', language)));
+      } else {
+        row.append(...deleteControls(user, actions, language));
+      }
       return row;
     }),
   );
+  // Atidarius patvirtinimą, klaviatūros fokusas pereina į „Taip, ištrinti“.
+  list.querySelector('[data-confirm-delete]')?.focus();
+}
+
+/**
+ * Trynimas dviem žingsniais: „Ištrinti“ -> klausimas „Tikrai?“ su „Taip, ištrinti“ ir „Atšaukti“.
+ * Grąžina papildomas eilutės dalis (patvirtinimo langelį ir klaidos vietą).
+ */
+function deleteControls(user, actions, language) {
+  const error = el('p', 'h-error adm-row-error');
+  error.setAttribute('role', 'alert');
+
+  if (confirmDeleteId !== user.id) {
+    const remove = el('button', 'h-btn h-btn-small h-btn-line', t('adm.delete', language));
+    remove.type = 'button';
+    remove.setAttribute('aria-label', `${t('adm.delete', language)}: ${user.name}`);
+    remove.addEventListener('click', () => {
+      confirmDeleteId = user.id;
+      renderUsers(lang());
+    });
+    actions.append(remove);
+    return [error];
+  }
+
+  const box = el('div', 'adm-confirm');
+  const question = t(
+    user.role === 'organization' || user.role === 'school' ? 'adm.deleteAskPlace' : 'adm.deleteAsk',
+    language,
+  );
+  box.append(el('p', '', question.replace('{name}', user.name)));
+  const yes = el('button', 'h-btn h-btn-small adm-btn-danger', t('adm.deleteYes', language));
+  yes.type = 'button';
+  yes.dataset.confirmDelete = '';
+  const no = el('button', 'h-btn h-btn-small h-btn-line', t('adm.cancel', language));
+  no.type = 'button';
+  no.addEventListener('click', () => {
+    confirmDeleteId = null;
+    renderUsers(lang());
+  });
+  yes.addEventListener('click', () =>
+    save(yes, error, '/api/admin/trinti-vartotoja.php', { id: user.id }, () => {
+      confirmDeleteId = null;
+      data = withoutUser(data, user);
+    }),
+  );
+  const buttons = el('div', 'adm-actions');
+  buttons.append(yes, no);
+  box.append(buttons);
+  return [box, error];
 }
 
 function questionRow(question, language) {

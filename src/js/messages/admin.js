@@ -67,6 +67,13 @@ export default {
     'adm.migrations': 'Paleistos migracijos',
     'adm.missing': 'Trūksta migracijų',
     'adm.none': 'Nėra',
+    'adm.you': 'Tai jūs',
+    'adm.delete': 'Ištrinti',
+    'adm.deleteAsk': 'Ištrinti {name} paskyrą? To atšaukti negalėsite.',
+    'adm.deleteAskPlace':
+      'Ištrinti {name} paskyrą kartu su jos organizacija ar mokykla? To atšaukti negalėsite.',
+    'adm.deleteYes': 'Taip, ištrinti',
+    'adm.cancel': 'Atšaukti',
   },
   en: {
     'nav.admin': 'Dashboard',
@@ -134,5 +141,12 @@ export default {
     'adm.migrations': 'Migrations run',
     'adm.missing': 'Missing migrations',
     'adm.none': 'None',
+    'adm.you': 'This is you',
+    'adm.delete': 'Delete',
+    'adm.deleteAsk': 'Delete the account of {name}? You cannot undo this.',
+    'adm.deleteAskPlace':
+      'Delete the account of {name} together with its organisation or school? You cannot undo this.',
+    'adm.deleteYes': 'Yes, delete',
+    'adm.cancel': 'Cancel',
   },
 };

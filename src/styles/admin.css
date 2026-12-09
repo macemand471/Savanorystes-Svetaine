@@ -132,3 +132,33 @@
 .adm-system .is-warning dt {
   color: inherit;
 }
+
+/* Vartotojo trynimo patvirtinimas */
+.adm-confirm {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--badge-behind-bg);
+  color: var(--badge-behind-text);
+}
+
+.adm-confirm p {
+  margin: 0;
+  font-weight: 700;
+}
+
+.adm-confirm .adm-actions {
+  justify-content: flex-start;
+}
+
+.adm-btn-danger {
+  background: var(--color-error);
+  color: var(--color-white);
+}
+
+.adm-btn-danger:hover {
+  background: var(--color-text);
+  color: var(--color-white);
+}

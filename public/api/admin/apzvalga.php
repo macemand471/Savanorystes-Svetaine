@@ -12,7 +12,7 @@ const ADMIN_LIST_LIMIT = 200; // kiek naujausių įrašų rodome sąrašuose
 require_method('GET');
 
 try {
-    require_role('admin');
+    $admin = require_role('admin');
     $pdo = db();
 
     // Kiek vartotojų kiekvienoje rolėje.
@@ -68,6 +68,7 @@ try {
 
     json_response([
         'ok' => true,
+        'meId' => (int) $admin['id'], // kad skydelis nesiūlytų ištrinti savęs
         'system' => [
             'testMode' => test_mode(),
             'php' => PHP_VERSION,

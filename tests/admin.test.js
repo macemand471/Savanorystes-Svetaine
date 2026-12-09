@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { adminSummary, filterUsers, missingMigrations } from '../src/js/admin.js';
+import { adminSummary, filterUsers, missingMigrations, withoutUser } from '../src/js/admin.js';
 import { areaRedirect } from '../src/js/layout.js';
 import { homeFor } from '../src/js/auth.js';
 
@@ -16,6 +16,25 @@ describe('administratoriaus skydelis', () => {
     expect(filterUsers(users, '  globa.lt ')).toEqual([users[2]]);
     expect(filterUsers(users, '', 'student')).toEqual([users[1]]);
     expect(filterUsers(users, 'mokytoja', 'student')).toEqual([]);
+  });
+
+  it('ištrintas vartotojas dingsta iš sąrašų ir skaičių kartu su organizacija', () => {
+    const org = { id: 7, name: 'Rūta Globėja', email: 'info@globa.lt', role: 'organization' };
+    const after = withoutUser(
+      {
+        users: [org, { id: 8, email: 'ona@mokykla.lt', role: 'teacher' }],
+        roles: { organization: 1, teacher: 1 },
+        organizations: [
+          { id: 1, email: 'info@globa.lt' },
+          { id: 2, email: 'kita@org.lt' },
+        ],
+        schools: [],
+      },
+      org,
+    );
+    expect(after.users.map((u) => u.id)).toEqual([8]);
+    expect(after.roles).toEqual({ organization: 0, teacher: 1 });
+    expect(after.organizations).toEqual([{ id: 2, email: 'kita@org.lt' }]);
   });
 
   it('randa trūkstamas migracijas', () => {
