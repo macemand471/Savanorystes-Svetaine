@@ -4,14 +4,14 @@ import '../styles/base.css';
 import '../styles/pages.css';
 import '../styles/organization.css';
 import '../styles/teacher.css';
-import { sampleTeacher } from '../data/sampleTeacher.js';
 import { t } from './i18n.js';
 import { flashStatus, setupPage } from './layout.js';
 import { renderActivityList, setupActivityDialog } from './schoolActivities.js';
+import { loadAllClasses } from './teacherClasses.js';
 
 const lang = () => document.documentElement.lang;
-// Klasės kol kas pavyzdinės, tos pačios kaip puslapyje „Klasės“.
-const classes = sampleTeacher.classes;
+// Tos pačios klasės kaip puslapyje „Klasės“ (pavyzdinės ir naujai sukurtos).
+const classes = loadAllClasses();
 
 const openDialog = setupActivityDialog({
   getClasses: () => classes,

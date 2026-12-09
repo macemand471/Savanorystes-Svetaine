@@ -1,14 +1,32 @@
 // Mokinio profilis (mokinys/index.html): vardas, surinktos valandos ir veiklų sąrašas.
 // Puslapį mato tik prisijungęs mokinys (žr. guardStudentArea faile layout.js).
 // Valandos kol kas pavyzdinės (src/data/sampleStudent.js), kol jų nesaugome duomenų bazėje.
+// Skiltis „Mano klasė“: prisijungimas prie mokytojo klasės su kodu ir mokytojo sukurtos veiklos.
 import '../styles/base.css';
 import '../styles/pages.css';
+import '../styles/organization.css';
 import '../styles/student.css';
 import { sampleStudent } from '../data/sampleStudent.js';
 import { t } from './i18n.js';
-import { el, getCurrentUser, setupPage } from './layout.js';
+import {
+  el,
+  flashStatus,
+  getCurrentUser,
+  setupDialog,
+  setupPage,
+  showFormErrors,
+  todayIso,
+} from './layout.js';
 import { formatDate } from './filter.js';
 import { progressPercent } from './progress.js';
+import { loadAllClasses } from './teacherClasses.js';
+import { loadActivities } from './schoolActivities.js';
+import {
+  findClassByCode,
+  loadJoinedClassId,
+  saveJoinedClassId,
+  upcomingClassActivities,
+} from './studentClass.js';
 
 /** Valandų suma pagal būseną: { confirmed, pending }. Atmestos neskaičiuojamos. */
 export function studentHours(activities) {
@@ -22,11 +40,16 @@ function formatHours(n, lang) {
   return new Intl.NumberFormat(lang === 'en' ? 'en-GB' : 'lt-LT').format(n);
 }
 
+// Klasės, prie kurių galima prisijungti (kol nėra duomenų bazės – iš šios naršyklės).
+const classes = loadAllClasses();
+const joinedClass = () => classes.find((c) => c.id === loadJoinedClassId()) ?? null;
+
 function renderName(user) {
   const name = user ? `${user.firstName} ${user.lastName}` : '';
   document.querySelector('[data-student-name]').textContent = name;
+  const className = joinedClass()?.name ?? sampleStudent.className;
   document.querySelector('[data-student-meta]').textContent =
-    `${sampleStudent.className} · ${sampleStudent.school}`;
+    `${className} · ${sampleStudent.school}`;
 }
 
 function renderHours(lang) {
@@ -87,14 +110,88 @@ function renderActivities(lang) {
   );
 }
 
+// ---------- Mano klasė ----------
+
+/** Viena mokytojo veikla: pavadinimas, data, valandos, likusios vietos. */
+function classActivityRow(item, lang) {
+  const row = el('li', 'g-row');
+  const main = el('div', 'g-row-main');
+  main.append(
+    el('p', 'g-row-title', item.title),
+    el(
+      'p',
+      'p-small',
+      `${formatDate(item.date, lang)} · ${formatHours(item.hours, lang)} ${t('student.hours', lang)}`,
+    ),
+  );
+  const left = Math.max(0, item.spots - item.registered);
+  const spots = el('p', 'g-row-spots', t('join.spotsLeft', lang).replace('{n}', String(left)));
+  row.append(main, spots, el('span', 'p-badge', t('join.badge', lang)));
+  return row;
+}
+
+function renderClass(lang) {
+  const klass = joinedClass();
+  const title = document.querySelector('[data-class-title]');
+  const text = document.querySelector('[data-class-text]');
+  const list = document.querySelector('[data-class-activities]');
+  // Neprisijungusiam – mygtukas viršuje „Prisijungti prie klasės“, prisijungusiam – „Keisti klasę“.
+  document.querySelector('[data-class-change]').hidden = !klass;
+  document.querySelector('[data-join-button]').hidden = Boolean(klass);
+
+  if (!klass) {
+    title.textContent = t('join.noClassTitle', lang);
+    text.textContent = t('join.noClassText', lang);
+    list.replaceChildren();
+    return;
+  }
+  title.textContent = t('join.classTitle', lang).replace('{name}', klass.name);
+  text.textContent = t('join.classText', lang);
+  const items = upcomingClassActivities(klass.id, loadActivities(), todayIso());
+  list.replaceChildren(
+    ...(items.length === 0
+      ? [el('li', 'g-empty', t('join.empty', lang))]
+      : items.map((item) => classActivityRow(item, lang))),
+  );
+}
+
+/** Langas „Prisijunk prie klasės“: patikrina kodą, įsimena klasę ir parodo jos veiklas. */
+function setupJoinDialog() {
+  const dialog = document.getElementById('prisijungti-klase');
+  const form = dialog.querySelector('[data-join-form]');
+  setupDialog(dialog);
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const lang = document.documentElement.lang;
+    const { klass, error } = findClassByCode(form.elements.code.value, classes);
+    if (showFormErrors(form, ['code'], error ? { code: error } : {}, lang)) {
+      form.elements.code.focus();
+      return;
+    }
+    saveJoinedClassId(klass.id);
+    form.reset();
+    dialog.close();
+    render(lang);
+    flashStatus(
+      document.querySelector('[data-join-status]'),
+      t('join.joined', lang).replace('{name}', klass.name),
+      8000,
+    );
+    document.getElementById('mano-klase').scrollIntoView({ block: 'start' });
+  });
+}
+
 let user = null;
 
 function render(lang) {
   document.title = t('student.pageTitle', lang);
   renderName(user);
   renderHours(lang);
+  renderClass(lang);
   renderActivities(lang);
 }
+
+setupJoinDialog();
 
 setupPage({ page: 'profilis', render });
 getCurrentUser().then((current) => {

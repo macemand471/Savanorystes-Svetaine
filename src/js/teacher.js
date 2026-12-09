@@ -20,11 +20,12 @@ import {
 } from './progress.js';
 import { validateNewClass } from './validate.js';
 import { setupActivityDialog } from './schoolActivities.js';
+import { loadAllClasses, saveCreatedClass } from './teacherClasses.js';
 
 const TABS = ['students', 'pending', 'export'];
 
 // Puslapio būsena: kopijos, kad galėtume keisti valandas ir sąrašus.
-const classes = sampleTeacher.classes.map((c) => ({
+const classes = loadAllClasses().map((c) => ({
   ...c,
   students: c.students.map((s) => ({ ...s })),
   pending: [...c.pending],
@@ -314,6 +315,7 @@ function setupNewClass() {
       pending: [],
     };
     classes.push(klass);
+    saveCreatedClass(klass); // kad klasė neišnyktų ir mokinys galėtų prisijungti su kodu
     selectedId = klass.id;
     form.reset();
     dialog.close();
