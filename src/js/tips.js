@@ -182,6 +182,7 @@ function show(index) {
   const calm = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   tour.target.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
   position();
+  // Mygtukas „Toliau“ gauna fokusą: paspaudus Enter ar tarpą pereinama prie kito žingsnio.
   tour.bubble.querySelector('.tip-next').focus({ preventScroll: true });
 }
 
@@ -191,11 +192,27 @@ function go(step) {
   else if (index >= 0) show(index);
 }
 
-/** Uždaro patarimus ir įsimena, kad šis puslapis peržiūrėtas. Patarimai lieka įjungti. */
+/**
+ * Patarimai baigti (paskutinis žingsnis arba „Uždaryti“): debesėlį paslepiame ir patarimus išjungiame.
+ * Paskutiniame žingsnyje parodome, kad nustatymuose juos galima įjungti iš naujo.
+ */
 function finish() {
   if (!tour) return;
   markSeen(tour.page);
   stopTips();
+  setTipsEnabled(false);
+}
+
+/**
+ * Rodyklės klaviatūroje: → kitas žingsnis, ← ankstesnis.
+ * Kai rašoma į laukelį, rodyklių neperimame.
+ */
+function onArrowKey(event) {
+  if (!tour || event.target.closest?.('input, textarea, select, [contenteditable]')) return;
+  if (event.key === 'ArrowRight') go(1);
+  else if (event.key === 'ArrowLeft') go(-1);
+  else return;
+  event.preventDefault();
 }
 
 /** Paslepia debesėlį (pvz. išjungus patarimus nustatymuose). */
@@ -205,6 +222,7 @@ export function stopTips() {
   tour.bubble.remove();
   globalThis.removeEventListener('scroll', position);
   globalThis.removeEventListener('resize', position);
+  document.removeEventListener('keydown', onArrowKey);
   tour = null;
 }
 
@@ -225,5 +243,6 @@ export function startTips(page, { restart = false } = {}) {
   tour = { page, steps, index: 0, bubble: buildBubble(), target: null };
   globalThis.addEventListener('scroll', position, { passive: true });
   globalThis.addEventListener('resize', position);
+  document.addEventListener('keydown', onArrowKey);
   show(0);
 }
