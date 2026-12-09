@@ -52,6 +52,26 @@ export function validateActivity(values = {}, today = '2000-01-01') {
   return errors;
 }
 
+/**
+ * Mokytojo kuriama mokyklos veikla (mokytojo erdvė). `classIds` – pažymėtos klasės (masyvas).
+ * Klaidų tekstai tie patys kaip organizacijų veiklos formoje, išskyrus klasių pasirinkimą.
+ */
+export function validateSchoolActivity(values = {}, today = '2000-01-01') {
+  const errors = {};
+  const spots = parseNumber(values.spots);
+  const hours = parseNumber(values.hours);
+  if (text(values.title).length < 5) errors.title = 'orgs.errorTitle';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(values.date ?? '') || values.date < today)
+    errors.date = 'orgs.errorDate';
+  if (!(hours > 0) || hours > ACTIVITY_LIMITS.maxHours || (hours * 2) % 1 !== 0)
+    errors.hours = 'orgs.errorHours';
+  if (!Number.isInteger(spots) || spots < 1 || spots > ACTIVITY_LIMITS.maxSpots)
+    errors.spots = 'orgs.errorSpots';
+  if (!Array.isArray(values.classIds) || values.classIds.length === 0)
+    errors.classIds = 'tch.errorClasses';
+  return errors;
+}
+
 /** Skaičius iš lauko: priima ir lietuvišką kablelį („1,5“). */
 export function parseNumber(value) {
   return Number(String(value ?? '').replace(',', '.'));

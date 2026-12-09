@@ -35,12 +35,21 @@ const ORG_NAV_LINKS = [
 ];
 
 /**
+ * Mokytojo erdvės meniu (puslapiai aplanke mokytojas/): klasės ir mokyklos veiklos.
+ */
+const TEACHER_NAV_LINKS = [
+  { href: '/mokytojas', key: 'nav.classes', page: 'klases' },
+  { href: '/mokytojas#veiklos', key: 'nav.schoolActivities', page: 'mokyklos-veiklos' },
+];
+
+/**
  * Uždaros erdvės: kokia rolė gali jas matyti, kur veda logotipas ir koks meniu.
- * Puslapis pažymimas <body data-area="student"> arba <body data-area="organization">.
+ * Puslapis pažymimas <body data-area="student">, "organization" arba "teacher".
  */
 const AREAS = {
   student: { role: 'student', home: '/mokinys', links: STUDENT_NAV_LINKS },
   organization: { role: 'organization', home: '/organizacija', links: ORG_NAV_LINKS },
+  teacher: { role: 'teacher', home: '/mokytojas', links: TEACHER_NAV_LINKS },
 };
 
 /** Kurios erdvės puslapis tai yra (AREAS įrašas) arba null, jei paprastas viešas puslapis. */
