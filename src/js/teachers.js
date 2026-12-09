@@ -5,8 +5,16 @@ import '../styles/pages.css';
 import '../styles/teachers.css';
 import { sampleClass } from '../data/sampleClass.js';
 import { countText, t } from './i18n.js';
-import { createClassHref } from './auth.js';
-import { el, flashStatus, getCurrentUser, setupFaq, setupPage } from './layout.js';
+import { createClassHref, logOut } from './auth.js';
+import {
+  el,
+  flashStatus,
+  getCurrentUser,
+  openDialog,
+  setupDialog,
+  setupFaq,
+  setupPage,
+} from './layout.js';
 import { setupAsk } from './ask.js';
 import { setupPageMotion } from './motion.js';
 import { formatDate } from './filter.js';
@@ -232,9 +240,29 @@ function downloadClass() {
 // ---------- „Sukurti klasę“ ----------
 
 // Klasę kuria tik prisijungęs mokytojas savo erdvėje (žr. createClassHref faile auth.js).
+// Neprisijungusį mygtukas veda prisijungti. Prisijungusiam kitos rolės vartotojui
+// (pvz. organizacijai) vietoj prisijungimo formos parodome paaiškinimą.
 async function setupCreateClassLinks() {
-  const href = createClassHref(await getCurrentUser());
-  for (const link of document.querySelectorAll('[data-create-class]')) link.href = href;
+  const user = await getCurrentUser();
+  const links = document.querySelectorAll('[data-create-class]');
+  for (const link of links) link.href = createClassHref(user);
+  if (!user || user.role === 'teacher') return;
+
+  const dialog = document.getElementById('tik-mokytojams');
+  setupDialog(dialog);
+  for (const link of links) {
+    link.addEventListener('click', (event) => {
+      event.preventDefault();
+      openDialog(dialog);
+    });
+  }
+  // Nauja paskyra kuriama atsijungus, kitaip registracija liktų prisijungus kaip organizacija.
+  const register = dialog.querySelector('[data-register-teacher]');
+  register.addEventListener('click', async () => {
+    register.disabled = true;
+    await logOut();
+    globalThis.location.assign('/registracija?role=teacher');
+  });
 }
 
 // ---------- Viskas kartu ----------
