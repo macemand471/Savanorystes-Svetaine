@@ -55,6 +55,7 @@
   align-items: center;
   justify-content: center;
   font-family: var(--font-display);
+  font-weight: var(--font-display-weight);
   font-size: 30px;
   background: var(--area-social);
 }
@@ -230,7 +231,7 @@
 
   .t-print h2 {
     font-family: var(--font-display);
-    font-weight: 400;
+    font-weight: var(--font-display-weight);
     font-size: 56px;
     margin: 40px 0 16px;
   }

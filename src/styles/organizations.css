@@ -60,6 +60,7 @@
 
 .o-step-num {
   font-family: var(--font-display);
+  font-weight: var(--font-display-weight);
   font-size: 56px;
   line-height: 1;
   color: var(--color-primary);

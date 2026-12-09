@@ -54,7 +54,7 @@
 .s-class-name {
   margin: 0;
   font-family: var(--font-poster);
-  font-weight: 400;
+  font-weight: var(--font-poster-weight);
   font-size: 36px;
   line-height: 1;
 }
