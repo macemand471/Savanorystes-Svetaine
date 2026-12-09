@@ -740,3 +740,20 @@
     transform: none;
   }
 }
+
+/* Kol seniūnija nepasirinkta: žemėlapyje nėra kontūro ir didelio pavadinimo,
+   o juostoje prie žemėlapio – tik kvietimas paspausti seniūniją. */
+.h-map-svg:not(.has-pick) .h-map-outline,
+.h-map-svg:not(.has-pick) .h-map-picked {
+  display: none;
+}
+
+.h-pick.is-empty .h-pick-name,
+.h-pick.is-empty .h-pick-list,
+.h-pick.is-empty .h-btn {
+  display: none;
+}
+
+.h-pick.is-empty .h-pick-count {
+  font-weight: 400;
+}
