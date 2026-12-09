@@ -112,6 +112,30 @@ function public_user(array $user): array
     ];
 }
 
+/**
+ * Papildoma informacija erdvės viršui: organizacijai – pavadinimas ir ar ją patvirtino komanda,
+ * mokytojui – mokyklos pavadinimas. Kitoms rolėms – nieko.
+ */
+function account_details(array $user): array
+{
+    if ($user['role'] === 'organization') {
+        $stmt = db()->prepare('SELECT name, approved_at FROM organizations WHERE user_id = ?');
+        $stmt->execute([$user['id']]);
+        $org = $stmt->fetch();
+        return [
+            'organizationName' => $org ? $org['name'] : null,
+            'organizationApproved' => $org !== false && $org['approved_at'] !== null,
+        ];
+    }
+    if ($user['role'] === 'teacher') {
+        $stmt = db()->prepare('SELECT school_name FROM teachers WHERE user_id = ?');
+        $stmt->execute([$user['id']]);
+        $schoolName = $stmt->fetchColumn();
+        return ['schoolName' => $schoolName === false ? null : $schoolName];
+    }
+    return [];
+}
+
 /** Lankytojo IP dvejetaine forma (kaip login_attempts.ip stulpelyje). */
 function client_ip(): string
 {
