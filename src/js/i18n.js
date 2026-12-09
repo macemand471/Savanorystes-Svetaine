@@ -39,7 +39,7 @@ export const messages = {
     'form.errorEmail': 'Įrašykite teisingą el. pašto adresą, pvz. vardas@mokykla.lt.',
     'form.sent': 'Ačiū! Žinučių siuntimas dar kuriamas, todėl ši žinutė kol kas niekur neišsiųsta.',
     'demo.note': 'Pavyzdiniai duomenys',
-    'demo.local': 'Tai pavyzdys: kol nėra prisijungimų, pakeitimai niekur neišsaugomi.',
+    'demo.local': 'Tai pavyzdys: pakeitimai kol kas niekur neišsaugomi.',
     'common.close': 'Uždaryti',
     'logo.label': 'Voluntis pradžia',
     'home.title': 'Rask savanorystę savo rajone',
@@ -160,7 +160,7 @@ export const messages = {
     'form.sent':
       'Thank you! Sending messages is still being built, so this message has not been sent anywhere yet.',
     'demo.note': 'Sample data',
-    'demo.local': 'This is an example: until logins exist, changes are not saved anywhere.',
+    'demo.local': 'This is an example: changes are not saved anywhere yet.',
     'common.close': 'Close',
     'logo.label': 'Voluntis home',
     'home.title': 'Find volunteering in your district',

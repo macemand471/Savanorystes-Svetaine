@@ -141,9 +141,13 @@ function renderStudents(language) {
       const fill = el('span');
       fill.style.width = `${percent}%`;
       bar.append(fill);
-      const hours = el('td', 't-hours');
+      // Juosta ir skaičius – vidiniame bloke, kad langelis liktų tikru lentelės langeliu
+      // (tada visų stulpelių apatinės linijos sutampa).
+      const hours = el('td');
+      const hoursInner = el('div', 't-hours');
+      hours.append(hoursInner);
       const amount = `${student.confirmedHours.toLocaleString(language === 'en' ? 'en-GB' : 'lt-LT')} / ${hoursText(klass.requiredHours, language)}`;
-      hours.append(bar, el('span', '', amount));
+      hoursInner.append(bar, el('span', '', amount));
 
       const state = el('td');
       state.append(
