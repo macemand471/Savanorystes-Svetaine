@@ -38,11 +38,12 @@ const ORG_NAV_LINKS = [
 ];
 
 /**
- * Mokytojo erdvės meniu (puslapiai aplanke mokytojas/): klasės ir mokyklos veiklos.
+ * Mokytojo erdvės meniu (puslapiai aplanke mokytojas/): klasės, mokyklos veiklos ir aprašymas.
  */
 const TEACHER_NAV_LINKS = [
   { href: '/mokytojas', key: 'nav.classes', page: 'klases' },
   { href: '/mokytojas/veiklos', key: 'nav.schoolActivities', page: 'mokyklos-veiklos' },
+  { href: '/mokytojas/apie', key: 'nav.howItWorks', page: 'apie' },
 ];
 
 /**
