@@ -22,9 +22,9 @@ export default {
     'tips.klases.2.title': 'Klasės kodas',
     'tips.klases.2.text':
       'Šį kodą duokite mokiniams. Su juo jie prisijungia prie jūsų klasės. Mygtukas „Kopijuoti“ nukopijuoja kodą.',
-    'tips.klases.3.title': 'Valandų prašymai',
+    'tips.klases.3.title': 'Laukia patvirtinimo',
     'tips.klases.3.text':
-      'Čia laukia mokyklos veiklų valandos. Peržiūrėkite ir patvirtinkite arba atmeskite.',
+      'Kai mokinys dalyvauja jūsų sukurtoje mokyklos veikloje, jo valandos atsiranda čia. Patikrinkite, ar mokinys tikrai dalyvavo, ir paspauskite „Patvirtinti“ arba „Atmesti“.',
     'tips.klases.4.title': 'Eksportas į dienyną',
     'tips.klases.4.text': 'Atsisiųskite klasės valandas CSV failu ir perkelkite jas į el. dienyną.',
     'tips.klases.5.title': 'Mokyklos veikla',
@@ -63,9 +63,9 @@ export default {
     'tips.klases.2.title': 'Class code',
     'tips.klases.2.text':
       'Give this code to your students. They use it to join your class. The “Copy” button copies the code.',
-    'tips.klases.3.title': 'Hour requests',
+    'tips.klases.3.title': 'Waiting for approval',
     'tips.klases.3.text':
-      'Hours from school activities wait here. Review them and approve or reject.',
+      'When a student takes part in a school activity you created, their hours appear here. Check that the student really took part and click “Confirm” or “Reject”.',
     'tips.klases.4.title': 'Export to the e-diary',
     'tips.klases.4.text': 'Download the class hours as a CSV file and move them to the e-diary.',
     'tips.klases.5.title': 'School activity',
