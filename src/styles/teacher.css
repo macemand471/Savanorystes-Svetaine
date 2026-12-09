@@ -106,6 +106,37 @@
   margin: 4px 0 0;
 }
 
+/* Klasės aprašymas (mokytojo įrašytas) ir mygtukas „Redaguoti klasę“ */
+.m-class-desc {
+  max-width: 60ch;
+  margin: 8px 0 0;
+  white-space: pre-line;
+}
+
+.m-class-desc:empty {
+  display: none;
+}
+
+.m-edit-class {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-left: -10px;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 700;
+  font-size: 14px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.m-edit-class:hover {
+  color: var(--color-primary);
+}
+
 /* Klasės kodas su mygtuku „Kopijuoti“ */
 .m-code {
   display: flex;

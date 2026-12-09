@@ -28,6 +28,24 @@ export function validateNewClass({ className = '', school = '' } = {}) {
   return errors;
 }
 
+export const CLASS_LIMITS = { maxName: 10, maxHours: 200, maxDescription: 300 };
+
+/**
+ * Klasės redagavimas (mokytojo erdvė): pavadinimas, valandų norma ir nebūtinas aprašymas.
+ * Norma – sveikas arba su puse valandos (pvz. 10 arba 12,5).
+ */
+export function validateClassEdit({ className = '', requiredHours = '', description = '' } = {}) {
+  const errors = {};
+  const name = text(className);
+  if (!name || name.length > CLASS_LIMITS.maxName) errors.className = 'teachers.errorClass';
+  const hours = parseNumber(requiredHours);
+  if (!(hours > 0) || hours > CLASS_LIMITS.maxHours || (hours * 2) % 1 !== 0)
+    errors.requiredHours = 'tch.errorNorm';
+  if (text(description).length > CLASS_LIMITS.maxDescription)
+    errors.description = 'tch.errorClassDescription';
+  return errors;
+}
+
 export const ACTIVITY_LIMITS = { maxSpots: 500, maxHours: 24, minDescription: 20 };
 
 /** Naujos veiklos forma (organizacijų puslapis). `today` – ISO data, praeities datos netinka. */

@@ -13,6 +13,7 @@ import {
   el,
   flashStatus,
   getCurrentUser,
+  openDialog,
   setupDialog,
   setupPage,
   showFormErrors,
@@ -25,9 +26,9 @@ import {
   progressPercent,
   studentStatus,
 } from './progress.js';
-import { validateNewClass } from './validate.js';
+import { parseNumber, validateClassEdit, validateNewClass } from './validate.js';
 import { setupActivityDialog } from './schoolActivities.js';
-import { loadAllClasses, saveCreatedClass } from './teacherClasses.js';
+import { loadAllClasses, saveClassEdit, saveCreatedClass } from './teacherClasses.js';
 
 const TABS = ['students', 'pending', 'export'];
 
@@ -165,6 +166,7 @@ function renderClassHead(klass, language) {
   document.querySelector('[data-class-year]').textContent =
     `${countText(klass.students.length, 'teachers.students', language)} · ${t('teachers.norm', language)}: ${hoursText(klass.requiredHours, language)}`;
   document.querySelector('[data-class-code]').textContent = klass.joinCode;
+  document.querySelector('[data-class-desc]').textContent = klass.description;
 }
 
 function renderStudents(klass, language) {
@@ -324,6 +326,7 @@ function setupNewClass() {
       name: values.className.trim(),
       joinCode: generateClassCode(),
       requiredHours: classes[0]?.requiredHours ?? 10,
+      description: '',
       students: [],
       pending: [],
     };
@@ -339,6 +342,50 @@ function setupNewClass() {
       8000,
     );
     document.querySelector(`[data-class-id="${klass.id}"]`)?.focus();
+  });
+}
+
+// ---------- Klasės redagavimas ----------
+
+const EDIT_FIELDS = ['className', 'requiredHours', 'description'];
+
+function setupEditClass() {
+  const dialog = document.getElementById('redaguoti-klase');
+  setupDialog(dialog);
+  const form = document.querySelector('[data-edit-class-form]');
+
+  // Atidarant langą laukai užpildomi pasirinktos klasės duomenimis.
+  document.querySelector('[data-edit-class]').addEventListener('click', () => {
+    const klass = selectedClass();
+    form.elements.className.value = klass.name;
+    form.elements.requiredHours.value = number(klass.requiredHours, lang());
+    form.elements.description.value = klass.description;
+    showFormErrors(form, EDIT_FIELDS, {}, lang());
+    openDialog(dialog);
+  });
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const language = lang();
+    const values = Object.fromEntries(new FormData(form));
+    const first = showFormErrors(form, EDIT_FIELDS, validateClassEdit(values), language);
+    if (first) {
+      form.elements[first].focus();
+      return;
+    }
+    const klass = selectedClass();
+    klass.name = values.className.trim();
+    klass.requiredHours = parseNumber(values.requiredHours);
+    klass.description = values.description.trim();
+    saveClassEdit(klass.id, {
+      name: klass.name,
+      requiredHours: klass.requiredHours,
+      description: klass.description,
+    });
+    dialog.close();
+    render(language);
+    flashStatus(document.querySelector('[data-class-status]'), t('tch.classSaved', language));
+    document.querySelector('[data-edit-class]').focus();
   });
 }
 
@@ -370,6 +417,7 @@ document.querySelector('[data-copy]').addEventListener('click', copyCode);
 document.querySelector('[data-export]').addEventListener('click', downloadClass);
 setupTabs();
 setupNewClass();
+setupEditClass();
 setupActivityDialog({
   getClasses: () => classes,
   getLanguage: lang,
