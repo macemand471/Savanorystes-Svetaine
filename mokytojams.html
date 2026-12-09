@@ -181,6 +181,26 @@
       <p class="t-print-code" data-print-code></p>
     </div>
 
+    <!-- Langas „Klases kuria mokytojai“: rodomas prisijungusiam ne mokytojui -->
+    <dialog class="p-dialog" id="tik-mokytojams" aria-labelledby="tik-mokytojams-pavadinimas">
+      <div class="p-dialog-inner p-form">
+        <div class="p-dialog-head">
+          <h2 id="tik-mokytojams-pavadinimas" data-i18n="teachers.onlyTitle"></h2>
+          <button class="p-close" type="button" data-close data-i18n-label="common.close">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </div>
+        <p data-i18n="teachers.onlyText"></p>
+        <button
+          class="h-btn h-btn-green"
+          type="button"
+          data-register-teacher
+          data-i18n="teachers.onlyRegister"
+        ></button>
+        <button class="h-btn h-btn-line" type="button" data-close data-i18n="common.close"></button>
+      </div>
+    </dialog>
+
     <!-- „Užduoti klausimą“ langas (atidaromas iš dažnų klausimų) -->
     <dialog class="p-dialog" id="klausimas" aria-labelledby="klausimas-pavadinimas">
       <form class="p-dialog-inner p-form" data-ask novalidate>

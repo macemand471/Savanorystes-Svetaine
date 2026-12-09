@@ -84,6 +84,10 @@ export default {
     'teachers.created': 'Klasė sukurta. Naujas kodas',
     'teachers.errorClass': 'Įrašykite klasę (iki 10 simbolių).',
     'teachers.errorSchool': 'Įrašykite mokyklos pavadinimą.',
+    'teachers.onlyTitle': 'Klases kuria tik mokytojai',
+    'teachers.onlyText':
+      'Jūs prisijungę ne kaip mokytojas. Jei norite kurti klases, užsiregistruokite kaip mokytojas. Pirmiausia atjungsime jus nuo dabartinės paskyros.',
+    'teachers.onlyRegister': 'Registruotis kaip mokytojas',
   },
   en: {
     'teachers.pageTitle': 'For teachers – Voluntis',
@@ -167,5 +171,9 @@ export default {
     'teachers.created': 'Class created. New code',
     'teachers.errorClass': 'Please enter the class (up to 10 characters).',
     'teachers.errorSchool': 'Please enter the school name.',
+    'teachers.onlyTitle': 'Only teachers can create classes',
+    'teachers.onlyText':
+      'You are not logged in as a teacher. To create classes, please register as a teacher. We will log you out of your current account first.',
+    'teachers.onlyRegister': 'Register as a teacher',
   },
 };
