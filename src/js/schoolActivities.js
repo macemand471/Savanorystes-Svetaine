@@ -50,7 +50,7 @@ const hoursText = (n, language) =>
 
 /**
  * Piešia veiklų sąrašą į <ul>. Jei veiklų nėra – tuščia būsena su mygtuku „Sukurti veiklą“,
- * kuris atidaro langą (onCreate).
+ * kuris atidaro langą (onCreate). Grąžina veiklų skaičių.
  */
 export function renderActivityList(list, { classes, language, onCreate }) {
   const items = loadActivities().sort((a, b) => {
@@ -70,7 +70,7 @@ export function renderActivityList(list, { classes, language, onCreate }) {
       button,
     );
     list.replaceChildren(empty);
-    return;
+    return 0;
   }
 
   list.replaceChildren(
@@ -106,6 +106,7 @@ export function renderActivityList(list, { classes, language, onCreate }) {
       return row;
     }),
   );
+  return items.length;
 }
 
 /** Klasių varnelės lange. Jau pažymėtos lieka pažymėtos, kai sąrašas piešiamas iš naujo. */

@@ -248,3 +248,8 @@
 .m-hero-small .h-display {
   margin-bottom: 16px;
 }
+
+/* .p-actions turi display: flex, todėl paslėptą reikia slėpti aiškiai */
+.m-hero-small .p-actions[hidden] {
+  display: none;
+}
