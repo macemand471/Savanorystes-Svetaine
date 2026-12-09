@@ -29,6 +29,9 @@ kur logika nėra akivaizdi. Kai baigi užduotį, trumpai lietuviškai paaiškink
 - Talpinimas: **Hostinger** (domenas voluntis.lt). Kiekvienas sujungimas į `main` paleidžia
   `.github/workflows/deploy-hostinger.yml`: jis sukuria `dist/` ir įkelia per FTP į `public_html`.
   `public/.htaccess` tvarko švarius adresus (`/veiklos` vietoj `/veiklos.html`) ir HTTPS.
+- Mokinio erdvė (`mokinys/`): `/mokinys` (profilis su valandomis), `/mokinys/veiklos`, `/mokinys/zemelapis`.
+  Meniu ten tik šie trys punktai. Puslapiai pažymėti `<body data-area="student">`, turinį mato tik
+  prisijungęs mokinys (`guardStudentArea` faile `src/js/layout.js`). Valandos kol kas pavyzdinės.
 - Nekeisk karkaso (pvz., nepereik į Next.js ar React).
 
 ## Duomenų bazė ir prisijungimai (planas): Hostinger MySQL + PHP
@@ -117,8 +120,9 @@ Tvarkysime nepilnamečių duomenis, o prisijungimą rašome patys, todėl šios 
 - Naršyklėje tekstą iš serverio dedame per `textContent`, ne `innerHTML`.
 - Renkame minimaliai: vardas, pavardė, klasė, el. paštas. Jokių asmens kodų, adresų ar telefonų.
 - Mokinių duomenų nerašome į logus ir neperduodame analitikos ar reklamos paslaugoms.
-- Lietuvoje vaikas pats sutikimą dėl duomenų gali duoti tik nuo 14 m. Kol komanda su mokykla
-  nesutarė, kaip tai sprendžiama, mokinių paskyrų nekuriame.
+- Lietuvoje vaikas pats sutikimą dėl duomenų gali duoti tik nuo 14 m. Mokinių paskyros ir mokinio erdvė
+  (`/mokinys`) kuriamos, bet kol komanda su mokykla nesutarė, kaip gaunamas sutikimas jaunesniems nei 14 m.,
+  tikrų mokinių duomenų (valandų, registracijų) į duomenų bazę nerašome – erdvėje rodomi pavyzdiniai duomenys.
 
 ## Darbo taisyklės
 

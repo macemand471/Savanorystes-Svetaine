@@ -50,3 +50,8 @@ export function safeNextPath(value) {
   if (value.startsWith('//') || value.includes('\\')) return '/';
   return value;
 }
+
+/** Kur vartotojas patenka po prisijungimo, jei nenurodyta kitaip: mokinys – į savo erdvę. */
+export function homeFor(user) {
+  return user?.role === 'student' ? '/mokinys' : '/';
+}

@@ -4,7 +4,7 @@ import '../styles/base.css';
 import '../styles/pages.css';
 import '../styles/register.css';
 import '../styles/auth.css';
-import { logOut, postJson, safeNextPath } from './auth.js';
+import { homeFor, logOut, postJson, safeNextPath } from './auth.js';
 import { getLang, t } from './i18n.js';
 import { getCurrentUser, setupPage, showFormErrors } from './layout.js';
 import { setLoading, setupPasswordField, shake } from './password-field.js';
@@ -46,7 +46,7 @@ function setupForm() {
       const { status, data } = await postJson('/api/prisijungti.php', values);
       if (data.ok) {
         const next = new URLSearchParams(globalThis.location.search).get('next');
-        globalThis.location.assign(safeNextPath(next));
+        globalThis.location.assign(next ? safeNextPath(next) : homeFor(data.user));
         return; // mygtukas lieka išjungtas, kol atsidaro kitas puslapis
       }
       if (status === 422 && data.errors) {

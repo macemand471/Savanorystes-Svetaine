@@ -11,6 +11,10 @@ const pages = [
   'registracija',
   'prisijungti',
   'slaptazodis',
+  // Mokinio erdvė (tik prisijungusiam mokiniui)
+  'mokinys/index',
+  'mokinys/veiklos',
+  'mokinys/zemelapis',
 ];
 
 export default defineConfig({
