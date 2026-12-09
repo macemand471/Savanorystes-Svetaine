@@ -25,7 +25,8 @@ kur logika nėra akivaizdi. Kai baigi užduotį, trumpai lietuviškai paaiškink
   režime: duomenys patikrinami, bet atšaukiami (rollback). Režimas – `test_mode` faile `config.php` (numatyta `true`).
   Prisijungimas veikia: `/prisijungti` (`public/api/prisijungti.php`, sesija), atsijungimas viršuje,
   slaptažodžio atkūrimas laišku `/slaptazodis`. Serverio teisių tikrinimas – `public/api/_lib/auth.php`
-  (`require_login()`, `require_role()`). Laiškai siunčiami per PHP `mail()` (`mail_from` faile `config.php`).
+  (`require_login()`, `require_role()`). Laiškai siunčiami per Hostinger SMTP
+  (`public/api/_lib/mail.php`; `mail_from` ir `smtp_password` faile `config.php`).
 - Talpinimas: **Hostinger** (domenas voluntis.lt). Kiekvienas sujungimas į `main` paleidžia
   `.github/workflows/deploy-hostinger.yml`: jis sukuria `dist/` ir įkelia per FTP į `public_html`.
   `public/.htaccess` tvarko švarius adresus (`/veiklos` vietoj `/veiklos.html`) ir HTTPS.

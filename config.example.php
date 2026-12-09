@@ -13,6 +13,9 @@ return [
     'test_mode' => true,
     // Slaptažodžio atkūrimo laiškai. Siuntėjas – pašto dėžutė, sukurta hPanel -> El. paštai.
     'mail_from' => 'no-reply@voluntis.lt',
+    // Tos pašto dėžutės slaptažodis. Laiškai siunčiami per smtp.hostinger.com (SSL, 465), todėl Gmail juos priima.
+    // Jei tuščia, naudojamas PHP mail(), bet tokius laiškus Gmail dažnai atmeta.
+    'smtp_password' => '',
     // Nuorodoms laiškuose (lokaliai – 'http://localhost:5173').
     'site_url' => 'https://voluntis.lt',
     // Tik kompiuteryje: true – laiškai nesiunčiami, o įrašomi į PHP klaidų žurnalą (terminale).
