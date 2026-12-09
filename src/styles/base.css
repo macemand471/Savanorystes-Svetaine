@@ -575,6 +575,7 @@ html {
   .h-header-cta {
     display: inline-flex;
     margin-right: 4px;
+    white-space: nowrap;
   }
 
   .h-nav .h-nav-mobile,
@@ -1122,46 +1123,5 @@ html[lang='lt'] .h-flag-lt {
   .c-select-button,
   .c-select-option {
     transition: none;
-  }
-}
-
-/* Viršaus mygtukas „Valdymo skydelis“ / „Į svetainę“: ikona ir tekstas visada vienoje eilutėje */
-.h-area-switch {
-  gap: 8px;
-  padding: 0 18px 0 14px;
-  white-space: nowrap;
-}
-
-.h-area-switch .h-icon {
-  width: 18px;
-  height: 18px;
-  flex: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  fill: none;
-}
-
-/* Kiti viršaus mygtukai taip pat nelūžta į dvi eilutes */
-.h-header-cta {
-  white-space: nowrap;
-}
-
-/* Siauresniame kompiuterio ekrane (1180–1359 px) prisijungus viršuje daug mygtukų:
-   meniu punktai arčiau vienas kito, kad viskas tilptų vienoje eilutėje. */
-@media (min-width: 1180px) and (max-width: 1359px) {
-  .h-nav,
-  .h-nav.is-open {
-    gap: 4px 16px;
-    letter-spacing: 0.08em;
-  }
-
-  .h-header-user {
-    margin-right: 2px;
-  }
-
-  .h-area-switch {
-    padding: 0 14px 0 12px;
   }
 }

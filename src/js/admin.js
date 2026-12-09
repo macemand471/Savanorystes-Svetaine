@@ -17,7 +17,12 @@ export const EXPECTED_MIGRATIONS = [
   '002_mokyklos_ir_mokytojai',
   '003_klausimai',
   '004_slaptazodzio_atkurimas',
+  '005_atmetimai',
 ];
+
+/** Atmetimo priežasties ilgis (toks pat kaip serveryje, public/api/admin/atmesti.php). */
+export const REASON_MIN = 5;
+export const REASON_MAX = 500;
 
 export const ROLES = ['student', 'teacher', 'organization', 'school', 'admin'];
 
@@ -72,6 +77,19 @@ export function pickActiveSection(sections, offset) {
   return active;
 }
 
+/** Organizacijos ar mokyklos būsena: 'approved' (patvirtinta), 'rejected' (atmesta) arba 'waiting'. */
+export function placeStatus(place) {
+  if (place.approvedAt) return 'approved';
+  if (place.rejectedAt) return 'rejected';
+  return 'waiting';
+}
+
+/** Atmetimo priežasties klaida (i18n raktas) arba null, jei priežastis tinka. */
+export function rejectionReasonError(reason) {
+  const length = reason.trim().length;
+  return length < REASON_MIN || length > REASON_MAX ? 'adm.rejectReasonError' : null;
+}
+
 /** Kurių migracijų dar nėra serveryje (pagal EXPECTED_MIGRATIONS). */
 export function missingMigrations(applied, expected = EXPECTED_MIGRATIONS) {
   return expected.filter((name) => !applied.includes(name));
@@ -79,7 +97,7 @@ export function missingMigrations(applied, expected = EXPECTED_MIGRATIONS) {
 
 /** Viršaus skaičiai: visi vartotojai, laukiančios patvirtinimo vietos ir neatsakyti klausimai. */
 export function adminSummary(data) {
-  const waiting = (list) => list.filter((item) => !item.approvedAt).length;
+  const waiting = (list) => list.filter((item) => placeStatus(item) === 'waiting').length;
   return {
     users: Object.values(data.roles).reduce((total, n) => total + n, 0),
     waiting: waiting(data.organizations) + waiting(data.schools),
@@ -90,6 +108,9 @@ export function adminSummary(data) {
 let data = null; // serverio atsakymas (/api/admin/apzvalga.php)
 let refreshActiveSection = () => {}; // perskaičiuoja aktyvų meniu punktą (žr. setupSectionNav)
 let confirmDeleteId = null; // kurio vartotojo trynimą dabar reikia patvirtinti
+let rejectKey = null; // kurios organizacijos ar mokyklos atmetimo forma atidaryta, pvz., 'organization:5'
+let rejectDraft = '';
+let mailNotice = null; // organizacijos pavadinimas, jei atmetimo laiško išsiųsti nepavyko // ką administratorius jau parašė priežasties laukelyje (kad neprarastų perpiešiant)
 let loadFailed = false;
 const lang = () => document.documentElement.lang;
 
@@ -158,7 +179,25 @@ function renderAreas(language) {
   );
 }
 
-/** Viena organizacija ar mokykla su būsena ir mygtuku „Patvirtinti“ / „Atšaukti patvirtinimą“. */
+const STATUS_BADGE = {
+  approved: ['p-badge-confirmed', 'adm.approved'],
+  rejected: ['p-badge-rejected', 'adm.rejected'],
+  waiting: ['p-badge-pending', 'adm.waiting'],
+};
+
+/** Mažas mygtukas organizacijos ar mokyklos eilutėje. Ekrano skaitytuvui – kartu su pavadinimu. */
+function placeButton(className, key, place, language) {
+  const button = el('button', `h-btn h-btn-small ${className}`, t(key, language));
+  button.type = 'button';
+  button.setAttribute('aria-label', `${button.textContent}: ${place.name}`);
+  return button;
+}
+
+/**
+ * Viena organizacija ar mokykla su būsena ir mygtukais:
+ * laukia – „Patvirtinti“ ir „Atmesti“; patvirtinta – „Atšaukti patvirtinimą“ ir „Atmesti“;
+ * atmesta – priežastis ir „Patvirtinti“ (jei komanda persigalvojo).
+ */
 function placeRow(type, place, language) {
   const row = el('li', 'g-row adm-row');
   const main = el('div', 'g-row-main');
@@ -173,37 +212,123 @@ function placeRow(type, place, language) {
   mail.href = `mailto:${place.email}`;
   main.append(mail);
 
-  const approved = Boolean(place.approvedAt);
-  const badge = el(
-    'span',
-    `p-badge ${approved ? 'p-badge-confirmed' : 'p-badge-pending'}`,
-    t(approved ? 'adm.approved' : 'adm.waiting', language),
-  );
-  const button = el(
-    'button',
-    `h-btn h-btn-small ${approved ? 'h-btn-line' : 'h-btn-green'}`,
-    t(approved ? 'adm.revoke' : 'adm.approve', language),
-  );
-  button.type = 'button';
-  button.setAttribute('aria-label', `${button.textContent}: ${place.name}`);
+  const status = placeStatus(place);
+  if (status === 'rejected') {
+    // Priežastis – per textContent (el), todėl joje esantis HTML nevykdomas.
+    const reason = el('p', 'adm-reason');
+    reason.append(
+      el('strong', '', `${t('adm.rejectedReason', language)} `),
+      document.createTextNode(place.rejectionReason ?? ''),
+    );
+    main.append(reason);
+  }
+
+  const [badgeClass, badgeKey] = STATUS_BADGE[status];
+  const badge = el('span', `p-badge ${badgeClass}`, t(badgeKey, language));
   const error = el('p', 'h-error adm-row-error');
   error.setAttribute('role', 'alert');
-  button.addEventListener('click', () =>
+
+  const approved = status === 'approved';
+  const approve = placeButton(
+    approved ? 'h-btn-line' : 'h-btn-green',
+    approved ? 'adm.revoke' : 'adm.approve',
+    place,
+    language,
+  );
+  approve.addEventListener('click', () =>
     save(
-      button,
+      approve,
       error,
       '/api/admin/patvirtinti.php',
       { type, id: place.id, approve: !approved },
       (result) => {
         place.approvedAt = result.approvedAt;
+        if (result.approvedAt) place.rejectedAt = null;
       },
     ),
   );
 
   const actions = el('div', 'adm-actions');
-  actions.append(badge, button);
-  row.append(main, actions, error);
+  actions.append(badge, approve);
+  const key = `${type}:${place.id}`;
+  // Atmesti galima tik paleidus migraciją 005 (serveris praneša canReject).
+  if (data.system.canReject && status !== 'rejected' && rejectKey !== key) {
+    const reject = placeButton('h-btn-line', 'adm.reject', place, language);
+    reject.addEventListener('click', () => {
+      rejectKey = key;
+      rejectDraft = '';
+      renderPlaces(lang());
+    });
+    actions.append(reject);
+  }
+  row.append(main, actions);
+  if (rejectKey === key) row.append(rejectForm(type, place, language));
+  row.append(error);
   return row;
+}
+
+/** Atmetimo forma: priežasties laukelis, „Atmesti ir pranešti“ ir „Atšaukti“. */
+function rejectForm(type, place, language) {
+  const form = el('form', 'adm-confirm adm-reject');
+  form.noValidate = true;
+  const fieldId = `atmetimas-${type}-${place.id}`;
+  const label = el('label', 'h-field');
+  label.htmlFor = fieldId;
+  label.append(el('span', '', t('adm.rejectAsk', language).replace('{name}', place.name)));
+  const reason = el('textarea', 'p-input');
+  reason.id = fieldId;
+  reason.name = 'reason';
+  reason.rows = 3;
+  reason.maxLength = REASON_MAX;
+  reason.required = true;
+  reason.value = rejectDraft;
+  reason.dataset.rejectReason = '';
+  const hint = el('span', 'p-small', t('adm.rejectHint', language));
+  hint.id = `${fieldId}-hint`;
+  const error = el('span', 'h-error');
+  error.id = `${fieldId}-error`;
+  error.setAttribute('role', 'alert');
+  reason.setAttribute('aria-describedby', `${hint.id} ${error.id}`);
+  reason.addEventListener('input', () => {
+    rejectDraft = reason.value;
+  });
+  label.append(reason, hint, error);
+
+  const send = el('button', 'h-btn h-btn-small adm-btn-danger', t('adm.rejectYes', language));
+  send.type = 'submit';
+  const cancel = el('button', 'h-btn h-btn-small h-btn-line', t('adm.cancel', language));
+  cancel.type = 'button';
+  cancel.addEventListener('click', () => {
+    rejectKey = null;
+    renderPlaces(lang());
+  });
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const problem = rejectionReasonError(reason.value);
+    reason.setAttribute('aria-invalid', problem ? 'true' : 'false');
+    if (problem) {
+      error.textContent = t(problem, lang());
+      reason.focus();
+      return;
+    }
+    save(
+      send,
+      error,
+      '/api/admin/atmesti.php',
+      { type, id: place.id, reason: reason.value.trim() },
+      (result) => {
+        rejectKey = null;
+        place.approvedAt = null;
+        place.rejectedAt = result.rejectedAt;
+        place.rejectionReason = result.rejectionReason;
+        mailNotice = result.emailSent ? null : place.name;
+      },
+    );
+  });
+  const buttons = el('div', 'adm-actions');
+  buttons.append(send, cancel);
+  form.append(label, buttons);
+  return form;
 }
 
 function renderPlaces(language) {
@@ -219,6 +344,13 @@ function renderPlaces(language) {
       list.replaceChildren(...places.map((place) => placeRow(type, place, language)));
     }
   }
+  const notice = document.querySelector('[data-mail-notice]');
+  notice.textContent = mailNotice
+    ? t('adm.rejectMailFailed', language).replace('{name}', mailNotice)
+    : '';
+  // Atidarius atmetimo formą, klaviatūros fokusas pereina į priežasties laukelį.
+  const reason = document.querySelector('[data-reject-reason]');
+  if (reason && document.activeElement !== reason) reason.focus();
 }
 
 /** Rolių pasirinkimas užpildomas vieną kartą (select.js jį paverčia gražiu sąrašu). */
@@ -413,10 +545,12 @@ const prefersReducedMotion = () =>
 
 /** Viršaus meniu nuorodos į šio puslapio dalis: /admin (viršus), /admin#vartotojai, /admin#klausimai. */
 function sectionLinks() {
-  return [...document.querySelectorAll('.h-nav a[href^="/admin"]')].map((link) => {
-    const id = link.getAttribute('href').split('#')[1] ?? '';
-    return { link, key: id || 'top', target: id ? document.getElementById(id) : null };
-  });
+  return [...document.querySelectorAll('.h-nav a[href^="/admin"]:not([data-admin-link])')].map(
+    (link) => {
+      const id = link.getAttribute('href').split('#')[1] ?? '';
+      return { link, key: id || 'top', target: id ? document.getElementById(id) : null };
+    },
+  );
 }
 
 /** Pažymi aktyvų meniu punktą (aria-current – nuo jo priklauso žalia juosta apačioje). */

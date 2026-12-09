@@ -68,7 +68,12 @@ const AREAS = {
 
 /** Kurios erdvės puslapis tai yra (AREAS įrašas) arba null, jei paprastas viešas puslapis. */
 function currentArea(doc = document) {
-  return AREAS[doc.body?.dataset.area] ?? null;
+  return AREAS[currentAreaKey(doc)] ?? null;
+}
+
+/** Erdvės raktas iš <body data-area="..."> ('student', 'admin' ...) arba undefined. */
+function currentAreaKey(doc = document) {
+  return doc.body?.dataset.area;
 }
 
 /** Ar šis puslapis yra mokinio erdvėje (<body data-area="student">). */
@@ -165,14 +170,6 @@ const ICONS = {
     ['circle', { cx: 12, cy: 8.5, r: 3.5 }],
     ['path', { d: 'M5 20c.8-3.8 3.6-6 7-6s6.2 2.2 7 6' }],
   ],
-  // Viršaus mygtukai „Valdymo skydelis“ (keturi langeliai) ir „Į svetainę“ (namelis)
-  dashboard: [
-    ['rect', { x: 4, y: 4, width: 6.5, height: 6.5, rx: 1.5 }],
-    ['rect', { x: 13.5, y: 4, width: 6.5, height: 6.5, rx: 1.5 }],
-    ['rect', { x: 4, y: 13.5, width: 6.5, height: 6.5, rx: 1.5 }],
-    ['rect', { x: 13.5, y: 13.5, width: 6.5, height: 6.5, rx: 1.5 }],
-  ],
-  home: [['path', { d: 'M4 11l8-6.5 8 6.5M6.5 9.5V20h11V9.5M10 20v-5h4v5' }]],
   verified: [
     ['circle', { cx: 12, cy: 12, r: 9, class: 'i-fill' }],
     ['path', { d: 'M8 12.3l2.7 2.7L16 9.7', class: 'i-on-fill' }],
@@ -293,25 +290,38 @@ function buildHeader(header, activePage) {
 
   // „Valdymo skydelis“ (viešuose puslapiuose) arba „Į svetainę“ (savo erdvėje).
   // Adresą ir tekstą nustato showAccount, kai žinome, kas prisijungęs.
-  // Mygtuke – ikona ir tekstas vienoje eilutėje (žr. .h-area-switch base.css).
-  const areaSwitch = el('a', 'h-btn h-btn-small h-btn-dark h-header-cta h-area-switch');
-  areaSwitch.dataset.auth = 'user';
-  areaSwitch.hidden = true;
+  const areaSwitch = headerButton('a', 'nav.controlPanel', 'user');
+  areaSwitch.classList.add('h-btn-line');
   areaSwitch.dataset.areaSwitch = '';
-  const areaText = el('span');
-  areaText.dataset.i18n = 'nav.controlPanel';
-  areaSwitch.append(icon('dashboard'), areaText);
+
+  // „Administratoriaus skydelis“ – tik administratoriui, kad iš bet kurios erdvės grįžtų į /admin.
+  // Viršuje trumpesnis tekstas, kad siauresniame kompiuterio ekrane tilptų kalbos mygtukas.
+  const adminLink = headerButton('a', 'nav.adminPanelShort', 'user');
+  adminLink.classList.add('h-btn-yellow');
+  adminLink.href = '/admin';
+  adminLink.dataset.adminLink = '';
 
   nav.append(
     navItem('a', 'nav.login', 'guest', '/prisijungti', activePage === 'prisijungti'),
     navItem('a', 'nav.register', 'guest', '/registracija', activePage === 'registracija'),
     accountNavItem(),
+    adminNavItem(),
     areaSwitchNavItem(),
     navItem('button', 'nav.logout', 'user'),
   );
 
   // Nustatymų mygtukas (tema ir patarimai) – visada matomas, šalia kalbos.
-  tools.append(login, register, areaSwitch, account, logout, buildSettings(activePage), lang, menu);
+  tools.append(
+    login,
+    register,
+    adminLink,
+    areaSwitch,
+    account,
+    logout,
+    buildSettings(activePage),
+    lang,
+    menu,
+  );
   inner.append(logo, nav, tools);
   header.replaceChildren(inner);
   watchHeaderScroll(header);
@@ -352,6 +362,26 @@ function areaSwitchNavItem() {
   return node;
 }
 
+/** Telefono meniu punktas „Administratoriaus skydelis“ (žr. updateAdminLink). */
+function adminNavItem() {
+  const node = navItem('a', 'nav.adminPanel', 'user', '/admin');
+  node.dataset.adminLink = '';
+  return node;
+}
+
+/**
+ * Ar rodyti „Administratoriaus skydelis“: tik administratoriui ir ne pačiame skydelyje.
+ * `areaKey` – <body data-area> reikšmė (undefined viešuose puslapiuose).
+ */
+export function showAdminLink(user, areaKey) {
+  return user?.role === 'admin' && areaKey !== 'admin';
+}
+
+function updateAdminLink(header, user) {
+  const show = showAdminLink(user, currentAreaKey());
+  for (const node of header.querySelectorAll('[data-admin-link]')) node.hidden = !show;
+}
+
 /**
  * Kur veda perjungimo nuoroda: viešame puslapyje – į vartotojo erdvę („Valdymo skydelis“),
  * erdvėje – į pagrindinį puslapį („Į svetainę“). null – nuorodos nerodome
@@ -360,6 +390,8 @@ function areaSwitchNavItem() {
 export function areaSwitchLink(user, inArea, inStudentArea = false) {
   const home = homeFor(user);
   if (!user || home === '/' || inStudentArea) return null;
+  // Administratoriui viešuose puslapiuose jau rodomas „Administratoriaus skydelis“ (showAdminLink).
+  if (user.role === 'admin' && !inArea) return null;
   return inArea ? { href: '/', key: 'nav.toSite' } : { href: home, key: 'nav.controlPanel' };
 }
 
@@ -369,9 +401,6 @@ function updateAreaSwitch(header, user) {
     node.hidden = !link;
     if (!link) continue;
     node.href = link.href;
-    // Viršaus mygtuko ikona: skydelis arba namelis (telefono meniu punktas ikonos neturi).
-    const oldIcon = node.querySelector('svg');
-    if (oldIcon) oldIcon.replaceWith(icon(link.key === 'nav.toSite' ? 'home' : 'dashboard'));
     const text = node.querySelector('[data-i18n]') ?? node;
     text.dataset.i18n = link.key;
     text.textContent = t(link.key, getLang());
@@ -427,6 +456,7 @@ export function showAccount(header, user) {
     node.textContent = user ? user.firstName : '';
   }
   updateAreaSwitch(header, user);
+  updateAdminLink(header, user);
 }
 
 /**

@@ -1,5 +1,6 @@
 <?php
-// POST /api/admin/patvirtinti.php – patvirtina organizaciją ar mokyklą arba atšaukia patvirtinimą:
+// POST /api/admin/patvirtinti.php – patvirtina organizaciją ar mokyklą arba atšaukia patvirtinimą
+// (atmesti su priežastimi – admin/atmesti.php):
 // { type: 'organization' | 'school', id: 5, approve: true | false }.
 // Tik rolei „admin“. Valandas tvirtinti gali tik patvirtinta organizacija.
 declare(strict_types=1);
@@ -25,6 +26,12 @@ try {
     if ($approve) {
         db()->prepare("UPDATE $table SET approved_at = NOW(), approved_by = ? WHERE id = ?")
             ->execute([$admin['id'], $id]);
+        // Jei prašymas anksčiau buvo atmestas, patvirtinus atmetimas nuimamas.
+        if (has_migration('005_atmetimai')) {
+            db()->prepare(
+                "UPDATE $table SET rejected_at = NULL, rejected_by = NULL, rejection_reason = NULL WHERE id = ?"
+            )->execute([$id]);
+        }
     } else {
         db()->prepare("UPDATE $table SET approved_at = NULL, approved_by = NULL WHERE id = ?")
             ->execute([$id]);

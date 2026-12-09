@@ -7,7 +7,7 @@ export default {
     'adm.eyebrow': 'Administratoriaus skydelis',
     'adm.title': 'Visa svetainė vienoje vietoje',
     'adm.lead':
-      'Čia tvirtinate organizacijas ir mokyklas, matote vartotojus, klausimus ir galite atidaryti bet kurią erdvę.',
+      'Čia tvirtinate arba atmetate organizacijas ir mokyklas, matote vartotojus, klausimus ir galite atidaryti bet kurią erdvę.',
     'adm.loading': 'Kraunama…',
     'adm.loadError':
       'Nepavyko gauti duomenų. Patikrinkite, ar serveris veikia, ir perkraukite puslapį.',
@@ -35,6 +35,16 @@ export default {
     'adm.approved': 'Patvirtinta',
     'adm.approve': 'Patvirtinti',
     'adm.revoke': 'Atšaukti patvirtinimą',
+    'adm.reject': 'Atmesti',
+    'adm.rejected': 'Atmesta',
+    'adm.rejectedReason': 'Priežastis:',
+    'adm.rejectAsk': 'Kodėl atmetate „{name}“ prašymą?',
+    'adm.rejectHint':
+      'Priežastį išsiųsime atstovui laišku, ją matys ir organizacija savo skydelyje. 5–500 simbolių.',
+    'adm.rejectYes': 'Atmesti ir pranešti',
+    'adm.rejectReasonError': 'Parašykite priežastį (5–500 simbolių).',
+    'adm.rejectMailFailed':
+      '„{name}“ prašymas atmestas, bet laiško išsiųsti nepavyko. Parašykite atstovui patys.',
     'adm.emptyOrg': 'Organizacijų dar nėra.',
     'adm.emptySchool': 'Mokyklų dar nėra.',
     'adm.usersTitle': 'Vartotojai',
@@ -82,7 +92,7 @@ export default {
     'adm.eyebrow': 'Admin dashboard',
     'adm.title': 'The whole site in one place',
     'adm.lead':
-      'Approve organisations and schools, see users and questions, and open any area of the site.',
+      'Approve or reject organisations and schools, see users and questions, and open any area of the site.',
     'adm.loading': 'Loading…',
     'adm.loadError':
       'Could not load the data. Check that the server is running and reload the page.',
@@ -109,6 +119,16 @@ export default {
     'adm.approved': 'Approved',
     'adm.approve': 'Approve',
     'adm.revoke': 'Revoke approval',
+    'adm.reject': 'Reject',
+    'adm.rejected': 'Rejected',
+    'adm.rejectedReason': 'Reason:',
+    'adm.rejectAsk': 'Why are you rejecting the request from “{name}”?',
+    'adm.rejectHint':
+      'We will email the reason to the contact person, and the organisation will see it on its dashboard. 5–500 characters.',
+    'adm.rejectYes': 'Reject and notify',
+    'adm.rejectReasonError': 'Write a reason (5–500 characters).',
+    'adm.rejectMailFailed':
+      'The request from “{name}” was rejected, but the email could not be sent. Please contact them yourself.',
     'adm.emptyOrg': 'No organisations yet.',
     'adm.emptySchool': 'No schools yet.',
     'adm.usersTitle': 'Users',

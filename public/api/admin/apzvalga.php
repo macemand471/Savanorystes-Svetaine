@@ -21,14 +21,19 @@ try {
         $roles[$row['role']] = (int) $row['n'];
     }
 
-    // Organizacijos ir mokyklos: nepatvirtintos pirmos, tada naujausios.
-    $places = static function (string $table) use ($pdo): array {
+    // Atmetimo stulpeliai atsiranda tik po migracijos 005. Kol jos nėra, jų neskaitome.
+    $canReject = has_migration('005_atmetimai');
+    $rejectColumns = $canReject ? 'p.rejected_at, p.rejection_reason' : 'NULL AS rejected_at, NULL AS rejection_reason';
+    $rejectOrder = $canReject ? 'p.rejected_at IS NOT NULL, ' : '';
+
+    // Organizacijos ir mokyklos: pirmos laukiančios, tada atmestos, tada patvirtintos; viduje – naujausios.
+    $places = static function (string $table) use ($pdo, $rejectColumns, $rejectOrder): array {
         // $table – tik mūsų pačių reikšmė ('organizations' arba 'schools'), ne vartotojo įvestis.
         $rows = $pdo->query(
-            "SELECT p.id, p.name, p.legal_code, p.created_at, p.approved_at,
+            "SELECT p.id, p.name, p.legal_code, p.created_at, p.approved_at, $rejectColumns,
                     u.first_name, u.last_name, u.email
              FROM $table p JOIN users u ON u.id = p.user_id
-             ORDER BY p.approved_at IS NOT NULL, p.created_at DESC
+             ORDER BY p.approved_at IS NOT NULL, $rejectOrder p.created_at DESC
              LIMIT " . ADMIN_LIST_LIMIT
         )->fetchAll();
         return array_map(static fn ($r) => [
@@ -39,6 +44,8 @@ try {
             'email' => $r['email'],
             'createdAt' => $r['created_at'],
             'approvedAt' => $r['approved_at'],
+            'rejectedAt' => $r['rejected_at'],
+            'rejectionReason' => $r['rejection_reason'],
         ], $rows);
     };
 
@@ -71,6 +78,7 @@ try {
         'meId' => (int) $admin['id'], // kad skydelis nesiūlytų ištrinti savęs
         'system' => [
             'testMode' => test_mode(),
+        'canReject' => $canReject,
             'php' => PHP_VERSION,
             'migrations' => $migrations,
         ],

@@ -113,18 +113,25 @@ function public_user(array $user): array
 }
 
 /**
- * Papildoma informacija erdvės viršui: organizacijai – pavadinimas ir ar ją patvirtino komanda,
+ * Papildoma informacija erdvės viršui: organizacijai – pavadinimas, ar ją patvirtino komanda
+ * ir, jei atmetė, kodėl;
  * mokytojui – mokyklos pavadinimas. Kitoms rolėms – nieko.
  */
 function account_details(array $user): array
 {
     if ($user['role'] === 'organization') {
-        $stmt = db()->prepare('SELECT name, approved_at FROM organizations WHERE user_id = ?');
+        // Atmetimo priežastis (migracija 005) – kad organizacija matytų, kodėl jos nepatvirtino.
+        $rejectColumns = has_migration('005_atmetimai')
+            ? 'rejected_at, rejection_reason'
+            : 'NULL AS rejected_at, NULL AS rejection_reason';
+        $stmt = db()->prepare("SELECT name, approved_at, $rejectColumns FROM organizations WHERE user_id = ?");
         $stmt->execute([$user['id']]);
         $org = $stmt->fetch();
+        $rejected = $org !== false && $org['approved_at'] === null && $org['rejected_at'] !== null;
         return [
             'organizationName' => $org ? $org['name'] : null,
             'organizationApproved' => $org !== false && $org['approved_at'] !== null,
+            'organizationRejectionReason' => $rejected ? $org['rejection_reason'] : null,
         ];
     }
     if ($user['role'] === 'teacher') {

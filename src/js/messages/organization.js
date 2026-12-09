@@ -5,6 +5,9 @@ export default {
     'org.eyebrow': 'Organizacijos skydelis',
     'org.verified': 'Patvirtinta organizacija',
     'org.notVerified': 'Laukia komandos patvirtinimo',
+    'org.rejected': 'Prašymas atmestas',
+    'org.rejectedNote':
+      'Komanda kol kas nepatvirtino jūsų organizacijos, todėl valandų tvirtinti negalite. Jei manote, kad tai klaida, atsakykite į mūsų laišką. Priežastis:',
     'org.notVerifiedNote':
       'Mūsų komanda dar tikrina jūsų organizaciją. Kai ją patvirtinsime, čia galėsite patvirtinti mokinių valandas. Veiklas skelbti jau galite.',
     'org.newActivity': 'Įkelti naują veiklą',
@@ -48,6 +51,9 @@ export default {
     'org.eyebrow': 'Organisation dashboard',
     'org.verified': 'Verified organisation',
     'org.notVerified': 'Awaiting team approval',
+    'org.rejected': 'Request rejected',
+    'org.rejectedNote':
+      'Our team has not approved your organisation yet, so you cannot confirm hours. If you think this is a mistake, reply to our email. Reason:',
     'org.notVerifiedNote':
       'Our team is still checking your organisation. Once we approve it, you can confirm student hours here. You can already publish activities.',
     'org.newActivity': 'Post a new activity',

@@ -177,3 +177,19 @@
     transition: none;
   }
 }
+
+/* Atmetimo priežastis eilutėje ir priežasties laukelis. */
+.adm-reason {
+  margin: 6px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.adm-reject textarea {
+  width: 100%;
+  min-height: 88px;
+  resize: vertical;
+}
+
+.adm-reject .h-field > span:first-child {
+  font-weight: 700;
+}
