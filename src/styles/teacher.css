@@ -314,3 +314,65 @@
   grid-column: 2;
   grid-row: 1 / span 2;
 }
+
+/* ---------- Puslapis „Kaip tai veikia“ (mokytojas/apie.html) ---------- */
+
+.m-guide-lead {
+  max-width: 640px;
+}
+
+.m-guide-block {
+  padding-bottom: var(--section-space);
+}
+
+.m-guide-title {
+  margin-bottom: 16px;
+}
+
+/* Bloke „Trumpai“ tik trys kortelės, todėl dideliame ekrane – trys stulpeliai */
+.m-guide-three .t-step {
+  min-height: 0;
+}
+
+@media (min-width: 1000px) {
+  .m-guide-three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Mokytojo žingsnių kortelės ant šviesaus fono – su rėmeliu, kad matytųsi */
+.m-guide-teacher .t-step {
+  border: 1px solid var(--color-line-light);
+}
+
+.m-guide-not {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.m-guide-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.m-guide-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.m-guide-list svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

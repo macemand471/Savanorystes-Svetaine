@@ -20,6 +20,7 @@ const pages = [
   // Mokytojo erdvė (tik prisijungusiam mokytojui)
   'mokytojas/index',
   'mokytojas/veiklos',
+  'mokytojas/apie',
   // Administratoriaus erdvė (tik komandai, rolė admin)
   'admin/index',
 ];

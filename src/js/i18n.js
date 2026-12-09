@@ -8,6 +8,7 @@ import auth from './messages/auth.js';
 import student from './messages/student.js';
 import organization from './messages/organization.js';
 import teacher from './messages/teacher.js';
+import teacherGuide from './messages/teacherGuide.js';
 import admin from './messages/admin.js';
 import settings from './messages/settings.js';
 
@@ -39,6 +40,7 @@ export const messages = {
     'nav.newActivity': 'Nauja veikla',
     'nav.classes': 'Klasės',
     'nav.schoolActivities': 'Mokyklos veiklos',
+    'nav.howItWorks': 'Kaip tai veikia',
     'form.errorEmail': 'Įrašykite teisingą el. pašto adresą, pvz. vardas@mokykla.lt.',
     'form.sent': 'Ačiū! Žinučių siuntimas dar kuriamas, todėl ši žinutė kol kas niekur neišsiųsta.',
     'demo.note': 'Pavyzdiniai duomenys',
@@ -164,6 +166,7 @@ export const messages = {
     'nav.newActivity': 'New activity',
     'nav.classes': 'Classes',
     'nav.schoolActivities': 'School activities',
+    'nav.howItWorks': 'How it works',
     'form.errorEmail': 'Please enter a valid email address, e.g. name@school.lt.',
     'form.sent':
       'Thank you! Sending messages is still being built, so this message has not been sent anywhere yet.',
@@ -277,6 +280,7 @@ for (const part of [
   student,
   organization,
   teacher,
+  teacherGuide,
   admin,
   settings,
 ]) {

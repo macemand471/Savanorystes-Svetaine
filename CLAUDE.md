@@ -38,8 +38,9 @@ kur logika nėra akivaizdi. Kai baigi užduotį, trumpai lietuviškai paaiškink
   prisijungusi organizacija, ji čia patenka iškart po prisijungimo. Duomenys kol kas pavyzdiniai.
 - Mokytojo erdvė (`mokytojas/`): `/mokytojas` (kelios klasės su kodais, mokinių valandos, mokyklos veiklų
   valandų tvirtinimas, CSV eksportas, naujos klasės ir mokyklos veiklos kūrimas) ir `/mokytojas/veiklos`
-  (mokytojo sukurtos mokyklos veiklos; kol nėra duomenų bazės, saugomos naršyklėje, `src/js/schoolActivities.js`).
-  Meniu ten „Klasės“ ir „Mokyklos veiklos“. Puslapis pažymėtas `<body data-area="teacher">`, turinį mato tik prisijungęs mokytojas,
+  (mokytojo sukurtos mokyklos veiklos; kol nėra duomenų bazės, saugomos naršyklėje, `src/js/schoolActivities.js`)
+  ir `/mokytojas/apie` (aprašymas: kas yra Voluntis, ką daro mokiniai ir mokytojas).
+  Meniu ten „Klasės“, „Mokyklos veiklos“ ir „Kaip tai veikia“. Puslapis pažymėtas `<body data-area="teacher">`, turinį mato tik prisijungęs mokytojas,
   jis čia patenka iškart po prisijungimo. Duomenys kol kas pavyzdiniai (`src/data/sampleTeacher.js`).
 - Administratoriaus erdvė (`admin/`): `/admin` (organizacijų ir mokyklų patvirtinimas, vartotojai su paieška,
   klausimai, sistemos būsena ir trūkstamos migracijos, nuorodos į visas erdves). Puslapis pažymėtas
