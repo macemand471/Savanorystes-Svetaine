@@ -57,6 +57,18 @@ export function sendActivityAction(action, body = {}) {
   return postJson('/api/organizacija/veikla.php', { action, ...body });
 }
 
+/**
+ * Kodėl serveris neišsaugojo veiklos – teksto raktas pranešimui po forma.
+ * 403 – paskyra ne organizacija (pvz. administratorius) arba be organizacijos įrašo,
+ * 401 – baigėsi prisijungimas, 409 – serveryje nepaleista migracija, kita – bendra klaida.
+ */
+export function saveErrorKey(status) {
+  if (status === 403) return 'nv.errorRole';
+  if (status === 401) return 'nv.errorLogin';
+  if (status === 409) return 'org.needsMigration';
+  return 'org.saveFailed';
+}
+
 /** Būsena sąrašui: 'cancelled', 'draft', 'upcoming' arba 'past'. */
 export function orgListStatus(activity) {
   return activity.cancelled ? 'cancelled' : activity.status;

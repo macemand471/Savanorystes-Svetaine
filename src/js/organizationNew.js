@@ -18,6 +18,7 @@ import {
   activityPayload,
   fetchOrgActivities,
   previewItem,
+  saveErrorKey,
   sendActivityAction,
 } from './orgActivities.js';
 
@@ -31,7 +32,7 @@ let editing = null;
 let doneKey = null;
 // Pranešimo virš formos raktas (null – nėra), pvz. 'nv.loading' arba 'nv.notFound'.
 let note = null;
-let account = { name: '', approved: false };
+let account = { name: '', approved: false, isAdmin: false };
 
 // ---------- Gyva peržiūra ----------
 
@@ -132,7 +133,11 @@ function renderNote(language) {
   const box = document.querySelector('[data-nv-note]');
   box.hidden = note === null;
   box.textContent = note ? t(note, language) : '';
-  document.querySelector('[data-public-note]').hidden = account.approved || doneKey !== null;
+  const adminNote = document.querySelector('[data-admin-note]');
+  adminNote.hidden = !account.isAdmin;
+  adminNote.textContent = t('nv.errorRole', language);
+  document.querySelector('[data-public-note]').hidden =
+    account.approved || account.isAdmin || doneKey !== null;
 }
 
 function render(language) {
@@ -180,7 +185,7 @@ form.addEventListener('submit', async (event) => {
       return;
     }
     if (status !== 200 || !data.activity) {
-      formStatus.textContent = t('org.saveFailed', language);
+      formStatus.textContent = t(saveErrorKey(status), language);
       return;
     }
     doneKey = publish ? 'published' : editing ? 'saved' : 'drafted';
@@ -217,6 +222,8 @@ getCurrentUser().then((user) => {
   account = {
     name: user?.organizationName ?? '',
     approved: user?.organizationApproved === true,
+    // Administratorius gali atidaryti organizacijos erdvę, bet veiklų kelti negali (tik organizacija).
+    isAdmin: user?.role === 'admin',
   };
   render(lang());
 });
