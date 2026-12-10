@@ -487,6 +487,10 @@
   color: var(--color-muted);
 }
 
+.p-demo-note[hidden] {
+  display: none; /* kitaip inline-flex nugali „hidden“ ir užrašas lieka matomas */
+}
+
 .p-demo-note::before {
   content: '';
   width: 8px;
