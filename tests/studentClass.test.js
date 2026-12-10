@@ -30,13 +30,23 @@ describe('mokinio prisijungimas prie klasės', () => {
 
   it('prisijungia per serverį arba grąžina serverio klaidą', async () => {
     const ok = async () => ({ data: { ok: true, class: { id: 3, name: '7b' } } });
-    expect(await joinClass('K7B4QX', ok)).toEqual({ klass: { id: 3, name: '7b' } });
+    expect(await joinClass('K7B4QX', ok)).toEqual({ klass: { id: 3, name: '7b' }, request: null });
     const notFound = async () => ({ data: { ok: false, errors: { code: 'join.error.notFound' } } });
     expect((await joinClass('ZZZZZZ', notFound)).error).toBe('join.error.notFound');
     const broken = async () => {
       throw new Error('tinklas');
     };
     expect((await joinClass('ZZZZZZ', broken)).error).toBe('join.error.failed');
+  });
+
+  it('kai mokytojas dar nepriėmė, grąžina prašymą, o ne klasę', async () => {
+    const reply = async () => ({
+      data: { ok: true, class: null, request: { id: 4, name: '8a', teacher: 'R. P.' } },
+    });
+    expect(await joinClass('M8A2RT', reply)).toEqual({
+      klass: null,
+      request: { id: 4, name: '8a', teacher: 'R. P.' },
+    });
   });
 
   it('užsirašymas į mokyklos veiklą: žinomos klaidos perduodamos, kitos – bendra', async () => {

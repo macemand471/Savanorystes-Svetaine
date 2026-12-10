@@ -19,6 +19,15 @@ function classes_ready(): bool
     return has_migration('008_mokiniai') && has_migration('010_klases');
 }
 
+/**
+ * Ar paleista prašymų migracija (012). Be jos mokinys su kodu patenka į klasę iš karto,
+ * su ja – nusiunčia prašymą, kurį mokytojas priima arba atmeta.
+ */
+function class_requests_ready(): bool
+{
+    return classes_ready() && has_migration('012_klases_prasymai');
+}
+
 /** Sustabdo užklausą (409), kol nepaleista klasių migracija. */
 function require_classes_table(): void
 {
@@ -134,10 +143,14 @@ function teacher_classes(int $teacherId): array
     $stmt->execute([$teacherId]);
     $classes = [];
     foreach ($stmt->fetchAll() as $row) {
-        $classes[(int) $row['id']] = class_json($row) + ['students' => [], 'pending' => []];
+        $classes[(int) $row['id']] = class_json($row) + ['students' => [], 'pending' => [], 'requests' => []];
     }
     if ($classes === []) {
         return [];
+    }
+
+    if (class_requests_ready()) {
+        add_class_requests($classes, $teacherId);
     }
 
     // Mokiniai: vardas, klasė (5–12), gimimo metai ir ar jau yra sutikimas.
@@ -200,6 +213,34 @@ function teacher_classes(int $teacherId): array
 }
 
 /**
+ * Mokinių prašymai prisijungti prie mokytojo klasių (migracija 012): vardas, klasė, gimimo metai,
+ * sutikimo būsena ir kada prašė. Seniausi prašymai – pirmi.
+ */
+function add_class_requests(array &$classes, int $teacherId): void
+{
+    $stmt = db()->prepare(
+        'SELECT u.id, u.first_name, u.last_name, s.requested_class_id, s.grade, s.birth_year,
+                s.consent_at, s.class_requested_at
+         FROM students s
+         JOIN users u ON u.id = s.user_id
+         JOIN classes c ON c.id = s.requested_class_id
+         WHERE c.teacher_id = ?
+         ORDER BY s.class_requested_at, u.id'
+    );
+    $stmt->execute([$teacherId]);
+    foreach ($stmt->fetchAll() as $row) {
+        $classes[(int) $row['requested_class_id']]['requests'][] = [
+            'id' => (int) $row['id'],
+            'name' => $row['first_name'] . ' ' . $row['last_name'],
+            'grade' => (int) $row['grade'],
+            'birthYear' => $row['birth_year'] === null ? null : (int) $row['birth_year'],
+            'consent' => $row['consent_at'] === null ? 'pending' : 'ok',
+            'requestedAt' => $row['class_requested_at'] === null ? null : substr($row['class_requested_at'], 0, 10),
+        ];
+    }
+}
+
+/**
  * Mokyklos veiklų valandos (migracija 011):
  *  - confirmed: mokytojo jau patvirtintos mokinio valandos (source 'school');
  *  - pending: šio mokytojo įvykusių veiklų dalyviai, kurių valandos dar laukia patvirtinimo.
@@ -256,6 +297,34 @@ function student_class(int $studentId): ?array
         'id' => (int) $row['id'],
         'name' => $row['name'],
         'description' => $row['description'],
+        'teacher' => $row['first_name'] . ' ' . $row['last_name'],
+    ];
+}
+
+/**
+ * Klasė, į kurią mokinys prašosi, bet mokytojas dar nepriėmė (migracija 012), arba null.
+ * Grąžina { id, name, teacher } – be aprašymo ir veiklų, nes mokinys klasėje dar nėra.
+ */
+function student_class_request(int $studentId): ?array
+{
+    if (!class_requests_ready()) {
+        return null;
+    }
+    $stmt = db()->prepare(
+        'SELECT c.id, c.name, u.first_name, u.last_name
+         FROM students s
+         JOIN classes c ON c.id = s.requested_class_id
+         JOIN users u ON u.id = c.teacher_id
+         WHERE s.user_id = ?'
+    );
+    $stmt->execute([$studentId]);
+    $row = $stmt->fetch();
+    if ($row === false) {
+        return null;
+    }
+    return [
+        'id' => (int) $row['id'],
+        'name' => $row['name'],
         'teacher' => $row['first_name'] . ' ' . $row['last_name'],
     ];
 }

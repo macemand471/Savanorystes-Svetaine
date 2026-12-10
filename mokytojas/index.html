@@ -124,6 +124,10 @@
               <button type="button" role="tab" id="tab-students" aria-controls="panel-students">
                 <span data-i18n="teachers.tab.students"></span>
               </button>
+              <button type="button" role="tab" id="tab-requests" aria-controls="panel-requests">
+                <span data-i18n="tch.tabRequests"></span>
+                <span class="p-count" data-requests-count></span>
+              </button>
               <button type="button" role="tab" id="tab-pending" aria-controls="panel-pending">
                 <span data-i18n="teachers.tab.pending"></span>
                 <span class="p-count" data-pending-count></span>
@@ -149,11 +153,18 @@
                       <th scope="col" data-i18n="teachers.student"></th>
                       <th scope="col" data-i18n="teachers.hours"></th>
                       <th scope="col" data-i18n="teachers.status"></th>
+                      <th scope="col" data-i18n="tch.actions"></th>
                     </tr>
                   </thead>
                   <tbody data-students></tbody>
                 </table>
               </div>
+            </div>
+
+            <!-- Mokinių prašymai prisijungti prie klasės: priimti arba atmesti -->
+            <div role="tabpanel" id="panel-requests" aria-labelledby="tab-requests" hidden>
+              <p class="p-small" data-i18n="tch.requestsText"></p>
+              <ul class="t-pending" data-requests></ul>
             </div>
 
             <div role="tabpanel" id="panel-pending" aria-labelledby="tab-pending" hidden>

@@ -43,6 +43,9 @@ export default {
     'join.error.format': 'Kodą sudaro 6 raidės ir skaičiai. Patikrink, ar gerai nusirašei.',
     'join.error.notFound': 'Tokios klasės neradome. Patikrink kodą arba paklausk mokytojo.',
     'join.joined': 'Prisijungei prie klasės {name}',
+    'join.requested': 'Prašymas išsiųstas klasei {name}. Palauk, kol mokytojas jį priims.',
+    'join.requestText':
+      'Laukiame, kol mokytojas ({teacher}) priims tave į klasę {name}. Kai priims, čia matysi klasės veiklas.',
     'join.error.notReady': 'Prie klasės prisijungti dar negalima. Pabandyk vėliau.',
     'join.error.tooMany': 'Per daug neteisingų kodų. Palauk 15 minučių ir pabandyk dar kartą.',
     'join.error.failed': 'Kažkas nepavyko. Pabandyk dar kartą po minutės.',
@@ -100,6 +103,9 @@ export default {
     'join.error.format': 'The code has 6 letters and numbers. Check that you copied it right.',
     'join.error.notFound': 'We could not find this class. Check the code or ask your teacher.',
     'join.joined': 'You joined class {name}',
+    'join.requested': 'Request sent to class {name}. Wait until your teacher accepts it.',
+    'join.requestText':
+      'Waiting for your teacher ({teacher}) to accept you into class {name}. Then you will see the class activities here.',
     'join.error.notReady': 'You cannot join a class yet. Try again later.',
     'join.error.tooMany': 'Too many wrong codes. Wait 15 minutes and try again.',
     'join.error.failed': 'Something went wrong. Try again in a minute.',

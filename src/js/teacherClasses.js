@@ -58,13 +58,19 @@ export function saveCreatedClass(klass, storage = globalThis.localStorage) {
  * Kiekvienas mokinys turi confirmed (patvirtintų valandų sąrašą) ir confirmedHours (jų suma).
  */
 export function loadAllClasses(storage = globalThis.localStorage) {
-  const created = loadCreatedClasses(storage).map((c) => ({ ...c, students: [], pending: [] }));
+  const created = loadCreatedClasses(storage).map((c) => ({
+    ...c,
+    students: [],
+    pending: [],
+    requests: [],
+  }));
   const edits = loadClassEdits(storage);
   return [...sampleTeacher.classes, ...created].map((c) => ({
     description: '',
     ...c,
     ...edits[c.id],
     students: c.students.map(withTotal),
+    requests: c.requests ?? [],
   }));
 }
 
@@ -95,10 +101,23 @@ export async function fetchTeacherClasses(fetcher = globalThis.fetch) {
 /**
  * Serverio klasė -> tokia pati forma kaip pavyzdinės. pending – mokyklos veiklų valandos,
  * laukiančios mokytojo patvirtinimo (be migracijos 011 – tuščias sąrašas).
+ * requests – mokinių prašymai prisijungti prie klasės (be migracijos 012 – tuščias sąrašas).
  */
 export function fromServer(klass) {
   const students = (klass.students ?? []).map(withTotal);
-  return { description: '', ...klass, students, pending: klass.pending ?? [] };
+  return {
+    description: '',
+    ...klass,
+    students,
+    pending: klass.pending ?? [],
+    requests: klass.requests ?? [],
+  };
+}
+
+/** Prašymą pateikęs mokinys, kai mokytojas jį priima: klasėje, bet dar be valandų. */
+export function studentFromRequest(request) {
+  const { id, name, grade, birthYear, consent } = request;
+  return withTotal({ id, name, grade, birthYear, consent, confirmed: [] });
 }
 
 /** Nuoroda, kurią atidaro QR kodas: mokinio erdvė su jau įrašytu klasės kodu. */

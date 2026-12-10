@@ -59,7 +59,9 @@ kur logika nėra akivaizdi. Kai baigi užduotį, trumpai lietuviškai paaiškink
   jis čia patenka iškart po prisijungimo. Klasės saugomos duomenų bazėje (migracija `010_klases.sql`, lentelė `classes`,
   `students.class_id`): mokytojas kuria klasę, serveris sugeneruoja 6 simbolių kodą, „Rodyti QR kodą“ parodo QR
   (nuoroda `/mokinys?kodas=...`, generatorius `src/js/qr.js` be paketų). Mokinys prisijungia `/mokinys` lange
-  „Prisijungti prie klasės“ (`/api/mokinys/klase.php`, 10 neteisingų kodų per 15 min. – palaukti). Mokytojas mato
+  „Prisijungti prie klasės“ (`/api/mokinys/klase.php`, 10 neteisingų kodų per 15 min. – palaukti). Su migracija
+  `012_klases_prasymai.sql` kodas tik nusiunčia prašymą (`students.requested_class_id`): mokytojas skiltyje „Prašymai“
+  jį priima arba atmeta, o mokinių lentelėje gali mokinį pašalinti iš klasės (`/api/mokytojas/mokinys.php`). Mokytojas mato
   savo klasių mokinius su klase, gimimo metais ir tėvų sutikimo būsena (`/api/mokytojas/klases.php`, `klase.php`).
   Kol migracija 010 nepaleista, rodomos pavyzdinės klasės (`src/data/sampleTeacher.js`). Mokyklos veiklos (migracija 011):
   mokytojas jas kuria savo klasėms, tų klasių mokiniai užsirašo `/mokinys` skiltyje „Mano klasė“

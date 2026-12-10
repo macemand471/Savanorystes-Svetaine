@@ -502,3 +502,25 @@
 .m-class[hidden] {
   display: none;
 }
+
+/* Mokinio šalinimas iš klasės: „Pašalinti“ ir klausimas „Taip, pašalinti“ / „Ne“ */
+.t-student-actions {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.page-teacher .t-remove-row td {
+  background: var(--color-butter);
+}
+
+.t-remove-ask {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.t-remove-ask .g-row-ask {
+  flex-basis: auto;
+  margin-right: auto;
+}
