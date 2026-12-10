@@ -90,4 +90,9 @@ describe('classToCsv', () => {
   it('apsaugo nuo formulių įterpimo', () => {
     expect(lines[2].startsWith(`"'=HYPERLINK(""x"")"`)).toBe(true);
   });
+
+  it('norma su puse valandos irgi su kableliu (kitaip Excel ją paverstų data)', () => {
+    const half = classToCsv({ ...klass, requiredHours: 12.5 }, ['M', 'K', 'V', 'N', 'P']);
+    expect(half.split('\r\n')[1]).toBe('Jonas;10A;4,5;12,5;36%');
+  });
 });

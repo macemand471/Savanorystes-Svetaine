@@ -71,6 +71,14 @@ export function toCsv(rows) {
   return rows.map((row) => row.map(csvCell).join(';')).join('\r\n');
 }
 
+/**
+ * Skaičius su lietuvišku dešimtainiu kableliu (12,5). Su tašku („12.5“) lietuviškas Excel
+ * skaičių paverstų data.
+ */
+function csvNumber(value) {
+  return String(value).replace('.', ',');
+}
+
 /** Klasės CSV elektroniniam dienynui: mokinys, klasė, valandos, norma, pažanga. */
 export function classToCsv(klass, headers) {
   return toCsv([
@@ -78,8 +86,8 @@ export function classToCsv(klass, headers) {
     ...klass.students.map((s) => [
       s.name,
       klass.name,
-      String(s.confirmedHours).replace('.', ','),
-      klass.requiredHours,
+      csvNumber(s.confirmedHours),
+      csvNumber(klass.requiredHours),
       `${progressPercent(s.confirmedHours, klass.requiredHours)}%`,
     ]),
   ]);

@@ -428,7 +428,38 @@ curl -sf -b "$JAR12" "$BASE/mokytojas/klases.php" | grep -q 'Klasiokas' && fail 
 for i in $(seq 1 10); do api mokinys/klase.php '{"code":"ZZZZZZ"}' "$JAR13" >/dev/null; done
 out=$(api mokinys/klase.php "{\"code\":\"$code\"}" "$JAR13")
 [ "$(status "$out")" = 429 ] || fail "kodų spėliojimas neribojamas: $out"
-sql "DELETE FROM users WHERE email IN ('$MOK1', '$MOK2', '$MOKINYS');"
-rm -f "$JAR11" "$JAR12" "$JAR13"
+
+echo "20. suvestinė: mokytojas mato tik organizacijos patvirtintas savo klasės mokinių valandas"
+SUV_ORG='suvestine-org@pvz.lt'
+JAR14="$(mktemp)"
+past=$(date -d '-2 days' +%F)
+# Mokinys užsiregistravo į dvi įvykusias veiklas: vieną organizacija patvirtins, kitos – ne.
+sql "DELETE FROM users WHERE email = '$SUV_ORG';
+     INSERT INTO users (email, password_hash, role, first_name, last_name)
+       VALUES ('$SUV_ORG', '$hash', 'organization', 'Ona', 'Organizatorė');
+     INSERT INTO organizations (user_id, name, legal_code, approved_at)
+       SELECT id, 'Suvestinės NVO', '987654333', NOW() FROM users WHERE email = '$SUV_ORG';
+     INSERT INTO activities (organization_id, title, category, district, address, activity_date,
+                             start_time, spots, hours, description, status)
+     SELECT o.id, t.title, 'animals', 'antakalnis', 'Antakalnio g. 1', '$past', '10:00', 5, 1.5,
+            'Bandymų veikla.', 'published'
+     FROM organizations o JOIN users u ON u.id = o.user_id
+     JOIN (SELECT 'Patvirtinta veikla' AS title UNION SELECT 'Nepatvirtinta veikla') t
+     WHERE u.email = '$SUV_ORG';
+     INSERT INTO activity_registrations (activity_id, student_id)
+     SELECT a.id, u.id FROM activities a JOIN users u ON u.email = '$MOKINYS'
+     WHERE a.title IN ('Patvirtinta veikla', 'Nepatvirtinta veikla');"
+reg=$(sql "SELECT r.id FROM activity_registrations r JOIN activities a ON a.id = r.activity_id WHERE a.title = 'Patvirtinta veikla';")
+api prisijungti.php "{\"email\":\"$SUV_ORG\",\"password\":\"klase-slaptazodis\"}" "$JAR14" >/dev/null
+out=$(api organizacija/valanda.php "{\"action\":\"confirm\",\"id\":$reg}" "$JAR14")
+[ "$(status "$out")" = 200 ] || fail "organizacija nepatvirtino: $out"
+out=$(curl -sf -b "$JAR11" "$BASE/mokytojas/klases.php")
+grep -q '"activity":{"lt":"Patvirtinta veikla"' <<<"$out" || fail "mokytojas nemato patvirtintų valandų: $out"
+grep -q '"hours":1.5' <<<"$out" || fail "neteisingos valandos: $out"
+grep -q 'Nepatvirtinta veikla' <<<"$out" && fail "mokytojas mato nepatvirtintą veiklą: $out"
+curl -sf -b "$JAR12" "$BASE/mokytojas/klases.php" | grep -q 'Patvirtinta veikla' &&
+  fail "kitas mokytojas mato svetimo mokinio valandas"
+sql "DELETE FROM users WHERE email IN ('$MOK1', '$MOK2', '$MOKINYS', '$SUV_ORG');"
+rm -f "$JAR11" "$JAR12" "$JAR13" "$JAR14"
 
 echo "Viskas gerai."
