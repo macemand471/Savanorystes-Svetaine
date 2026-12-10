@@ -1,0 +1,77 @@
+<?php
+// POST /api/mokytojas/mokyklos-veikla.php – mokytojas kuria, keičia, atšaukia ar atkuria mokyklos veiklą:
+//   { action: 'create', title, date, hours, spots, classIds: [1, 2] }
+//   { action: 'update', id: 5, title, date, hours, spots, classIds }
+//   { action: 'cancel', id: 5 }    { action: 'restore', id: 5 }
+// Atsakymas: { ok: true, activity: {...} } arba { ok: false, errors: { laukas: 'i18n raktas' } }.
+// Mokytojas gali keisti tik savo veiklas ir skirti jas tik savo klasėms.
+declare(strict_types=1);
+
+require __DIR__ . '/../_lib/school_activities.php';
+
+require_method('POST');
+require_csrf();
+
+try {
+    $user = require_role('teacher');
+    require_school_activities_table();
+    $teacherId = (int) $user['id'];
+    $input = read_json_body();
+    $action = $input['action'] ?? '';
+    $pdo = db();
+
+    if ($action === 'create' || $action === 'update') {
+        $id = null;
+        if ($action === 'update') {
+            $id = $input['id'] ?? null;
+            if (!is_int($id) || find_school_activity($id, $teacherId) === null) {
+                json_response(['ok' => false], 404); // nėra arba ne šio mokytojo
+            }
+        }
+        [$errors, $fields] = validate_school_activity($input, $teacherId);
+        if ($errors) {
+            json_response(['ok' => false, 'errors' => $errors], 422);
+        }
+        $pdo->beginTransaction();
+        $values = [$fields['title'], $fields['activity_date'], $fields['hours'], $fields['spots']];
+        if ($id === null) {
+            $pdo->prepare(
+                'INSERT INTO school_activities (title, activity_date, hours, spots, teacher_id)
+                 VALUES (?, ?, ?, ?, ?)'
+            )->execute([...$values, $teacherId]);
+            $id = (int) $pdo->lastInsertId();
+        } else {
+            $pdo->prepare(
+                'UPDATE school_activities SET title = ?, activity_date = ?, hours = ?, spots = ?
+                 WHERE id = ? AND teacher_id = ?'
+            )->execute([...$values, $id, $teacherId]);
+        }
+        save_activity_classes($id, $fields['classIds']);
+        $pdo->commit();
+    } elseif ($action === 'cancel' || $action === 'restore') {
+        $id = $input['id'] ?? null;
+        if (!is_int($id) || find_school_activity($id, $teacherId) === null) {
+            json_response(['ok' => false], 404);
+        }
+        $pdo->prepare(
+            'UPDATE school_activities SET cancelled_at = ' . ($action === 'cancel' ? 'NOW()' : 'NULL') .
+            ' WHERE id = ? AND teacher_id = ?'
+        )->execute([$id, $teacherId]);
+    } else {
+        json_response(['ok' => false], 422);
+    }
+
+    $activity = null;
+    foreach (teacher_school_activities($teacherId) as $item) {
+        if ($item['id'] === $id) {
+            $activity = $item;
+        }
+    }
+    json_response(['ok' => true, 'activity' => $activity]);
+} catch (Throwable $error) {
+    if (isset($pdo) && $pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+    error_log('mokytojas/mokyklos-veikla.php: ' . $error->getCode());
+    json_response(['ok' => false], 500);
+}

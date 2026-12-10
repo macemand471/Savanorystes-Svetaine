@@ -1,26 +1,75 @@
 // Mokytojo sukurtos mokyklos veiklos: sąrašas, tuščia būsena ir langas „Nauja mokyklos veikla“.
 // Naudojama dviejuose mokytojo erdvės puslapiuose: /mokytojas (klasės) ir /mokytojas/veiklos.
-// Kol veiklų nesaugome duomenų bazėje, jos laikomos šioje naršyklėje (localStorage),
-// kad sukurta veikla neišnyktų perėjus į kitą puslapį.
+// Veiklos saugomos duomenų bazėje (migracija 011): /api/mokytojas/mokyklos-veiklos.php (sąrašas)
+// ir /api/mokytojas/mokyklos-veikla.php (kurti, keisti, atšaukti). Teises tikrina serveris.
 import { t } from './i18n.js';
 import { el, openDialog, setupDialog, showFormErrors, todayIso } from './layout.js';
 import { formatDate } from './filter.js';
-import { parseNumber, validateSchoolActivity } from './validate.js';
+import { validateSchoolActivity } from './validate.js';
+import { postJson } from './auth.js';
 
-const STORAGE_KEY = 'voluntis.teacherActivities';
-
-/** Išsaugotos veiklos arba tuščias sąrašas (jei nieko nėra ar įrašas sugadintas). */
-export function loadActivities(storage = globalThis.localStorage) {
+/**
+ * Mokytojo veiklos iš serverio. Grąžina { ready: true, activities } arba { ready: false, error },
+ * kai migracija 011 dar nepaleista ('tch.needsMigration') ar serveris nepasiekiamas.
+ */
+export async function fetchSchoolActivities(fetcher = globalThis.fetch) {
   try {
-    const list = JSON.parse(storage?.getItem(STORAGE_KEY) ?? '[]');
-    return Array.isArray(list) ? list : [];
+    const response = await fetcher('/api/mokytojas/mokyklos-veiklos.php', {
+      credentials: 'same-origin',
+    });
+    const data = await response.json().catch(() => ({}));
+    if (response.ok && Array.isArray(data.activities)) {
+      return { ready: true, activities: data.activities };
+    }
+    return {
+      ready: false,
+      error: data.error === 'tch.needsMigration' ? data.error : 'tch.loadFailed',
+    };
   } catch {
-    return [];
+    return { ready: false, error: 'tch.loadFailed' };
   }
 }
 
-function saveActivities(list, storage = globalThis.localStorage) {
-  storage?.setItem(STORAGE_KEY, JSON.stringify(list));
+/** Serverio atsakymas -> { activity } arba { errors } (prie laukų) arba { error } (bendra klaida). */
+function saveResult(data) {
+  if (data.ok && data.activity) return { activity: data.activity };
+  if (data.errors) return { errors: data.errors };
+  return { error: data.error === 'tch.needsMigration' ? data.error : 'tch.saveFailed' };
+}
+
+/** Sukuria naują veiklą (id = null) arba pakeičia esamą. Grąžina kaip saveResult. */
+export async function saveSchoolActivity(values, id = null, post = postJson) {
+  const body = {
+    action: id === null ? 'create' : 'update',
+    ...(id === null ? {} : { id }),
+    title: values.title.trim(),
+    date: values.date,
+    hours: String(values.hours),
+    spots: Number(values.spots),
+    classIds: values.classIds,
+  };
+  try {
+    const { data } = await post('/api/mokytojas/mokyklos-veikla.php', body);
+    return saveResult(data);
+  } catch {
+    return { error: 'tch.saveFailed' };
+  }
+}
+
+/**
+ * Atšaukia veiklą (cancelled = true) arba ją atkuria (false). Atšauktos veiklos neištriname,
+ * kad mokytojas matytų, kas atšaukta, ir galėtų atkurti, jei paspaudė per klaidą.
+ */
+export async function setSchoolActivityCancelled(id, cancelled, post = postJson) {
+  try {
+    const { data } = await post('/api/mokytojas/mokyklos-veikla.php', {
+      action: cancelled ? 'cancel' : 'restore',
+      id,
+    });
+    return saveResult(data);
+  } catch {
+    return { error: 'tch.saveFailed' };
+  }
 }
 
 /** Veiklos būsena pagal datą: 'past' (įvyko) arba 'upcoming' (artėja). */
@@ -33,50 +82,13 @@ export function listStatus(activity, today = todayIso()) {
   return activity.cancelled ? 'cancelled' : activityStatus(activity.date, today);
 }
 
-/** Iš formos reikšmių sukuria naują veiklą ir ją išsaugo. Grąžina sukurtą veiklą. */
-export function addActivity(values, storage = globalThis.localStorage) {
-  const list = loadActivities(storage);
-  const activity = {
-    id: Math.max(0, ...list.map((a) => a.id)) + 1,
-    title: values.title.trim(),
-    date: values.date,
-    hours: parseNumber(values.hours),
-    spots: Number(values.spots),
-    registered: 0,
-    classIds: values.classIds,
-  };
-  list.push(activity);
-  saveActivities(list, storage);
-  return activity;
-}
-
-/** Pakeičia esamos veiklos laukus (pavadinimą, datą, valandas, vietas, klases). Grąžina veiklą. */
-export function updateActivity(id, values, storage = globalThis.localStorage) {
-  const list = loadActivities(storage);
-  const activity = list.find((a) => a.id === id);
-  if (!activity) return null;
-  Object.assign(activity, {
-    title: values.title.trim(),
-    date: values.date,
-    hours: parseNumber(values.hours),
-    spots: Number(values.spots),
-    classIds: values.classIds,
-  });
-  saveActivities(list, storage);
-  return activity;
-}
-
-/**
- * Atšaukia veiklą (cancelled = true) arba ją atkuria (false). Atšauktos veiklos neištriname,
- * kad mokytojas matytų, kas atšaukta, ir galėtų atkurti, jei paspaudė per klaidą.
- */
-export function setActivityCancelled(id, cancelled, storage = globalThis.localStorage) {
-  const list = loadActivities(storage);
-  const activity = list.find((a) => a.id === id);
-  if (!activity) return null;
-  activity.cancelled = cancelled;
-  saveActivities(list, storage);
-  return activity;
+/** Artėjančios viršuje, po jų įvykusios, atšauktos – pačioje apačioje. */
+export function sortActivities(items, today = todayIso()) {
+  const order = { upcoming: 0, past: 1, cancelled: 2 };
+  return [...items].sort(
+    (a, b) =>
+      order[listStatus(a, today)] - order[listStatus(b, today)] || a.date.localeCompare(b.date),
+  );
 }
 
 // Žymos spalva pagal būseną (klasės iš pages.css).
@@ -104,9 +116,9 @@ function rowActions(item, status, language, { onEdit, onChange }) {
   const title = item.title;
   if (status === 'cancelled') {
     actions.append(
-      rowButton('g-link', t('tch.restore', language), title, () => {
-        setActivityCancelled(item.id, false);
-        onChange(item, 'restored');
+      rowButton('g-link', t('tch.restore', language), title, async () => {
+        const result = await setSchoolActivityCancelled(item.id, false);
+        onChange(result.activity ?? item, result.error ?? 'restored');
       }),
     );
   } else if (status === 'upcoming') {
@@ -115,9 +127,10 @@ function rowActions(item, status, language, { onEdit, onChange }) {
         'h-btn h-btn-small g-danger',
         t('tch.cancelYes', language),
         title,
-        () => {
-          setActivityCancelled(item.id, true);
-          onChange(item, 'cancelled');
+        async () => {
+          yes.disabled = true;
+          const result = await setSchoolActivityCancelled(item.id, true);
+          onChange(result.activity ?? item, result.error ?? 'cancelled');
         },
       );
       const no = rowButton('h-btn h-btn-line h-btn-small', t('tch.cancelNo', language), title, () =>
@@ -135,16 +148,16 @@ function rowActions(item, status, language, { onEdit, onChange }) {
 }
 
 /**
- * Piešia veiklų sąrašą į <ul>. Jei veiklų nėra – tuščia būsena su mygtuku „Sukurti veiklą“,
- * kuris atidaro langą (onCreate). onEdit(veikla) atidaro redagavimą, onChange(veikla, kas) –
- * po atšaukimo ar atkūrimo. Grąžina veiklų skaičių.
+ * Piešia veiklų sąrašą (activities) į <ul>. Jei veiklų nėra – tuščia būsena su mygtuku
+ * „Sukurti veiklą“, kuris atidaro langą (onCreate). onEdit(veikla) atidaro redagavimą,
+ * onChange(veikla, kas) – po atšaukimo ar atkūrimo (kas – 'cancelled', 'restored', 'kept'
+ * arba klaidos i18n raktas). Grąžina veiklų skaičių.
  */
-export function renderActivityList(list, { classes, language, onCreate, onEdit, onChange }) {
-  // Artėjančios viršuje, po jų įvykusios, atšauktos – pačioje apačioje.
-  const order = { upcoming: 0, past: 1, cancelled: 2 };
-  const items = loadActivities().sort(
-    (a, b) => order[listStatus(a)] - order[listStatus(b)] || a.date.localeCompare(b.date),
-  );
+export function renderActivityList(
+  list,
+  { activities, classes, language, onCreate, onEdit, onChange },
+) {
+  const items = sortActivities(activities);
 
   if (items.length === 0) {
     const empty = el('li', 'm-empty');
@@ -224,6 +237,21 @@ function showClassError(form, errors, language) {
   fieldset.setAttribute('aria-invalid', String(Boolean(errors.classIds)));
 }
 
+/** Parodo klaidas prie laukų ir perkelia fokusą į pirmą klaidingą. Grąžina, ar buvo klaidų. */
+function showErrors(form, checks, errors, language) {
+  const first = showFormErrors(form, ['title', 'date', 'hours', 'spots'], errors, language);
+  showClassError(form, errors, language);
+  if (first) {
+    form.elements[first].focus();
+    return true;
+  }
+  if (errors.classIds) {
+    checks.querySelector('input')?.focus();
+    return true;
+  }
+  return false;
+}
+
 /** Lango antraštė ir mygtukas: „Nauja mokyklos veikla“ / „Sukurti“ arba „Redaguoti veiklą“ / „Išsaugoti“. */
 function setDialogMode(dialog, editing, language) {
   const heading = dialog.querySelector('h2');
@@ -253,6 +281,7 @@ export function setupActivityDialog({ getClasses, getLanguage, onCreated, onEdit
   const startNew = () => {
     editingId = null;
     form.reset();
+    formError.textContent = '';
     setDialogMode(dialog, false, getLanguage());
     renderClassChecks(checks, getClasses());
   };
@@ -263,6 +292,7 @@ export function setupActivityDialog({ getClasses, getLanguage, onCreated, onEdit
   const edit = (activity) => {
     const language = getLanguage();
     editingId = activity.id;
+    formError.textContent = '';
     setDialogMode(dialog, true, language);
     form.elements.title.value = activity.title;
     form.elements.date.value = activity.date;
@@ -281,29 +311,39 @@ export function setupActivityDialog({ getClasses, getLanguage, onCreated, onEdit
     button.addEventListener('click', startNew);
   });
 
-  form.addEventListener('submit', (event) => {
+  // Bendra klaida (pvz. „Nepavyko išsaugoti“) – virš mygtuko „Sukurti“.
+  const submit = form.querySelector('button[type=submit]');
+  const formError = el('p', 'h-error');
+  formError.setAttribute('role', 'alert');
+  submit.before(formError);
+
+  form.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (submit.disabled) return; // dvigubas paspaudimas
     const language = getLanguage();
+    formError.textContent = '';
     const data = new FormData(form);
     const values = { ...Object.fromEntries(data), classIds: data.getAll('classIds').map(Number) };
     const errors = validateSchoolActivity(values, todayIso());
-    const first = showFormErrors(form, ['title', 'date', 'hours', 'spots'], errors, language);
-    showClassError(form, errors, language);
-    if (first) {
-      form.elements[first].focus();
-      return;
-    }
-    if (errors.classIds) {
-      checks.querySelector('input')?.focus();
-      return;
-    }
+    if (showErrors(form, checks, errors, language)) return;
+
     const wasEditing = editingId !== null;
-    const activity = wasEditing ? updateActivity(editingId, values) : addActivity(values);
+    submit.disabled = true;
+    const result = await saveSchoolActivity(values, editingId);
+    submit.disabled = false;
+    if (result.errors) {
+      showErrors(form, checks, result.errors, language);
+      return;
+    }
+    if (result.error) {
+      formError.textContent = t(result.error, language);
+      return;
+    }
     editingId = null;
     form.reset();
     dialog.close();
-    if (wasEditing) onEdited?.(activity);
-    else onCreated(activity);
+    if (wasEditing) onEdited?.(result.activity);
+    else onCreated(result.activity);
   });
 
   return { open, edit };

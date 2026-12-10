@@ -20,19 +20,18 @@ import {
   setupDialog,
   setupPage,
   showFormErrors,
-  todayIso,
 } from './layout.js';
 import { validateEmailOnly } from './validate.js';
 import { formatDate } from './filter.js';
 import { progressPercent } from './progress.js';
-import { loadActivities } from './schoolActivities.js';
 import { announcementsFor, loadAnnouncements } from './classAnnouncements.js';
 import {
   checkCode,
   codeFromUrl,
   fetchMyClass,
   joinClass,
-  upcomingClassActivities,
+  changeSchoolSignup,
+  fetchClassActivities,
 } from './studentClass.js';
 
 /** Skaičius su kableliu lietuviškai (2,5) ir tašku angliškai (2.5). */
@@ -46,6 +45,8 @@ const joinedClass = () => myClass;
 
 // Mokinio veiklos iš serverio (null – dar kraunama arba nepavyko gauti).
 let myActivities = null;
+// Būsimos mokytojo veiklos mokinio klasei (iš serverio).
+let classActivities = [];
 
 /** Po vardu: klasė ir mokykla (iš registracijos), arba mokytojo klasė, jei prie jos prisijungta. */
 function renderName(user, lang) {
@@ -110,10 +111,14 @@ function renderActivities(lang) {
     ...myActivities.map((item) => {
       const row = el('li', 's-row');
       const main = el('div', 's-row-main');
-      main.append(el('p', 's-row-title', item.title), el('p', 'p-small', item.organization));
+      // Mokyklos veiklą sukūrė mokytojas, ne organizacija.
+      const who = item.source === 'school' ? t('join.badge', lang) : item.organization;
+      main.append(el('p', 's-row-title', item.title), el('p', 'p-small', who));
       const badgeKind = activityBadge(item);
       if (badgeKind === 'upcoming') main.append(cancelButton(item, lang));
-      const date = el('time', 's-row-date', `${formatDate(item.date, lang)}, ${item.time}`);
+      // Mokyklos veiklos neturi laiko – tik datą.
+      const when = [formatDate(item.date, lang), item.time].filter(Boolean).join(', ');
+      const date = el('time', 's-row-date', when);
       date.dateTime = item.date;
       const hours = el(
         'p',
@@ -142,11 +147,15 @@ function cancelButton(item, lang) {
   button.setAttribute('aria-label', `${t('signup.cancel', lang)}: ${item.title}`);
   button.addEventListener('click', async () => {
     button.disabled = true;
-    const result = await changeSignup(item.id, 'cancel');
+    const result =
+      item.source === 'school'
+        ? await changeSchoolSignup(item.id, 'cancel')
+        : await changeSignup(item.id, 'cancel');
     const status = document.querySelector('[data-list-status]');
     const current = getLang();
     if (result.ok) {
-      myActivities = myActivities.filter((a) => a.id !== item.id);
+      myActivities = myActivities.filter((a) => a !== item);
+      if (item.source === 'school') await reloadClassActivities();
       render(current);
       flashStatus(status, t('signup.cancelled', current), 6000);
     } else {
@@ -202,7 +211,7 @@ function setupConsentForm() {
 
 // ---------- Mano klasė ----------
 
-/** Viena mokytojo veikla: pavadinimas, data, valandos, likusios vietos. */
+/** Viena mokytojo veikla: pavadinimas, data, valandos, likusios vietos ir „Užsirašyti“ / „Atsisakyti“. */
 function classActivityRow(item, lang) {
   const row = el('li', 'g-row');
   const main = el('div', 'g-row-main');
@@ -214,10 +223,52 @@ function classActivityRow(item, lang) {
       `${formatDate(item.date, lang)} · ${formatHours(item.hours, lang)} ${t('student.hours', lang)}`,
     ),
   );
-  const left = Math.max(0, item.spots - item.registered);
-  const spots = el('p', 'g-row-spots', t('join.spotsLeft', lang).replace('{n}', String(left)));
-  row.append(main, spots, el('span', 'p-badge', t('join.badge', lang)));
+  const spots = el(
+    'p',
+    'g-row-spots',
+    t('join.spotsLeft', lang).replace('{n}', String(item.spotsLeft)),
+  );
+  row.append(main, spots, classSignupControl(item, lang));
   return row;
+}
+
+/** Mygtukas prie mokyklos veiklos: užsirašyti, atsisakyti arba žymė „Vietų nebėra“. */
+function classSignupControl(item, lang) {
+  if (!item.registered && item.spotsLeft <= 0) {
+    return el('span', 'p-badge p-badge-rejected', t('signup.noSpots', lang));
+  }
+  const action = item.registered ? 'cancel' : 'register';
+  const className = item.registered
+    ? 'h-btn h-btn-line h-btn-small'
+    : 'h-btn h-btn-green h-btn-small';
+  const button = el('button', className, t(`signup.${action}`, lang));
+  button.type = 'button';
+  button.setAttribute('aria-label', `${t(`signup.${action}`, lang)}: ${item.title}`);
+  button.addEventListener('click', async () => {
+    button.disabled = true;
+    const result = await changeSchoolSignup(item.id, action);
+    const current = getLang();
+    if (result.ok) {
+      // Atnaujiname abu sąrašus: klasės veiklas (vietos) ir „Mano veiklos“ (valandos).
+      await Promise.all([reloadClassActivities(), reloadMyActivities()]);
+      render(current);
+    } else {
+      button.disabled = false;
+    }
+    const message = result.ok
+      ? t(action === 'register' ? 'signup.done' : 'signup.cancelled', current)
+      : t(result.error, current);
+    flashStatus(document.querySelector('[data-join-status]'), message, 8000);
+  });
+  return button;
+}
+
+async function reloadClassActivities() {
+  classActivities = await fetchClassActivities();
+}
+
+async function reloadMyActivities() {
+  myActivities = (await fetchMyActivities()) ?? myActivities;
 }
 
 /** Klasės aprašymas ir mokytojo skelbimai (naujausi viršuje). Be klasės – nieko. */
@@ -255,7 +306,7 @@ function renderClass(lang) {
   title.textContent = t('join.classTitle', lang).replace('{name}', klass.name);
   const teacher = t('join.teacher', lang).replace('{name}', klass.teacher ?? '');
   text.textContent = `${teacher}. ${t('join.classText', lang)}`;
-  const items = upcomingClassActivities(klass.id, loadActivities(), todayIso());
+  const items = classActivities;
   list.replaceChildren(
     ...(items.length === 0
       ? [el('li', 'g-empty', t('join.empty', lang))]
@@ -280,6 +331,7 @@ function setupJoinDialog() {
       return;
     }
     myClass = result.klass;
+    await reloadClassActivities(); // naujos klasės veiklos
     form.reset();
     dialog.close();
     // Kodas iš QR nuorodos jau panaudotas – nuimame jį nuo adreso, kad langas neatsidarytų vėl.
@@ -330,8 +382,9 @@ getCurrentUser().then((current) => {
   user = current;
   render(getLang());
 });
-fetchMyClass().then((klass) => {
+fetchMyClass().then(async (klass) => {
   myClass = klass;
+  if (klass) await reloadClassActivities();
   render(getLang());
 });
 fetchMyActivities().then((list) => {

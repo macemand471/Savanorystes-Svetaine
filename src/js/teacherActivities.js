@@ -1,21 +1,35 @@
 // Mokytojo erdvė: mokyklos veiklų puslapis (mokytojas/veiklos.html).
 // Sąrašas, tuščia būsena „Kol kas nėra sukurtų veiklų“ ir langas naujai veiklai sukurti.
+// Veiklos ir klasės – iš duomenų bazės (migracijos 010 ir 011).
 import '../styles/base.css';
 import '../styles/pages.css';
 import '../styles/organization.css';
 import '../styles/teacher.css';
 import { t } from './i18n.js';
 import { flashStatus, setupPage } from './layout.js';
-import { renderActivityList, setupActivityDialog } from './schoolActivities.js';
-import { loadAllClasses } from './teacherClasses.js';
+import {
+  fetchSchoolActivities,
+  renderActivityList,
+  setupActivityDialog,
+} from './schoolActivities.js';
+import { fetchTeacherClasses } from './teacherClasses.js';
 
 const lang = () => document.documentElement.lang;
-// Tos pačios klasės kaip puslapyje „Klasės“ (pavyzdinės ir naujai sukurtos).
-const classes = loadAllClasses();
+// Mokytojo klasės (varnelėms lange ir pavadinimams sąraše) ir jo veiklos. Užpildoma iš serverio.
+let classes = [];
+let activities = [];
+// Klaida, jei veiklų gauti nepavyko (pvz. dar nepaleista migracija 011).
+let loadError = null;
+
+/** Įdeda naują ar pakeistą veiklą į sąrašą (pagal id). */
+function remember(activity) {
+  activities = [...activities.filter((a) => a.id !== activity.id), activity];
+}
 
 /** Perpiešia sąrašą ir trumpai parodo pranešimą, pvz. „Veikla sukurta: …“. */
 function announce(key, activity) {
   const language = lang();
+  remember(activity);
   render(language);
   flashStatus(
     document.querySelector('[data-activity-status]'),
@@ -35,12 +49,19 @@ const dialog = setupActivityDialog({
 function onChange(activity, what) {
   if (what === 'cancelled') announce('tch.activityCancelled', activity);
   else if (what === 'restored') announce('tch.activityRestored', activity);
-  else render(lang());
+  else if (what === 'kept') render(lang());
+  else {
+    // Nepavyko (what – klaidos raktas): sąrašas lieka koks buvo.
+    render(lang());
+    flashStatus(document.querySelector('[data-activity-status]'), t(what, lang()), 8000);
+  }
 }
 
 function render(language) {
   document.title = t('tch.activitiesPageTitle', language);
-  const count = renderActivityList(document.querySelector('[data-activity-list]'), {
+  const list = document.querySelector('[data-activity-list]');
+  const count = renderActivityList(list, {
+    activities,
     classes,
     language,
     onCreate: dialog.open,
@@ -49,6 +70,15 @@ function render(language) {
   });
   // Kai veiklų nėra, mygtukas „Sukurti veiklą“ rodomas tuščioje būsenoje, todėl viršuje jo nekartojame.
   document.querySelector('[data-top-create]').hidden = count === 0;
+  // Klaida lieka matoma, kol puslapis neperkrautas (ne trumpas pranešimas).
+  if (loadError)
+    document.querySelector('[data-activity-status]').textContent = t(loadError, language);
 }
 
 setupPage({ page: 'mokyklos-veiklos', render });
+Promise.all([fetchTeacherClasses(), fetchSchoolActivities()]).then(([classResult, result]) => {
+  classes = classResult.ready ? classResult.classes : [];
+  activities = result.ready ? result.activities : [];
+  loadError = result.ready ? null : result.error;
+  render(lang());
+});

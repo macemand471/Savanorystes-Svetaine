@@ -2,8 +2,8 @@
 // valandų tvirtinimas, organizacijų patvirtintų valandų peržiūra, eksportas ir naujos mokyklos veiklos kūrimas (veiklų sąrašas – mokytojas/veiklos.html).
 // Puslapį mato tik prisijungęs mokytojas (žr. guardArea faile layout.js).
 // Klasės ir jų mokiniai – iš duomenų bazės (/api/mokytojas/klases.php). Kol serveryje nepaleista
-// migracija 010, rodomos pavyzdinės klasės (src/data/sampleTeacher.js). Mokyklos veiklų prašymai ir
-// skelbimai kol kas laikomi naršyklėje.
+// migracija 010, rodomos pavyzdinės klasės (src/data/sampleTeacher.js). Mokyklos veiklų valandos,
+// laukiančios patvirtinimo, irgi ateina su klasėmis (migracija 011). Skelbimai kol kas laikomi naršyklėje.
 import '../styles/base.css';
 import '../styles/pages.css';
 import '../styles/teachers.css';
@@ -271,7 +271,19 @@ function renderStudents(klass, language) {
   );
 }
 
-function decide(item, confirmed) {
+/**
+ * Patvirtina arba atmeta mokinio valandas už mokyklos veiklą. Su duomenų baze – pirmiausia
+ * išsaugo serveryje (/api/mokytojas/mokyklos-valanda.php), su pavyzdinėmis klasėmis – tik puslapyje.
+ */
+async function decide(item, confirmed) {
+  if (fromDatabase) {
+    const saved = await saveDecision(item.id, confirmed);
+    if (!saved) {
+      flashStatus(document.querySelector('[data-class-status]'), t('tch.saveFailed', lang()), 8000);
+      render(lang()); // mygtukai vėl veikia
+      return;
+    }
+  }
   const language = lang();
   const klass = selectedClass();
   const student = klass.students.find((s) => s.id === item.studentId);
@@ -294,6 +306,19 @@ function decide(item, confirmed) {
   const next =
     document.querySelector('[data-pending] button') ?? document.getElementById('tab-pending');
   next.focus();
+}
+
+/** Išsaugo mokytojo sprendimą serveryje. Grąžina, ar pavyko. */
+async function saveDecision(registrationId, confirmed) {
+  try {
+    const { data } = await postJson('/api/mokytojas/mokyklos-valanda.php', {
+      action: confirmed ? 'confirm' : 'reject',
+      id: registrationId,
+    });
+    return data.ok === true;
+  } catch {
+    return false;
+  }
 }
 
 function renderPending(klass, language) {

@@ -53,7 +53,7 @@ kur logika nėra akivaizdi. Kai baigi užduotį, trumpai lietuviškai paaiškink
   Kol veiklų nėra, rodoma „Kol kas veiklų nėra“.
 - Mokytojo erdvė (`mokytojas/`): `/mokytojas` (kelios klasės su kodais, mokinių valandos, mokyklos veiklų
   valandų tvirtinimas, CSV eksportas, naujos klasės ir mokyklos veiklos kūrimas) ir `/mokytojas/veiklos`
-  (mokytojo sukurtos mokyklos veiklos; kol nėra duomenų bazės, saugomos naršyklėje, `src/js/schoolActivities.js`)
+  (mokytojo sukurtos mokyklos veiklos, migracija `011_mokyklos_veiklos.sql`, API `public/api/mokytojas/mokyklos-*.php`)
   ir `/mokytojas/apie` (aprašymas: kas yra Voluntis, ką daro mokiniai ir mokytojas).
   Meniu ten „Klasės“, „Mokyklos veiklos“ ir „Kaip tai veikia“. Puslapis pažymėtas `<body data-area="teacher">`, turinį mato tik prisijungęs mokytojas,
   jis čia patenka iškart po prisijungimo. Klasės saugomos duomenų bazėje (migracija `010_klases.sql`, lentelė `classes`,
@@ -61,8 +61,11 @@ kur logika nėra akivaizdi. Kai baigi užduotį, trumpai lietuviškai paaiškink
   (nuoroda `/mokinys?kodas=...`, generatorius `src/js/qr.js` be paketų). Mokinys prisijungia `/mokinys` lange
   „Prisijungti prie klasės“ (`/api/mokinys/klase.php`, 10 neteisingų kodų per 15 min. – palaukti). Mokytojas mato
   savo klasių mokinius su klase, gimimo metais ir tėvų sutikimo būsena (`/api/mokytojas/klases.php`, `klase.php`).
-  Kol migracija 010 nepaleista, rodomos pavyzdinės klasės (`src/data/sampleTeacher.js`). Mokyklos veiklų prašymai
-  ir skelbimai kol kas naršyklėje.
+  Kol migracija 010 nepaleista, rodomos pavyzdinės klasės (`src/data/sampleTeacher.js`). Mokyklos veiklos (migracija 011):
+  mokytojas jas kuria savo klasėms, tų klasių mokiniai užsirašo `/mokinys` skiltyje „Mano klasė“
+  (`/api/mokinys/mokyklos-registracija.php`, reikia sutikimo), o nuo veiklos dienos mokytojas skiltyje
+  „Laukia patvirtinimo“ patvirtina arba atmeta valandas (`/api/mokytojas/mokyklos-valanda.php`). Valandų suvestinė
+  ir CSV rodo organizacijų ir mokyklos veiklų valandas kartu. Klasių skelbimai kol kas naršyklėje.
 - Administratoriaus erdvė (`admin/`): `/admin` (organizacijų ir mokyklų patvirtinimas, vartotojai su paieška,
   klausimai, sistemos būsena ir trūkstamos migracijos, nuorodos į visas erdves). Puslapis pažymėtas
   `<body data-area="admin">`, jį mato tik rolė `admin`; administratorius gali atidaryti ir visas kitas erdves.

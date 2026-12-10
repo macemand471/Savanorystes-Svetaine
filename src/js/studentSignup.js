@@ -33,10 +33,15 @@ export async function fetchMyActivities() {
   }
 }
 
-/** Būsimų veiklų, į kurias mokinys užsirašęs, ID rinkinys. */
+/**
+ * Būsimų organizacijų veiklų, į kurias mokinys užsirašęs, ID rinkinys.
+ * Mokyklos veiklų (source 'school') ID – iš kitos lentelės, todėl jų čia nemaišome.
+ */
 export function upcomingRegisteredIds(activities) {
   return new Set(
-    (activities ?? []).filter((a) => a.upcoming && a.status === 'registered').map((a) => a.id),
+    (activities ?? [])
+      .filter((a) => a.upcoming && a.status === 'registered' && a.source !== 'school')
+      .map((a) => a.id),
   );
 }
 

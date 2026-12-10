@@ -20,6 +20,9 @@ export default {
     'tch.classDialogText': 'Įrašykite klasę. Gausite naują kodą, kurį duosite mokiniams.',
     'tch.editClass': 'Redaguoti klasę',
     'tch.saveFailed': 'Kažkas nepavyko. Pabandykite dar kartą po minutės.',
+    'tch.loadFailed': 'Nepavyko gauti mokyklos veiklų. Perkraukite puslapį po minutės.',
+    'tch.needsMigration':
+      'Mokyklos veiklos dar neįjungtos: administratorius turi atnaujinti duomenų bazę.',
     'tch.noClassesTitle': 'Dar neturite klasių',
     'tch.noClassesText':
       'Sukurkite klasę: gausite 6 simbolių kodą ir QR kodą. Mokiniai su juo prisijungs prie jūsų klasės.',
@@ -123,6 +126,9 @@ export default {
     'tch.classDialogText': 'Enter the class. You will get a new code to give your students.',
     'tch.editClass': 'Edit class',
     'tch.saveFailed': 'Something went wrong. Please try again in a minute.',
+    'tch.loadFailed': 'Could not load school activities. Reload the page in a minute.',
+    'tch.needsMigration':
+      'School activities are not enabled yet: an administrator must update the database.',
     'tch.noClassesTitle': 'You have no classes yet',
     'tch.noClassesText':
       'Create a class: you will get a 6-character code and a QR code. Students use it to join your class.',

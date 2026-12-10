@@ -1,27 +1,46 @@
 import { describe, expect, it } from 'vitest';
 import {
   activityStatus,
-  addActivity,
+  fetchSchoolActivities,
   listStatus,
-  loadActivities,
-  setActivityCancelled,
-  updateActivity,
+  saveSchoolActivity,
+  setSchoolActivityCancelled,
+  sortActivities,
 } from '../src/js/schoolActivities.js';
-import { upcomingClassActivities } from '../src/js/studentClass.js';
 
-// Paprasta atminties „saugykla“ vietoj localStorage.
-function memoryStorage() {
-  const data = new Map();
-  return {
-    getItem: (key) => data.get(key) ?? null,
-    setItem: (key, value) => data.set(key, value),
+// Netikras serveris: grąžina nurodytą atsakymą ir įsimena, kas buvo išsiųsta.
+function fakePost(data) {
+  const calls = [];
+  const post = async (path, body) => {
+    calls.push({ path, body });
+    return { status: 200, data };
   };
+  return { post, calls };
 }
 
+const jsonResponse = (status, data) => async () => ({ ok: status === 200, json: async () => data });
+
 describe('mokyklos veiklos', () => {
-  it('pradžioje veiklų nėra, sukurta veikla išsaugoma', () => {
-    const storage = memoryStorage();
-    expect(loadActivities(storage)).toEqual([]);
+  it('veiklos gaunamos iš serverio', async () => {
+    const result = await fetchSchoolActivities(jsonResponse(200, { ok: true, activities: [] }));
+    expect(result).toEqual({ ready: true, activities: [] });
+  });
+
+  it('be migracijos 011 – aiški klaida, be tinklo – bendra', async () => {
+    const missing = jsonResponse(409, { ok: false, error: 'tch.needsMigration' });
+    expect(await fetchSchoolActivities(missing)).toEqual({
+      ready: false,
+      error: 'tch.needsMigration',
+    });
+    const broken = async () => {
+      throw new Error('tinklas');
+    };
+    expect((await fetchSchoolActivities(broken)).error).toBe('tch.loadFailed');
+  });
+
+  it('nauja veikla siunčiama su action create, redaguojama – su update ir id', async () => {
+    const activity = { id: 7, title: 'Kiemo talka' };
+    const { post, calls } = fakePost({ ok: true, activity });
     const values = {
       title: ' Kiemo talka ',
       date: '2027-01-20',
@@ -29,48 +48,52 @@ describe('mokyklos veiklos', () => {
       spots: '15',
       classIds: [1],
     };
-    const created = addActivity(values, storage);
-    expect(created).toMatchObject({ id: 1, title: 'Kiemo talka', hours: 1.5, spots: 15 });
-    expect(loadActivities(storage)).toHaveLength(1);
+    expect(await saveSchoolActivity(values, null, post)).toEqual({ activity });
+    expect(calls[0].body).toEqual({
+      action: 'create',
+      title: 'Kiemo talka',
+      date: '2027-01-20',
+      hours: '1,5',
+      spots: 15,
+      classIds: [1],
+    });
+    await saveSchoolActivity(values, 7, post);
+    expect(calls[1].body).toMatchObject({ action: 'update', id: 7 });
   });
 
-  it('sugadintas įrašas netrukdo – grąžinamas tuščias sąrašas', () => {
-    const storage = memoryStorage();
-    storage.setItem('voluntis.teacherActivities', '{blogai');
-    expect(loadActivities(storage)).toEqual([]);
+  it('serverio klaidos prie laukų grąžinamos formai', async () => {
+    const { post } = fakePost({ ok: false, errors: { classIds: 'tch.errorClasses' } });
+    const values = { title: 'Talka', date: '2027-01-20', hours: '2', spots: '1', classIds: [9] };
+    expect(await saveSchoolActivity(values, null, post)).toEqual({
+      errors: { classIds: 'tch.errorClasses' },
+    });
+  });
+
+  it('atšaukimas ir atkūrimas', async () => {
+    const { post, calls } = fakePost({ ok: true, activity: { id: 3, cancelled: true } });
+    await setSchoolActivityCancelled(3, true, post);
+    await setSchoolActivityCancelled(3, false, post);
+    expect(calls.map((c) => c.body)).toEqual([
+      { action: 'cancel', id: 3 },
+      { action: 'restore', id: 3 },
+    ]);
+    const failed = fakePost({ ok: false }).post;
+    expect(await setSchoolActivityCancelled(3, true, failed)).toEqual({ error: 'tch.saveFailed' });
   });
 
   it('būsena pagal datą', () => {
     expect(activityStatus('2026-12-01', '2026-12-09')).toBe('past');
     expect(activityStatus('2026-12-09', '2026-12-09')).toBe('upcoming');
+    expect(listStatus({ date: '2027-01-01', cancelled: true }, '2026-12-09')).toBe('cancelled');
   });
 
-  it('veiklą galima redaguoti', () => {
-    const storage = memoryStorage();
-    const base = { title: 'Talka', date: '2027-01-20', hours: '2', spots: '10', classIds: [1] };
-    const { id } = addActivity(base, storage);
-    updateActivity(
-      id,
-      { ...base, title: ' Didžioji talka ', hours: '2,5', classIds: [1, 2] },
-      storage,
-    );
-    expect(loadActivities(storage)[0]).toMatchObject({
-      title: 'Didžioji talka',
-      hours: 2.5,
-      classIds: [1, 2],
-      registered: 0,
-    });
-  });
-
-  it('atšaukta veikla lieka sąraše, bet mokiniai jos nemato; ją galima atkurti', () => {
-    const storage = memoryStorage();
-    const base = { title: 'Talka', date: '2027-01-20', hours: '2', spots: '10', classIds: [1] };
-    const { id } = addActivity(base, storage);
-    setActivityCancelled(id, true, storage);
-    const [cancelled] = loadActivities(storage);
-    expect(listStatus(cancelled, '2027-01-01')).toBe('cancelled');
-    expect(upcomingClassActivities(1, loadActivities(storage), '2027-01-01')).toEqual([]);
-    setActivityCancelled(id, false, storage);
-    expect(upcomingClassActivities(1, loadActivities(storage), '2027-01-01')).toHaveLength(1);
+  it('artėjančios viršuje, po jų įvykusios, atšauktos – apačioje', () => {
+    const items = [
+      { id: 1, date: '2026-12-01' },
+      { id: 2, date: '2027-01-05', cancelled: true },
+      { id: 3, date: '2027-01-10' },
+      { id: 4, date: '2026-12-20' },
+    ];
+    expect(sortActivities(items, '2026-12-09').map((a) => a.id)).toEqual([4, 3, 1, 2]);
   });
 });

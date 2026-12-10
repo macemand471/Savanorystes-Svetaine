@@ -1,6 +1,6 @@
 // Mokinio klasė: prisijungimas prie mokytojo klasės su 6 simbolių kodu (arba QR kodu)
-// ir mokytojo sukurtos mokyklos veiklos tai klasei.
-// Klasė saugoma duomenų bazėje (/api/mokinys/klase.php); čia – kodo patikra ir užklausos.
+// ir mokytojo sukurtos mokyklos veiklos tai klasei (užsirašymas į jas).
+// Klasė ir veiklos saugomos duomenų bazėje; čia – kodo patikra ir užklausos.
 import { CODE_ALPHABET } from './progress.js';
 import { postJson } from './auth.js';
 
@@ -53,9 +53,34 @@ export async function joinClass(code, post = postJson) {
   }
 }
 
-/** Būsimos mokytojo veiklos šiai klasei, artimiausios pirmos. Praėjusių nerodome. */
-export function upcomingClassActivities(classId, activities, today) {
-  return activities
-    .filter((a) => a.classIds.includes(classId) && a.date >= today && !a.cancelled)
-    .sort((a, b) => a.date.localeCompare(b.date));
+/**
+ * Būsimos mokytojo veiklos mokinio klasei (artimiausios pirmos):
+ * [{ id, title, date, hours, spotsLeft, registered }]. Nepavykus – tuščias sąrašas.
+ */
+export async function fetchClassActivities(fetcher = globalThis.fetch) {
+  try {
+    const response = await fetcher('/api/mokinys/mokyklos-veiklos.php', {
+      credentials: 'same-origin',
+    });
+    if (!response.ok) return [];
+    const data = await response.json();
+    return Array.isArray(data.activities) ? data.activities : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Užsirašo ('register') į mokyklos veiklą arba atsisako ('cancel').
+ * Grąžina { ok: true, spotsLeft } arba { ok: false, error: 'i18n raktas' }.
+ */
+export async function changeSchoolSignup(activityId, action, post = postJson) {
+  try {
+    const { data } = await post('/api/mokinys/mokyklos-registracija.php', { action, activityId });
+    if (data.ok) return { ok: true, spotsLeft: data.spotsLeft };
+    const known = ['signup.full', 'signup.closed', 'signup.needsConsent'];
+    return { ok: false, error: known.includes(data.error) ? data.error : 'signup.failed' };
+  } catch {
+    return { ok: false, error: 'signup.failed' };
+  }
 }
