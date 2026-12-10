@@ -1,15 +1,9 @@
-// Pavyzdiniai organizacijos skydelio duomenys, kol veiklų ir registracijų nesaugome duomenų bazėje.
+// Pavyzdiniai organizacijos skydelio duomenys valandų tvirtinimui, kol registracijų į veiklas
+// nesaugome duomenų bazėje. Pačios veiklos jau saugomos duomenų bazėje (orgActivities.js).
 // Tekstai – tušti laukeliai [Organizacija], [Veikla]: tikrus duomenis įrašysime patys.
 export const sampleOrganization = {
   name: '[Organizacija]',
   city: 'Vilnius',
-  // status: 'upcoming' (artėja), 'draft' (juodraštis, mokiniai nemato), 'past' (įvyko)
-  activities: [
-    { id: 1, title: '[Veikla]', date: '2026-12-19', registered: 8, spots: 12, status: 'upcoming' },
-    { id: 2, title: '[Veikla]', date: '2027-01-10', registered: 3, spots: 10, status: 'upcoming' },
-    { id: 3, title: '[Veikla]', date: '2027-02-02', registered: 0, spots: 15, status: 'draft' },
-    { id: 4, title: '[Veikla]', date: '2026-12-05', registered: 4, spots: 6, status: 'past' },
-  ],
   // Įvykusi veikla, po kurios reikia patvirtinti mokinių valandas. Vardai išgalvoti.
   pending: {
     title: '[Veikla]',

@@ -1,10 +1,8 @@
 // Organizacijos veiklos skydelyje (/organizacija): įkėlimas, redagavimas, paskelbimas, atšaukimas.
-// Kol veiklų nesaugome duomenų bazėje, sąrašas laikomas šioje naršyklėje (localStorage),
-// kad įkelta ar pakeista veikla neišnyktų perkrovus puslapį. Pradžioje – pavyzdinės veiklos.
-import { sampleOrganization } from '../data/sampleOrganization.js';
+// Veiklos saugomos duomenų bazėje per /api/organizacija/... Teises tikrina serveris:
+// organizacija mato ir keičia tik savo veiklas.
+import { postJson } from './auth.js';
 import { parseNumber } from './validate.js';
-
-const STORAGE_KEY = 'voluntis.orgActivities';
 
 // Formos laukai, kuriuos išsaugome su veikla (kad būtų galima redaguoti).
 export const ACTIVITY_FIELDS = [
@@ -19,23 +17,23 @@ export const ACTIVITY_FIELDS = [
   'description',
 ];
 
-/** Veiklos iš naršyklės. Jei dar nieko neišsaugota ar įrašas sugadintas – pavyzdinės. */
-export function loadOrgActivities(storage = globalThis.localStorage) {
+/**
+ * Organizacijos veiklos iš serverio.
+ * Grąžina { activities, needsMigration } arba null, jei serveris nepasiekiamas.
+ */
+export async function fetchOrgActivities() {
   try {
-    const list = JSON.parse(storage?.getItem(STORAGE_KEY) ?? 'null');
-    if (Array.isArray(list)) return list;
+    const response = await fetch('/api/organizacija/veiklos.php', { credentials: 'same-origin' });
+    if (!response.ok) return null;
+    const data = await response.json();
+    return { activities: data.activities ?? [], needsMigration: data.needsMigration === true };
   } catch {
-    // sugadintas įrašas – grįžtame prie pavyzdinių
+    return null;
   }
-  return sampleOrganization.activities.map((a) => ({ ...a }));
 }
 
-function saveOrgActivities(list, storage) {
-  storage?.setItem(STORAGE_KEY, JSON.stringify(list));
-}
-
-/** Formos reikšmės → veiklos laukai (skaičiai kaip skaičiai, tekstai be tarpų kraštuose). */
-function fieldsFrom(values) {
+/** Formos reikšmės → tai, ką siunčiame serveriui (skaičiai kaip skaičiai, be tarpų kraštuose). */
+export function activityPayload(values) {
   return {
     title: values.title.trim(),
     category: values.category,
@@ -49,64 +47,28 @@ function fieldsFrom(values) {
   };
 }
 
-/** Įkelia naują veiklą: draft = true – juodraštis (mokiniai nemato). Grąžina veiklą. */
-export function addOrgActivity(values, draft, storage = globalThis.localStorage) {
-  const list = loadOrgActivities(storage);
-  const activity = {
-    id: Math.max(0, ...list.map((a) => a.id)) + 1,
-    ...fieldsFrom(values),
-    registered: 0,
-    status: draft ? 'draft' : 'upcoming',
-  };
-  list.push(activity);
-  saveOrgActivities(list, storage);
-  return activity;
-}
-
 /**
- * Pakeičia veiklą. Jei publish = true, juodraštis kartu ir paskelbiamas.
- * Užsiregistravusių skaičius nesikeičia. Grąžina veiklą arba null.
+ * Vienas veiksmas su veikla serveryje. Grąžina { status, data } kaip postJson:
+ * data.activity – veikla po pakeitimo, data.errors – formos klaidos (kai status 422).
  */
-export function updateOrgActivity(id, values, publish, storage = globalThis.localStorage) {
-  const list = loadOrgActivities(storage);
-  const activity = list.find((a) => a.id === id);
-  if (!activity) return null;
-  Object.assign(activity, fieldsFrom(values));
-  if (publish) activity.status = 'upcoming';
-  saveOrgActivities(list, storage);
-  return activity;
-}
-
-/** Paskelbia juodraštį (mokiniai jį pamatys). */
-export function publishOrgActivity(id, storage = globalThis.localStorage) {
-  return changeActivity(id, (a) => (a.status = 'upcoming'), storage);
-}
-
-/** Atšaukia (true) arba atkuria (false) paskelbtą veiklą. Ji lieka sąraše su žyma „Atšaukta“. */
-export function setOrgActivityCancelled(id, cancelled, storage = globalThis.localStorage) {
-  return changeActivity(id, (a) => (a.cancelled = cancelled), storage);
-}
-
-/** Ištrina juodraštį (jo mokiniai dar nematė, todėl jo laikyti nereikia). */
-export function deleteOrgDraft(id, storage = globalThis.localStorage) {
-  const list = loadOrgActivities(storage);
-  const next = list.filter((a) => !(a.id === id && a.status === 'draft'));
-  saveOrgActivities(next, storage);
-  return next.length < list.length;
-}
-
-function changeActivity(id, change, storage) {
-  const list = loadOrgActivities(storage);
-  const activity = list.find((a) => a.id === id);
-  if (!activity) return null;
-  change(activity);
-  saveOrgActivities(list, storage);
-  return activity;
+export function sendActivityAction(action, body = {}) {
+  return postJson('/api/organizacija/veikla.php', { action, ...body });
 }
 
 /** Būsena sąrašui: 'cancelled', 'draft', 'upcoming' arba 'past'. */
 export function orgListStatus(activity) {
   return activity.cancelled ? 'cancelled' : activity.status;
+}
+
+/** Sąrašo tvarka: juodraščiai ir artėjančios viršuje, įvykusios ir atšauktos apačioje. */
+export function sortOrgActivities(activities) {
+  const order = { draft: 0, upcoming: 0, past: 1, cancelled: 2 };
+  return [...activities].sort(
+    (a, b) =>
+      order[orgListStatus(a)] - order[orgListStatus(b)] ||
+      a.date.localeCompare(b.date) ||
+      a.time.localeCompare(b.time),
+  );
 }
 
 /** Skydelio skaičiai: aktyvios veiklos (ne juodraščiai, dar neįvykusios) ir užsiregistravę mokiniai. */

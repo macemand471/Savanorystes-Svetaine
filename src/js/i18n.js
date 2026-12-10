@@ -63,6 +63,8 @@ export const messages = {
     'home.count.other': 'veiklų',
     'home.districtEmpty':
       'Šiame rajone veiklų kol kas nėra. Pasirink kitą rajoną arba peržiūrėk visas veiklas.',
+    'home.noneYet':
+      'Kol kas veiklų nėra. Organizacijos jas įkels jau netrukus – naujos veiklos atsiras žemėlapyje.',
     'home.more': 'Plačiau',
     'home.moreLabel': 'Plačiau apie veiklą',
     'home.place': 'Vilnius',
@@ -190,6 +192,8 @@ export const messages = {
     'home.count.other': 'activities',
     'home.districtEmpty':
       'No activities in this district yet. Pick another district or browse all activities.',
+    'home.noneYet':
+      'No activities yet. Organisations will post them soon – new activities will appear on the map.',
     'home.more': 'Details',
     'home.moreLabel': 'More about the activity',
     'home.place': 'Vilnius',

@@ -91,8 +91,10 @@
               <h2 class="p-panel-title" data-i18n="org.listTitle"></h2>
               <p class="p-small" data-i18n="org.listText"></p>
             </div>
-            <span class="p-badge" data-i18n="demo.note"></span>
           </div>
+          <!-- Nepatvirtintai organizacijai: veiklos viešai matomos tik patvirtinus -->
+          <p class="p-status o-locked" data-public-note data-i18n="org.publicNote" hidden></p>
+          <p class="p-status o-locked" data-list-note hidden></p>
           <p class="p-status" role="status" data-activity-status></p>
           <ul class="g-list" data-org-list></ul>
         </div>
@@ -194,6 +196,7 @@
           <span class="p-hint" id="patarimas-description" data-i18n="orgs.descriptionHint"></span>
           <span class="h-error" id="klaida-description" data-error="description"></span>
         </label>
+        <p class="h-error" role="alert" data-form-status></p>
         <div class="p-form-actions">
           <button
             class="h-btn h-btn-line"

@@ -1,4 +1,4 @@
-// Pavyzdiniai duomenys. Vėliau juos pakeis duomenys iš duomenų bazės.
+// Pavyzdinės veiklos testams (filtrams ir rikiavimui). Svetainė veiklas ima iš duomenų bazės.
 // time – pradžios laikas, spots – laisvos vietos, verified – ar organizacija patikrinta.
 export const opportunities = [
   {

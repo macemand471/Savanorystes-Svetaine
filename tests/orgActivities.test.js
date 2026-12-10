@@ -1,74 +1,83 @@
 import { describe, expect, it } from 'vitest';
 import {
-  addOrgActivity,
-  deleteOrgDraft,
-  loadOrgActivities,
+  activityPayload,
   orgListStatus,
   orgSummary,
-  publishOrgActivity,
-  setOrgActivityCancelled,
-  updateOrgActivity,
+  sortOrgActivities,
 } from '../src/js/orgActivities.js';
-
-// Paprasta atminties „saugykla“ vietoj localStorage.
-function memoryStorage() {
-  const data = new Map();
-  return {
-    getItem: (key) => data.get(key) ?? null,
-    setItem: (key, value) => data.set(key, value),
-  };
-}
+import { toOpportunity } from '../src/js/publicActivities.js';
+import { categories, districts } from '../src/data/catalog.js';
+import { readFileSync } from 'node:fs';
 
 const values = {
   title: ' Medžių sodinimas ',
   category: 'environment',
   district: 'verkiai',
-  address: 'Parko g. 1',
+  address: ' Parko g. 1 ',
   date: '2027-04-10',
   time: '10:00',
   spots: '12',
   hours: '2,5',
-  description: 'Sodinsime medžius parke kartu su mokiniais.',
+  description: ' Sodinsime medžius parke kartu su mokiniais. ',
 };
 
+const activity = (id, status, date, extra = {}) => ({
+  id,
+  title: `Veikla ${id}`,
+  status,
+  date,
+  time: '10:00',
+  registered: 0,
+  cancelled: false,
+  ...extra,
+});
+
 describe('organizacijos veiklos', () => {
-  it('pradžioje rodomos pavyzdinės veiklos, nauja išsaugoma', () => {
-    const storage = memoryStorage();
-    const count = loadOrgActivities(storage).length;
-    const created = addOrgActivity(values, false, storage);
-    expect(created).toMatchObject({ title: 'Medžių sodinimas', hours: 2.5, status: 'upcoming' });
-    expect(loadOrgActivities(storage)).toHaveLength(count + 1);
+  it('formos reikšmės paverčiamos serveriui: be tarpų, skaičiai kaip skaičiai', () => {
+    expect(activityPayload(values)).toMatchObject({
+      title: 'Medžių sodinimas',
+      address: 'Parko g. 1',
+      spots: 12,
+      hours: 2.5,
+      description: 'Sodinsime medžius parke kartu su mokiniais.',
+    });
   });
 
-  it('juodraštį galima redaguoti ir paskelbti', () => {
-    const storage = memoryStorage();
-    const { id } = addOrgActivity(values, true, storage);
-    updateOrgActivity(id, { ...values, title: 'Kitas pavadinimas' }, false, storage);
-    let saved = loadOrgActivities(storage).find((a) => a.id === id);
-    expect(saved).toMatchObject({ title: 'Kitas pavadinimas', status: 'draft' });
-    publishOrgActivity(id, storage);
-    saved = loadOrgActivities(storage).find((a) => a.id === id);
-    expect(saved.status).toBe('upcoming');
+  it('juodraščiai ir artėjančios viršuje, įvykusios ir atšauktos apačioje', () => {
+    const list = [
+      activity(1, 'past', '2026-11-01'),
+      activity(2, 'upcoming', '2027-02-01', { cancelled: true }),
+      activity(3, 'upcoming', '2027-01-15'),
+      activity(4, 'draft', '2027-01-10'),
+    ];
+    expect(sortOrgActivities(list).map((a) => a.id)).toEqual([4, 3, 1, 2]);
+    expect(orgListStatus(list[1])).toBe('cancelled');
   });
 
-  it('atšaukta veikla nebeskaičiuojama aktyvia, ją galima atkurti', () => {
-    const storage = memoryStorage();
-    const { id } = addOrgActivity(values, false, storage);
-    const before = orgSummary(loadOrgActivities(storage)).active;
-    setOrgActivityCancelled(id, true, storage);
-    const list = loadOrgActivities(storage);
-    expect(orgListStatus(list.find((a) => a.id === id))).toBe('cancelled');
-    expect(orgSummary(list).active).toBe(before - 1);
-    setOrgActivityCancelled(id, false, storage);
-    expect(orgSummary(loadOrgActivities(storage)).active).toBe(before);
+  it('aktyvios – tik paskelbtos, neatšauktos ir dar neįvykusios', () => {
+    const list = [
+      activity(1, 'upcoming', '2027-01-15', { registered: 3 }),
+      activity(2, 'upcoming', '2027-02-01', { cancelled: true, registered: 5 }),
+      activity(3, 'draft', '2027-01-10'),
+      activity(4, 'past', '2026-11-01', { registered: 2 }),
+    ];
+    expect(orgSummary(list)).toEqual({ active: 1, students: 3 });
+    expect(orgSummary([])).toEqual({ active: 0, students: 0 });
+  });
+});
+
+describe('viešos veiklos', () => {
+  it('serverio veikla tinka bilietams: tekstas abiem kalbom, organizacija patikrinta', () => {
+    const item = toOpportunity({ id: 1, title: 'Šunų vedžiojimas', description: 'Aprašymas' });
+    expect(item.title).toEqual({ lt: 'Šunų vedžiojimas', en: 'Šunų vedžiojimas' });
+    expect(item.description.en).toBe('Aprašymas');
+    expect(item.verified).toBe(true);
   });
 
-  it('ištrinti galima tik juodraštį', () => {
-    const storage = memoryStorage();
-    const draft = addOrgActivity(values, true, storage);
-    const published = addOrgActivity(values, false, storage);
-    expect(deleteOrgDraft(published.id, storage)).toBe(false);
-    expect(deleteOrgDraft(draft.id, storage)).toBe(true);
-    expect(loadOrgActivities(storage).some((a) => a.id === draft.id)).toBe(false);
+  it('PHP patikrinimas žino tas pačias sritis ir rajonus kaip svetainė', () => {
+    const php = readFileSync('public/api/_lib/activity.php', 'utf8');
+    for (const key of [...Object.keys(categories), ...Object.keys(districts)]) {
+      expect(php).toContain(`'${key}'`);
+    }
   });
 });

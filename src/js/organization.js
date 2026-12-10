@@ -1,6 +1,7 @@
 // Organizacijos skydelis (organizacija/index.html): skaičiai, valandų patvirtinimas ir veiklų sąrašas.
 // Puslapį mato tik prisijungusi organizacija (žr. guardArea faile layout.js).
-// Duomenys kol kas pavyzdiniai (src/data/sampleOrganization.js), kol jų nesaugome duomenų bazėje.
+// Veiklos saugomos duomenų bazėje (orgActivities.js). Valandų tvirtinimas kol kas pavyzdinis
+// (src/data/sampleOrganization.js), nes registracijų į veiklas dar nėra.
 import '../styles/base.css';
 import '../styles/pages.css';
 import '../styles/organizations.css';
@@ -22,14 +23,12 @@ import { catalogOptions, formatDate } from './filter.js';
 import { validateActivity } from './validate.js';
 import {
   ACTIVITY_FIELDS,
-  addOrgActivity,
-  deleteOrgDraft,
-  loadOrgActivities,
+  activityPayload,
+  fetchOrgActivities,
   orgListStatus,
   orgSummary,
-  publishOrgActivity,
-  setOrgActivityCancelled,
-  updateOrgActivity,
+  sendActivityAction,
+  sortOrgActivities,
 } from './orgActivities.js';
 
 // Žymos spalva pagal veiklos būseną (klasės iš pages.css).
@@ -39,6 +38,22 @@ const STATUS_BADGE = { upcoming: 'progress', draft: 'muted', past: 'done', cance
 const decisions = new Map(sampleOrganization.pending.students.map((s) => [s.id, 'pending']));
 
 const lang = () => document.documentElement.lang;
+
+// Organizacijos veiklos iš duomenų bazės. listState: 'loading' (dar kraunama), 'ready',
+// 'error' (serveris nepasiekiamas) arba 'migration' (serveryje dar nepaleista migracija 006).
+let activities = [];
+let listState = 'loading';
+
+/** Iš naujo pasiima veiklas iš serverio. */
+async function reloadActivities() {
+  const result = await fetchOrgActivities();
+  if (result === null) {
+    listState = 'error';
+    return;
+  }
+  activities = result.activities;
+  listState = result.needsMigration ? 'migration' : 'ready';
+}
 
 // Prisijungusios organizacijos duomenys iš serverio (/api/vartotojas.php).
 // Kol jie neatėjo, rodome pavyzdinį pavadinimą ir laikome, kad organizacija dar nepatvirtinta.
@@ -73,7 +88,7 @@ function renderHead(language) {
   status.textContent = t(state.key, language);
   document.querySelector('[data-org-meta]').textContent = ` ${sampleOrganization.city}`;
 
-  const { active, students } = orgSummary(loadOrgActivities());
+  const { active, students } = orgSummary(activities);
   document.querySelector('[data-waiting-count]').textContent = String(waitingCount());
   document.querySelector('[data-stat-active]').textContent = String(active);
   document.querySelector('[data-stat-students]').textContent = String(students);
@@ -175,17 +190,15 @@ function askInRow(actions, item, { askKey, yesKey, onYes }, language) {
 /** Po veikla: juodraščiui – „Paskelbti“, „Redaguoti“, „Ištrinti“; artėjančiai – „Redaguoti“, „Atšaukti“. */
 function rowActions(item, status, language) {
   const actions = el('div', 'g-row-actions');
-  const done = (key) => announce(key, item);
+  // Veiksmas serveryje, tada sąrašas iš naujo ir pranešimas (pvz. „Veikla paskelbta“).
+  const run = (action, key) => runAction(action, item, key);
   if (status === 'draft') {
     actions.append(
       rowButton(
         'h-btn h-btn-green h-btn-small',
         'org.publish',
         item,
-        () => {
-          publishOrgActivity(item.id);
-          done('org.published');
-        },
+        () => run('publish', 'org.published'),
         language,
       ),
       rowButton('h-btn h-btn-line h-btn-small', 'org.edit', item, () => openEdit(item), language),
@@ -200,10 +213,7 @@ function rowActions(item, status, language) {
             {
               askKey: 'org.deleteAsk',
               yesKey: 'org.deleteYes',
-              onYes: () => {
-                deleteOrgDraft(item.id);
-                done('org.deleted');
-              },
+              onYes: () => run('delete', 'org.deleted'),
             },
             language,
           ),
@@ -224,10 +234,7 @@ function rowActions(item, status, language) {
             {
               askKey: 'org.cancelAsk',
               yesKey: 'org.cancelYes',
-              onYes: () => {
-                setOrgActivityCancelled(item.id, true);
-                done('org.cancelled');
-              },
+              onYes: () => run('cancel', 'org.cancelled'),
             },
             language,
           ),
@@ -236,30 +243,50 @@ function rowActions(item, status, language) {
     );
   } else if (status === 'cancelled') {
     actions.append(
-      rowButton(
-        'g-link',
-        'org.restore',
-        item,
-        () => {
-          setOrgActivityCancelled(item.id, false);
-          done('org.restored');
-        },
-        language,
-      ),
+      rowButton('g-link', 'org.restore', item, () => run('restore', 'org.restored'), language),
     );
   }
   return actions;
 }
 
+/** Kai veiklų dar nėra: paaiškinimas ir didelis mygtukas pirmai veiklai sukurti. */
+function emptyListItem(language) {
+  const item = el('li', 'g-empty o-empty');
+  item.append(
+    el('p', 'o-empty-title', t('org.emptyTitle', language)),
+    el('p', '', t('org.empty', language)),
+  );
+  // Kol serveris neparuoštas, kurti nėra kur, todėl mygtuko nerodome.
+  if (listState === 'ready') {
+    const button = el('button', 'h-btn h-btn-yellow', t('org.firstActivity', language));
+    button.type = 'button';
+    button.addEventListener('click', openNew);
+    item.append(button);
+  }
+  return item;
+}
+
+/** Pranešimas virš sąrašo, kai veiklų nepavyko gauti arba serveris dar neparuoštas. */
+const LIST_NOTES = {
+  loading: 'org.loading',
+  error: 'org.loadFailed',
+  migration: 'org.needsMigration',
+};
+
 /** Veiklų sąrašas: juodraščiai ir artėjančios viršuje, įvykusios ir atšauktos apačioje. */
 function renderActivities(language) {
   const list = document.querySelector('[data-org-list]');
-  const order = { draft: 0, upcoming: 0, past: 1, cancelled: 2 };
-  const items = loadOrgActivities().sort(
-    (a, b) => order[orgListStatus(a)] - order[orgListStatus(b)] || a.date.localeCompare(b.date),
-  );
+  const note = document.querySelector('[data-list-note]');
+  note.hidden = !LIST_NOTES[listState];
+  note.textContent = LIST_NOTES[listState] ? t(LIST_NOTES[listState], language) : '';
+  document.querySelector('[data-public-note]').hidden = account.approved;
+  if (listState === 'loading') {
+    list.replaceChildren();
+    return;
+  }
+  const items = sortOrgActivities(activities);
   if (items.length === 0) {
-    list.replaceChildren(el('li', 'g-empty', t('org.empty', language)));
+    list.replaceChildren(emptyListItem(language));
     return;
   }
   list.replaceChildren(
@@ -286,6 +313,18 @@ function renderActivities(language) {
       return row;
     }),
   );
+}
+
+/** Atlieka veiksmą su veikla serveryje ir parodo, kaip sekėsi. */
+async function runAction(action, item, key) {
+  try {
+    const { status } = await sendActivityAction(action, { id: item.id });
+    await reloadActivities();
+    if (status === 200) announce(key, item);
+    else announce('org.actionFailed', item);
+  } catch {
+    announce('org.actionFailed', item);
+  }
 }
 
 /** Perpiešia puslapį ir parodo pranešimą virš sąrašo, pvz. „Veikla paskelbta: …“. */
@@ -344,7 +383,10 @@ function setDialogMode(language) {
 
 function openNew() {
   editing = null;
-  document.querySelector('[data-new-activity]').reset();
+  const form = document.querySelector('[data-new-activity]');
+  form.reset();
+  showFormErrors(form, ACTIVITY_FIELDS, {}, lang());
+  form.querySelector('[data-form-status]').textContent = '';
   setDialogMode(lang());
   openDialog(document.getElementById('nauja-veikla'));
 }
@@ -361,6 +403,7 @@ function openEdit(item) {
       field === 'hours' ? value.toLocaleString(lang() === 'en' ? 'en-GB' : 'lt-LT') : String(value);
   }
   showFormErrors(form, ACTIVITY_FIELDS, {}, lang());
+  form.querySelector('[data-form-status]').textContent = '';
   setDialogMode(lang());
   openDialog(document.getElementById('nauja-veikla'));
 }
@@ -381,39 +424,63 @@ function setupActivityDialog() {
   document.querySelectorAll('[data-open="nauja-veikla"]').forEach((button) => {
     button.addEventListener('click', () => {
       editing = null;
-      document.querySelector('[data-new-activity]').reset();
+      const form = document.querySelector('[data-new-activity]');
+      form.reset();
+      showFormErrors(form, ACTIVITY_FIELDS, {}, lang());
+      form.querySelector('[data-form-status]').textContent = '';
       setDialogMode(lang());
     });
   });
   const form = document.querySelector('[data-new-activity]');
   form.elements.date.min = todayIso();
 
-  form.addEventListener('submit', (event) => {
+  const formStatus = form.querySelector('[data-form-status]');
+  let sending = false;
+
+  form.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (sending) return; // antras paspaudimas, kol laukiame serverio
     const language = lang();
     const values = Object.fromEntries(new FormData(form));
     const errors = validateActivity(values, todayIso());
     const first = showFormErrors(form, ACTIVITY_FIELDS, errors, language);
+    formStatus.textContent = '';
     if (first) {
       form.elements[first].focus();
       return;
     }
     // Kuris mygtukas paspaustas: „Išsaugoti juodraštį“ ar „Paskelbti“ / „Išsaugoti pakeitimus“.
     const draft = event.submitter?.hasAttribute('data-draft') ?? false;
-    let activity;
-    let key;
-    if (editing) {
-      const publish = editing.status === 'draft' && !draft;
-      activity = updateOrgActivity(editing.id, values, publish);
-      key = publish ? 'org.published' : 'org.saved';
-    } else {
-      activity = addOrgActivity(values, draft);
-      key = draft ? 'org.drafted' : 'org.published';
+    const fields = activityPayload(values);
+    const publish = editing ? editing.status === 'draft' && !draft : !draft;
+    const request = editing
+      ? sendActivityAction('update', { id: editing.id, publish, ...fields })
+      : sendActivityAction('create', { draft, ...fields });
+    const key = publish ? 'org.published' : editing ? 'org.saved' : 'org.drafted';
+
+    sending = true;
+    try {
+      const { status, data } = await request;
+      if (status === 422 && data.errors) {
+        // Serveris rado klaidų (pvz. data jau praėjo) – parodome jas prie laukų.
+        const firstServer = showFormErrors(form, ACTIVITY_FIELDS, data.errors, language);
+        if (firstServer) form.elements[firstServer].focus();
+        return;
+      }
+      if (status !== 200 || !data.activity) {
+        formStatus.textContent = t('org.saveFailed', language);
+        return;
+      }
+      editing = null;
+      form.reset();
+      dialog.close();
+      await reloadActivities();
+      announce(key, data.activity);
+    } catch {
+      formStatus.textContent = t('org.saveFailed', language);
+    } finally {
+      sending = false;
     }
-    editing = null;
-    form.reset();
-    dialog.close();
-    announce(key, activity);
   });
 
   globalThis.addEventListener('hashchange', openFromHash);
@@ -435,10 +502,12 @@ document.querySelector('[data-confirm-all]').addEventListener('click', () => {
 });
 
 setupPage({ page: 'skydelis', render });
-getCurrentUser().then((user) => {
+getCurrentUser().then(async (user) => {
   if (user?.organizationName) account.name = user.organizationName;
   account.approved = user?.organizationApproved === true;
   account.rejectionReason = user?.organizationRejectionReason ?? null;
+  render(lang());
+  await reloadActivities();
   render(lang());
 });
 setupActivityDialog();

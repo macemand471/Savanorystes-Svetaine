@@ -20,7 +20,7 @@ export default {
     'org.confirmTitle': 'Patvirtinkite valandas',
     'org.listTitle': 'Jūsų veiklos',
     'org.listText':
-      'Matote, kiek mokinių užsiregistravo. Juodraščių mokiniai nemato. Kol kas veiklos išsaugomos tik šioje naršyklėje.',
+      'Paskelbtas veiklas mokiniai mato veiklų puslapyje ir žemėlapyje. Juodraščių mokiniai nemato.',
     'org.registered': '{n} iš {m} vietų',
     'org.status.upcoming': 'Artėja',
     'org.status.draft': 'Juodraštis',
@@ -44,7 +44,18 @@ export default {
     'org.no': 'Ne',
     'org.published': 'Veikla paskelbta',
     'org.drafted': 'Juodraštis išsaugotas',
-    'org.empty': 'Dar neįkėlėte veiklų. Pradėkite nuo mygtuko „Įkelti naują veiklą“.',
+    'org.emptyTitle': 'Kol kas veiklų nėra',
+    'org.empty':
+      'Sukurkite pirmą veiklą: užtenka pavadinimo, aprašymo, rajono, datos ir vietų skaičiaus. Tai užtruks kelias minutes.',
+    'org.firstActivity': 'Sukurti pirmą veiklą',
+    'org.loading': 'Įkeliamos jūsų veiklos…',
+    'org.loadFailed': 'Nepavyko įkelti veiklų. Perkraukite puslapį po minutės.',
+    'org.needsMigration':
+      'Veiklų kurti dar negalima: komanda turi paruošti duomenų bazę. Pabandykite vėliau.',
+    'org.publicNote':
+      'Veiklas kurti jau galite, bet mokiniai jas pamatys tik tada, kai komanda patvirtins jūsų organizaciją.',
+    'org.saveFailed': 'Kažkas nepavyko. Pabandykite dar kartą po minutės.',
+    'org.actionFailed': 'Kažkas nepavyko, pakeitimas neišsaugotas',
   },
   en: {
     'org.pageTitle': 'Organisation dashboard – Voluntis',
@@ -66,7 +77,7 @@ export default {
     'org.confirmTitle': 'Confirm hours',
     'org.listTitle': 'Your activities',
     'org.listText':
-      'See how many students signed up. Students cannot see drafts. For now, activities are saved only in this browser.',
+      'Students see published activities on the activities page and the map. Students cannot see drafts.',
     'org.registered': '{n} of {m} spots',
     'org.status.upcoming': 'Upcoming',
     'org.status.draft': 'Draft',
@@ -90,6 +101,17 @@ export default {
     'org.no': 'No',
     'org.published': 'Activity published',
     'org.drafted': 'Draft saved',
-    'org.empty': 'You have not posted any activities yet. Start with “Post a new activity”.',
+    'org.emptyTitle': 'No activities yet',
+    'org.empty':
+      'Create your first activity: a title, description, district, date and number of spots is enough. It takes a few minutes.',
+    'org.firstActivity': 'Create your first activity',
+    'org.loading': 'Loading your activities…',
+    'org.loadFailed': 'Could not load activities. Reload the page in a minute.',
+    'org.needsMigration':
+      'Activities cannot be created yet: the team needs to prepare the database. Please try later.',
+    'org.publicNote':
+      'You can already create activities, but students will only see them once the team approves your organisation.',
+    'org.saveFailed': 'Something went wrong. Please try again in a minute.',
+    'org.actionFailed': 'Something went wrong, the change was not saved',
   },
 };

@@ -187,4 +187,48 @@ out=$(api admin/trinti-vartotoja.php "{\"id\":$org_user_id}" "$JAR3")
 [ "$(status "$out")" = 404 ] || fail "antras trynimas: $out"
 rm -f "$JAR3"
 
+echo "16. veiklos: organizacija kuria savo veiklas, viešai matomos tik patvirtintos organizacijos"
+VEIKLA_EMAIL='veiklos-org@pvz.lt'
+KITA_EMAIL='kita-org@pvz.lt'
+JAR4="$(mktemp)"
+JAR5="$(mktemp)"
+hash=$(php -r 'echo password_hash("org-slaptazodis", PASSWORD_DEFAULT);')
+sql "DELETE FROM users WHERE email IN ('$VEIKLA_EMAIL', '$KITA_EMAIL');
+     INSERT INTO users (email, password_hash, role, first_name, last_name) VALUES
+       ('$VEIKLA_EMAIL', '$hash', 'organization', 'Ona', 'Organizatorė'),
+       ('$KITA_EMAIL', '$hash', 'organization', 'Jonas', 'Kitas');
+     INSERT INTO organizations (user_id, name, legal_code)
+     SELECT id, IF(email = '$KITA_EMAIL', 'Kita NVO', 'Bandymų NVO'),
+            IF(email = '$KITA_EMAIL', '987654322', '987654321')
+     FROM users WHERE email IN ('$VEIKLA_EMAIL', '$KITA_EMAIL');"
+out=$(api organizacija/veikla.php '{"action":"create"}' "$JAR5")
+[ "$(status "$out")" = 401 ] || fail "neprisijungęs kūrė veiklą: $out"
+out=$(api prisijungti.php "{\"email\":\"$VEIKLA_EMAIL\",\"password\":\"org-slaptazodis\"}" "$JAR4")
+[ "$(status "$out")" = 200 ] || fail "organizacija neprisijungė: $out"
+out=$(api organizacija/veikla.php '{"action":"create","title":"x","date":"2000-01-01"}' "$JAR4")
+[ "$(status "$out")" = 422 ] || fail "netinkama veikla priimta: $out"
+grep -q '"date":"orgs.errorDate"' <<<"$out" || fail "nėra datos klaidos: $out"
+future=$(date -d '+30 days' +%F)
+veikla='"title":"Šunų vedžiojimas","category":"animals","district":"antakalnis","address":"Antakalnio g. 1","date":"'$future'","time":"10:00","spots":8,"hours":2.5,"description":"Vedžiosime prieglaudos šunis parke."'
+out=$(api organizacija/veikla.php "{\"action\":\"create\",\"draft\":false,$veikla}" "$JAR4")
+[ "$(status "$out")" = 200 ] || fail "veikla nesukurta: $out"
+veikla_id=$(head -n1 <<<"$out" | sed -E 's/.*"activity":\{"id":([0-9]+).*/\1/')
+curl -sf "$BASE/organizacija/veiklos.php" -b "$JAR4" | grep -q "Šunų vedžiojimas" || fail "organizacija nemato savo veiklos"
+curl -sf "$BASE/veiklos.php" | grep -q "Šunų vedžiojimas" && fail "nepatvirtintos organizacijos veikla matoma viešai"
+sql "UPDATE organizations SET approved_at = NOW() WHERE name = 'Bandymų NVO';"
+curl -sf "$BASE/veiklos.php" | grep -q '"organization":"Bandymų NVO"' || fail "patvirtintos organizacijos veiklos nėra viešai"
+out=$(api organizacija/veikla.php "{\"action\":\"cancel\",\"id\":$veikla_id}" "$JAR4")
+[ "$(status "$out")" = 200 ] || fail "atšaukimas: $out"
+curl -sf "$BASE/veiklos.php" | grep -q "Šunų vedžiojimas" && fail "atšaukta veikla matoma viešai"
+out=$(api organizacija/veikla.php "{\"action\":\"delete\",\"id\":$veikla_id}" "$JAR4")
+[ "$(sql "SELECT COUNT(*) FROM activities WHERE id = $veikla_id;")" = 1 ] || fail "paskelbta veikla ištrinta"
+# Kita organizacija svetimos veiklos nei mato, nei keičia (404).
+api prisijungti.php "{\"email\":\"$KITA_EMAIL\",\"password\":\"org-slaptazodis\"}" "$JAR5" >/dev/null
+curl -sf "$BASE/organizacija/veiklos.php" -b "$JAR5" | grep -q "Šunų vedžiojimas" && fail "kita organizacija mato svetimą veiklą"
+out=$(api organizacija/veikla.php "{\"action\":\"restore\",\"id\":$veikla_id}" "$JAR5")
+[ "$(status "$out")" = 404 ] || fail "kita organizacija keitė svetimą veiklą: $out"
+sql "DELETE FROM users WHERE email IN ('$VEIKLA_EMAIL', '$KITA_EMAIL');"
+[ "$(sql "SELECT COUNT(*) FROM activities WHERE id = $veikla_id;")" = 0 ] || fail "veikla liko be organizacijos"
+rm -f "$JAR4" "$JAR5"
+
 echo "Viskas gerai."

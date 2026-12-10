@@ -35,7 +35,11 @@ kur logika nėra akivaizdi. Kai baigi užduotį, trumpai lietuviškai paaiškink
   prisijungęs mokinys (`guardArea` faile `src/js/layout.js`). Valandos kol kas pavyzdinės.
 - Organizacijos erdvė (`organizacija/`): `/organizacija` (skydelis: valandų tvirtinimas ir veiklų sąrašas).
   Meniu ten „Skydelis“ ir „Nauja veikla“. Puslapis pažymėtas `<body data-area="organization">`, turinį mato tik
-  prisijungusi organizacija, ji čia patenka iškart po prisijungimo. Duomenys kol kas pavyzdiniai.
+  prisijungusi organizacija, ji čia patenka iškart po prisijungimo. Veiklos saugomos duomenų bazėje
+  (migracija `006_veiklos.sql`, `public/api/organizacija/`), valandų tvirtinimas kol kas pavyzdinis.
+- Veiklų puslapis (`/veiklos`, `/mokinys/veiklos`) ir pagrindinio puslapio žemėlapis veiklas ima iš
+  `/api/veiklos.php`: tik paskelbtas, neatšauktas, dar neįvykusias ir tik patvirtintų organizacijų.
+  Kol veiklų nėra, rodoma „Kol kas veiklų nėra“.
 - Mokytojo erdvė (`mokytojas/`): `/mokytojas` (kelios klasės su kodais, mokinių valandos, mokyklos veiklų
   valandų tvirtinimas, CSV eksportas, naujos klasės ir mokyklos veiklos kūrimas) ir `/mokytojas/veiklos`
   (mokytojo sukurtos mokyklos veiklos; kol nėra duomenų bazės, saugomos naršyklėje, `src/js/schoolActivities.js`)
