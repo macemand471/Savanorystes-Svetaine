@@ -3,7 +3,7 @@
 import '../styles/base.css';
 import '../styles/pages.css';
 import '../styles/register.css';
-import { postJson } from './auth.js';
+import { homeFor, postJson } from './auth.js';
 import { getLang, t } from './i18n.js';
 import { el, icon, setupPage, showFormErrors } from './layout.js';
 import { setupPasswordField, shake } from './password-field.js';
@@ -167,7 +167,8 @@ function focusField(name) {
   else form.elements[name]?.focus();
 }
 
-// Kurį pranešimą rodyti po registracijos (jaunesniam nei 14 m. – apie tėvų laišką).
+// Kurį pranešimą rodyti po registracijos. Tikra registracija iškart nukreipia į erdvę,
+// todėl pranešimas matomas tik bandomajame režime.
 let successKey = 'register.done';
 
 function showSuccess(lang) {
@@ -191,6 +192,7 @@ function resetForm() {
 
 function setupForm() {
   const button = form.querySelector('button[type=submit]');
+  let leaving = false;
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -209,11 +211,15 @@ function setupForm() {
     button.classList.add('is-loading');
     try {
       const { status, data } = await postJson('/api/registracija.php', values);
+      if (data.ok && data.loggedIn) {
+        // Paskyra sukurta ir jau prijungta – iškart į savo erdvę (mokinys – į profilį).
+        leaving = true;
+        globalThis.location.assign(homeFor({ role: values.role }));
+        return;
+      }
       if (data.ok) {
         testMode = data.test === true;
-        if (testMode) successKey = 'register.doneTest';
-        else if (data.parentPending) successKey = 'register.doneParent';
-        else successKey = values.role === 'student' ? 'register.doneStudent' : 'register.done';
+        successKey = testMode ? 'register.doneTest' : 'register.done';
         showSuccess(lang);
       } else if (status === 422 && data.errors) {
         shake(form);
@@ -224,8 +230,11 @@ function setupForm() {
     } catch {
       failed.textContent = t('register.failed', lang);
     } finally {
-      button.disabled = false;
-      button.classList.remove('is-loading');
+      // Kol naršyklė atidaro kitą puslapį, mygtukas lieka išjungtas (kad nesiųstų antrą kartą).
+      if (!leaving) {
+        button.disabled = false;
+        button.classList.remove('is-loading');
+      }
     }
   });
 

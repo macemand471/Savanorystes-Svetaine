@@ -64,9 +64,6 @@ export default {
     'register.errorGrade': 'Pasirink savo klasę.',
     'register.errorAge': 'Pažymėk, ar tau jau yra 14 metų.',
     'register.errorParentSame': 'Įrašyk tėvų el. paštą, ne savo.',
-    'register.doneStudent': 'Paskyra sukurta. Dabar gali prisijungti ir užsirašyti į veiklas.',
-    'register.doneParent':
-      'Paskyra sukurta. Išsiuntėme laišką tavo tėvams. Kai jie paspaus „Sutinku“, galėsi užsirašyti į veiklas. Prisijungti gali jau dabar.',
   },
   en: {
     'nav.register': 'Sign up',
@@ -132,8 +129,5 @@ export default {
     'register.errorGrade': 'Choose your grade.',
     'register.errorAge': 'Tell us if you are 14 or older.',
     'register.errorParentSame': "Enter your parent's email, not your own.",
-    'register.doneStudent': 'Your account is ready. You can now log in and sign up for activities.',
-    'register.doneParent':
-      'Your account is ready. We emailed your parents. Once they click “I agree”, you can sign up for activities. You can already log in.',
   },
 };

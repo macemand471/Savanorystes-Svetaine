@@ -37,6 +37,7 @@ $pdo = db();
 if ($role === 'student') {
     delete_expired_pending_students($pdo); // senos nepatvirtintos paskyros nebereikalingos
 }
+$passwordHash = password_hash($input['password'], PASSWORD_DEFAULT);
 $pdo->beginTransaction();
 try {
     $insertUser = $pdo->prepare(
@@ -45,7 +46,7 @@ try {
     );
     $insertUser->execute([
         'email' => mb_strtolower(text_value($input, 'email')),
-        'hash' => password_hash($input['password'], PASSWORD_DEFAULT),
+        'hash' => $passwordHash,
         'role' => $role,
         'first' => text_value($input, 'firstName'),
         'last' => text_value($input, 'lastName'),
@@ -89,7 +90,17 @@ try {
             error_log('registracija.php: tėvų laiško išsiųsti nepavyko');
         }
     }
-    json_response(['ok' => true, 'test' => $testing, 'parentPending' => $parentPending]);
+    // Paskyra sukurta – iškart prijungiame, kad nereikėtų prisijungti dar kartą.
+    // Bandomajame režime paskyros nėra, todėl ir prijungti nėra ko.
+    if (!$testing) {
+        log_in(['id' => $userId, 'password_hash' => $passwordHash]);
+    }
+    json_response([
+        'ok' => true,
+        'test' => $testing,
+        'parentPending' => $parentPending,
+        'loggedIn' => !$testing,
+    ]);
 } catch (PDOException $error) {
     $pdo->rollBack();
     // 1062 – toks įrašas jau yra (unikalus el. paštas ar kodas).

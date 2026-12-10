@@ -41,6 +41,7 @@ for role in student teacher organization school; do
   out=$(post "$body")
   [ "$(tail -n1 <<<"$out")" = 200 ] || fail "$role: $out"
   grep -q '"test":true' <<<"$out" || fail "$role: ne bandomasis režimas: $out"
+  grep -q '"loggedIn":false' <<<"$out" || fail "$role: bandomajame režime prijungtas: $out"
 done
 echo "4b. mokinys: be klasės ir amžiaus -> 422, jaunesniam reikia tėvų el. pašto"
 out=$(post '{"role":"student","firstName":"Testas","lastName":"Testauskas","email":"testas@pvz.lt","password":"slaptazodis1","placeName":"Gimnazija","agree":true}')
