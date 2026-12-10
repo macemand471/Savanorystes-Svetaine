@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="lt">
+  <head>
+    <meta charset="UTF-8" />
+    <script src="/theme-init.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#232b14" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>Nauja veikla – Voluntis</title>
+    <script type="module" src="/src/js/organizationNew.js"></script>
+  </head>
+  <body class="page-organization" data-area="organization">
+    <a class="skip" href="#turinys" data-i18n="skip">Pereiti prie turinio</a>
+    <header data-site-header></header>
+
+    <!-- Naujos veiklos kūrimas ir redagavimas (?id=5). Turinį mato tik prisijungusi organizacija. -->
+    <main id="turinys" hidden>
+      <section class="h-wrap p-hero nv-hero">
+        <div class="p-hero-text">
+          <a class="nv-back" href="/organizacija">
+            <svg class="h-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M15 6l-6 6 6 6" />
+            </svg>
+            <span data-i18n="nv.back"></span>
+          </a>
+          <h1 class="h-display" data-nv-title data-i18n="nv.title"></h1>
+          <p class="h-lead" data-i18n="nv.lead"></p>
+        </div>
+      </section>
+
+      <section class="h-wrap g-section g-last">
+        <p class="p-status o-locked" data-nv-note hidden></p>
+        <p class="p-status o-locked" data-public-note data-i18n="org.publicNote" hidden></p>
+
+        <div class="nv-grid" data-nv-editor>
+          <!-- Kairėje forma iš trijų žingsnių -->
+          <form class="p-panel p-form nv-form" data-new-activity novalidate>
+            <!-- Žingsnių juosta: užpildžius žingsnio laukus, jis pažymimas varnele -->
+            <ol class="nv-progress" aria-hidden="true">
+              <li data-progress-step="1"><span>1</span><b data-i18n="nv.step1"></b></li>
+              <li data-progress-step="2"><span>2</span><b data-i18n="nv.step2"></b></li>
+              <li data-progress-step="3"><span>3</span><b data-i18n="nv.step3"></b></li>
+            </ol>
+
+            <div class="nv-step" role="group" aria-labelledby="nv-zingsnis-1" data-step="1">
+              <h2 class="nv-step-title" id="nv-zingsnis-1">
+                <span class="nv-num" aria-hidden="true">1</span><span data-i18n="nv.step1"></span>
+              </h2>
+              <label class="h-field">
+                <span data-i18n="orgs.fieldTitle"></span>
+                <input
+                  type="text"
+                  name="title"
+                  maxlength="80"
+                  required
+                  aria-describedby="patarimas-title klaida-title"
+                />
+                <span class="p-hint" id="patarimas-title" data-i18n="nv.titleHint"></span>
+                <span class="h-error" id="klaida-title" data-error="title"></span>
+              </label>
+              <label class="h-field">
+                <span data-i18n="orgs.fieldCategory"></span>
+                <select name="category" required aria-describedby="klaida-category">
+                  <option value="" data-i18n="orgs.pickCategory"></option>
+                </select>
+                <span class="h-error" id="klaida-category" data-error="category"></span>
+              </label>
+              <label class="h-field">
+                <span data-i18n="orgs.fieldDescription"></span>
+                <textarea
+                  name="description"
+                  rows="4"
+                  maxlength="1000"
+                  required
+                  aria-describedby="patarimas-description klaida-description"
+                ></textarea>
+                <span
+                  class="p-hint"
+                  id="patarimas-description"
+                  data-i18n="orgs.descriptionHint"
+                ></span>
+                <span class="h-error" id="klaida-description" data-error="description"></span>
+              </label>
+            </div>
+
+            <div class="nv-step" role="group" aria-labelledby="nv-zingsnis-2" data-step="2">
+              <h2 class="nv-step-title" id="nv-zingsnis-2">
+                <span class="nv-num" aria-hidden="true">2</span><span data-i18n="nv.step2"></span>
+              </h2>
+              <div class="p-form-row">
+                <label class="h-field">
+                  <span data-i18n="orgs.fieldDistrict"></span>
+                  <select name="district" required aria-describedby="klaida-district">
+                    <option value="" data-i18n="orgs.pickDistrict"></option>
+                  </select>
+                  <span class="h-error" id="klaida-district" data-error="district"></span>
+                </label>
+                <label class="h-field">
+                  <span data-i18n="orgs.fieldAddress"></span>
+                  <input
+                    type="text"
+                    name="address"
+                    maxlength="120"
+                    required
+                    aria-describedby="klaida-address"
+                  />
+                  <span class="h-error" id="klaida-address" data-error="address"></span>
+                </label>
+              </div>
+              <div class="p-form-row">
+                <label class="h-field">
+                  <span data-i18n="orgs.fieldDate"></span>
+                  <input type="date" name="date" required aria-describedby="klaida-date" />
+                  <span class="h-error" id="klaida-date" data-error="date"></span>
+                </label>
+                <label class="h-field">
+                  <span data-i18n="orgs.fieldTime"></span>
+                  <input type="time" name="time" required aria-describedby="klaida-time" />
+                  <span class="h-error" id="klaida-time" data-error="time"></span>
+                </label>
+              </div>
+            </div>
+
+            <div class="nv-step" role="group" aria-labelledby="nv-zingsnis-3" data-step="3">
+              <h2 class="nv-step-title" id="nv-zingsnis-3">
+                <span class="nv-num" aria-hidden="true">3</span><span data-i18n="nv.step3"></span>
+              </h2>
+              <div class="p-form-row">
+                <label class="h-field">
+                  <span data-i18n="orgs.fieldSpots"></span>
+                  <input
+                    type="number"
+                    name="spots"
+                    min="1"
+                    max="500"
+                    step="1"
+                    inputmode="numeric"
+                    required
+                    aria-describedby="klaida-spots"
+                  />
+                  <span class="h-error" id="klaida-spots" data-error="spots"></span>
+                </label>
+                <label class="h-field">
+                  <span data-i18n="orgs.fieldHours"></span>
+                  <input
+                    type="text"
+                    name="hours"
+                    inputmode="decimal"
+                    maxlength="4"
+                    required
+                    aria-describedby="patarimas-hours klaida-hours"
+                  />
+                  <span class="p-hint" id="patarimas-hours" data-i18n="orgs.hoursHint"></span>
+                  <span class="h-error" id="klaida-hours" data-error="hours"></span>
+                </label>
+              </div>
+            </div>
+
+            <p class="h-error" role="alert" data-form-status></p>
+            <div class="p-form-actions">
+              <button
+                class="h-btn h-btn-line"
+                type="submit"
+                data-draft
+                data-i18n="orgs.saveDraft"
+              ></button>
+              <button
+                class="h-btn h-btn-green"
+                type="submit"
+                data-publish
+                data-i18n="orgs.publish"
+              ></button>
+            </div>
+          </form>
+
+          <!-- Dešinėje: kaip veiklą matys mokiniai (atsinaujina rašant) -->
+          <aside class="nv-preview" aria-labelledby="nv-preview-title">
+            <p class="h-eyebrow" id="nv-preview-title" data-i18n="nv.previewTitle"></p>
+            <div class="nv-ticket" data-preview></div>
+            <p class="p-small" data-i18n="nv.previewText"></p>
+          </aside>
+        </div>
+
+        <!-- Po išsaugojimo: varnelė ir tolesni veiksmai -->
+        <div class="p-panel nv-done" data-nv-done tabindex="-1" hidden>
+          <svg class="nv-done-check" viewBox="0 0 52 52" aria-hidden="true">
+            <circle cx="26" cy="26" r="24" />
+            <path d="M15 27l7.5 7.5L38 19" />
+          </svg>
+          <h2 class="nv-done-title" data-nv-done-title></h2>
+          <p data-nv-done-text></p>
+          <div class="nv-done-actions">
+            <a class="h-btn h-btn-dark" href="/organizacija" data-i18n="nv.toDashboard"></a>
+            <a
+              class="h-btn h-btn-line"
+              href="/organizacija/nauja-veikla"
+              data-i18n="nv.another"
+            ></a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer data-site-footer></footer>
+  </body>
+</html>

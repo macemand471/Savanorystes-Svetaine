@@ -27,13 +27,16 @@
               <span data-org-meta></span>
             </p>
             <div class="p-actions">
-              <button
+              <a
                 class="h-btn h-btn-yellow"
-                type="button"
-                data-open="nauja-veikla"
+                href="/organizacija/nauja-veikla"
                 data-i18n="org.newActivity"
-              ></button>
-              <a class="h-btn h-btn-line" href="#patvirtinti" data-i18n="org.toConfirm"></a>
+              ></a>
+              <a
+                class="h-btn h-btn-line"
+                href="/organizacija/valandos"
+                data-i18n="org.toConfirm"
+              ></a>
             </div>
           </div>
 
@@ -61,25 +64,22 @@
         </div>
       </section>
 
-      <!-- 2. Valandų patvirtinimas po įvykusios veiklos -->
-      <section class="h-wrap g-section" id="patvirtinti" tabindex="-1">
-        <div class="p-panel">
-          <div class="o-confirm-head">
+      <!-- 2. Kur laukia valandų patvirtinimas (visas sąrašas – /organizacija/valandos) -->
+      <section class="h-wrap g-section" id="patvirtinti">
+        <div class="p-panel og-waiting">
+          <div class="p-panel-head">
             <div>
               <h2 class="p-panel-title" data-i18n="org.confirmTitle"></h2>
-              <p class="p-small" data-confirm-meta></p>
+              <p class="p-small" data-i18n="org.confirmText"></p>
             </div>
-            <button
-              class="h-btn h-btn-dark h-btn-small"
-              type="button"
-              data-confirm-all
-              data-i18n="orgs.confirmAll"
-            ></button>
+            <a class="h-btn h-btn-dark h-btn-small" href="/organizacija/valandos">
+              <span data-i18n="org.openHours"></span>
+              <svg class="h-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 6l6 6-6 6" />
+              </svg>
+            </a>
           </div>
-          <p class="p-status o-locked" data-confirm-locked hidden></p>
-          <p class="o-waiting" aria-live="polite" data-waiting></p>
-          <ul class="o-people" data-people></ul>
-          <p class="p-demo-note o-note" data-i18n="demo.local"></p>
+          <ul class="og-waiting-list" data-waiting-list></ul>
         </div>
       </section>
 
@@ -102,116 +102,5 @@
     </main>
 
     <footer data-site-footer></footer>
-    <!-- Langas „Nauja veikla“: tie patys laukai kaip viešame /organizacijoms puslapyje -->
-    <dialog class="p-dialog" id="nauja-veikla" aria-labelledby="nauja-veikla-pavadinimas">
-      <form class="p-dialog-inner p-form" data-new-activity novalidate>
-        <div class="p-dialog-head">
-          <h2 id="nauja-veikla-pavadinimas" data-i18n="org.newActivity"></h2>
-          <button class="p-close" type="button" data-close data-i18n-label="common.close">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-          </button>
-        </div>
-        <label class="h-field">
-          <span data-i18n="orgs.fieldTitle"></span>
-          <input type="text" name="title" maxlength="80" required aria-describedby="klaida-title" />
-          <span class="h-error" id="klaida-title" data-error="title"></span>
-        </label>
-        <div class="p-form-row">
-          <label class="h-field">
-            <span data-i18n="orgs.fieldCategory"></span>
-            <select name="category" required aria-describedby="klaida-category">
-              <option value="" data-i18n="orgs.pickCategory"></option>
-            </select>
-            <span class="h-error" id="klaida-category" data-error="category"></span>
-          </label>
-          <label class="h-field">
-            <span data-i18n="orgs.fieldDistrict"></span>
-            <select name="district" required aria-describedby="klaida-district">
-              <option value="" data-i18n="orgs.pickDistrict"></option>
-            </select>
-            <span class="h-error" id="klaida-district" data-error="district"></span>
-          </label>
-        </div>
-        <label class="h-field">
-          <span data-i18n="orgs.fieldAddress"></span>
-          <input
-            type="text"
-            name="address"
-            maxlength="120"
-            required
-            aria-describedby="klaida-address"
-          />
-          <span class="h-error" id="klaida-address" data-error="address"></span>
-        </label>
-        <div class="p-form-row">
-          <label class="h-field">
-            <span data-i18n="orgs.fieldDate"></span>
-            <input type="date" name="date" required aria-describedby="klaida-date" />
-            <span class="h-error" id="klaida-date" data-error="date"></span>
-          </label>
-          <label class="h-field">
-            <span data-i18n="orgs.fieldTime"></span>
-            <input type="time" name="time" required aria-describedby="klaida-time" />
-            <span class="h-error" id="klaida-time" data-error="time"></span>
-          </label>
-        </div>
-        <div class="p-form-row">
-          <label class="h-field">
-            <span data-i18n="orgs.fieldSpots"></span>
-            <input
-              type="number"
-              name="spots"
-              min="1"
-              max="500"
-              step="1"
-              inputmode="numeric"
-              required
-              aria-describedby="klaida-spots"
-            />
-            <span class="h-error" id="klaida-spots" data-error="spots"></span>
-          </label>
-          <label class="h-field">
-            <span data-i18n="orgs.fieldHours"></span>
-            <input
-              type="text"
-              name="hours"
-              inputmode="decimal"
-              maxlength="4"
-              required
-              aria-describedby="patarimas-hours klaida-hours"
-            />
-            <span class="p-hint" id="patarimas-hours" data-i18n="orgs.hoursHint"></span>
-            <span class="h-error" id="klaida-hours" data-error="hours"></span>
-          </label>
-        </div>
-        <label class="h-field">
-          <span data-i18n="orgs.fieldDescription"></span>
-          <textarea
-            name="description"
-            rows="4"
-            maxlength="1000"
-            required
-            aria-describedby="patarimas-description klaida-description"
-          ></textarea>
-          <span class="p-hint" id="patarimas-description" data-i18n="orgs.descriptionHint"></span>
-          <span class="h-error" id="klaida-description" data-error="description"></span>
-        </label>
-        <p class="h-error" role="alert" data-form-status></p>
-        <div class="p-form-actions">
-          <button
-            class="h-btn h-btn-line"
-            type="submit"
-            data-draft
-            data-i18n="orgs.saveDraft"
-          ></button>
-          <button
-            class="h-btn h-btn-green"
-            type="submit"
-            data-publish
-            data-i18n="orgs.publish"
-          ></button>
-        </div>
-      </form>
-    </dialog>
   </body>
 </html>

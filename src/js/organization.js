@@ -1,41 +1,28 @@
-// Organizacijos skydelis (organizacija/index.html): skaičiai, valandų patvirtinimas ir veiklų sąrašas.
-// Puslapį mato tik prisijungusi organizacija (žr. guardArea faile layout.js).
-// Veiklos saugomos duomenų bazėje (orgActivities.js). Valandų tvirtinimas kol kas pavyzdinis
-// (src/data/sampleOrganization.js), nes registracijų į veiklas dar nėra.
+// Organizacijos skydelis (organizacija/index.html): skaičiai, kur laukia valandų patvirtinimas,
+// ir organizacijos veiklų sąrašas. Puslapį mato tik prisijungusi organizacija (žr. guardArea faile layout.js).
+// Nauja veikla kuriama ir redaguojama puslapyje /organizacija/nauja-veikla (organizationNew.js),
+// valandos tvirtinamos puslapyje /organizacija/valandos (organizationHours.js).
 import '../styles/base.css';
 import '../styles/pages.css';
 import '../styles/organizations.css';
+import '../styles/tickets.css';
 import '../styles/organization.css';
-import { sampleOrganization } from '../data/sampleOrganization.js';
-import { categories, districts } from '../data/catalog.js';
 import { t } from './i18n.js';
+import { el, flashStatus, getCurrentUser, icon, setupPage } from './layout.js';
+import { formatDate } from './filter.js';
+import { shortMonth } from './ticket.js';
+import { countUp, prefersReducedMotion } from './motion.js';
 import {
-  el,
-  flashStatus,
-  getCurrentUser,
-  openDialog,
-  setupDialog,
-  setupPage,
-  showFormErrors,
-  todayIso,
-} from './layout.js';
-import { catalogOptions, formatDate } from './filter.js';
-import { validateActivity } from './validate.js';
-import {
-  ACTIVITY_FIELDS,
-  activityPayload,
   fetchOrgActivities,
   orgListStatus,
   orgSummary,
   sendActivityAction,
   sortOrgActivities,
 } from './orgActivities.js';
+import { activityProgress, fetchHours, hoursSummary } from './orgHours.js';
 
 // Žymos spalva pagal veiklos būseną (klasės iš pages.css).
 const STATUS_BADGE = { upcoming: 'progress', draft: 'muted', past: 'done', cancelled: 'rejected' };
-
-// Kiekvieno dalyvio būsena: 'pending', 'confirmed' arba 'rejected'.
-const decisions = new Map(sampleOrganization.pending.students.map((s) => [s.id, 'pending']));
 
 const lang = () => document.documentElement.lang;
 
@@ -43,6 +30,8 @@ const lang = () => document.documentElement.lang;
 // 'error' (serveris nepasiekiamas) arba 'migration' (serveryje dar nepaleista migracija 006).
 let activities = [];
 let listState = 'loading';
+// Įvykusios veiklos su dalyviais (valandų tvirtinimui). Kol neatėjo – tuščias sąrašas.
+let finished = [];
 
 /** Iš naujo pasiima veiklas iš serverio. */
 async function reloadActivities() {
@@ -53,15 +42,14 @@ async function reloadActivities() {
   }
   activities = result.activities;
   listState = result.needsMigration ? 'migration' : 'ready';
+  // Valandų duomenys – tik skaičiams ir „Laukia patvirtinimo“ kortelei, todėl klaida čia nesvarbi.
+  finished = (await fetchHours())?.activities ?? [];
 }
 
 // Prisijungusios organizacijos duomenys iš serverio (/api/vartotojas.php).
-// Kol jie neatėjo, rodome pavyzdinį pavadinimą ir laikome, kad organizacija dar nepatvirtinta.
+// Kol jie neatėjo, laikome, kad organizacija dar nepatvirtinta.
 // rejectionReason – jei komanda prašymą atmetė, jos parašyta priežastis (kitaip null).
-const account = { name: sampleOrganization.name, approved: false, rejectionReason: null };
-
-/** Valandas tvirtinti gali tik komandos patvirtinta organizacija (serveris tai tikrins taip pat). */
-const canConfirm = () => account.approved;
+const account = { name: '', approved: false, rejectionReason: null };
 
 /** Organizacijos būsenos ženklelis: patvirtinta, atmesta arba laukia. */
 function accountState() {
@@ -70,94 +58,88 @@ function accountState() {
   return { badge: 'pending', key: 'org.notVerified' };
 }
 
-function waitingCount() {
-  return [...decisions.values()].filter((state) => state === 'pending').length;
-}
-
-function confirmedHours() {
-  return sampleOrganization.pending.students
-    .filter((s) => decisions.get(s.id) === 'confirmed')
-    .reduce((total, s) => total + s.hours, 0);
-}
-
 function renderHead(language) {
   document.querySelector('[data-org-name]').textContent = account.name;
   const status = document.querySelector('[data-org-status]');
   const state = accountState();
   status.className = `p-badge p-badge-${state.badge}`;
   status.textContent = t(state.key, language);
-  document.querySelector('[data-org-meta]').textContent = ` ${sampleOrganization.city}`;
+  document.querySelector('[data-org-meta]').textContent = ' Vilnius';
 
   const { active, students } = orgSummary(activities);
-  document.querySelector('[data-waiting-count]').textContent = String(waitingCount());
+  const hours = hoursSummary(finished);
+  document.querySelector('[data-waiting-count]').textContent = String(hours.waiting);
   document.querySelector('[data-stat-active]').textContent = String(active);
   document.querySelector('[data-stat-students]').textContent = String(students);
-  document.querySelector('[data-stat-hours]').textContent = String(confirmedHours());
-}
-
-function setDecision(id, state) {
-  decisions.set(id, state);
-  render(lang());
-}
-
-/** Vieno mokinio eilutė su mygtukais „Patvirtinti“ ir „Atmesti“ (arba būsena ir „Atšaukti“). */
-function personRow(student, language) {
-  const state = decisions.get(student.id);
-  const row = el('li', `o-person is-${state}`);
-  const who = el('div', 'o-person-who');
-  who.append(el('strong', '', student.name), el('span', '', student.school));
-  const hours = el(
-    'span',
-    'o-person-hours',
-    `${student.hours} ${t('orgs.hoursUnit', language).toLocaleUpperCase()}`,
+  document.querySelector('[data-stat-hours]').textContent = hours.hours.toLocaleString(
+    language === 'en' ? 'en-GB' : 'lt-LT',
   );
-  const actions = el('div', 'o-person-actions');
-
-  const button = (className, key, next) => {
-    const node = el('button', className, t(key, language));
-    node.type = 'button';
-    node.setAttribute('aria-label', `${t(key, language)}: ${student.name}`);
-    node.addEventListener('click', () => setDecision(student.id, next));
-    return node;
-  };
-
-  if (!canConfirm()) {
-    // Nepatvirtinta organizacija mato dalyvius, bet mygtukų „Patvirtinti“ ir „Atmesti“ neturi.
-  } else if (state === 'pending') {
-    actions.append(
-      button('h-btn h-btn-green h-btn-small', 'orgs.confirm', 'confirmed'),
-      button('h-btn h-btn-line h-btn-small', 'orgs.reject', 'rejected'),
-    );
-  } else {
-    actions.append(
-      el('span', `p-badge p-badge-${state}`, t(`orgs.${state}`, language)),
-      button('o-undo', 'orgs.undo', 'pending'),
-    );
-  }
-  row.append(who, hours, actions);
-  return row;
 }
 
-function renderConfirm(language) {
-  const { pending } = sampleOrganization;
-  document.querySelector('[data-confirm-meta]').textContent =
-    `${pending.title} · ${formatDate(pending.date, language)} · ${pending.address}`;
-
-  const waiting = waitingCount();
-  document.querySelector('[data-waiting]').textContent =
-    waiting > 0 ? `${waiting} ${t('orgs.waiting', language)}` : t('orgs.allDone', language);
-  const confirmAll = document.querySelector('[data-confirm-all]');
-  confirmAll.hidden = !canConfirm();
-  confirmAll.disabled = waiting === 0;
-  const locked = document.querySelector('[data-confirm-locked]');
-  locked.hidden = canConfirm();
-  // Atmestai organizacijai parodome komandos parašytą priežastį (per textContent).
-  locked.textContent = account.rejectionReason
-    ? `${t('org.rejectedNote', language)} ${account.rejectionReason}`
-    : t('org.notVerifiedNote', language);
+/** Skaičiai tamsioje kortelėje „suskaičiuoja“ nuo nulio, kai duomenys atkeliauja. */
+function animateNumbers() {
+  if (prefersReducedMotion()) return;
   document
-    .querySelector('[data-people]')
-    .replaceChildren(...pending.students.map((s) => personRow(s, language)));
+    .querySelectorAll('[data-waiting-count], .p-hero .p-stats dd')
+    .forEach((node, i) => countUp(node, { delay: 100 + i * 80 }));
+  const waitingList = document.querySelector('[data-waiting-list]');
+  waitingList.classList.add('is-entering');
+  setTimeout(() => waitingList.classList.remove('is-entering'), 1500);
+}
+
+/** Spalvota data kairėje (kaip veiklų bilietuose ir valandų puslapyje). */
+function dateBlock(item, language) {
+  const block = el('div', `vh-date g-row-date v-cat-${item.category}`);
+  block.setAttribute('aria-hidden', 'true');
+  block.append(
+    el('span', 'vh-day', String(Number(item.date.slice(8, 10)))),
+    el('span', 'vh-month', shortMonth(item.date, language)),
+  );
+  return block;
+}
+
+/**
+ * „Laukia patvirtinimo“: įvykusios veiklos, kuriose dar yra nepatvirtintų mokinių.
+ * Kiekviena eilutė veda į valandų puslapį. Jei nieko nelaukia – rami žinutė su varnele.
+ */
+function renderWaiting(language) {
+  const list = document.querySelector('[data-waiting-list]');
+  if (listState === 'loading') {
+    list.replaceChildren(); // kol kraunama, nerodome nei sąrašo, nei „nieko nelaukia“
+    return;
+  }
+  const waiting = finished.filter((a) => activityProgress(a).waiting > 0).slice(0, 3);
+  if (waiting.length === 0) {
+    const item = el('li', 'og-waiting-empty');
+    item.append(icon('check', 'h-icon og-waiting-check'), t('org.nothingWaiting', language));
+    list.replaceChildren(item);
+    return;
+  }
+  list.replaceChildren(
+    ...waiting.map((activity, i) => {
+      const item = el('li');
+      item.style.setProperty('--i', String(i));
+      const link = el('a', 'og-waiting-item');
+      link.href = '/organizacija/valandos';
+      const text = el('span', 'og-waiting-text');
+      text.append(
+        el('strong', '', activity.title),
+        el('span', 'p-small', formatDate(activity.date, language)),
+      );
+      link.append(
+        dateBlock(activity, language),
+        text,
+        el(
+          'span',
+          'p-badge p-badge-pending',
+          t('hours.waitingN', language).replace('{n}', String(activityProgress(activity).waiting)),
+        ),
+        icon('chevron', 'h-icon og-waiting-arrow'),
+      );
+      item.append(link);
+      return item;
+    }),
+  );
 }
 
 /** Mažas mygtukas veiklos eilutėje. Ekrano skaitytuvui – kartu su veiklos pavadinimu. */
@@ -168,6 +150,14 @@ function rowButton(className, key, item, onClick, language) {
   button.setAttribute('aria-label', `${label}: ${item.title}`);
   button.addEventListener('click', onClick);
   return button;
+}
+
+/** „Redaguoti“ – nuoroda į formos puslapį su veiklos id (?id=5). */
+function editLink(item, language) {
+  const link = el('a', 'h-btn h-btn-line h-btn-small', t('org.edit', language));
+  link.href = `/organizacija/nauja-veikla?id=${item.id}`;
+  link.setAttribute('aria-label', `${t('org.edit', language)}: ${item.title}`);
+  return link;
 }
 
 /**
@@ -201,7 +191,7 @@ function rowActions(item, status, language) {
         () => run('publish', 'org.published'),
         language,
       ),
-      rowButton('h-btn h-btn-line h-btn-small', 'org.edit', item, () => openEdit(item), language),
+      editLink(item, language),
       rowButton(
         'g-link',
         'org.delete',
@@ -222,7 +212,7 @@ function rowActions(item, status, language) {
     );
   } else if (status === 'upcoming') {
     actions.append(
-      rowButton('h-btn h-btn-line h-btn-small', 'org.edit', item, () => openEdit(item), language),
+      editLink(item, language),
       rowButton(
         'g-link',
         'org.cancel',
@@ -258,10 +248,9 @@ function emptyListItem(language) {
   );
   // Kol serveris neparuoštas, kurti nėra kur, todėl mygtuko nerodome.
   if (listState === 'ready') {
-    const button = el('button', 'h-btn h-btn-yellow', t('org.firstActivity', language));
-    button.type = 'button';
-    button.addEventListener('click', openNew);
-    item.append(button);
+    const link = el('a', 'h-btn h-btn-yellow', t('org.firstActivity', language));
+    link.href = '/organizacija/nauja-veikla';
+    item.append(link);
   }
   return item;
 }
@@ -272,6 +261,8 @@ const LIST_NOTES = {
   error: 'org.loadFailed',
   migration: 'org.needsMigration',
 };
+
+let listEntered = false;
 
 /** Veiklų sąrašas: juodraščiai ir artėjančios viršuje, įvykusios ir atšauktos apačioje. */
 function renderActivities(language) {
@@ -289,10 +280,17 @@ function renderActivities(language) {
     list.replaceChildren(emptyListItem(language));
     return;
   }
+  // Eilutės „įskrenda“ tik pirmą kartą, o ne po kiekvieno veiksmo.
+  if (!listEntered) {
+    listEntered = true;
+    list.classList.add('is-entering');
+    setTimeout(() => list.classList.remove('is-entering'), 1500);
+  }
   list.replaceChildren(
-    ...items.map((item) => {
+    ...items.map((item, i) => {
       const status = orgListStatus(item);
       const row = el('li', `g-row is-${status}`);
+      row.style.setProperty('--i', String(i));
       const main = el('div', 'g-row-main');
       const date = el('time', 'p-small', formatDate(item.date, language));
       date.dateTime = item.date;
@@ -309,7 +307,7 @@ function renderActivities(language) {
         `p-badge p-badge-${STATUS_BADGE[status]}`,
         t(`org.status.${status}`, language),
       );
-      row.append(main, spots, badge, rowActions(item, status, language));
+      row.append(dateBlock(item, language), main, spots, badge, rowActions(item, status, language));
       return row;
     }),
   );
@@ -339,167 +337,19 @@ function announce(key, item) {
   document.getElementById('veiklos').focus();
 }
 
-// ---------- Nauja veikla ----------
-
-/** Užpildo pasirinkimų sąrašą (sritis ar rajonas) dabartine kalba, išlaikydamas pasirinkimą. */
-function fillSelect(select, catalog, placeholderKey, language) {
-  const value = select.value;
-  const first = select.options[0];
-  first.textContent = t(placeholderKey, language);
-  select.replaceChildren(
-    first,
-    ...catalogOptions(catalog, language).map(([key, name]) => new Option(name, key)),
-  );
-  select.value = value;
-}
-
-function renderActivityForm(language) {
-  const form = document.querySelector('[data-new-activity]');
-  fillSelect(form.elements.category, categories, 'orgs.pickCategory', language);
-  fillSelect(form.elements.district, districts, 'orgs.pickDistrict', language);
-}
-
-// Kuri veikla redaguojama (null – kuriama nauja).
-let editing = null;
-
-/**
- * Lango antraštė ir mygtukai pagal tai, ką darome:
- * nauja veikla – „Išsaugoti juodraštį“ ir „Paskelbti“; juodraščio redagavimas – tie patys;
- * paskelbtos veiklos redagavimas – tik „Išsaugoti pakeitimus“.
- */
-function setDialogMode(language) {
-  const dialog = document.getElementById('nauja-veikla');
-  const heading = dialog.querySelector('h2');
-  const draftButton = dialog.querySelector('[data-draft]');
-  const mainButton = dialog.querySelector('[data-publish]');
-  const published = editing?.status === 'upcoming';
-  // data-i18n keičiame kartu, kad perjungus kalbą tekstas liktų teisingas.
-  heading.dataset.i18n = editing ? 'org.editTitle' : 'org.newActivity';
-  mainButton.dataset.i18n = published ? 'org.saveChanges' : 'orgs.publish';
-  heading.textContent = t(heading.dataset.i18n, language);
-  mainButton.textContent = t(mainButton.dataset.i18n, language);
-  draftButton.hidden = published;
-}
-
-function openNew() {
-  editing = null;
-  const form = document.querySelector('[data-new-activity]');
-  form.reset();
-  showFormErrors(form, ACTIVITY_FIELDS, {}, lang());
-  form.querySelector('[data-form-status]').textContent = '';
-  setDialogMode(lang());
-  openDialog(document.getElementById('nauja-veikla'));
-}
-
-/** Atidaro langą su veiklos duomenimis. Pavyzdinės veiklos dalies laukų neturi – juos reikės užpildyti. */
-function openEdit(item) {
-  editing = item;
-  const form = document.querySelector('[data-new-activity]');
-  form.reset();
-  for (const field of ACTIVITY_FIELDS) {
-    const value = item[field];
-    if (value === undefined) continue;
-    form.elements[field].value =
-      field === 'hours' ? value.toLocaleString(lang() === 'en' ? 'en-GB' : 'lt-LT') : String(value);
-  }
-  showFormErrors(form, ACTIVITY_FIELDS, {}, lang());
-  form.querySelector('[data-form-status]').textContent = '';
-  setDialogMode(lang());
-  openDialog(document.getElementById('nauja-veikla'));
-}
-
-/** Atidaro langą, jei adresas baigiasi #nauja-veikla (pvz. paspaudus meniu „Nauja veikla“). */
-function openFromHash() {
-  if (globalThis.location.hash === '#nauja-veikla') {
-    openNew();
-    // Nuimame #, kad paspaudus meniu punktą dar kartą langas vėl atsidarytų.
-    history.replaceState(null, '', globalThis.location.pathname);
-  }
-}
-
-function setupActivityDialog() {
-  const dialog = document.getElementById('nauja-veikla');
-  setupDialog(dialog);
-  // Mygtukas „Įkelti naują veiklą“ visada atidaro tuščią langą (ne paskutinį redaguotą).
-  document.querySelectorAll('[data-open="nauja-veikla"]').forEach((button) => {
-    button.addEventListener('click', () => {
-      editing = null;
-      const form = document.querySelector('[data-new-activity]');
-      form.reset();
-      showFormErrors(form, ACTIVITY_FIELDS, {}, lang());
-      form.querySelector('[data-form-status]').textContent = '';
-      setDialogMode(lang());
-    });
-  });
-  const form = document.querySelector('[data-new-activity]');
-  form.elements.date.min = todayIso();
-
-  const formStatus = form.querySelector('[data-form-status]');
-  let sending = false;
-
-  form.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    if (sending) return; // antras paspaudimas, kol laukiame serverio
-    const language = lang();
-    const values = Object.fromEntries(new FormData(form));
-    const errors = validateActivity(values, todayIso());
-    const first = showFormErrors(form, ACTIVITY_FIELDS, errors, language);
-    formStatus.textContent = '';
-    if (first) {
-      form.elements[first].focus();
-      return;
-    }
-    // Kuris mygtukas paspaustas: „Išsaugoti juodraštį“ ar „Paskelbti“ / „Išsaugoti pakeitimus“.
-    const draft = event.submitter?.hasAttribute('data-draft') ?? false;
-    const fields = activityPayload(values);
-    const publish = editing ? editing.status === 'draft' && !draft : !draft;
-    const request = editing
-      ? sendActivityAction('update', { id: editing.id, publish, ...fields })
-      : sendActivityAction('create', { draft, ...fields });
-    const key = publish ? 'org.published' : editing ? 'org.saved' : 'org.drafted';
-
-    sending = true;
-    try {
-      const { status, data } = await request;
-      if (status === 422 && data.errors) {
-        // Serveris rado klaidų (pvz. data jau praėjo) – parodome jas prie laukų.
-        const firstServer = showFormErrors(form, ACTIVITY_FIELDS, data.errors, language);
-        if (firstServer) form.elements[firstServer].focus();
-        return;
-      }
-      if (status !== 200 || !data.activity) {
-        formStatus.textContent = t('org.saveFailed', language);
-        return;
-      }
-      editing = null;
-      form.reset();
-      dialog.close();
-      await reloadActivities();
-      announce(key, data.activity);
-    } catch {
-      formStatus.textContent = t('org.saveFailed', language);
-    } finally {
-      sending = false;
-    }
-  });
-
-  globalThis.addEventListener('hashchange', openFromHash);
-}
-
 // ---------- Viskas kartu ----------
 
 function render(language) {
   document.title = t('org.pageTitle', language);
-  renderActivityForm(language);
   renderHead(language);
-  renderConfirm(language);
+  renderWaiting(language);
   renderActivities(language);
 }
 
-document.querySelector('[data-confirm-all]').addEventListener('click', () => {
-  for (const [id, state] of decisions) if (state === 'pending') decisions.set(id, 'confirmed');
-  render(lang());
-});
+// Seni adresai /organizacija#nauja-veikla (meniu punktas anksčiau atidarydavo langą) veda į naują puslapį.
+if (globalThis.location.hash === '#nauja-veikla') {
+  globalThis.location.replace('/organizacija/nauja-veikla');
+}
 
 setupPage({ page: 'skydelis', render });
 getCurrentUser().then(async (user) => {
@@ -509,6 +359,5 @@ getCurrentUser().then(async (user) => {
   render(lang());
   await reloadActivities();
   render(lang());
+  animateNumbers();
 });
-setupActivityDialog();
-openFromHash();

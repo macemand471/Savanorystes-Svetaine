@@ -39,7 +39,11 @@ try {
     }
 
     $row = find_org_activity($id, $organizationId);
-    json_response(['ok' => true, 'activity' => $row === null ? null : org_activity_json($row)]);
+    $registered = registration_counts($organizationId)[$id] ?? 0;
+    json_response([
+        'ok' => true,
+        'activity' => $row === null ? null : org_activity_json($row, $registered),
+    ]);
 } catch (Throwable $error) {
     error_log('organizacija/veikla.php: ' . $error->getCode());
     json_response(['ok' => false], 500);

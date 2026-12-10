@@ -17,6 +17,8 @@ const pages = [
   'mokinys/zemelapis',
   // Organizacijos erdvė (tik prisijungusiai organizacijai)
   'organizacija/index',
+  'organizacija/nauja-veikla',
+  'organizacija/valandos',
   // Mokytojo erdvė (tik prisijungusiam mokytojui)
   'mokytojas/index',
   'mokytojas/veiklos',

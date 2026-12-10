@@ -3,6 +3,8 @@
 // organizacija mato ir keičia tik savo veiklas.
 import { postJson } from './auth.js';
 import { parseNumber } from './validate.js';
+import { t } from './i18n.js';
+import { todayIso } from './layout.js';
 
 // Formos laukai, kuriuos išsaugome su veikla (kad būtų galima redaguoti).
 export const ACTIVITY_FIELDS = [
@@ -77,5 +79,25 @@ export function orgSummary(activities) {
   return {
     active: active.length,
     students: active.reduce((total, a) => total + a.registered, 0),
+  };
+}
+
+/**
+ * Formos reikšmės → bilieto duomenys (kaip createTicket). Kol laukas tuščias, rodome pavyzdinį tekstą,
+ * kad organizacija iš karto matytų, kur kas atsiras.
+ */
+export function previewItem(values, language, organization, verified, today = todayIso()) {
+  const title = values.title?.trim() || t('nv.previewSampleTitle', language);
+  return {
+    category: values.category || 'social',
+    date: values.date || today,
+    time: values.time || '10:00',
+    title: { lt: title, en: title },
+    organization: organization || t('nv.previewSampleOrg', language),
+    verified,
+    address: values.address?.trim() || t('nv.previewSampleAddress', language),
+    district: values.district || t('orgs.fieldDistrict', language),
+    hours: parseNumber(values.hours) > 0 ? parseNumber(values.hours) : '?',
+    spots: Math.max(0, Math.round(Number(values.spots) || 0)),
   };
 }

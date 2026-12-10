@@ -231,4 +231,63 @@ sql "DELETE FROM users WHERE email IN ('$VEIKLA_EMAIL', '$KITA_EMAIL');"
 [ "$(sql "SELECT COUNT(*) FROM activities WHERE id = $veikla_id;")" = 0 ] || fail "veikla liko be organizacijos"
 rm -f "$JAR4" "$JAR5"
 
+echo "17. valandos: tik patvirtinta organizacija tvirtina savo įvykusių veiklų dalyvius"
+HOURS_EMAIL='valandos-org@pvz.lt'
+SVETIMA_EMAIL='svetima-org@pvz.lt'
+MOKINYS_EMAIL='valandos-mokinys@pvz.lt'
+JAR6="$(mktemp)"
+JAR7="$(mktemp)"
+hash=$(php -r 'echo password_hash("org-slaptazodis", PASSWORD_DEFAULT);')
+past=$(date -d '-3 days' +%F)
+future=$(date -d '+10 days' +%F)
+# Bandymų duomenys tik vietinėje / CI bazėje: organizacija, kita organizacija, mokinys ir dvi veiklos.
+sql "DELETE FROM users WHERE email IN ('$HOURS_EMAIL', '$SVETIMA_EMAIL', '$MOKINYS_EMAIL');
+     INSERT INTO users (email, password_hash, role, first_name, last_name) VALUES
+       ('$HOURS_EMAIL', '$hash', 'organization', 'Vida', 'Valandaitė'),
+       ('$SVETIMA_EMAIL', '$hash', 'organization', 'Sigitas', 'Svetimas'),
+       ('$MOKINYS_EMAIL', '$hash', 'student', 'Mokinė', 'Bandomoji');
+     INSERT INTO organizations (user_id, name, legal_code, approved_at)
+     SELECT id, IF(email = '$HOURS_EMAIL', 'Valandų NVO', 'Svetima NVO'),
+            IF(email = '$HOURS_EMAIL', '987654331', '987654332'), NOW()
+     FROM users WHERE email IN ('$HOURS_EMAIL', '$SVETIMA_EMAIL');
+     INSERT INTO activities (organization_id, title, category, district, address, activity_date,
+                             start_time, spots, hours, description, status)
+     SELECT o.id, IF(d = '$past', 'Įvykusi veikla', 'Būsima veikla'), 'animals', 'antakalnis',
+            'Antakalnio g. 1', d, '10:00', 5, 2.5, 'Bandymų veikla.', 'published'
+     FROM organizations o JOIN users u ON u.id = o.user_id
+     JOIN (SELECT '$past' AS d UNION SELECT '$future') dates
+     WHERE u.email = '$HOURS_EMAIL';
+     INSERT INTO activity_registrations (activity_id, student_id)
+     SELECT a.id, u.id FROM activities a JOIN users u ON u.email = '$MOKINYS_EMAIL'
+     WHERE a.title IN ('Įvykusi veikla', 'Būsima veikla');"
+past_id=$(sql "SELECT id FROM activities WHERE title = 'Įvykusi veikla';")
+past_reg=$(sql "SELECT r.id FROM activity_registrations r JOIN activities a ON a.id = r.activity_id WHERE a.title = 'Įvykusi veikla';")
+future_reg=$(sql "SELECT r.id FROM activity_registrations r JOIN activities a ON a.id = r.activity_id WHERE a.title = 'Būsima veikla';")
+out=$(api organizacija/valanda.php "{\"action\":\"confirm\",\"id\":$past_reg}" "$JAR6")
+[ "$(status "$out")" = 401 ] || fail "neprisijungęs tvirtino valandas: $out"
+api prisijungti.php "{\"email\":\"$HOURS_EMAIL\",\"password\":\"org-slaptazodis\"}" "$JAR6" >/dev/null
+list=$(curl -sf "$BASE/organizacija/valandos.php" -b "$JAR6") || fail "valandų sąrašas nepasiekiamas"
+grep -q '"name":"Mokinė Bandomoji"' <<<"$list" || fail "nėra dalyvio: $list"
+grep -q 'Būsima veikla' <<<"$list" && fail "sąraše būsima veikla: $list"
+grep -q '@pvz.lt' <<<"$list" && fail "sąraše matyti el. paštai"
+out=$(api organizacija/valanda.php "{\"action\":\"confirm\",\"id\":$future_reg}" "$JAR6")
+[ "$(status "$out")" = 404 ] || fail "patvirtintos būsimos veiklos valandos: $out"
+out=$(api organizacija/valanda.php "{\"action\":\"confirm\",\"id\":$past_reg}" "$JAR6")
+[ "$(status "$out")" = 200 ] || fail "patvirtinimas: $out"
+[ "$(sql "SELECT CONCAT(status, ' ', hours) FROM activity_registrations WHERE id = $past_reg;")" = "confirmed 2.5" ] || fail "valandos neįrašytos"
+out=$(api organizacija/valanda.php "{\"action\":\"undo\",\"id\":$past_reg}" "$JAR6")
+[ "$(sql "SELECT status FROM activity_registrations WHERE id = $past_reg;")" = registered ] || fail "atšaukimas: $out"
+out=$(api organizacija/valanda.php "{\"action\":\"confirmAll\",\"activityId\":$past_id}" "$JAR6")
+[ "$(sql "SELECT status FROM activity_registrations WHERE id = $past_reg;")" = confirmed ] || fail "patvirtinti visus: $out"
+# Svetima organizacija negali keisti šių registracijų, nepatvirtinta organizacija – nieko.
+api prisijungti.php "{\"email\":\"$SVETIMA_EMAIL\",\"password\":\"org-slaptazodis\"}" "$JAR7" >/dev/null
+out=$(api organizacija/valanda.php "{\"action\":\"reject\",\"id\":$past_reg}" "$JAR7")
+[ "$(status "$out")" = 404 ] || fail "svetima organizacija keitė valandas: $out"
+curl -sf "$BASE/organizacija/valandos.php" -b "$JAR7" | grep -q 'Mokinė' && fail "svetima organizacija mato dalyvius"
+sql "UPDATE organizations SET approved_at = NULL WHERE name = 'Valandų NVO';"
+out=$(api organizacija/valanda.php "{\"action\":\"reject\",\"id\":$past_reg}" "$JAR6")
+[ "$(status "$out")" = 403 ] || fail "nepatvirtinta organizacija keitė valandas: $out"
+sql "DELETE FROM users WHERE email IN ('$HOURS_EMAIL', '$SVETIMA_EMAIL', '$MOKINYS_EMAIL');"
+rm -f "$JAR6" "$JAR7"
+
 echo "Viskas gerai."
