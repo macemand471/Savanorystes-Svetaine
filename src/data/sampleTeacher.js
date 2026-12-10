@@ -30,6 +30,16 @@ const org = (organization, activity, date, hours) => ({
 /** Mokyklos veiklos valandos, kurias patvirtino mokytojas. */
 const school = (activity, date, hours) => ({ source: 'school', activity, date, hours });
 
+// Pavyzdiniai mokinių prašymai prisijungti prie klasės (mokytojas priima arba atmeta).
+const request = (id, name, grade, birthYear, requestedAt) => ({
+  id,
+  name,
+  grade,
+  birthYear,
+  consent: 'ok',
+  requestedAt,
+});
+
 // Kiekvienas mokinys turi confirmed – patvirtintų valandų sąrašą.
 // Bendrą valandų skaičių (confirmedHours) apskaičiuoja teacherClasses.js.
 export const sampleTeacher = {
@@ -76,6 +86,10 @@ export const sampleTeacher = {
         },
         { id: 5, name: 'Mokinys E', confirmed: [org(SHELTER, DOGS, '2026-11-01', 2)] },
         { id: 6, name: 'Mokinė F', confirmed: [] },
+      ],
+      requests: [
+        request(16, 'Mokinys S', 7, 2013, '2026-12-08'),
+        request(17, 'Mokinė T', 7, 2013, '2026-12-09'),
       ],
       // Mokyklos veiklų valandos, kurias mokytojas tvirtina pats.
       // Mokyklos veiklos pačios saugomos naršyklėje (žr. schoolActivities.js), čia tik pavadinimas ir data.
@@ -143,6 +157,7 @@ export const sampleTeacher = {
         },
         { id: 11, name: 'Mokinė M', confirmed: [school(OPEN_DAY, '2026-10-10', 3)] },
       ],
+      requests: [request(18, 'Mokinys U', 8, 2012, '2026-12-09')],
       pending: [
         {
           id: 4,
@@ -193,6 +208,7 @@ export const sampleTeacher = {
         },
         { id: 15, name: 'Mokinė R', confirmed: [] },
       ],
+      requests: [],
       pending: [
         {
           id: 5,

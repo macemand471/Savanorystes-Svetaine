@@ -30,23 +30,31 @@ export function codeFromUrl(search = globalThis.location?.search ?? '') {
   return normalizeCode(new URLSearchParams(search).get('kodas') ?? '');
 }
 
-/** Mokinio klasė iš serverio { id, name, description, teacher } arba null. */
+/**
+ * Mokinio klasė ir laukiantis prašymas iš serverio:
+ * { klass: { id, name, description, teacher } | null, request: { id, name, teacher } | null }.
+ * request – klasė, į kurią mokinys prašėsi, bet mokytojas dar nepriėmė.
+ */
 export async function fetchMyClass(fetcher = globalThis.fetch) {
+  const none = { klass: null, request: null };
   try {
     const response = await fetcher('/api/mokinys/klase.php', { credentials: 'same-origin' });
-    if (!response.ok) return null;
+    if (!response.ok) return none;
     const data = await response.json();
-    return data.class ?? null;
+    return { klass: data.class ?? null, request: data.request ?? null };
   } catch {
-    return null;
+    return none;
   }
 }
 
-/** Prisijungia prie klasės. Grąžina { klass } arba { error: 'i18n raktas' }. */
+/**
+ * Siunčia klasės kodą. Mokytojas turi priimti prašymą, todėl dažniausiai grįžta request
+ * (klasė, kurios prašoma). Grąžina { klass, request } arba { error: 'i18n raktas' }.
+ */
 export async function joinClass(code, post = postJson) {
   try {
     const { data } = await post('/api/mokinys/klase.php', { code });
-    if (data.ok && data.class) return { klass: data.class };
+    if (data.ok) return { klass: data.class ?? null, request: data.request ?? null };
     return { error: data.errors?.code ?? data.error ?? 'join.error.failed' };
   } catch {
     return { error: 'join.error.failed' };

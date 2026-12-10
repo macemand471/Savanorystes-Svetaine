@@ -42,6 +42,8 @@ function formatHours(n, lang) {
 // Mokinio klasė iš serverio: { id, name, description, teacher } arba null (dar neprisijungė).
 let myClass = null;
 const joinedClass = () => myClass;
+// Klasė, į kurią mokinys prašėsi, bet mokytojas dar nepriėmė: { id, name, teacher } arba null.
+let myRequest = null;
 
 // Mokinio veiklos iš serverio (null – dar kraunama arba nepavyko gauti).
 let myActivities = null;
@@ -292,10 +294,13 @@ function renderClass(lang) {
   const title = document.querySelector('[data-class-title]');
   const text = document.querySelector('[data-class-text]');
   const list = document.querySelector('[data-class-activities]');
-  // Neprisijungusiam – mygtukas viršuje „Prisijungti prie klasės“, prisijungusiam – „Keisti klasę“.
-  document.querySelector('[data-class-change]').hidden = !klass;
-  document.querySelector('[data-join-button]').hidden = Boolean(klass);
+  // Neprisijungusiam – mygtukas viršuje „Prisijungti prie klasės“, prisijungusiam
+  // (ar jau išsiuntusiam prašymą) – „Keisti klasę“.
+  const hasClassOrRequest = Boolean(klass || myRequest);
+  document.querySelector('[data-class-change]').hidden = !hasClassOrRequest;
+  document.querySelector('[data-join-button]').hidden = hasClassOrRequest;
   renderClassNews(klass, lang);
+  renderRequest(lang);
 
   if (!klass) {
     title.textContent = t('join.noClassTitle', lang);
@@ -312,6 +317,16 @@ function renderClass(lang) {
       ? [el('li', 'g-empty', t('join.empty', lang))]
       : items.map((item) => classActivityRow(item, lang))),
   );
+}
+
+/** Pranešimas apie laukiantį prašymą: kuriai klasei išsiųstas ir kad laukiama mokytojo. */
+function renderRequest(lang) {
+  const note = document.querySelector('[data-class-request]');
+  note.hidden = !myRequest;
+  if (!myRequest) return;
+  note.textContent = t('join.requestText', lang)
+    .replace('{name}', myRequest.name)
+    .replace('{teacher}', myRequest.teacher ?? '');
 }
 
 /** Langas „Prisijunk prie klasės“: patikrina kodą, prijungia prie klasės ir parodo jos veiklas. */
@@ -331,17 +346,18 @@ function setupJoinDialog() {
       return;
     }
     myClass = result.klass;
+    myRequest = result.request;
     await reloadClassActivities(); // naujos klasės veiklos
     form.reset();
     dialog.close();
     // Kodas iš QR nuorodos jau panaudotas – nuimame jį nuo adreso, kad langas neatsidarytų vėl.
     globalThis.history.replaceState(null, '', globalThis.location.pathname);
     render(lang);
-    flashStatus(
-      document.querySelector('[data-join-status]'),
-      t('join.joined', lang).replace('{name}', myClass.name),
-      8000,
-    );
+    // Dažniausiai mokytojas dar turi priimti prašymą; be to – mokinys jau klasėje.
+    const message = myRequest
+      ? t('join.requested', lang).replace('{name}', myRequest.name)
+      : t('join.joined', lang).replace('{name}', myClass?.name ?? '');
+    flashStatus(document.querySelector('[data-join-status]'), message, 8000);
     document.getElementById('mano-klase').scrollIntoView({ block: 'start' });
   });
 
@@ -382,8 +398,9 @@ getCurrentUser().then((current) => {
   user = current;
   render(getLang());
 });
-fetchMyClass().then(async (klass) => {
+fetchMyClass().then(async ({ klass, request }) => {
   myClass = klass;
+  myRequest = request;
   if (klass) await reloadClassActivities();
   render(getLang());
 });

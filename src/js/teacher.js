@@ -4,6 +4,7 @@
 // Klasės ir jų mokiniai – iš duomenų bazės (/api/mokytojas/klases.php). Kol serveryje nepaleista
 // migracija 010, rodomos pavyzdinės klasės (src/data/sampleTeacher.js). Mokyklos veiklų valandos,
 // laukiančios patvirtinimo, irgi ateina su klasėmis (migracija 011). Skelbimai kol kas laikomi naršyklėje.
+// Mokinių prašymai prisijungti prie klasės (migracija 012) ir mokinio šalinimas – /api/mokytojas/mokinys.php.
 import '../styles/base.css';
 import '../styles/pages.css';
 import '../styles/teachers.css';
@@ -46,11 +47,12 @@ import {
   loadAllClasses,
   saveClassEdit,
   saveCreatedClass,
+  studentFromRequest,
 } from './teacherClasses.js';
 import { postJson } from './auth.js';
 import { qrSvg } from './qr.js';
 
-const TABS = ['students', 'pending', 'announcements', 'export'];
+const TABS = ['students', 'requests', 'pending', 'announcements', 'export'];
 
 // Puslapio būsena: kopijos, kad galėtume keisti valandas ir sąrašus.
 // Kol neatsakė serveris – pavyzdinės klasės; jei serveris pasiruošęs, jos pakeičiamos tikromis.
@@ -58,6 +60,7 @@ let classes = loadAllClasses().map((c) => ({
   ...c,
   students: c.students.map((s) => ({ ...s, confirmed: [...s.confirmed] })),
   pending: [...c.pending],
+  requests: [...c.requests],
 }));
 let selectedId = classes[0]?.id;
 let activeTab = 'students';
@@ -123,6 +126,15 @@ function renderClassCards(language) {
             'span',
             'p-badge p-badge-pending',
             `${klass.pending.length} ${t('tch.classWaiting', language)}`,
+          ),
+        );
+      }
+      if (klass.requests.length > 0) {
+        top.append(
+          el(
+            'span',
+            'p-badge p-badge-pending',
+            t('tch.classRequests', language).replace('{n}', String(klass.requests.length)),
           ),
         );
       }
@@ -212,7 +224,7 @@ function renderStudents(klass, language) {
   if (klass.students.length === 0) {
     const row = el('tr');
     const cell = el('td', 't-empty', t('teachers.noStudents', language));
-    cell.colSpan = 3;
+    cell.colSpan = 4;
     row.append(cell);
     tbody.replaceChildren(row);
     return;
@@ -265,7 +277,158 @@ function renderStudents(klass, language) {
       name.append(open);
       const meta = studentMeta(student, language);
       if (meta) name.append(el('span', 't-student-meta', meta));
-      row.append(name, hours, state);
+      const actions = el('td', 't-student-actions');
+      actions.append(removeButton(student));
+      row.append(name, hours, state, actions);
+      return row;
+    }),
+  );
+}
+
+// ---------- Mokinio šalinimas iš klasės ----------
+
+/** Mygtukas „Pašalinti“. Paspaudus po mokinio eilute paklausiama, ar tikrai šalinti. */
+function removeButton(student) {
+  const language = lang();
+  const button = el('button', 'g-link', t('tch.remove', language));
+  button.type = 'button';
+  button.setAttribute('aria-label', `${t('tch.remove', language)}: ${student.name}`);
+  button.addEventListener('click', () => askRemove(student, button));
+  return button;
+}
+
+/**
+ * Klausimas „Pašalinti … iš klasės?“ su „Taip, pašalinti“ ir „Ne“ – atskiroje eilutėje
+ * per visą lentelės plotį po mokinio eilute (siaurame langelyje tekstas netilptų).
+ */
+function askRemove(student, button) {
+  const language = lang();
+  const row = button.closest('tr');
+  if (row.nextElementSibling?.classList.contains('t-remove-row')) return; // jau klausiame
+  const label = (key) => `${t(key, language)}: ${student.name}`;
+  const askRow = el('tr', 't-remove-row');
+  const cell = el('td');
+  cell.colSpan = 4;
+  const yes = el('button', 'h-btn h-btn-small g-danger', t('tch.removeYes', language));
+  yes.type = 'button';
+  yes.setAttribute('aria-label', label('tch.removeYes'));
+  yes.addEventListener('click', () => removeStudent(student, yes), { once: true });
+  const no = el('button', 'h-btn h-btn-line h-btn-small', t('tch.removeNo', language));
+  no.type = 'button';
+  no.setAttribute('aria-label', label('tch.removeNo'));
+  no.addEventListener('click', () => {
+    askRow.remove();
+    button.focus();
+  });
+  const ask = el('div', 't-remove-ask');
+  ask.append(
+    el('p', 'g-row-ask', t('tch.removeAsk', language).replace('{name}', student.name)),
+    yes,
+    no,
+  );
+  cell.append(ask);
+  askRow.append(cell);
+  row.after(askRow);
+  no.focus();
+}
+
+/** Siunčia mokytojo veiksmą su mokiniu serveriui ('approve', 'reject', 'remove'). Grąžina, ar pavyko. */
+async function saveStudentAction(action, studentId) {
+  if (!fromDatabase) return true; // pavyzdinės klasės – keičiame tik puslapyje
+  try {
+    const { data } = await postJson('/api/mokytojas/mokinys.php', { action, studentId });
+    return data.ok === true;
+  } catch {
+    return false;
+  }
+}
+
+/** Pašalina mokinį iš pasirinktos klasės (jo paskyra ir patvirtintos valandos lieka). */
+async function removeStudent(student, button) {
+  button.disabled = true;
+  const status = document.querySelector('[data-class-status]');
+  if (!(await saveStudentAction('remove', student.id))) {
+    flashStatus(status, t('tch.saveFailed', lang()), 8000);
+    render(lang());
+    return;
+  }
+  const klass = selectedClass();
+  klass.students = klass.students.filter((s) => s.id !== student.id);
+  // Jo laukiančios mokyklos veiklų valandos šiai klasei nebeaktualios.
+  klass.pending = klass.pending.filter((p) => p.studentId !== student.id);
+  render(lang());
+  flashStatus(status, `${t('tch.removed', lang())}: ${student.name}`);
+  document.getElementById('tab-students').focus();
+}
+
+// ---------- Mokinių prašymai prisijungti prie klasės ----------
+
+/** Priima (approve = true) arba atmeta mokinio prašymą. */
+async function decideRequest(request, approve) {
+  const status = document.querySelector('[data-class-status]');
+  if (!(await saveStudentAction(approve ? 'approve' : 'reject', request.id))) {
+    flashStatus(status, t('tch.saveFailed', lang()), 8000);
+    render(lang()); // mygtukai vėl veikia
+    return;
+  }
+  const language = lang();
+  const klass = selectedClass();
+  klass.requests = klass.requests.filter((r) => r !== request);
+  if (approve) {
+    klass.students.push(studentFromRequest(request));
+    // Jei mokinys buvo kitoje šio mokytojo klasėje – iš ten jis išeina.
+    for (const other of classes) {
+      if (other !== klass) other.students = other.students.filter((s) => s.id !== request.id);
+    }
+  }
+  render(language);
+  const key = approve ? 'tch.accepted' : 'tch.declined';
+  flashStatus(status, `${t(key, language)}: ${request.name}`);
+  const next =
+    document.querySelector('[data-requests] button') ?? document.getElementById('tab-requests');
+  next.focus();
+}
+
+function renderRequests(klass, language) {
+  const list = document.querySelector('[data-requests]');
+  const count = document.querySelector('[data-requests-count]');
+  count.textContent = String(klass.requests.length);
+  count.hidden = klass.requests.length === 0;
+
+  if (klass.requests.length === 0) {
+    list.replaceChildren(el('li', 't-pending-empty', t('tch.requestsEmpty', language)));
+    return;
+  }
+  list.replaceChildren(
+    ...klass.requests.map((request) => {
+      const row = el('li', 't-pending-row');
+      const who = el('div', 't-pending-who');
+      const details = [studentMeta(request, language)];
+      if (request.requestedAt) {
+        details.push(
+          t('tch.requestedOn', language).replace(
+            '{date}',
+            formatDate(request.requestedAt, language),
+          ),
+        );
+      }
+      who.append(
+        el('strong', '', request.name),
+        el('span', '', details.filter(Boolean).join(' · ')),
+      );
+      const actions = el('div', 'p-actions');
+      const button = (className, key, approve) => {
+        const node = el('button', className, t(key, language));
+        node.type = 'button';
+        node.setAttribute('aria-label', `${t(key, language)}: ${request.name}`);
+        node.addEventListener('click', () => decideRequest(request, approve), { once: true });
+        return node;
+      };
+      actions.append(
+        button('h-btn h-btn-green h-btn-small', 'tch.accept', true),
+        button('h-btn h-btn-line h-btn-small', 'tch.decline', false),
+      );
+      row.append(who, actions);
       return row;
     }),
   );
@@ -489,6 +652,7 @@ async function createClass(name) {
       description: '',
       students: [],
       pending: [],
+      requests: [],
     };
     saveCreatedClass(klass); // kad klasė neišnyktų ir mokinys galėtų prisijungti su kodu
     return klass;
@@ -725,6 +889,7 @@ function render(language) {
   if (!klass) return;
   renderClassHead(klass, language);
   renderStudents(klass, language);
+  renderRequests(klass, language);
   renderPending(klass, language);
   renderExport(language);
   renderAnnouncements(klass, language);

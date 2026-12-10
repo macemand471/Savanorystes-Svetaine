@@ -197,3 +197,16 @@
 .s-row-cancel {
   margin-top: 8px;
 }
+
+/* Laukiantis prašymas prisijungti prie klasės */
+.s-class-request {
+  margin: 16px 0 0;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--color-butter);
+  color: var(--color-text);
+}
+
+.s-class-request[hidden] {
+  display: none;
+}

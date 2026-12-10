@@ -6,6 +6,7 @@ import {
   loadAllClasses,
   saveClassEdit,
   saveCreatedClass,
+  studentFromRequest,
 } from '../src/js/teacherClasses.js';
 import { hoursBySource } from '../src/js/progress.js';
 import { validateClassEdit } from '../src/js/validate.js';
@@ -110,5 +111,39 @@ describe('klasės iš duomenų bazės', () => {
     expect(await fetchTeacherClasses(notReady)).toEqual({ ready: false });
     const ready = async () => ({ ok: true, json: async () => ({ ok: true, classes: [] }) });
     expect(await fetchTeacherClasses(ready)).toEqual({ ready: true, classes: [] });
+  });
+});
+
+describe('mokinių prašymai prisijungti prie klasės', () => {
+  it('serverio klasė be prašymų gauna tuščią sąrašą, su prašymais – juos', () => {
+    expect(fromServer({ id: 1, name: '7b' }).requests).toEqual([]);
+    const request = { id: 9, name: 'Mokinys S', grade: 7, birthYear: 2013, consent: 'ok' };
+    expect(fromServer({ id: 1, name: '7b', requests: [request] }).requests).toEqual([request]);
+  });
+
+  it('priimtas mokinys tampa klasės mokiniu be valandų', () => {
+    const student = studentFromRequest({
+      id: 9,
+      name: 'Mokinys S',
+      grade: 7,
+      birthYear: 2013,
+      consent: 'pending',
+      requestedAt: '2026-12-08',
+    });
+    expect(student).toEqual({
+      id: 9,
+      name: 'Mokinys S',
+      grade: 7,
+      birthYear: 2013,
+      consent: 'pending',
+      confirmed: [],
+      confirmedHours: 0,
+    });
+  });
+
+  it('pavyzdinės klasės turi prašymų sąrašą', () => {
+    for (const klass of loadAllClasses(memoryStorage())) {
+      expect(Array.isArray(klass.requests)).toBe(true);
+    }
   });
 });

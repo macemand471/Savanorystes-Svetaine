@@ -1,7 +1,9 @@
 <?php
 // Mokinio klasė.
-//   GET  /api/mokinys/klase.php                  -> { ok: true, class: { id, name, description, teacher } | null }
-//   POST /api/mokinys/klase.php { code: 'K7B4QX' } -> prisijungti prie klasės (arba pakeisti klasę)
+//   GET  /api/mokinys/klase.php                  -> { ok: true, class: {...} | null, request: {...} | null }
+//   POST /api/mokinys/klase.php { code: 'K7B4QX' } -> prašymas prisijungti prie klasės (arba pakeisti klasę)
+// Su migracija 012 kodas tik nusiunčia prašymą: į klasę mokinys patenka, kai mokytojas jį priima
+// (request – klasė, kurios prašoma, { id, name, teacher }). Be migracijos 012 – patenka iš karto.
 // Klaidos: { ok: false, errors: { code: 'join.error.format' | 'join.error.notFound' } }.
 // Prisijungti gali ir mokinys, kurio tėvai dar nedavė sutikimo: klasė – tik ryšys su mokytoju,
 // o mokytojas tada mato, kad sutikimo dar laukiama.
@@ -21,7 +23,7 @@ try {
     }
 
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-        json_response(['ok' => true, 'class' => student_class($studentId)]);
+        json_response(['ok' => true] + my_class_state($studentId));
     }
     require_method('POST');
     require_csrf();
@@ -44,14 +46,36 @@ try {
         json_response(['ok' => false, 'errors' => ['code' => 'join.error.notFound']], 422);
     }
 
-    // Mokinys priklauso vienai klasei: naujas kodas pakeičia ankstesnę klasę.
-    db()->prepare(
-        'UPDATE students SET class_id = ?, class_joined_at = NOW() WHERE user_id = ?'
-    )->execute([(int) $classId, $studentId]);
-    json_response(['ok' => true, 'class' => student_class($studentId)]);
+    $classId = (int) $classId;
+    $current = student_class($studentId);
+    if ($current !== null && $current['id'] === $classId) {
+        // Jau šioje klasėje: nieko nekeičiame, tik atšaukiame kitą laukiantį prašymą.
+        if (class_requests_ready()) {
+            db()->prepare(
+                'UPDATE students SET requested_class_id = NULL, class_requested_at = NULL WHERE user_id = ?'
+            )->execute([$studentId]);
+        }
+    } elseif (class_requests_ready()) {
+        // Prašymas mokytojui. Mokinys lieka senoje klasėje, kol mokytojas priims (naujas prašymas pakeičia seną).
+        db()->prepare(
+            'UPDATE students SET requested_class_id = ?, class_requested_at = NOW() WHERE user_id = ?'
+        )->execute([$classId, $studentId]);
+    } else {
+        // Be migracijos 012: mokinys priklauso vienai klasei, naujas kodas pakeičia ankstesnę klasę.
+        db()->prepare(
+            'UPDATE students SET class_id = ?, class_joined_at = NOW() WHERE user_id = ?'
+        )->execute([$classId, $studentId]);
+    }
+    json_response(['ok' => true] + my_class_state($studentId));
 } catch (Throwable $error) {
     error_log('mokinys/klase.php: ' . $error->getCode());
     json_response(['ok' => false], 500);
+}
+
+/** Mokinio klasė ir laukiantis prašymas (atsakymui svetainei). */
+function my_class_state(int $studentId): array
+{
+    return ['class' => student_class($studentId), 'request' => student_class_request($studentId)];
 }
 
 /** Ar per daug neteisingų kodų šioje sesijoje. Seni bandymai po 15 min. pamirštami. */
