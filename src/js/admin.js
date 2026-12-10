@@ -21,6 +21,7 @@ export const EXPECTED_MIGRATIONS = [
   '006_veiklos',
   '007_valandos',
   '008_mokiniai',
+  '009_gimimo_metai',
 ];
 
 /** Atmetimo priežasties ilgis (toks pat kaip serveryje, public/api/admin/atmesti.php). */

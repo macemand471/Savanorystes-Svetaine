@@ -12,10 +12,10 @@ require_once __DIR__ . '/mail.php';
 const PARENT_CONSENT_DAYS = 14;        // tiek galioja nuoroda; po to nepatvirtinta paskyra ištrinama
 const PARENT_MAIL_WAIT_MINUTES = 10;   // laišką tėvams iš naujo galima siųsti ne dažniau
 
-/** Ar serveryje jau paleista mokinių migracija. Be jos mokinių paskyrų nekuriame. */
+/** Ar serveryje jau paleistos mokinių migracijos (008 ir 009). Be jų mokinių paskyrų nekuriame. */
 function students_ready(): bool
 {
-    return has_migration('008_mokiniai');
+    return has_migration('008_mokiniai') && has_migration('009_gimimo_metai');
 }
 
 /** Mokinio įrašas (mokykla, klasė, sutikimas) arba null. */
@@ -110,7 +110,7 @@ function parent_mail_body(string $lang, string $childName, string $link): string
         return "Hello,\n\n"
             . "$childName signed up on Voluntis, a platform where Vilnius students find social and civic "
             . "activities and collect their hours. Because $childName is under 14, we need your consent.\n\n"
-            . "We keep only: first and last name, school, grade and email address. Organisations see "
+            . "We keep only: first and last name, school, grade, year of birth and email address. Organisations see "
             . "only the name of a student who signs up for their activity.\n\n"
             . "To agree (or to refuse), open this link:\n\n$link\n\n"
             . "If you do nothing, the account will be deleted after $days days.\n\n"
@@ -119,7 +119,7 @@ function parent_mail_body(string $lang, string $childName, string $link): string
     return "Sveiki,\n\n"
         . "$childName užsiregistravo Voluntis – platformoje, kur Vilniaus mokiniai randa socialinės-pilietinės "
         . "veiklos ir renka valandas. Jūsų vaikui dar nėra 14 metų, todėl reikia jūsų sutikimo.\n\n"
-        . "Saugome tik: vardą, pavardę, mokyklą, klasę ir el. paštą. Organizacijos mato tik "
+        . "Saugome tik: vardą, pavardę, mokyklą, klasę, gimimo metus ir el. paštą. Organizacijos mato tik "
         . "į jų veiklą užsirašiusio mokinio vardą ir pavardę.\n\n"
         . "Sutikti (arba nesutikti) galite čia:\n\n$link\n\n"
         . "Jei nieko nedarysite, po $days dienų paskyra bus ištrinta.\n\n"

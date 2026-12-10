@@ -37,6 +37,7 @@ $pdo = db();
 if ($role === 'student') {
     delete_expired_pending_students($pdo); // senos nepatvirtintos paskyros nebereikalingos
 }
+$passwordHash = password_hash($input['password'], PASSWORD_DEFAULT);
 $pdo->beginTransaction();
 try {
     $insertUser = $pdo->prepare(
@@ -45,7 +46,7 @@ try {
     );
     $insertUser->execute([
         'email' => mb_strtolower(text_value($input, 'email')),
-        'hash' => password_hash($input['password'], PASSWORD_DEFAULT),
+        'hash' => $passwordHash,
         'role' => $role,
         'first' => text_value($input, 'firstName'),
         'last' => text_value($input, 'lastName'),
@@ -58,12 +59,15 @@ try {
     $parentEmail = null;
     if ($role === 'student') {
         // Nuo 14 m. sutikimą duoda pats mokinys (registruodamasis), jaunesniam – tėvai laišku.
-        $self = text_value($input, 'age') === 'over14';
+        // Amžių apskaičiuojame iš gimimo metų (formą jau patikrino validate_registration).
+        $birthYear = birth_year_value($input);
+        $group = student_age_group($birthYear, birthday_passed_value($input), (int) date('Y'));
+        $self = $group === 'over14';
         $parentEmail = $self ? null : mb_strtolower(text_value($input, 'parentEmail'));
         $pdo->prepare(
-            'INSERT INTO students (user_id, school_name, grade, consent_by, consent_at)
-             VALUES (?, ?, ?, ?, ' . ($self ? 'NOW()' : 'NULL') . ')'
-        )->execute([$userId, $place, (int) $input['grade'], $self ? 'self' : 'parent']);
+            'INSERT INTO students (user_id, school_name, grade, birth_year, consent_by, consent_at)
+             VALUES (?, ?, ?, ?, ?, ' . ($self ? 'NOW()' : 'NULL') . ')'
+        )->execute([$userId, $place, (int) $input['grade'], $birthYear, $self ? 'self' : 'parent']);
     } elseif ($role === 'teacher') {
         $pdo->prepare('INSERT INTO teachers (user_id, school_name) VALUES (?, ?)')
             ->execute([$userId, $place]);
@@ -89,7 +93,17 @@ try {
             error_log('registracija.php: tėvų laiško išsiųsti nepavyko');
         }
     }
-    json_response(['ok' => true, 'test' => $testing, 'parentPending' => $parentPending]);
+    // Paskyra sukurta – iškart prijungiame, kad nereikėtų prisijungti dar kartą.
+    // Bandomajame režime paskyros nėra, todėl ir prijungti nėra ko.
+    if (!$testing) {
+        log_in(['id' => $userId, 'password_hash' => $passwordHash]);
+    }
+    json_response([
+        'ok' => true,
+        'test' => $testing,
+        'parentPending' => $parentPending,
+        'loggedIn' => !$testing,
+    ]);
 } catch (PDOException $error) {
     $pdo->rollBack();
     // 1062 – toks įrašas jau yra (unikalus el. paštas ar kodas).
