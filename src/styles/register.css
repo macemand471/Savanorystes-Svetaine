@@ -230,7 +230,7 @@
 
 /* Papildomi laukai atsiranda švelniai */
 .r-extra:not([hidden]) {
-  animation: r-rise 0.35s ease both;
+  animation: r-rise 0.35s ease backwards;
 }
 
 /* Slaptažodis su akies mygtuku */
@@ -522,9 +522,11 @@
   gap: 16px;
 }
 
+/* „backwards“, ne „both“: pasibaigus animacijai neliktų atskiro sluoksnio (stacking context),
+   kitaip atidarytas klasės ar metų sąrašas palenda po žemiau esančiais laukais. */
 .r-student:not([hidden]),
 .r-student [data-parent-field]:not([hidden]) {
-  animation: r-rise 0.35s ease both;
+  animation: r-rise 0.35s ease backwards;
 }
 
 .r-age {
