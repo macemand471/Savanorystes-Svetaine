@@ -20,7 +20,12 @@ try {
         'SELECT * FROM activities WHERE organization_id = ? ORDER BY activity_date, start_time'
     );
     $stmt->execute([$organizationId]);
-    json_response(['ok' => true, 'activities' => array_map('org_activity_json', $stmt->fetchAll())]);
+    $counts = registration_counts($organizationId);
+    $activities = array_map(
+        fn (array $row) => org_activity_json($row, $counts[(int) $row['id']] ?? 0),
+        $stmt->fetchAll()
+    );
+    json_response(['ok' => true, 'activities' => $activities]);
 } catch (Throwable $error) {
     error_log('organizacija/veiklos.php: ' . $error->getCode());
     json_response(['ok' => false], 500);

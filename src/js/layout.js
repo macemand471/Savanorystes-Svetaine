@@ -30,11 +30,13 @@ const STUDENT_NAV_LINKS = [
 ];
 
 /**
- * Organizacijos erdvės meniu (puslapiai aplanke organizacija/): skydelis ir nauja veikla.
+ * Organizacijos erdvės meniu (puslapiai aplanke organizacija/): skydelis, nauja veikla
+ * ir valandų tvirtinimas.
  */
 const ORG_NAV_LINKS = [
   { href: '/organizacija', key: 'nav.dashboard', page: 'skydelis' },
-  { href: '/organizacija#nauja-veikla', key: 'nav.newActivity', page: 'nauja' },
+  { href: '/organizacija/nauja-veikla', key: 'nav.newActivity', page: 'nauja' },
+  { href: '/organizacija/valandos', key: 'nav.confirmHours', page: 'valandos' },
 ];
 
 /**
@@ -124,6 +126,7 @@ const ICONS = {
     ['path', { d: 'M12 8v4l3 2' }],
   ],
   check: [['path', { d: 'M5 12.5l4.5 4.5L19 7.5' }]],
+  chevron: [['path', { d: 'M7 10l5 5 5-5' }]],
   cross: [['path', { d: 'M6 6l12 12M18 6L6 18' }]],
   bookmark: [['path', { d: 'M7 4h10v16l-5-4-5 4z' }]],
   menu: [['path', { d: 'M4 7h16M4 12h16M4 17h16' }]],

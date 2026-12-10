@@ -42,18 +42,42 @@
   padding: 0;
 }
 
-/* Telefone: pavadinimas ir data viršuje, po jais vietos ir būsena */
+/* Telefone: data kairėje, šalia pavadinimas, po juo vietos ir būsena */
 .g-row {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
   gap: 6px 16px;
   align-items: center;
   padding: 16px 0;
   border-top: 1px solid var(--color-line-light);
 }
 
+.g-list.is-entering .g-row {
+  animation: vh-card-in 0.45s calc(var(--i, 0) * 60ms) cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
+.g-row-date {
+  grid-row: span 2;
+  align-self: start;
+  min-height: 56px;
+  border-radius: 14px;
+}
+
+.g-row-date .vh-day {
+  font-size: 24px;
+}
+
+.g-row-date .vh-month {
+  font-size: 10px;
+}
+
 .g-row-main {
-  grid-column: 1 / -1;
+  grid-column: 2 / -1;
+}
+
+.g-row.is-cancelled .g-row-date,
+.g-row.is-past .g-row-date {
+  opacity: 0.7;
 }
 
 .g-row-title {
@@ -97,7 +121,11 @@
 /* Kompiuteryje: viena eilutė – veikla, vietos, būsena */
 @media (min-width: 720px) {
   .g-row {
-    grid-template-columns: minmax(0, 1fr) 160px 120px;
+    grid-template-columns: 64px minmax(0, 1fr) 160px 120px;
+  }
+
+  .g-row-date {
+    grid-row: span 2;
   }
 
   .g-row-main {
@@ -111,7 +139,7 @@
 
 /* Mygtukai po veikla: „Redaguoti“, „Atšaukti veiklą“ arba klausimas „Ar tikrai?“ */
 .g-row-actions {
-  grid-column: 1 / -1;
+  grid-column: 2 / -1;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -186,4 +214,836 @@
 /* Redaguojant paskelbtą veiklą mygtukas „Išsaugoti juodraštį“ paslepiamas */
 .page-organization .p-form-actions [hidden] {
   display: none;
+}
+
+/* ---------- Valandų tvirtinimas (organizacija/valandos.html) ---------- */
+
+/* Tamsioje kortelėje tik du skaičiai */
+.vh-stats {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Trys žingsniai po antrašte: 1 Veikla įvyksta, 2 Pažymite, 3 Mokytojas mato */
+.vh-steps {
+  list-style: none;
+  counter-reset: vh-step;
+  display: grid;
+  gap: 10px;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+.vh-steps li {
+  counter-increment: vh-step;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 600;
+}
+
+.vh-steps li::before {
+  content: counter(vh-step);
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: var(--color-forest);
+  font-family: var(--font-poster);
+  font-size: 17px;
+}
+
+.vh-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+
+.vh-error:empty {
+  display: none;
+}
+
+.vh-note {
+  margin-top: 20px;
+}
+
+.vh-loading {
+  padding: 24px 0;
+  color: var(--color-muted);
+}
+
+/* Viena veikla: balta kortelė, kurią galima išskleisti */
+.vh-card {
+  background: var(--color-white);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  box-shadow: 0 1px 0 rgb(16 41 29 / 6%);
+  transition: box-shadow 0.25s ease;
+}
+
+/* Kortelės „įskrenda“ viena po kitos tik atidarius puslapį */
+.vh-list.is-entering .vh-card {
+  animation: vh-card-in 0.5s calc(var(--i, 0) * 70ms) cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
+.vh-card.is-open {
+  box-shadow: 0 18px 40px -28px rgb(16 41 29 / 55%);
+}
+
+@keyframes vh-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+/* Telefone: data kairėje, pavadinimas šalia, juosta ir žyma apačioje */
+.vh-head {
+  position: relative;
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) 24px;
+  gap: 8px 14px;
+  align-items: center;
+  padding: 16px;
+}
+
+.vh-date {
+  grid-row: span 2;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 64px;
+  border-radius: 16px;
+  background: var(--stub, var(--area-social));
+  color: var(--color-forest);
+}
+
+.vh-day {
+  font-family: var(--font-poster);
+  font-size: 30px;
+  line-height: 1;
+}
+
+.vh-month {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.vh-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--font-display-weight);
+  font-size: 20px;
+  line-height: 1.15;
+}
+
+/* Visa viršutinė dalis paspaudžiama: mygtuko ::after uždengia kortelės viršų */
+.vh-toggle {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.vh-toggle::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-card);
+}
+
+.vh-toggle:focus-visible {
+  outline: none;
+}
+
+.vh-toggle:focus-visible::after {
+  outline: 3px solid var(--color-primary);
+  outline-offset: -3px;
+}
+
+.vh-meta {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--color-muted);
+}
+
+.vh-chevron {
+  grid-column: 3;
+  grid-row: 1;
+  width: 24px;
+  height: 24px;
+  transition: transform 0.3s ease;
+}
+
+.vh-card.is-open .vh-chevron {
+  transform: rotate(180deg);
+}
+
+.vh-meter {
+  grid-column: 2 / -1;
+  display: grid;
+  gap: 6px;
+}
+
+.vh-head > .p-badge {
+  grid-column: 2 / -1;
+  justify-self: start;
+}
+
+.vh-meter .p-bar span {
+  transition: width 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.vh-card.is-done .vh-meter .p-bar span {
+  background: var(--color-accent);
+}
+
+@media (min-width: 820px) {
+  .vh-head {
+    grid-template-columns: 72px minmax(0, 1fr) 180px 150px 24px;
+    padding: 18px 24px;
+    gap: 20px;
+  }
+
+  .vh-date {
+    grid-row: auto;
+    min-height: 72px;
+  }
+
+  .vh-meter,
+  .vh-head > .p-badge {
+    grid-column: auto;
+  }
+
+  .vh-head > .p-badge {
+    justify-self: end;
+  }
+
+  .vh-chevron {
+    grid-column: auto;
+    grid-row: auto;
+  }
+}
+
+/* Išskleidimas: aukštis „išauga“ nuo 0 (grid 0fr → 1fr) */
+.vh-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.vh-card.is-open .vh-body {
+  grid-template-rows: 1fr;
+}
+
+.vh-body-inner {
+  min-height: 0;
+  overflow: hidden;
+  padding: 0 16px;
+}
+
+.vh-card.is-open .vh-body-inner {
+  padding-bottom: 12px;
+  border-top: 1px solid var(--color-line-light);
+}
+
+@media (min-width: 820px) {
+  .vh-body-inner {
+    padding: 0 24px 0 116px;
+  }
+}
+
+.vh-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 16px 0 4px;
+}
+
+.vh-none {
+  margin: 0;
+  padding: 18px 0 8px;
+  color: var(--color-muted);
+}
+
+/* Dalyvio eilutė: inicialai apskritime, vardas, valandos, mygtukai */
+.vh-person {
+  gap: 10px 14px;
+}
+
+.vh-person:last-child {
+  border-bottom: 0;
+}
+
+.vh-avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--color-mint);
+  color: var(--color-forest);
+  font-weight: 800;
+  font-size: 14px;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+
+.vh-person.is-confirmed .vh-avatar {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.vh-person.is-rejected .vh-avatar {
+  background: var(--badge-muted-bg);
+  color: var(--color-muted);
+}
+
+.vh-person.is-rejected .o-person-hours {
+  color: var(--color-muted);
+  text-decoration: line-through;
+}
+
+.vh-stamp {
+  gap: 6px;
+}
+
+.vh-stamp .h-icon {
+  width: 16px;
+  height: 16px;
+}
+
+/* Ką tik pakeistas dalyvis: žyma „užspaudžiama“, eilutė trumpam nušvinta */
+.vh-person.is-changed {
+  animation: vh-flash 1s ease;
+}
+
+.vh-person.is-changed .vh-stamp {
+  animation: p-stamp 0.55s cubic-bezier(0.3, 1.3, 0.5, 1) backwards;
+}
+
+.vh-person.is-changed .vh-avatar {
+  animation: vh-pop 0.45s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+/* „Patvirtinti visus“: žymos užspaudžiamos viena po kitos */
+.is-cascade .vh-card.is-open .vh-person .vh-stamp {
+  animation: p-stamp 0.55s cubic-bezier(0.3, 1.3, 0.5, 1) backwards;
+}
+
+.is-cascade .vh-person:nth-child(2) .vh-stamp {
+  animation-delay: 0.08s;
+}
+
+.is-cascade .vh-person:nth-child(3) .vh-stamp {
+  animation-delay: 0.16s;
+}
+
+.is-cascade .vh-person:nth-child(4) .vh-stamp {
+  animation-delay: 0.24s;
+}
+
+.is-cascade .vh-person:nth-child(n + 5) .vh-stamp {
+  animation-delay: 0.32s;
+}
+
+@keyframes vh-flash {
+  from {
+    background-color: var(--badge-good-bg);
+  }
+}
+
+@keyframes vh-pop {
+  50% {
+    transform: scale(1.18);
+  }
+}
+
+/* Kai įvykusių veiklų dar nėra */
+.vh-empty {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 40px 20px;
+  border-radius: var(--radius-card);
+  background: var(--color-white);
+  text-align: center;
+}
+
+.vh-empty p {
+  max-width: 46ch;
+  margin: 0 0 8px;
+  color: var(--color-muted);
+}
+
+.vh-empty-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--font-display-weight);
+  font-size: 26px;
+}
+
+.vh-empty-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: var(--color-butter);
+}
+
+.vh-empty-clock {
+  width: 44px;
+  height: 44px;
+  stroke-width: 1.6;
+}
+
+/* Laikrodis „suka“ rodyklę, tada atsiranda varnelė */
+.vh-empty-check {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 34px;
+  height: 34px;
+  padding: 6px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  stroke-width: 3;
+  animation: p-stamp 0.6s 0.5s cubic-bezier(0.3, 1.3, 0.5, 1) backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vh-list.is-entering .vh-card,
+  .vh-person.is-changed,
+  .vh-person.is-changed .vh-stamp,
+  .vh-person.is-changed .vh-avatar,
+  .is-cascade .vh-card.is-open .vh-person .vh-stamp,
+  .vh-empty-check {
+    animation: none;
+  }
+
+  .vh-body,
+  .vh-chevron,
+  .vh-meter .p-bar span {
+    transition: none;
+  }
+}
+
+/* ---------- Nauja veikla (organizacija/nauja-veikla.html) ---------- */
+
+.nv-hero {
+  padding-bottom: 24px;
+}
+
+.nv-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-weight: 700;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.nv-back:hover {
+  text-decoration: underline;
+}
+
+/* Telefone peržiūra virš formos (kad iš karto matytųsi), kompiuteryje – dešinėje ir „prilipusi“ */
+.nv-grid {
+  display: grid;
+  gap: 24px;
+}
+
+.nv-grid[hidden] {
+  display: none;
+}
+
+.nv-preview {
+  order: -1;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  animation: p-card-in 0.8s 0.25s cubic-bezier(0.2, 0.8, 0.25, 1.05) backwards;
+}
+
+.nv-preview .h-eyebrow {
+  margin: 0;
+}
+
+@media (min-width: 960px) {
+  .nv-grid {
+    grid-template-columns: minmax(0, 1.35fr) minmax(320px, 1fr);
+    align-items: start;
+  }
+
+  .nv-preview {
+    order: 0;
+    position: sticky;
+    top: calc(var(--header-space) + 24px);
+  }
+}
+
+/* Bilietas trumpam „kilsteli“, kai pakeičiamas laukas */
+.nv-ticket.is-tick .v-ticket {
+  animation: nv-tick 0.35s ease;
+}
+
+@keyframes nv-tick {
+  40% {
+    transform: translateY(-3px) rotate(-0.6deg);
+  }
+}
+
+.nv-form {
+  gap: 24px;
+  animation: p-rise 0.7s 0.15s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
+/* Žingsnių juosta formos viršuje */
+.nv-progress {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+}
+
+.nv-progress li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 12px;
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+/* Po kiekvienu žingsniu – juosta, kuri pasipildo žaliai */
+.nv-progress li::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  border-radius: 999px;
+  background:
+    linear-gradient(var(--color-primary), var(--color-primary)) left / 0% 100% no-repeat,
+    var(--color-line-light);
+  transition: background-size 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.nv-progress li.is-filled::after {
+  background-size: 100% 100%;
+}
+
+.nv-progress span {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--color-line-light);
+  font-weight: 800;
+  color: var(--color-text);
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    color 0.3s ease;
+}
+
+.nv-progress b {
+  font-weight: 700;
+}
+
+.nv-progress li.is-current {
+  color: var(--color-text);
+}
+
+.nv-progress li.is-current span {
+  border-color: var(--color-primary);
+}
+
+/* Užpildytas žingsnis: skaičius virsta varnele žaliame apskritime */
+.nv-progress li.is-filled span {
+  border-color: var(--color-primary);
+  background: var(--color-primary)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")
+    center / 16px no-repeat;
+  color: transparent;
+}
+
+.nv-progress li.is-new span {
+  animation: vh-pop 0.45s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+@media (max-width: 479px) {
+  .nv-progress b {
+    display: none;
+  }
+}
+
+/* Vienas žingsnis: numeris ir pavadinimas, po jais laukai */
+.nv-step {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.nv-step + .nv-step {
+  padding-top: 24px;
+  border-top: 1px solid var(--color-line-light);
+}
+
+.nv-step-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--font-display-weight);
+  font-size: 24px;
+}
+
+.nv-num {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: var(--color-accent);
+  color: var(--color-forest);
+  font-family: var(--font-poster);
+  font-size: 19px;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+
+.nv-step.is-filled .nv-num {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+/* Po išsaugojimo: didelė varnelė „nusipiešia“ */
+.nv-done {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 48px 24px;
+  text-align: center;
+  animation: p-card-in 0.6s cubic-bezier(0.2, 0.8, 0.25, 1.05) backwards;
+}
+
+.nv-done[hidden] {
+  display: none;
+}
+
+.nv-done:focus {
+  outline: none;
+}
+
+.nv-done p {
+  max-width: 48ch;
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.nv-done-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--font-display-weight);
+  font-size: clamp(30px, 5vw, 44px);
+}
+
+.nv-done-check {
+  width: 88px;
+  height: 88px;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.nv-done-check circle {
+  fill: var(--color-primary);
+  stroke: var(--color-accent);
+  stroke-width: 3;
+  stroke-dasharray: 151;
+  animation: nv-draw 0.6s 0.15s ease-out backwards;
+}
+
+.nv-done-check path {
+  stroke: var(--color-on-primary);
+  stroke-width: 4;
+  stroke-dasharray: 40;
+  animation: nv-draw 0.4s 0.6s ease-out backwards;
+}
+
+@keyframes nv-draw {
+  from {
+    stroke-dashoffset: 151;
+  }
+}
+
+.nv-done-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nv-preview,
+  .nv-form,
+  .nv-ticket.is-tick .v-ticket,
+  .nv-progress li.is-new span,
+  .nv-done,
+  .nv-done-check circle,
+  .nv-done-check path {
+    animation: none;
+  }
+
+  .nv-progress li::after,
+  .nv-progress span,
+  .nv-num {
+    transition: none;
+  }
+}
+
+/* ---------- Skydelis: „Laukia patvirtinimo“ ---------- */
+
+.og-waiting-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.og-waiting-list.is-entering > li {
+  animation: vh-card-in 0.45s calc(var(--i, 0) * 70ms) cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
+/* Visa eilutė – nuoroda į valandų puslapį; užvedus pelę ji pasislenka, rodyklė „pabėga“ */
+.og-waiting-item {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto 20px;
+  align-items: center;
+  gap: 14px;
+  padding: 10px;
+  border-radius: 20px;
+  background: var(--color-cream);
+  color: var(--color-text);
+  text-decoration: none;
+  transition:
+    transform 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.og-waiting-item .vh-date {
+  grid-row: auto;
+  min-height: 56px;
+  border-radius: 14px;
+}
+
+.og-waiting-item .vh-day {
+  font-size: 24px;
+}
+
+.og-waiting-item .vh-month {
+  font-size: 10px;
+}
+
+.og-waiting-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.og-waiting-arrow {
+  transform: rotate(-90deg);
+  transition: transform 0.2s ease;
+}
+
+@media (hover: hover) {
+  .og-waiting-item:hover {
+    background: var(--color-butter);
+    transform: translateX(4px);
+  }
+
+  .og-waiting-item:hover .og-waiting-arrow {
+    transform: rotate(-90deg) translateY(4px);
+  }
+}
+
+@media (max-width: 479px) {
+  .og-waiting-item {
+    grid-template-columns: 56px minmax(0, 1fr) 20px;
+  }
+
+  .og-waiting-item .p-badge {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .og-waiting-arrow {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}
+
+.og-waiting-empty {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: var(--badge-good-bg);
+  color: var(--badge-good-text);
+  font-weight: 600;
+}
+
+.og-waiting-check {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 5px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  stroke: var(--color-on-primary);
+  stroke-width: 3;
+  animation: p-stamp 0.6s 0.4s cubic-bezier(0.3, 1.3, 0.5, 1) backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .g-list.is-entering .g-row,
+  .og-waiting-list.is-entering > li,
+  .og-waiting-check {
+    animation: none;
+  }
+
+  .og-waiting-item,
+  .og-waiting-arrow {
+    transition: none;
+  }
 }

@@ -33,10 +33,13 @@ kur logika nėra akivaizdi. Kai baigi užduotį, trumpai lietuviškai paaiškink
 - Mokinio erdvė (`mokinys/`): `/mokinys` (profilis su valandomis), `/mokinys/veiklos`, `/mokinys/zemelapis`.
   Meniu ten tik šie trys punktai. Puslapiai pažymėti `<body data-area="student">`, turinį mato tik
   prisijungęs mokinys (`guardArea` faile `src/js/layout.js`). Valandos kol kas pavyzdinės.
-- Organizacijos erdvė (`organizacija/`): `/organizacija` (skydelis: valandų tvirtinimas ir veiklų sąrašas).
-  Meniu ten „Skydelis“ ir „Nauja veikla“. Puslapis pažymėtas `<body data-area="organization">`, turinį mato tik
-  prisijungusi organizacija, ji čia patenka iškart po prisijungimo. Veiklos saugomos duomenų bazėje
-  (migracija `006_veiklos.sql`, `public/api/organizacija/`), valandų tvirtinimas kol kas pavyzdinis.
+- Organizacijos erdvė (`organizacija/`): `/organizacija` (skydelis: skaičiai, kur laukia valandų patvirtinimas,
+  veiklų sąrašas), `/organizacija/nauja-veikla` (forma iš 3 žingsnių su gyva bilieto peržiūra; `?id=5` – redagavimas)
+  ir `/organizacija/valandos` (įvykusios veiklos su dalyviais: „Patvirtinti“, „Atmesti“, „Patvirtinti visus“).
+  Meniu ten „Skydelis“, „Nauja veikla“ ir „Patvirtinti valandas“. Puslapiai pažymėti `<body data-area="organization">`,
+  turinį mato tik prisijungusi organizacija, ji čia patenka iškart po prisijungimo. Veiklos saugomos duomenų bazėje
+  (migracija `006_veiklos.sql`), registracijos ir patvirtintos valandos – lentelėje `activity_registrations`
+  (migracija `007_valandos.sql`); API – `public/api/organizacija/`. Kol mokiniai registruotis negali, dalyvių sąrašai tušti.
 - Veiklų puslapis (`/veiklos`, `/mokinys/veiklos`) ir pagrindinio puslapio žemėlapis veiklas ima iš
   `/api/veiklos.php`: tik paskelbtas, neatšauktas, dar neįvykusias ir tik patvirtintų organizacijų.
   Kol veiklų nėra, rodoma „Kol kas veiklų nėra“.
