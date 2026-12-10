@@ -419,7 +419,24 @@ lower=$(tr 'A-Z' 'a-z' <<<"$code")
 out=$(api mokinys/klase.php "{\"code\":\"${lower:0:3} ${lower:3}\"}" "$JAR13")
 [ "$(status "$out")" = 200 ] || fail "mokinys neprisijungė prie klasės: $out"
 grep -q '"teacher":"Rūta Mokytoja"' <<<"$out" || fail "nėra mokytojo vardo: $out"
-curl -sf -b "$JAR13" "$BASE/mokinys/klase.php" | grep -q '"name":"7c"' || fail "mokinys nemato savo klasės"
+# Kodas tik nusiunčia prašymą (migracija 012): kol mokytojas nepriėmė, mokinys klasėje nėra.
+grep -q '"class":null' <<<"$out" || fail "mokinys pateko į klasę be mokytojo: $out"
+grep -q '"request":{"id":'"$class_id"',"name":"7c"' <<<"$out" || fail "nėra prašymo: $out"
+student_id=$(sql "SELECT id FROM users WHERE email = '$MOKINYS';")
+out=$(curl -sf -b "$JAR11" "$BASE/mokytojas/klases.php")
+grep -q '"requests":\[{"id":'"$student_id"',"name":"Lukas Klasiokas"' <<<"$out" ||
+  fail "mokytojas nemato prašymo: $out"
+out=$(api mokytojas/mokinys.php "{\"action\":\"approve\",\"studentId\":$student_id}" "$JAR12")
+[ "$(status "$out")" = 404 ] || fail "kitas mokytojas priėmė svetimą prašymą: $out"
+out=$(api mokytojas/mokinys.php "{\"action\":\"approve\",\"studentId\":$student_id}" "$JAR13")
+[ "$(status "$out")" = 403 ] || fail "mokinys pats priėmė prašymą: $out"
+out=$(api mokytojas/mokinys.php "{\"action\":\"approve\",\"studentId\":$student_id}" "$JAR11")
+[ "$(status "$out")" = 200 ] || fail "mokytojas nepriėmė prašymo: $out"
+out=$(api mokytojas/mokinys.php "{\"action\":\"approve\",\"studentId\":$student_id}" "$JAR11")
+[ "$(status "$out")" = 404 ] || fail "prašymas priimtas antrą kartą: $out"
+out=$(curl -sf -b "$JAR13" "$BASE/mokinys/klase.php")
+grep -q '"class":{"id":'"$class_id"',"name":"7c"' <<<"$out" || fail "mokinys nemato savo klasės: $out"
+grep -q '"request":null' <<<"$out" || fail "prašymas liko po priėmimo: $out"
 out=$(curl -sf -b "$JAR11" "$BASE/mokytojas/klases.php")
 grep -q '"name":"Lukas Klasiokas"' <<<"$out" || fail "mokytojas nemato mokinio: $out"
 grep -q '"birthYear":2013' <<<"$out" || fail "nėra gimimo metų: $out"
@@ -459,6 +476,15 @@ grep -q '"hours":1.5' <<<"$out" || fail "neteisingos valandos: $out"
 grep -q 'Nepatvirtinta veikla' <<<"$out" && fail "mokytojas mato nepatvirtintą veiklą: $out"
 curl -sf -b "$JAR12" "$BASE/mokytojas/klases.php" | grep -q 'Patvirtinta veikla' &&
   fail "kitas mokytojas mato svetimo mokinio valandas"
+# Mokinio šalinimas iš klasės: kitas mokytojas negali, savas – gali; paskyra lieka be klasės.
+out=$(api mokytojas/mokinys.php "{\"action\":\"remove\",\"studentId\":$student_id}" "$JAR12")
+[ "$(status "$out")" = 404 ] || fail "kitas mokytojas pašalino svetimą mokinį: $out"
+out=$(api mokytojas/mokinys.php "{\"action\":\"remove\",\"studentId\":$student_id}" "$JAR11")
+[ "$(status "$out")" = 200 ] || fail "mokytojas nepašalino mokinio: $out"
+curl -sf -b "$JAR13" "$BASE/mokinys/klase.php" | grep -q '"class":null' ||
+  fail "pašalintas mokinys vis dar klasėje"
+curl -sf -b "$JAR11" "$BASE/mokytojas/klases.php" | grep -q 'Klasiokas' &&
+  fail "mokytojas mato pašalintą mokinį"
 sql "DELETE FROM users WHERE email IN ('$MOK1', '$MOK2', '$MOKINYS', '$SUV_ORG');"
 rm -f "$JAR11" "$JAR12" "$JAR13" "$JAR14"
 
