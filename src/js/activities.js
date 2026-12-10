@@ -4,13 +4,13 @@ import '../styles/base.css';
 import '../styles/pages.css';
 import '../styles/tickets.css';
 import '../styles/activities.css';
-import { opportunities } from '../data/opportunities.js';
 import { categories, districts } from '../data/catalog.js';
 import { countText, t } from './i18n.js';
 import {
   el,
   getCurrentUser,
   icon,
+  isStudentArea,
   openDialog,
   setupDialog,
   setupPage,
@@ -28,6 +28,7 @@ import {
   sortActivities,
 } from './filter.js';
 import { createTicket } from './ticket.js';
+import { fetchPublicActivities } from './publicActivities.js';
 import { validateEmailOnly } from './validate.js';
 
 const PAGE_SIZE = 6;
@@ -50,6 +51,10 @@ const state = {
 };
 
 const lang = () => document.documentElement.lang;
+
+// Veiklos iš duomenų bazės. loadState: 'loading' (kraunama), 'ready' arba 'error' (serveris nepasiekiamas).
+let opportunities = [];
+let loadState = 'loading';
 
 // ---------- Išsaugotos veiklos (tik šioje naršyklėje) ----------
 
@@ -227,7 +232,37 @@ function openDetails(item) {
   openDialog(dialog);
 }
 
+/**
+ * Kai veiklų iš viso nėra (ne dėl filtrų): ramus pranešimas vietoj tuščios vietos.
+ * Organizacijoms – nuoroda, kaip įkelti veiklą.
+ */
+function noActivitiesBlock(language) {
+  const box = el('div', 'a-empty');
+  if (loadState === 'loading') {
+    box.append(el('p', '', t('acts.loading', language)));
+    return box;
+  }
+  const failed = loadState === 'error';
+  box.append(
+    el('p', 'a-empty-title', t(failed ? 'acts.loadFailed' : 'acts.noneYet', language)),
+    el('p', 'a-empty-text', t(failed ? 'acts.loadFailedText' : 'acts.noneYetText', language)),
+  );
+  // Mokinio erdvėje kvietimo organizacijoms nerodome.
+  if (!failed && !isStudentArea()) {
+    const link = el('a', 'h-btn h-btn-line', t('acts.forOrgs', language));
+    link.href = '/organizacijoms';
+    box.append(link);
+  }
+  return box;
+}
+
 function renderList(language) {
+  if (opportunities.length === 0) {
+    document.querySelector('[data-list]').replaceChildren(noActivitiesBlock(language));
+    document.querySelector('[data-found]').textContent = '';
+    document.querySelector('[data-more]').hidden = true;
+    return;
+  }
   const items = sortActivities(
     filterActivities(opportunities, state, language, todayIso()),
     state.sort,
@@ -386,3 +421,8 @@ setupEvents();
 setupNotify();
 setupPage({ page: 'veiklos', render: renderAll });
 setupPageMotion();
+fetchPublicActivities().then((list) => {
+  opportunities = list ?? [];
+  loadState = list === null ? 'error' : 'ready';
+  renderAll(lang());
+});

@@ -146,6 +146,8 @@
   font-weight: var(--font-display-weight);
   font-size: 28px;
   line-height: 1.05;
+  /* Organizacijų pavadinimai gali turėti ilgų žodžių – telefone jie keliami į kitą eilutę */
+  overflow-wrap: anywhere;
 }
 
 .v-line {

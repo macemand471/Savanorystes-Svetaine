@@ -3,7 +3,6 @@
 import '../styles/base.css';
 import '../styles/pages.css';
 import '../styles/home.css';
-import { opportunities } from '../data/opportunities.js';
 import { districts, categories } from '../data/catalog.js';
 import { districtShapes, MAP_VIEWBOX } from '../data/vilniusMap.js';
 import { countText, getLang, t } from './i18n.js';
@@ -11,6 +10,7 @@ import { el, icon, setupFaq, setupPage } from './layout.js';
 import { setupAsk } from './ask.js';
 import { filterOpportunities, formatDate, searchUrl } from './filter.js';
 import { prefersReducedMotion, replayClass, setupReveal } from './motion.js';
+import { fetchPublicActivities } from './publicActivities.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const FAQ_COUNT = 4; // penktas mygtukas – „Užduoti klausimą“
@@ -19,6 +19,12 @@ const CARDS_PER_DISTRICT = 3;
 // Pradžioje jokia seniūnija nepasirinkta (null): mokinys pats ją paspaudžia žemėlapyje.
 // Kol nieko nepasirinkta, po žemėlapiu rodome artimiausias visų seniūnijų veiklas.
 let selectedDistrict = null;
+
+// Veiklos iš duomenų bazės (tik patvirtintų organizacijų). Kol neatėjo – tuščias sąrašas.
+let opportunities = [];
+
+/** Kai veiklų nėra: jei jų nėra visai – „Kol kas veiklų nėra“, kitaip – „Šiame rajone nėra“. */
+const emptyKey = () => (opportunities.length === 0 ? 'home.noneYet' : 'home.districtEmpty');
 
 const districtName = (key, lang) => districts[key]?.[lang] ?? key;
 
@@ -235,7 +241,7 @@ function selectDistrict(key) {
 function renderPickList(items, lang) {
   const list = document.querySelector('[data-pick-list]');
   if (items.length === 0) {
-    list.replaceChildren(el('li', 'h-pick-empty', t('home.districtEmpty', lang)));
+    list.replaceChildren(el('li', 'h-pick-empty', t(emptyKey(), lang)));
     return;
   }
   list.replaceChildren(
@@ -312,7 +318,7 @@ function renderDistrict(lang) {
     const empty = el('div', 'h-empty');
     const link = el('a', 'h-btn h-btn-dark', t('home.allOpportunities', lang));
     link.href = 'veiklos';
-    empty.append(el('p', '', t('home.districtEmpty', lang)), link);
+    empty.append(el('p', '', t(emptyKey(), lang)), link);
     list.replaceChildren(empty);
     return;
   }
@@ -359,3 +365,7 @@ setupReveal([
 ]);
 // Kai šriftai įsikelia, teksto plotis pasikeičia, todėl pavadinimo lentelę perpiešiame.
 document.fonts?.ready.then(() => updateMap(getLang()));
+fetchPublicActivities().then((list) => {
+  opportunities = list ?? [];
+  renderDistrict(getLang());
+});

@@ -72,6 +72,28 @@
   color: var(--color-muted);
 }
 
+/* Kai veiklų dar nėra: trumpas paaiškinimas ir mygtukas „Sukurti pirmą veiklą“ */
+.o-empty {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: 24px 0 8px;
+}
+
+.o-empty p {
+  margin: 0;
+}
+
+.o-empty .o-empty-title {
+  color: var(--color-text);
+  font-weight: 700;
+  font-size: 19px;
+}
+
+.o-empty .h-btn {
+  margin-top: 8px;
+}
+
 /* Kompiuteryje: viena eilutė – veikla, vietos, būsena */
 @media (min-width: 720px) {
   .g-row {
@@ -142,6 +164,11 @@
 .page-organization .p-hero .h-display {
   font-size: clamp(40px, 6.5vw, 80px);
   overflow-wrap: anywhere;
+}
+
+/* Paslėpti pranešimai (pvz. patvirtintai organizacijai nerodome „veiklos bus matomos patvirtinus“) */
+.p-status[hidden] {
+  display: none;
 }
 
 /* Pranešimas nepatvirtintai organizacijai: valandų tvirtinti dar negali */
