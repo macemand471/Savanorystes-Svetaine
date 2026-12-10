@@ -73,3 +73,32 @@ function withTotal(student) {
   const confirmed = student.confirmed ?? [];
   return { ...student, confirmed, confirmedHours: hoursBySource(confirmed).total };
 }
+
+// ---------- Klasės duomenų bazėje (migracija 010) ----------
+
+/**
+ * Mokytojo klasės iš serverio. Grąžina { ready: true, classes } arba { ready: false },
+ * jei migracija dar nepaleista ar serveris nepasiekiamas (tada rodome pavyzdines klases).
+ */
+export async function fetchTeacherClasses(fetcher = globalThis.fetch) {
+  try {
+    const response = await fetcher('/api/mokytojas/klases.php', { credentials: 'same-origin' });
+    if (!response.ok) return { ready: false };
+    const data = await response.json();
+    if (!Array.isArray(data.classes)) return { ready: false };
+    return { ready: true, classes: data.classes.map(fromServer) };
+  } catch {
+    return { ready: false };
+  }
+}
+
+/** Serverio klasė -> tokia pati forma kaip pavyzdinės (mokyklos veiklų prašymų dar nėra). */
+export function fromServer(klass) {
+  const students = (klass.students ?? []).map(withTotal);
+  return { description: '', ...klass, students, pending: [] };
+}
+
+/** Nuoroda, kurią atidaro QR kodas: mokinio erdvė su jau įrašytu klasės kodu. */
+export function joinLink(code, origin = globalThis.location?.origin ?? 'https://voluntis.lt') {
+  return `${origin}/mokinys?kodas=${encodeURIComponent(code)}`;
+}

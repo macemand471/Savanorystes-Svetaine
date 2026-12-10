@@ -56,7 +56,13 @@ kur logika nėra akivaizdi. Kai baigi užduotį, trumpai lietuviškai paaiškink
   (mokytojo sukurtos mokyklos veiklos; kol nėra duomenų bazės, saugomos naršyklėje, `src/js/schoolActivities.js`)
   ir `/mokytojas/apie` (aprašymas: kas yra Voluntis, ką daro mokiniai ir mokytojas).
   Meniu ten „Klasės“, „Mokyklos veiklos“ ir „Kaip tai veikia“. Puslapis pažymėtas `<body data-area="teacher">`, turinį mato tik prisijungęs mokytojas,
-  jis čia patenka iškart po prisijungimo. Duomenys kol kas pavyzdiniai (`src/data/sampleTeacher.js`).
+  jis čia patenka iškart po prisijungimo. Klasės saugomos duomenų bazėje (migracija `010_klases.sql`, lentelė `classes`,
+  `students.class_id`): mokytojas kuria klasę, serveris sugeneruoja 6 simbolių kodą, „Rodyti QR kodą“ parodo QR
+  (nuoroda `/mokinys?kodas=...`, generatorius `src/js/qr.js` be paketų). Mokinys prisijungia `/mokinys` lange
+  „Prisijungti prie klasės“ (`/api/mokinys/klase.php`, 10 neteisingų kodų per 15 min. – palaukti). Mokytojas mato
+  savo klasių mokinius su klase, gimimo metais ir tėvų sutikimo būsena (`/api/mokytojas/klases.php`, `klase.php`).
+  Kol migracija 010 nepaleista, rodomos pavyzdinės klasės (`src/data/sampleTeacher.js`). Mokyklos veiklų prašymai
+  ir skelbimai kol kas naršyklėje.
 - Administratoriaus erdvė (`admin/`): `/admin` (organizacijų ir mokyklų patvirtinimas, vartotojai su paieška,
   klausimai, sistemos būsena ir trūkstamos migracijos, nuorodos į visas erdves). Puslapis pažymėtas
   `<body data-area="admin">`, jį mato tik rolė `admin`; administratorius gali atidaryti ir visas kitas erdves.
