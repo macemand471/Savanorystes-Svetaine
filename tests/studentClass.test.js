@@ -4,7 +4,8 @@ import {
   codeFromUrl,
   joinClass,
   normalizeCode,
-  upcomingClassActivities,
+  changeSchoolSignup,
+  fetchClassActivities,
 } from '../src/js/studentClass.js';
 
 describe('mokinio prisijungimas prie klasės', () => {
@@ -38,14 +39,22 @@ describe('mokinio prisijungimas prie klasės', () => {
     expect((await joinClass('ZZZZZZ', broken)).error).toBe('join.error.failed');
   });
 
-  it('rodo tik būsimas tos klasės veiklas, artimiausias pirmas', () => {
-    const activities = [
-      { id: 1, title: 'Praėjusi', date: '2026-12-01', classIds: [1] },
-      { id: 2, title: 'Vėlesnė', date: '2027-02-10', classIds: [1, 2] },
-      { id: 3, title: 'Kitai klasei', date: '2027-01-05', classIds: [2] },
-      { id: 4, title: 'Artimiausia', date: '2026-12-15', classIds: [1] },
-    ];
-    const titles = upcomingClassActivities(1, activities, '2026-12-09').map((a) => a.title);
-    expect(titles).toEqual(['Artimiausia', 'Vėlesnė']);
+  it('užsirašymas į mokyklos veiklą: žinomos klaidos perduodamos, kitos – bendra', async () => {
+    const reply = (data) => async () => ({ status: 200, data });
+    expect(await changeSchoolSignup(5, 'register', reply({ ok: true, spotsLeft: 2 }))).toEqual({
+      ok: true,
+      spotsLeft: 2,
+    });
+    expect((await changeSchoolSignup(5, 'register', reply({ error: 'signup.full' }))).error).toBe(
+      'signup.full',
+    );
+    expect((await changeSchoolSignup(5, 'register', reply({ error: 'kita' }))).error).toBe(
+      'signup.failed',
+    );
+  });
+
+  it('klasės veiklos: nepavykus gauti – tuščias sąrašas', async () => {
+    const broken = async () => ({ ok: false });
+    expect(await fetchClassActivities(broken)).toEqual([]);
   });
 });

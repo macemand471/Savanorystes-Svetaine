@@ -92,10 +92,13 @@ export async function fetchTeacherClasses(fetcher = globalThis.fetch) {
   }
 }
 
-/** Serverio klasė -> tokia pati forma kaip pavyzdinės (mokyklos veiklų prašymų dar nėra). */
+/**
+ * Serverio klasė -> tokia pati forma kaip pavyzdinės. pending – mokyklos veiklų valandos,
+ * laukiančios mokytojo patvirtinimo (be migracijos 011 – tuščias sąrašas).
+ */
 export function fromServer(klass) {
   const students = (klass.students ?? []).map(withTotal);
-  return { description: '', ...klass, students, pending: [] };
+  return { description: '', ...klass, students, pending: klass.pending ?? [] };
 }
 
 /** Nuoroda, kurią atidaro QR kodas: mokinio erdvė su jau įrašytu klasės kodu. */

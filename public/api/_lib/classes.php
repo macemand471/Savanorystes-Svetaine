@@ -134,7 +134,7 @@ function teacher_classes(int $teacherId): array
     $stmt->execute([$teacherId]);
     $classes = [];
     foreach ($stmt->fetchAll() as $row) {
-        $classes[(int) $row['id']] = class_json($row) + ['students' => []];
+        $classes[(int) $row['id']] = class_json($row) + ['students' => [], 'pending' => []];
     }
     if ($classes === []) {
         return [];
@@ -188,11 +188,53 @@ function teacher_classes(int $teacherId): array
         }
     }
 
+    if ($students !== [] && has_migration('011_mokyklos_veiklos')) {
+        add_school_hours($classes, $students, $teacherId);
+    }
+
     // JSON'e – sąrašai, ne objektai su ID raktais.
     return array_values(array_map(function (array $class) {
         $class['students'] = array_values($class['students']);
         return $class;
     }, $classes));
+}
+
+/**
+ * Mokyklos veiklų valandos (migracija 011):
+ *  - confirmed: mokytojo jau patvirtintos mokinio valandos (source 'school');
+ *  - pending: šio mokytojo įvykusių veiklų dalyviai, kurių valandos dar laukia patvirtinimo.
+ * $students – mokinio ID => klasės ID (tik šio mokytojo klasių mokiniai).
+ */
+function add_school_hours(array &$classes, array $students, int $teacherId): void
+{
+    $stmt = db()->prepare(
+        "SELECT r.id, r.student_id, r.status, COALESCE(r.hours, a.hours) AS hours, a.title,
+                a.activity_date, a.teacher_id, a.cancelled_at
+         FROM school_activity_registrations r
+         JOIN school_activities a ON a.id = r.activity_id
+         JOIN students s ON s.user_id = r.student_id
+         JOIN classes c ON c.id = s.class_id
+         WHERE c.teacher_id = ? AND r.status IN ('confirmed', 'registered')
+         ORDER BY a.activity_date, r.id"
+    );
+    $stmt->execute([$teacherId]);
+    $today = date('Y-m-d');
+    foreach ($stmt->fetchAll() as $row) {
+        $studentId = (int) $row['student_id'];
+        $classId = $students[$studentId];
+        $record = [
+            // Mokytojo įrašytas pavadinimas – tas pats abiem kalbom.
+            'activity' => ['lt' => $row['title'], 'en' => $row['title']],
+            'date' => $row['activity_date'],
+            'hours' => (float) $row['hours'],
+        ];
+        if ($row['status'] === 'confirmed') {
+            $classes[$classId]['students'][$studentId]['confirmed'][] = ['source' => 'school'] + $record;
+        } elseif ((int) $row['teacher_id'] === $teacherId && $row['cancelled_at'] === null
+            && $row['activity_date'] <= $today) {
+            $classes[$classId]['pending'][] = ['id' => (int) $row['id'], 'studentId' => $studentId] + $record;
+        }
+    }
 }
 
 /** Mokinio klasė (pavadinimas, aprašymas, mokytojas) arba null, jei prie klasės neprisijungęs. */
