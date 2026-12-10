@@ -70,6 +70,35 @@
         </div>
       </section>
 
+      <!-- Jaunesniam nei 14 m.: laukiame tėvų sutikimo (rodoma, kol tėvai nepaspaudė „Sutinku“) -->
+      <section
+        class="h-wrap s-consent-section"
+        aria-labelledby="tevu-sutikimas"
+        data-consent
+        hidden
+      >
+        <div class="p-panel s-consent">
+          <h2 class="p-panel-title" id="tevu-sutikimas" data-i18n="studentConsent.title"></h2>
+          <p data-i18n="studentConsent.text"></p>
+          <form class="p-form s-consent-form" data-consent-form novalidate>
+            <label class="h-field">
+              <span data-i18n="register.parentEmail"></span>
+              <input
+                type="email"
+                name="parentEmail"
+                autocomplete="off"
+                maxlength="254"
+                required
+                aria-describedby="klaida-parentEmail"
+              />
+              <span class="h-error" id="klaida-parentEmail" data-error="parentEmail"></span>
+            </label>
+            <button class="h-btn h-btn-dark" type="submit" data-i18n="studentConsent.send"></button>
+          </form>
+          <p class="p-status" role="status" data-consent-status></p>
+        </div>
+      </section>
+
       <!-- 2. Mano klasė: prisijungimas su mokytojo kodu ir mokytojo sukurtos veiklos -->
       <section class="h-wrap s-class-section" aria-labelledby="mano-klase">
         <div class="p-panel">
@@ -105,8 +134,8 @@
               <h2 class="p-panel-title" data-i18n="student.listTitle"></h2>
               <p class="p-small" data-i18n="student.listText"></p>
             </div>
-            <span class="p-badge" data-i18n="demo.note"></span>
           </div>
+          <p class="p-status" role="status" data-list-status></p>
           <ul class="s-list" data-student-list></ul>
         </div>
       </section>

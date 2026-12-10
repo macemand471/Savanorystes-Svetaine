@@ -7,10 +7,21 @@ import { postJson } from './auth.js';
 import { getLang, t } from './i18n.js';
 import { el, icon, setupPage, showFormErrors } from './layout.js';
 import { setupPasswordField, shake } from './password-field.js';
-import { REGISTER_ROLES, roleFields, validateRegistration } from './validate.js';
+import { REGISTER_ROLES, STUDENT_GRADES, roleFields, validateRegistration } from './validate.js';
 
-// Rolė – radio grupė, jos klaidą rodome atskirai (žr. showErrors).
-const FIELDS = ['firstName', 'lastName', 'placeName', 'code', 'email', 'password', 'agree'];
+// Rolė ir amžius – radio grupės, jų klaidas rodome atskirai (žr. showErrors).
+const FIELDS = [
+  'firstName',
+  'lastName',
+  'placeName',
+  'code',
+  'grade',
+  'parentEmail',
+  'email',
+  'password',
+  'agree',
+];
+const RADIO_GROUPS = ['role', 'age'];
 
 const form = document.querySelector('[data-register]');
 const failed = document.querySelector('[data-register-failed]');
@@ -69,6 +80,7 @@ function updateRoleFields(lang) {
     form.elements[name].disabled = !on;
     form.elements[name].required = on;
   }
+  updateStudentFields();
   if (needed.includes('placeName'))
     document.querySelector('[data-place-label]').textContent = t(
       `register.place.${selectedRole}`,
@@ -81,6 +93,49 @@ function updateRoleFields(lang) {
     );
 }
 
+// ---------- Mokinio laukai ----------
+
+const studentBox = document.querySelector('[data-student-extra]');
+const isUnder14 = () => form.querySelector('input[name=age]:checked')?.value === 'under14';
+
+/** Mokiniui rodome klasę ir amžių, o jaunesniam nei 14 m. – ir tėvų el. paštą. */
+function updateStudentFields() {
+  const student = selectedRole === 'student';
+  studentBox.hidden = !student;
+  form.elements.grade.disabled = !student;
+  for (const radio of form.querySelectorAll('input[name=age]')) radio.disabled = !student;
+  const parent = student && isUnder14();
+  document.querySelector('[data-parent-field]').hidden = !parent;
+  form.elements.parentEmail.disabled = !parent;
+  form.elements.parentEmail.required = parent;
+}
+
+/** Klasių sąrašas 5–12. Perpiešiamas pakeitus kalbą, pasirinkta klasė išlieka. */
+function renderGrades(lang) {
+  const select = document.querySelector('[data-grade-select]');
+  const value = select.value;
+  const empty = el('option', '', t('register.gradeChoose', lang));
+  empty.value = '';
+  select.replaceChildren(
+    empty,
+    ...STUDENT_GRADES.map((grade) => {
+      const option = el('option', '', t('register.gradeN', lang).replace('{n}', String(grade)));
+      option.value = String(grade);
+      return option;
+    }),
+  );
+  select.value = value;
+}
+
+function setupStudentFields() {
+  for (const radio of form.querySelectorAll('input[name=age]')) {
+    radio.addEventListener('change', () => {
+      updateStudentFields();
+      form.querySelector('[data-error="age"]').textContent = '';
+    });
+  }
+}
+
 // ---------- Siuntimas ----------
 
 /** Formos reikšmės vienu objektu (sutikimas – true/false). */
@@ -88,26 +143,35 @@ function formValues() {
   const values = Object.fromEntries(new FormData(form));
   values.role = selectedRole;
   values.agree = form.elements.agree.checked;
+  values.age = form.querySelector('input[name=age]:checked')?.value ?? '';
+  values.lang = getLang(); // tėvų laiškas siunčiamas ta pačia kalba
   return values;
 }
 
 /** Parodo klaidas prie laukų ir rolių. Grąžina pirmo klaidingo lauko vardą. */
 function showErrors(errors, lang) {
-  form.querySelector('[data-error="role"]').textContent = errors.role ? t(errors.role, lang) : '';
+  for (const group of RADIO_GROUPS)
+    form.querySelector(`[data-error="${group}"]`).textContent = errors[group]
+      ? t(errors[group], lang)
+      : '';
   const firstField = showFormErrors(form, FIELDS, errors, lang);
-  return errors.role ? 'role' : firstField;
+  if (errors.role) return 'role';
+  // Amžius formoje yra po klase, bet prieš tėvų el. paštą ir kitus laukus.
+  if (errors.age && !['firstName', 'lastName', 'placeName', 'grade'].includes(firstField))
+    return 'age';
+  return firstField;
 }
 
 function focusField(name) {
-  if (name === 'role') form.querySelector('input[name=role]')?.focus();
+  if (RADIO_GROUPS.includes(name)) form.querySelector(`input[name=${name}]`)?.focus();
   else form.elements[name]?.focus();
 }
 
+// Kurį pranešimą rodyti po registracijos (jaunesniam nei 14 m. – apie tėvų laišką).
+let successKey = 'register.done';
+
 function showSuccess(lang) {
-  document.querySelector('[data-success-text]').textContent = t(
-    testMode ? 'register.doneTest' : 'register.done',
-    lang,
-  );
+  document.querySelector('[data-success-text]').textContent = t(successKey, lang);
   form.hidden = true;
   success.hidden = false;
   success.focus();
@@ -147,6 +211,9 @@ function setupForm() {
       const { status, data } = await postJson('/api/registracija.php', values);
       if (data.ok) {
         testMode = data.test === true;
+        if (testMode) successKey = 'register.doneTest';
+        else if (data.parentPending) successKey = 'register.doneParent';
+        else successKey = values.role === 'student' ? 'register.doneStudent' : 'register.done';
         showSuccess(lang);
       } else if (status === 422 && data.errors) {
         shake(form);
@@ -181,20 +248,19 @@ function render(lang) {
   document.title = t('register.pageTitle', lang);
   renderRoles(lang);
   updateRoleFields(lang);
+  renderGrades(lang);
   if (!success.hidden)
-    document.querySelector('[data-success-text]').textContent = t(
-      testMode ? 'register.doneTest' : 'register.done',
-      lang,
-    );
+    document.querySelector('[data-success-text]').textContent = t(successKey, lang);
   // Jei forma rodė klaidas, išverčiame jas į naują kalbą.
   if (
     form.querySelector('[aria-invalid=true]') ||
-    form.querySelector('[data-error="role"]').textContent
+    RADIO_GROUPS.some((group) => form.querySelector(`[data-error="${group}"]`).textContent)
   )
     showErrors(validateRegistration(formValues()), lang);
 }
 
 setupPage({ page: 'registracija', render });
 setupPasswordField(form);
+setupStudentFields();
 setupForm();
 showTestNote();

@@ -32,14 +32,21 @@ kur logika nėra akivaizdi. Kai baigi užduotį, trumpai lietuviškai paaiškink
   `public/.htaccess` tvarko švarius adresus (`/veiklos` vietoj `/veiklos.html`) ir HTTPS.
 - Mokinio erdvė (`mokinys/`): `/mokinys` (profilis su valandomis), `/mokinys/veiklos`, `/mokinys/zemelapis`.
   Meniu ten tik šie trys punktai. Puslapiai pažymėti `<body data-area="student">`, turinį mato tik
-  prisijungęs mokinys (`guardArea` faile `src/js/layout.js`). Valandos kol kas pavyzdinės.
+  prisijungęs mokinys (`guardArea` faile `src/js/layout.js`). Profilyje – tikros mokinio veiklos ir valandos
+  (`/api/mokinys/veiklos.php`), privalomas valandų skaičius kol kas pavyzdinis (`src/data/sampleStudent.js`).
+- Mokinių registracija (migracija `008_mokiniai.sql`, lentelė `students`): mokinys nurodo mokyklą, klasę (5–12)
+  ir ar jam jau 14 m. Nuo 14 m. sutikimą duoda pats, jaunesnio tėvai gauna laišką ir puslapyje `/tevu-sutikimas`
+  paspaudžia „Sutinku“ (arba „Nesutinku“ – paskyra ištrinama). Kol sutikimo nėra, mokinys gali prisijungti,
+  bet į veiklas užsirašyti negali; po 14 d. tokia paskyra ištrinama. Logika – `public/api/_lib/student.php`.
+  Veiklų puslapyje mokinys užsirašo ar atsisako (`/api/mokinys/registracija.php`, tikrinamos laisvos vietos),
+  užsirašę patenka į `activity_registrations` ir organizacija juos mato.
 - Organizacijos erdvė (`organizacija/`): `/organizacija` (skydelis: skaičiai, kur laukia valandų patvirtinimas,
   veiklų sąrašas), `/organizacija/nauja-veikla` (forma iš 3 žingsnių su gyva bilieto peržiūra; `?id=5` – redagavimas)
   ir `/organizacija/valandos` (įvykusios veiklos su dalyviais: „Patvirtinti“, „Atmesti“, „Patvirtinti visus“).
   Meniu ten „Skydelis“, „Nauja veikla“ ir „Patvirtinti valandas“. Puslapiai pažymėti `<body data-area="organization">`,
   turinį mato tik prisijungusi organizacija, ji čia patenka iškart po prisijungimo. Veiklos saugomos duomenų bazėje
   (migracija `006_veiklos.sql`), registracijos ir patvirtintos valandos – lentelėje `activity_registrations`
-  (migracija `007_valandos.sql`); API – `public/api/organizacija/`. Kol mokiniai registruotis negali, dalyvių sąrašai tušti.
+  (migracija `007_valandos.sql`); API – `public/api/organizacija/`.
 - Veiklų puslapis (`/veiklos`, `/mokinys/veiklos`) ir pagrindinio puslapio žemėlapis veiklas ima iš
   `/api/veiklos.php`: tik paskelbtas, neatšauktas, dar neįvykusias ir tik patvirtintų organizacijų.
   Kol veiklų nėra, rodoma „Kol kas veiklų nėra“.
@@ -143,9 +150,9 @@ Tvarkysime nepilnamečių duomenis, o prisijungimą rašome patys, todėl šios 
 - Naršyklėje tekstą iš serverio dedame per `textContent`, ne `innerHTML`.
 - Renkame minimaliai: vardas, pavardė, klasė, el. paštas. Jokių asmens kodų, adresų ar telefonų.
 - Mokinių duomenų nerašome į logus ir neperduodame analitikos ar reklamos paslaugoms.
-- Lietuvoje vaikas pats sutikimą dėl duomenų gali duoti tik nuo 14 m. Mokinių paskyros ir mokinio erdvė
-  (`/mokinys`) kuriamos, bet kol komanda su mokykla nesutarė, kaip gaunamas sutikimas jaunesniems nei 14 m.,
-  tikrų mokinių duomenų (valandų, registracijų) į duomenų bazę nerašome – erdvėje rodomi pavyzdiniai duomenys.
+- Lietuvoje vaikas pats sutikimą dėl duomenų gali duoti tik nuo 14 m. Komanda nusprendė (2026-12-10):
+  jaunesnio nei 14 m. mokinio sutikimą duoda tėvai el. laišku (žr. „Mokinių registracija“ aukščiau).
+  Gimimo datos nesaugome – tik ar mokiniui jau 14 m. Organizacija mato tik užsirašiusio mokinio vardą ir pavardę.
 
 ## Darbo taisyklės
 

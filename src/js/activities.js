@@ -29,6 +29,12 @@ import {
 } from './filter.js';
 import { createTicket } from './ticket.js';
 import { fetchPublicActivities } from './publicActivities.js';
+import {
+  changeSignup,
+  fetchMyActivities,
+  signupState,
+  upcomingRegisteredIds,
+} from './studentSignup.js';
 import { validateEmailOnly } from './validate.js';
 
 const PAGE_SIZE = 6;
@@ -188,20 +194,63 @@ function clearFilters() {
 // ---------- Rezultatai ----------
 
 // Neprisijungęs lankytojas, paspaudęs „Registruotis“, keliauja į registraciją su jau pasirinkta
-// mokinio role. Prisijungusiam (pvz. mokiniui) kol kas parodome veiklos informaciją.
+// mokinio role. Prisijungusiam atidarome veiklos langą: mokinys jame užsirašo arba atsisako.
 const STUDENT_SIGNUP = '/registracija?role=student';
 
+// Prisijungęs vartotojas ir būsimos veiklos, į kurias mokinys jau užsirašęs (jų ID).
+let user = null;
+let registeredIds = new Set();
+
 async function registerForActivity(item) {
-  const user = await getCurrentUser();
+  user = await getCurrentUser();
   if (user) openDetails(item);
   else globalThis.location.assign(STUDENT_SIGNUP);
 }
 
-function openDetails(item) {
+/** Pranešimas lango apačioje pagal tai, ką mokinys gali daryti su veikla. */
+const NOTE_KEYS = {
+  other: 'signup.noteOther',
+  needsConsent: 'signup.needsConsent',
+  registered: 'signup.noteRegistered',
+  full: 'signup.full',
+  open: 'signup.noteOpen',
+};
+
+/** Užsirašymo mygtukas ir pranešimas veiklos lange. `message` – nebūtinas klaidos raktas. */
+function paintSignup(item, language, message = '') {
+  const mode = signupState(item, user, registeredIds);
+  const button = document.querySelector('[data-detail-register]');
+  const isStudent = mode !== 'guest' && mode !== 'other';
+  button.hidden = !isStudent;
+  button.disabled = mode === 'needsConsent' || mode === 'full';
+  button.textContent = t(mode === 'registered' ? 'signup.cancel' : 'signup.register', language);
+  button.className = `h-btn ${mode === 'registered' ? 'h-btn-line' : 'h-btn-green'}`;
+  const key = message || NOTE_KEYS[mode];
+  document.querySelector('[data-detail-note]').textContent = key ? t(key, language) : '';
+}
+
+/** Mokinys užsirašo arba atsisako. Po atsakymo atnaujiname langą ir sąrašą. */
+async function toggleSignup(item, button) {
+  const action = registeredIds.has(item.id) ? 'cancel' : 'register';
+  button.disabled = true;
+  button.classList.add('is-loading');
+  const result = await changeSignup(item.id, action);
+  button.classList.remove('is-loading');
   const language = lang();
-  const dialog = document.getElementById('veikla');
-  document.querySelector('[data-detail-title]').textContent = item.title[language];
-  document.querySelector('[data-detail-description]').textContent = item.description[language];
+  if (result.ok) {
+    if (action === 'register') registeredIds.add(item.id);
+    else registeredIds.delete(item.id);
+    item.spotsLeft = result.spotsLeft;
+    renderDetailRows(item, language);
+    paintSignup(item, language, action === 'register' ? 'signup.done' : 'signup.cancelled');
+    renderList(language);
+  } else {
+    paintSignup(item, language, result.error);
+  }
+}
+
+/** Veiklos lango eilutės: kada, kur, organizacija, valandos, laisvos vietos. */
+function renderDetailRows(item, language) {
   const rows = [
     ['acts.detailWhen', `${formatDate(item.date, language)}, ${item.time}`],
     ['acts.detailPlace', `${item.address}, ${districts[item.district][language]}`],
@@ -210,7 +259,7 @@ function openDetails(item) {
       `${item.organization} (${t(item.verified ? 'acts.verified' : 'acts.notVerified', language)})`,
     ],
     ['acts.detailHours', `${item.hours} ${t('acts.hoursUnit', language)}`],
-    ['acts.detailSpots', countText(item.spots, 'acts.spots', language)],
+    ['acts.detailSpots', countText(item.spotsLeft ?? item.spots, 'acts.spots', language)],
   ];
   document.querySelector('[data-details]').replaceChildren(
     ...rows.map(([key, value]) => {
@@ -219,6 +268,14 @@ function openDetails(item) {
       return row;
     }),
   );
+}
+
+function openDetails(item) {
+  const language = lang();
+  const dialog = document.getElementById('veikla');
+  document.querySelector('[data-detail-title]').textContent = item.title[language];
+  document.querySelector('[data-detail-description]').textContent = item.description[language];
+  renderDetailRows(item, language);
   const save = document.querySelector('[data-detail-save]');
   const paint = () => {
     save.textContent = saved.has(item.id) ? t('acts.unsave', language) : t('acts.save', language);
@@ -229,6 +286,9 @@ function openDetails(item) {
     paint();
     renderList(language);
   };
+  paintSignup(item, language);
+  const register = document.querySelector('[data-detail-register]');
+  register.onclick = () => toggleSignup(item, register);
   openDialog(dialog);
 }
 
@@ -289,6 +349,7 @@ function renderList(language) {
     ...items.slice(0, state.shown).map((item) =>
       createTicket(item, language, {
         saved: saved.has(item.id),
+        registered: registeredIds.has(item.id),
         onSave: (activity, button) => {
           toggleSaved(activity);
           const on = saved.has(activity.id);
@@ -425,4 +486,11 @@ fetchPublicActivities().then((list) => {
   opportunities = list ?? [];
   loadState = list === null ? 'error' : 'ready';
   renderAll(lang());
+});
+// Prisijungusiam mokiniui pažymime veiklas, į kurias jis jau užsirašęs.
+getCurrentUser().then(async (current) => {
+  user = current;
+  if (user?.role !== 'student') return;
+  registeredIds = upcomingRegisteredIds(await fetchMyActivities());
+  renderList(lang());
 });

@@ -118,11 +118,31 @@ export function validateEmailOnly({ email = '' } = {}) {
 export const REGISTER_ROLES = ['student', 'teacher', 'organization', 'school'];
 export const PASSWORD_LIMITS = { min: 8, max: 72 };
 
-/** Kurie papildomi laukai reikalingi kiekvienai rolei. */
+export const STUDENT_GRADES = [5, 6, 7, 8, 9, 10, 11, 12];
+
+/**
+ * Kurie papildomi laukai reikalingi kiekvienai rolei. Mokiniui – mokykla, klasė ir ar jam jau 14 m.
+ * (tėvų el. paštas – tik jaunesniam, žr. validateRegistration).
+ */
 export function roleFields(role) {
   if (role === 'organization' || role === 'school') return ['placeName', 'code'];
   if (role === 'teacher') return ['placeName'];
+  if (role === 'student') return ['placeName', 'grade', 'age'];
   return [];
+}
+
+/** Mokinio laukai: klasė 5–12, amžius ir, jei jaunesnis nei 14 m., tėvų el. paštas. */
+function validateStudentFields(values) {
+  const errors = {};
+  if (!STUDENT_GRADES.includes(Number(values.grade))) errors.grade = 'register.errorGrade';
+  if (values.age !== 'over14' && values.age !== 'under14') errors.age = 'register.errorAge';
+  if (values.age === 'under14') {
+    const parent = text(values.parentEmail).toLowerCase();
+    if (!isEmail(parent)) errors.parentEmail = 'form.errorEmail';
+    else if (parent === text(values.email).toLowerCase())
+      errors.parentEmail = 'register.errorParentSame';
+  }
+  return errors;
 }
 
 /**
@@ -152,6 +172,7 @@ export function validateRegistration(values = {}) {
     errors.placeName = 'register.errorPlaceName';
   if (needed.includes('code') && !/^\d{9}$/.test(text(values.code)))
     errors.code = 'register.errorCode';
+  if (role === 'student') Object.assign(errors, validateStudentFields(values));
 
   if (values.agree !== true) errors.agree = 'register.errorAgree';
   return errors;
