@@ -15,8 +15,12 @@ try {
     if (!has_migration('006_veiklos')) {
         json_response(['ok' => true, 'activities' => []]);
     }
+    // Kiek vietų dar laisva: veiklos vietos minus užsirašę mokiniai (lentelė iš migracijos 007).
+    $taken = has_migration('007_valandos')
+        ? '(SELECT COUNT(*) FROM activity_registrations r WHERE r.activity_id = a.id)'
+        : '0';
     $rows = db()->query(
-        "SELECT a.*, o.name AS organization
+        "SELECT a.*, o.name AS organization, $taken AS taken
          FROM activities a
          JOIN organizations o ON o.id = a.organization_id
          WHERE a.status = 'published'
@@ -27,7 +31,10 @@ try {
          LIMIT 500"
     )->fetchAll();
     $activities = array_map(
-        fn (array $row) => activity_json($row) + ['organization' => $row['organization']],
+        fn (array $row) => activity_json($row) + [
+            'organization' => $row['organization'],
+            'spotsLeft' => max(0, (int) $row['spots'] - (int) $row['taken']),
+        ],
         $rows
     );
     json_response(['ok' => true, 'activities' => $activities]);

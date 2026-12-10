@@ -1,13 +1,17 @@
 // Mokinio profilis (mokinys/index.html): vardas, surinktos valandos ir veiklų sąrašas.
 // Puslapį mato tik prisijungęs mokinys (žr. guardStudentArea faile layout.js).
-// Valandos kol kas pavyzdinės (src/data/sampleStudent.js), kol jų nesaugome duomenų bazėje.
+// Veiklos ir valandos – tikros, iš /api/mokinys/veiklos.php. Privalomas valandų skaičius kol kas
+// pavyzdinis (src/data/sampleStudent.js). Jaunesniam nei 14 m., kol tėvai nedavė sutikimo,
+// rodome skiltį, kur galima dar kartą išsiųsti laišką tėvams.
 // Skiltis „Mano klasė“: prisijungimas prie mokytojo klasės su kodu ir mokytojo sukurtos veiklos.
 import '../styles/base.css';
 import '../styles/pages.css';
 import '../styles/organization.css';
 import '../styles/student.css';
 import { sampleStudent } from '../data/sampleStudent.js';
-import { t } from './i18n.js';
+import { getLang, t } from './i18n.js';
+import { postJson } from './auth.js';
+import { changeSignup, fetchMyActivities, hoursFromActivities } from './studentSignup.js';
 import {
   el,
   flashStatus,
@@ -17,6 +21,7 @@ import {
   showFormErrors,
   todayIso,
 } from './layout.js';
+import { validateEmailOnly } from './validate.js';
 import { formatDate } from './filter.js';
 import { progressPercent } from './progress.js';
 import { loadAllClasses } from './teacherClasses.js';
@@ -29,13 +34,6 @@ import {
   upcomingClassActivities,
 } from './studentClass.js';
 
-/** Valandų suma pagal būseną: { confirmed, pending }. Atmestos neskaičiuojamos. */
-export function studentHours(activities) {
-  const sum = (status) =>
-    activities.filter((a) => a.status === status).reduce((total, a) => total + a.hours, 0);
-  return { confirmed: sum('confirmed'), pending: sum('pending') };
-}
-
 /** Skaičius su kableliu lietuviškai (2,5) ir tašku angliškai (2.5). */
 function formatHours(n, lang) {
   return new Intl.NumberFormat(lang === 'en' ? 'en-GB' : 'lt-LT').format(n);
@@ -45,17 +43,23 @@ function formatHours(n, lang) {
 const classes = loadAllClasses();
 const joinedClass = () => classes.find((c) => c.id === loadJoinedClassId()) ?? null;
 
-function renderName(user) {
+// Mokinio veiklos iš serverio (null – dar kraunama arba nepavyko gauti).
+let myActivities = null;
+
+/** Po vardu: klasė ir mokykla (iš registracijos), arba mokytojo klasė, jei prie jos prisijungta. */
+function renderName(user, lang) {
   const name = user ? `${user.firstName} ${user.lastName}` : '';
   document.querySelector('[data-student-name]').textContent = name;
-  const className = joinedClass()?.name ?? sampleStudent.className;
-  document.querySelector('[data-student-meta]').textContent =
-    `${className} · ${sampleStudent.school}`;
+  const grade = user?.grade ? t('register.gradeN', lang).replace('{n}', String(user.grade)) : '';
+  const className = joinedClass()?.name ?? grade;
+  document.querySelector('[data-student-meta]').textContent = [className, user?.schoolName]
+    .filter(Boolean)
+    .join(' · ');
 }
 
 function renderHours(lang) {
-  const { requiredHours, activities } = sampleStudent;
-  const { confirmed, pending } = studentHours(activities);
+  const { requiredHours } = sampleStudent;
+  const { confirmed, pending } = hoursFromActivities(myActivities);
   const percent = progressPercent(confirmed, requiredHours);
 
   document.querySelector('[data-hours-confirmed]').textContent = formatHours(confirmed, lang);
@@ -80,20 +84,35 @@ function renderHours(lang) {
   document.querySelector('[data-stat-required]').textContent = formatHours(requiredHours, lang);
 }
 
-/** Veiklų sąrašas: naujausios viršuje. */
+/**
+ * Veiklos būsena ženkleliui: būsima (užsirašei), laukia patvirtinimo, patvirtinta, atmesta
+ * arba atšaukta (organizacija atšaukė veiklą).
+ */
+export function activityBadge(item) {
+  if (item.status === 'confirmed' || item.status === 'rejected') return item.status;
+  if (item.cancelled) return 'cancelled';
+  return item.upcoming ? 'upcoming' : 'pending';
+}
+
+/** Veiklų sąrašas: naujausios viršuje. Būsimų veiklų galima atsisakyti. */
 function renderActivities(lang) {
   const list = document.querySelector('[data-student-list]');
-  const items = [...sampleStudent.activities].sort((a, b) => b.date.localeCompare(a.date));
-  if (items.length === 0) {
+  if (myActivities === null) {
+    list.replaceChildren(el('li', 's-empty', t('acts.loading', lang)));
+    return;
+  }
+  if (myActivities.length === 0) {
     list.replaceChildren(el('li', 's-empty', t('student.empty', lang)));
     return;
   }
   list.replaceChildren(
-    ...items.map((item) => {
+    ...myActivities.map((item) => {
       const row = el('li', 's-row');
       const main = el('div', 's-row-main');
       main.append(el('p', 's-row-title', item.title), el('p', 'p-small', item.organization));
-      const date = el('time', 's-row-date', formatDate(item.date, lang));
+      const badgeKind = activityBadge(item);
+      if (badgeKind === 'upcoming') main.append(cancelButton(item, lang));
+      const date = el('time', 's-row-date', `${formatDate(item.date, lang)}, ${item.time}`);
       date.dateTime = item.date;
       const hours = el(
         'p',
@@ -102,13 +121,82 @@ function renderActivities(lang) {
       );
       const badge = el(
         'span',
-        `p-badge p-badge-${item.status}`,
-        t(`student.status.${item.status}`, lang),
+        `p-badge p-badge-${badgeKind}`,
+        t(`student.status.${badgeKind}`, lang),
       );
       row.append(main, date, hours, badge);
       return row;
     }),
   );
+}
+
+/** „Atsisakyti“ prie būsimos veiklos. Po atsisakymo veikla dingsta iš sąrašo. */
+function cancelButton(item, lang) {
+  const button = el(
+    'button',
+    'h-btn h-btn-line h-btn-small s-row-cancel',
+    t('signup.cancel', lang),
+  );
+  button.type = 'button';
+  button.setAttribute('aria-label', `${t('signup.cancel', lang)}: ${item.title}`);
+  button.addEventListener('click', async () => {
+    button.disabled = true;
+    const result = await changeSignup(item.id, 'cancel');
+    const status = document.querySelector('[data-list-status]');
+    const current = getLang();
+    if (result.ok) {
+      myActivities = myActivities.filter((a) => a.id !== item.id);
+      render(current);
+      flashStatus(status, t('signup.cancelled', current), 6000);
+    } else {
+      button.disabled = false;
+      flashStatus(status, t(result.error, current), 8000);
+    }
+  });
+  return button;
+}
+
+// ---------- Tėvų sutikimas ----------
+
+/** Rodo skiltį „Laukiame tėvų sutikimo“, kol tėvai nepaspaudė „Sutinku“. */
+function renderConsent() {
+  const section = document.querySelector('[data-consent]');
+  section.hidden = user?.consent !== 'pending';
+  const input = section.querySelector('input[name=parentEmail]');
+  if (!input.value && user?.parentEmail) input.value = user.parentEmail;
+}
+
+/** Dar kartą siunčia laišką tėvams (galima pataisyti jų el. paštą). */
+function setupConsentForm() {
+  const form = document.querySelector('[data-consent-form]');
+  const status = document.querySelector('[data-consent-status]');
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const lang = getLang();
+    status.textContent = '';
+    const parentEmail = form.elements.parentEmail.value.trim();
+    const errors = validateEmailOnly({ email: parentEmail });
+    if (showFormErrors(form, ['parentEmail'], { parentEmail: errors.email }, lang)) {
+      form.elements.parentEmail.focus();
+      return;
+    }
+    const button = form.querySelector('button[type=submit]');
+    button.disabled = true;
+    try {
+      const { data } = await postJson('/api/mokinys/tevu-laiskas.php', { parentEmail, lang });
+      if (data.ok) status.textContent = t('studentConsent.sent', lang);
+      else if (data.errors?.parentEmail) showFormErrors(form, ['parentEmail'], data.errors, lang);
+      else
+        status.textContent = t(
+          data.error === 'consent.wait' ? 'studentConsent.wait' : 'signup.failed',
+          lang,
+        );
+    } catch {
+      status.textContent = t('signup.failed', lang);
+    } finally {
+      button.disabled = false;
+    }
+  });
 }
 
 // ---------- Mano klasė ----------
@@ -203,16 +291,22 @@ let user = null;
 
 function render(lang) {
   document.title = t('student.pageTitle', lang);
-  renderName(user);
+  renderName(user, lang);
+  renderConsent();
   renderHours(lang);
   renderClass(lang);
   renderActivities(lang);
 }
 
 setupJoinDialog();
+setupConsentForm();
 
 setupPage({ page: 'profilis', render });
 getCurrentUser().then((current) => {
   user = current;
-  renderName(user);
+  render(getLang());
+});
+fetchMyActivities().then((list) => {
+  myActivities = list ?? [];
+  render(getLang());
 });

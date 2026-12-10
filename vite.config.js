@@ -11,6 +11,7 @@ const pages = [
   'registracija',
   'prisijungti',
   'slaptazodis',
+  'tevu-sutikimas',
   // Mokinio erdvė (tik prisijungusiam mokiniui)
   'mokinys/index',
   'mokinys/veiklos',

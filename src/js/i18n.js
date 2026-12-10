@@ -11,6 +11,8 @@ import teacher from './messages/teacher.js';
 import teacherGuide from './messages/teacherGuide.js';
 import admin from './messages/admin.js';
 import settings from './messages/settings.js';
+import consent from './messages/consent.js';
+import signup from './messages/signup.js';
 
 export const LANGS = ['lt', 'en'];
 const STORAGE_KEY = 'voluntis-lang';
@@ -289,6 +291,8 @@ for (const part of [
   teacherGuide,
   admin,
   settings,
+  consent,
+  signup,
 ]) {
   Object.assign(messages.lt, part.lt);
   Object.assign(messages.en, part.en);

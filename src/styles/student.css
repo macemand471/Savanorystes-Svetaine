@@ -166,3 +166,34 @@
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
+
+/* Laukiame tėvų sutikimo: geltonas kraštas, kad pastebėtų iškart */
+.s-consent-section {
+  padding-bottom: 24px;
+}
+
+.s-consent {
+  border-left: 6px solid var(--color-accent);
+}
+
+.s-consent-form {
+  display: grid;
+  gap: 12px;
+  max-width: 480px;
+}
+
+@media (min-width: 720px) {
+  .s-consent-form {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+  }
+
+  .s-consent-form .h-btn {
+    margin-top: 26px;
+  }
+}
+
+/* Būsima veikla: „Atsisakyti“ po pavadinimu */
+.s-row-cancel {
+  margin-top: 8px;
+}

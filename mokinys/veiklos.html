@@ -174,8 +174,10 @@
         </div>
         <dl class="a-details" data-details></dl>
         <p data-detail-description></p>
-        <p class="a-dialog-note" data-i18n="acts.dialogNote"></p>
+        <p class="a-dialog-note" role="status" data-detail-note></p>
         <div class="p-actions">
+          <!-- Mokiniui: „Užsirašyti“ arba „Atsisakyti“ (žr. activities.js) -->
+          <button class="h-btn h-btn-green" type="button" data-detail-register hidden></button>
           <button class="h-btn h-btn-yellow" type="button" data-detail-save></button>
           <button class="h-btn h-btn-line" type="button" data-close data-i18n="acts.close"></button>
         </div>

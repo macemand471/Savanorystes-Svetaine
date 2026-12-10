@@ -18,10 +18,25 @@ describe('validateRegistration', () => {
     expect(validateRegistration(good)).toEqual({});
   });
 
-  it('mokiniui nereikia pavadinimo ir kodo', () => {
-    const { placeName, code, ...student } = good;
-    expect(placeName && code).toBeTruthy();
-    expect(validateRegistration({ ...student, role: 'student' })).toEqual({});
+  it('mokiniui reikia mokyklos, klasės ir amžiaus, bet ne kodo', () => {
+    const { code, ...rest } = good;
+    expect(code).toBeTruthy();
+    const student = { ...rest, role: 'student', grade: '9', age: 'over14' };
+    expect(validateRegistration(student)).toEqual({});
+    expect(Object.keys(validateRegistration({ ...rest, role: 'student' }))).toEqual([
+      'grade',
+      'age',
+    ]);
+    expect(validateRegistration({ ...student, grade: '4' }).grade).toBe('register.errorGrade');
+  });
+
+  it('jaunesniam nei 14 m. mokiniui reikia tėvų el. pašto (ne savo)', () => {
+    const student = { ...good, role: 'student', grade: '6', age: 'under14' };
+    expect(validateRegistration(student).parentEmail).toBe('form.errorEmail');
+    expect(validateRegistration({ ...student, parentEmail: 'ONA@pvz.lt' }).parentEmail).toBe(
+      'register.errorParentSame',
+    );
+    expect(validateRegistration({ ...student, parentEmail: 'mama@pvz.lt' })).toEqual({});
   });
 
   it('mokytojui reikia mokyklos, bet ne kodo', () => {

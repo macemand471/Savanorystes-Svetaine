@@ -515,3 +515,50 @@
     animation-duration: 2s;
   }
 }
+
+/* Mokinio laukai: klasė, amžius ir tėvų el. paštas */
+.r-student {
+  display: grid;
+  gap: 16px;
+}
+
+.r-student:not([hidden]),
+.r-student [data-parent-field]:not([hidden]) {
+  animation: r-rise 0.35s ease both;
+}
+
+.r-age {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.r-age legend {
+  margin-bottom: 4px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.r-age-options {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 24px;
+}
+
+.p-form .r-age input[type='radio'] {
+  border-radius: 50%;
+}
+
+/* Tėvų sutikimo puslapis: ką saugome */
+.c-consent-title {
+  margin: 0;
+  font-size: 18px;
+}
+
+.c-consent-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 20px;
+  text-align: left;
+}
