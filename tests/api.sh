@@ -382,4 +382,53 @@ out=$(api tevu-sutikimas.php "{\"token\":\"$consent_token\",\"answer\":\"no\"}" 
 sql "DELETE FROM users WHERE email IN ('$ORG18', '$VYR', '$JAUN', '$KITAS');"
 rm -f "$JAR8" "$JAR9" "$JAR10"
 
+echo "19. klasės: mokytojas kuria klasę su kodu, mokinys prisijungia, kitas mokytojas jos nemato"
+MOK1='klases-mokytoja@pvz.lt'
+MOK2='kitas-mokytojas@pvz.lt'
+MOKINYS='klases-mokinys@pvz.lt'
+JAR11="$(mktemp)"
+JAR12="$(mktemp)"
+JAR13="$(mktemp)"
+hash=$(php -r 'echo password_hash("klase-slaptazodis", PASSWORD_DEFAULT);')
+sql "DELETE FROM users WHERE email IN ('$MOK1', '$MOK2', '$MOKINYS');
+     INSERT INTO users (email, password_hash, role, first_name, last_name) VALUES
+       ('$MOK1', '$hash', 'teacher', 'Rūta', 'Mokytoja'),
+       ('$MOK2', '$hash', 'teacher', 'Petras', 'Kitas'),
+       ('$MOKINYS', '$hash', 'student', 'Lukas', 'Klasiokas');
+     INSERT INTO students (user_id, school_name, grade, birth_year, consent_by, consent_at)
+     SELECT id, 'Bandymų gimnazija', 7, 2013, 'self', NOW() FROM users WHERE email = '$MOKINYS';"
+for pair in "$MOK1:$JAR11" "$MOK2:$JAR12" "$MOKINYS:$JAR13"; do
+  api prisijungti.php "{\"email\":\"${pair%%:*}\",\"password\":\"klase-slaptazodis\"}" "${pair#*:}" >/dev/null
+done
+out=$(api mokytojas/klase.php '{"action":"create","name":""}' "$JAR11")
+[ "$(status "$out")" = 422 ] || fail "klasė be pavadinimo: $out"
+out=$(api mokytojas/klase.php '{"action":"create","name":"7b"}' "$JAR13")
+[ "$(status "$out")" = 403 ] || fail "mokinys sukūrė klasę: $out"
+out=$(api mokytojas/klase.php '{"action":"create","name":"7b"}' "$JAR11")
+[ "$(status "$out")" = 200 ] || fail "klasės kūrimas: $out"
+code=$(sed -nE 's/.*"joinCode":"([A-Z0-9]{6})".*/\1/p' <<<"$out")
+class_id=$(sed -nE 's/.*"id":([0-9]+).*/\1/p' <<<"$out" | head -n1)
+[ -n "$code" ] || fail "nėra kodo: $out"
+out=$(api mokytojas/klase.php "{\"action\":\"update\",\"id\":$class_id,\"name\":\"7c\",\"requiredHours\":12.5,\"description\":\"Labas\"}" "$JAR12")
+[ "$(status "$out")" = 404 ] || fail "kitas mokytojas pakeitė klasę: $out"
+out=$(api mokytojas/klase.php "{\"action\":\"update\",\"id\":$class_id,\"name\":\"7c\",\"requiredHours\":12.5,\"description\":\"Labas\"}" "$JAR11")
+grep -q '"requiredHours":12.5' <<<"$out" || fail "klasės keitimas: $out"
+out=$(api mokinys/klase.php '{"code":"ZZZZZZ"}' "$JAR13")
+grep -q '"code":"join.error.notFound"' <<<"$out" || fail "neegzistuojantis kodas: $out"
+lower=$(tr 'A-Z' 'a-z' <<<"$code")
+out=$(api mokinys/klase.php "{\"code\":\"${lower:0:3} ${lower:3}\"}" "$JAR13")
+[ "$(status "$out")" = 200 ] || fail "mokinys neprisijungė prie klasės: $out"
+grep -q '"teacher":"Rūta Mokytoja"' <<<"$out" || fail "nėra mokytojo vardo: $out"
+curl -sf -b "$JAR13" "$BASE/mokinys/klase.php" | grep -q '"name":"7c"' || fail "mokinys nemato savo klasės"
+out=$(curl -sf -b "$JAR11" "$BASE/mokytojas/klases.php")
+grep -q '"name":"Lukas Klasiokas"' <<<"$out" || fail "mokytojas nemato mokinio: $out"
+grep -q '"birthYear":2013' <<<"$out" || fail "nėra gimimo metų: $out"
+curl -sf -b "$JAR12" "$BASE/mokytojas/klases.php" | grep -q 'Klasiokas' && fail "kitas mokytojas mato svetimą mokinį"
+# Spėliojimo ribojimas: po 10 neteisingų kodų – 429.
+for i in $(seq 1 10); do api mokinys/klase.php '{"code":"ZZZZZZ"}' "$JAR13" >/dev/null; done
+out=$(api mokinys/klase.php "{\"code\":\"$code\"}" "$JAR13")
+[ "$(status "$out")" = 429 ] || fail "kodų spėliojimas neribojamas: $out"
+sql "DELETE FROM users WHERE email IN ('$MOK1', '$MOK2', '$MOKINYS');"
+rm -f "$JAR11" "$JAR12" "$JAR13"
+
 echo "Viskas gerai."

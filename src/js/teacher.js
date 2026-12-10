@@ -1,7 +1,9 @@
 // Mokytojo erdvė (mokytojas/index.html): kelios klasės, mokinių valandos, mokyklos veiklų
 // valandų tvirtinimas, organizacijų patvirtintų valandų peržiūra, eksportas ir naujos mokyklos veiklos kūrimas (veiklų sąrašas – mokytojas/veiklos.html).
 // Puslapį mato tik prisijungęs mokytojas (žr. guardArea faile layout.js).
-// Duomenys kol kas pavyzdiniai (src/data/sampleTeacher.js), kol jų nesaugome duomenų bazėje.
+// Klasės ir jų mokiniai – iš duomenų bazės (/api/mokytojas/klases.php). Kol serveryje nepaleista
+// migracija 010, rodomos pavyzdinės klasės (src/data/sampleTeacher.js). Mokyklos veiklų prašymai ir
+// skelbimai kol kas laikomi naršyklėje.
 import '../styles/base.css';
 import '../styles/pages.css';
 import '../styles/teachers.css';
@@ -37,18 +39,30 @@ import {
 } from './progress.js';
 import { parseNumber, validateClassEdit, validateNewClass } from './validate.js';
 import { setupActivityDialog } from './schoolActivities.js';
-import { loadAllClasses, saveClassEdit, saveCreatedClass } from './teacherClasses.js';
+import {
+  fetchTeacherClasses,
+  fromServer,
+  joinLink,
+  loadAllClasses,
+  saveClassEdit,
+  saveCreatedClass,
+} from './teacherClasses.js';
+import { postJson } from './auth.js';
+import { qrSvg } from './qr.js';
 
 const TABS = ['students', 'pending', 'announcements', 'export'];
 
 // Puslapio būsena: kopijos, kad galėtume keisti valandas ir sąrašus.
-const classes = loadAllClasses().map((c) => ({
+// Kol neatsakė serveris – pavyzdinės klasės; jei serveris pasiruošęs, jos pakeičiamos tikromis.
+let classes = loadAllClasses().map((c) => ({
   ...c,
   students: c.students.map((s) => ({ ...s, confirmed: [...s.confirmed] })),
   pending: [...c.pending],
 }));
 let selectedId = classes[0]?.id;
 let activeTab = 'students';
+// true – klasės saugomos duomenų bazėje (kuriame ir keičiame per API).
+let fromDatabase = false;
 
 const lang = () => document.documentElement.lang;
 // Mokytojo mokykla iš serverio (/api/vartotojas.php). Kol neatėjo – pavyzdinis „[Mokykla]“.
@@ -178,6 +192,21 @@ function renderClassHead(klass, language) {
   document.querySelector('[data-class-desc]').textContent = klass.description;
 }
 
+/**
+ * Po mokinio vardu (tik tikriems mokiniams iš duomenų bazės): klasė, gimimo metai ir ar dar laukiama
+ * tėvų sutikimo. Taip mokytojas gali pastebėti, jei mokinio amžius ar klasė nurodyti netiksliai.
+ */
+export function studentMeta(student, language) {
+  const parts = [];
+  if (student.grade)
+    parts.push(t('register.gradeN', language).replace('{n}', String(student.grade)));
+  if (student.birthYear) {
+    parts.push(t('tch.birthYear', language).replace('{y}', String(student.birthYear)));
+  }
+  if (student.consent === 'pending') parts.push(t('tch.consentPending', language));
+  return parts.join(' · ');
+}
+
 function renderStudents(klass, language) {
   const tbody = document.querySelector('[data-students]');
   if (klass.students.length === 0) {
@@ -234,6 +263,8 @@ function renderStudents(klass, language) {
       open.setAttribute('aria-label', `${student.name}: ${t('tch.seeHours', language)}`);
       open.addEventListener('click', () => showStudentHours(student, open));
       name.append(open);
+      const meta = studentMeta(student, language);
+      if (meta) name.append(el('span', 't-student-meta', meta));
       row.append(name, hours, state);
       return row;
     }),
@@ -419,12 +450,37 @@ function showStudentHours(student, opener) {
 
 // ---------- Nauja klasė ----------
 
+/**
+ * Nauja klasė: duomenų bazėje (kodą sugeneruoja serveris) arba, kol migracija nepaleista,
+ * šioje naršyklėje. Grąžina klasę arba { errors } (klaidų raktai laukams).
+ */
+async function createClass(name) {
+  if (!fromDatabase) {
+    const klass = {
+      id: Math.max(0, ...classes.map((c) => c.id)) + 1,
+      name,
+      joinCode: generateClassCode(),
+      requiredHours: classes[0]?.requiredHours ?? 10,
+      description: '',
+      students: [],
+      pending: [],
+    };
+    saveCreatedClass(klass); // kad klasė neišnyktų ir mokinys galėtų prisijungti su kodu
+    return klass;
+  }
+  const { data } = await postJson('/api/mokytojas/klase.php', { action: 'create', name });
+  if (data.ok) return fromServer(data.class);
+  return { errors: data.errors ?? { className: 'tch.saveFailed' } };
+}
+
 function setupNewClass() {
   const dialog = document.getElementById('nauja-klase');
   setupDialog(dialog);
   const form = document.querySelector('[data-new-class]');
-  form.addEventListener('submit', (event) => {
+  const submit = form.querySelector('[type="submit"]');
+  form.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (submit.disabled) return; // dvigubas paspaudimas – antros klasės nekuriame
     const language = lang();
     const values = { ...Object.fromEntries(new FormData(form)), school: sampleTeacher.school };
     const errors = validateNewClass(values);
@@ -432,17 +488,20 @@ function setupNewClass() {
       form.elements.className.focus();
       return;
     }
-    const klass = {
-      id: Math.max(0, ...classes.map((c) => c.id)) + 1,
-      name: values.className.trim(),
-      joinCode: generateClassCode(),
-      requiredHours: classes[0]?.requiredHours ?? 10,
-      description: '',
-      students: [],
-      pending: [],
-    };
+    submit.disabled = true;
+    let klass;
+    try {
+      klass = await createClass(values.className.trim());
+    } catch {
+      klass = { errors: { className: 'tch.saveFailed' } };
+    }
+    submit.disabled = false;
+    if (klass.errors) {
+      showFormErrors(form, ['className'], klass.errors, language);
+      form.elements.className.focus();
+      return;
+    }
     classes.push(klass);
-    saveCreatedClass(klass); // kad klasė neišnyktų ir mokinys galėtų prisijungti su kodu
     selectedId = klass.id;
     form.reset();
     dialog.close();
@@ -453,6 +512,37 @@ function setupNewClass() {
       8000,
     );
     document.querySelector(`[data-class-id="${klass.id}"]`)?.focus();
+  });
+}
+
+// ---------- QR kodas klasei ----------
+
+/** Langas su dideliu QR kodu ir klasės kodu: mokiniai nuskaito telefonu nuo ekrano ar lentos. */
+function setupQr() {
+  const dialog = document.getElementById('klases-qr');
+  setupDialog(dialog);
+  document.querySelector('[data-show-qr]').addEventListener('click', () => {
+    const language = lang();
+    const klass = selectedClass();
+    const label = t('tch.qrLabel', language).replace('{name}', klass.name);
+    document.querySelector('[data-qr-title]').textContent = t('tch.qrTitle', language).replace(
+      '{name}',
+      klass.name,
+    );
+    document.querySelector('[data-qr-code]').textContent = klass.joinCode;
+    document
+      .querySelector('[data-qr-image]')
+      .replaceChildren(qrSvg(joinLink(klass.joinCode), label));
+    openDialog(dialog);
+  });
+  document.querySelector('[data-qr-download]').addEventListener('click', () => {
+    const klass = selectedClass();
+    const svg = document.querySelector('[data-qr-image] svg').outerHTML;
+    const link = el('a');
+    link.href = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+    link.download = `voluntis-${klass.name}-qr.svg`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   });
 }
 
@@ -519,6 +609,25 @@ function setupAnnouncements() {
 
 const EDIT_FIELDS = ['className', 'requiredHours', 'description'];
 
+/** Įrašo klasės pakeitimus (duomenų bazėje arba naršyklėje). Grąžina klaidas ({} – pavyko). */
+async function saveClass(id, changes) {
+  if (!fromDatabase) {
+    saveClassEdit(id, changes);
+    return {};
+  }
+  try {
+    const { data } = await postJson('/api/mokytojas/klase.php', {
+      action: 'update',
+      id,
+      ...changes,
+    });
+    if (data.ok) return {};
+    return data.errors ?? { className: 'tch.saveFailed' };
+  } catch {
+    return { className: 'tch.saveFailed' };
+  }
+}
+
 function setupEditClass() {
   const dialog = document.getElementById('redaguoti-klase');
   setupDialog(dialog);
@@ -534,8 +643,10 @@ function setupEditClass() {
     openDialog(dialog);
   });
 
-  form.addEventListener('submit', (event) => {
+  const submit = form.querySelector('[type="submit"]');
+  form.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (submit.disabled) return;
     const language = lang();
     const values = Object.fromEntries(new FormData(form));
     const first = showFormErrors(form, EDIT_FIELDS, validateClassEdit(values), language);
@@ -544,14 +655,20 @@ function setupEditClass() {
       return;
     }
     const klass = selectedClass();
-    klass.name = values.className.trim();
-    klass.requiredHours = parseNumber(values.requiredHours);
-    klass.description = values.description.trim();
-    saveClassEdit(klass.id, {
-      name: klass.name,
-      requiredHours: klass.requiredHours,
-      description: klass.description,
-    });
+    const changes = {
+      name: values.className.trim(),
+      requiredHours: parseNumber(values.requiredHours),
+      description: values.description.trim(),
+    };
+    submit.disabled = true;
+    const errors = await saveClass(klass.id, changes);
+    submit.disabled = false;
+    const firstError = showFormErrors(form, EDIT_FIELDS, errors, language);
+    if (firstError) {
+      form.elements[firstError].focus();
+      return;
+    }
+    Object.assign(klass, changes);
     dialog.close();
     render(language);
     flashStatus(document.querySelector('[data-class-status]'), t('tch.classSaved', language));
@@ -577,6 +694,10 @@ function render(language) {
   const klass = selectedClass();
   renderHead(language);
   renderClassCards(language);
+  // Dar nėra nė vienos klasės: vietoj klasės suvestinės – kvietimas sukurti pirmą.
+  document.querySelector('[data-no-classes]').hidden = Boolean(klass);
+  document.querySelector('[data-class-block]').hidden = !klass;
+  if (!klass) return;
   renderClassHead(klass, language);
   renderStudents(klass, language);
   renderPending(klass, language);
@@ -589,6 +710,7 @@ document.querySelector('[data-copy]').addEventListener('click', copyCode);
 document.querySelector('[data-export]').addEventListener('click', downloadClass);
 setupTabs();
 setupNewClass();
+setupQr();
 setupDialog(document.getElementById('mokinio-valandos'));
 setupEditClass();
 setupAnnouncements();
@@ -598,6 +720,16 @@ setupActivityDialog({
   onCreated: (activity) => showCreated(activity),
 });
 setupPage({ page: 'klases', render });
+// Tikros klasės iš duomenų bazės. Jei migracija dar nepaleista – lieka pavyzdinės.
+fetchTeacherClasses().then((result) => {
+  if (!result.ready) return;
+  fromDatabase = true;
+  // Užrašas „Tai pavyzdys…“ nebereikalingas: klasės tikros (lieka tik prie kitų pavyzdinių dalių).
+  document.querySelector('[data-demo-note]').hidden = true;
+  classes = result.classes;
+  selectedId = classes[0]?.id;
+  render(lang());
+});
 getCurrentUser().then((user) => {
   if (!user?.schoolName) return;
   schoolName = user.schoolName;

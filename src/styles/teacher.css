@@ -451,3 +451,54 @@
 .t-record-list .t-pending-empty {
   padding: 16px 0;
 }
+
+/* Kol nėra klasių: kvietimas sukurti pirmą */
+.m-no-classes {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding: 24px;
+  border-radius: 20px;
+  background: var(--color-butter);
+}
+
+.m-no-classes[hidden] {
+  display: none;
+}
+
+.m-no-classes h3,
+.m-no-classes p {
+  margin: 0;
+}
+
+/* QR kodo langas: kodas didelis, bet telpa telefone */
+.m-qr {
+  width: min(100%, 320px);
+  margin: 8px auto;
+}
+
+.m-qr svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.m-qr-code {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 12px;
+  margin: 0 0 16px;
+}
+
+/* Po mokinio vardu: klasė, gimimo metai ir, jei reikia, „Laukia tėvų sutikimo“ */
+.t-student-meta {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--color-muted);
+}
+
+.m-class[hidden] {
+  display: none;
+}

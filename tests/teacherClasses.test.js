@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { loadAllClasses, saveClassEdit, saveCreatedClass } from '../src/js/teacherClasses.js';
+import {
+  fetchTeacherClasses,
+  fromServer,
+  joinLink,
+  loadAllClasses,
+  saveClassEdit,
+  saveCreatedClass,
+} from '../src/js/teacherClasses.js';
 import { hoursBySource } from '../src/js/progress.js';
 import { validateClassEdit } from '../src/js/validate.js';
 
@@ -73,5 +80,35 @@ describe('organizacijų patvirtintos valandos mokytojo erdvėje', () => {
   it('naujos klasės mokiniai be valandų nesulūžta', () => {
     expect(hoursBySource([])).toEqual({ organization: 0, school: 0, total: 0 });
     expect(hoursBySource()).toEqual({ organization: 0, school: 0, total: 0 });
+  });
+});
+
+describe('klasės iš duomenų bazės', () => {
+  it('serverio klasė gauna valandų sumą ir tuščią prašymų sąrašą', () => {
+    const klass = fromServer({
+      id: 4,
+      name: '7b',
+      joinCode: 'K7B4QX',
+      requiredHours: 10,
+      description: '',
+      students: [
+        { id: 8, name: 'Ona Onaitė', confirmed: [{ source: 'organization', hours: 2.5 }] },
+      ],
+    });
+    expect(klass.pending).toEqual([]);
+    expect(klass.students[0].confirmedHours).toBe(2.5);
+  });
+
+  it('QR nuoroda veda į mokinio erdvę su kodu', () => {
+    expect(joinLink('K7B4QX', 'https://voluntis.lt')).toBe(
+      'https://voluntis.lt/mokinys?kodas=K7B4QX',
+    );
+  });
+
+  it('jei serveris dar nepasiruošęs – { ready: false }', async () => {
+    const notReady = async () => ({ ok: false, json: async () => ({}) });
+    expect(await fetchTeacherClasses(notReady)).toEqual({ ready: false });
+    const ready = async () => ({ ok: true, json: async () => ({ ok: true, classes: [] }) });
+    expect(await fetchTeacherClasses(ready)).toEqual({ ready: true, classes: [] });
   });
 });

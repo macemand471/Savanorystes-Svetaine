@@ -19,6 +19,18 @@ export default {
     'tch.classWaiting': 'laukia',
     'tch.classDialogText': 'Įrašykite klasę. Gausite naują kodą, kurį duosite mokiniams.',
     'tch.editClass': 'Redaguoti klasę',
+    'tch.saveFailed': 'Kažkas nepavyko. Pabandykite dar kartą po minutės.',
+    'tch.noClassesTitle': 'Dar neturite klasių',
+    'tch.noClassesText':
+      'Sukurkite klasę: gausite 6 simbolių kodą ir QR kodą. Mokiniai su juo prisijungs prie jūsų klasės.',
+    'tch.qrButton': 'Rodyti QR kodą',
+    'tch.qrTitle': 'Klasės {name} QR kodas',
+    'tch.qrLabel': 'QR kodas prisijungti prie klasės {name}',
+    'tch.qrText':
+      'Parodykite šį kodą klasei. Mokinys nuskaito jį telefono kamera, prisijungia prie Voluntis ir patenka į jūsų klasę. Arba gali įvesti kodą ranka.',
+    'tch.qrDownload': 'Atsisiųsti QR kodą',
+    'tch.birthYear': 'gim. {y} m.',
+    'tch.consentPending': 'Laukia tėvų sutikimo',
     'tch.tabAnnouncements': 'Skelbimai',
     'tch.announcementsText':
       'Parašykite trumpą žinutę visai klasei. Mokiniai ją matys savo erdvėje, bet atsakyti negalės.',
@@ -110,6 +122,18 @@ export default {
     'tch.classWaiting': 'waiting',
     'tch.classDialogText': 'Enter the class. You will get a new code to give your students.',
     'tch.editClass': 'Edit class',
+    'tch.saveFailed': 'Something went wrong. Please try again in a minute.',
+    'tch.noClassesTitle': 'You have no classes yet',
+    'tch.noClassesText':
+      'Create a class: you will get a 6-character code and a QR code. Students use it to join your class.',
+    'tch.qrButton': 'Show QR code',
+    'tch.qrTitle': 'QR code for class {name}',
+    'tch.qrLabel': 'QR code to join class {name}',
+    'tch.qrText':
+      'Show this code to the class. A student scans it with the phone camera, logs in to Voluntis and joins your class. Or they can type the code.',
+    'tch.qrDownload': 'Download QR code',
+    'tch.birthYear': 'born {y}',
+    'tch.consentPending': 'Waiting for parent consent',
     'tch.tabAnnouncements': 'Announcements',
     'tch.announcementsText':
       'Write a short message to the whole class. Students will see it in their space but cannot reply.',

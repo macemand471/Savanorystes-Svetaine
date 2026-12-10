@@ -16,6 +16,7 @@ import {
   el,
   flashStatus,
   getCurrentUser,
+  openDialog,
   setupDialog,
   setupPage,
   showFormErrors,
@@ -24,13 +25,13 @@ import {
 import { validateEmailOnly } from './validate.js';
 import { formatDate } from './filter.js';
 import { progressPercent } from './progress.js';
-import { loadAllClasses } from './teacherClasses.js';
 import { loadActivities } from './schoolActivities.js';
 import { announcementsFor, loadAnnouncements } from './classAnnouncements.js';
 import {
-  findClassByCode,
-  loadJoinedClassId,
-  saveJoinedClassId,
+  checkCode,
+  codeFromUrl,
+  fetchMyClass,
+  joinClass,
   upcomingClassActivities,
 } from './studentClass.js';
 
@@ -39,9 +40,9 @@ function formatHours(n, lang) {
   return new Intl.NumberFormat(lang === 'en' ? 'en-GB' : 'lt-LT').format(n);
 }
 
-// Klasės, prie kurių galima prisijungti (kol nėra duomenų bazės – iš šios naršyklės).
-const classes = loadAllClasses();
-const joinedClass = () => classes.find((c) => c.id === loadJoinedClassId()) ?? null;
+// Mokinio klasė iš serverio: { id, name, description, teacher } arba null (dar neprisijungė).
+let myClass = null;
+const joinedClass = () => myClass;
 
 // Mokinio veiklos iš serverio (null – dar kraunama arba nepavyko gauti).
 let myActivities = null;
@@ -252,7 +253,8 @@ function renderClass(lang) {
     return;
   }
   title.textContent = t('join.classTitle', lang).replace('{name}', klass.name);
-  text.textContent = t('join.classText', lang);
+  const teacher = t('join.teacher', lang).replace('{name}', klass.teacher ?? '');
+  text.textContent = `${teacher}. ${t('join.classText', lang)}`;
   const items = upcomingClassActivities(klass.id, loadActivities(), todayIso());
   list.replaceChildren(
     ...(items.length === 0
@@ -261,30 +263,52 @@ function renderClass(lang) {
   );
 }
 
-/** Langas „Prisijunk prie klasės“: patikrina kodą, įsimena klasę ir parodo jos veiklas. */
+/** Langas „Prisijunk prie klasės“: patikrina kodą, prijungia prie klasės ir parodo jos veiklas. */
 function setupJoinDialog() {
   const dialog = document.getElementById('prisijungti-klase');
   const form = dialog.querySelector('[data-join-form]');
+  const submit = form.querySelector('[type="submit"]');
   setupDialog(dialog);
-  form.addEventListener('submit', (event) => {
+  form.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (submit.disabled) return; // dvigubas paspaudimas
     const lang = document.documentElement.lang;
-    const { klass, error } = findClassByCode(form.elements.code.value, classes);
-    if (showFormErrors(form, ['code'], error ? { code: error } : {}, lang)) {
+    const checked = checkCode(form.elements.code.value);
+    const result = checked.error ? checked : await sendCode(checked.code, submit);
+    if (showFormErrors(form, ['code'], result.error ? { code: result.error } : {}, lang)) {
       form.elements.code.focus();
       return;
     }
-    saveJoinedClassId(klass.id);
+    myClass = result.klass;
     form.reset();
     dialog.close();
+    // Kodas iš QR nuorodos jau panaudotas – nuimame jį nuo adreso, kad langas neatsidarytų vėl.
+    globalThis.history.replaceState(null, '', globalThis.location.pathname);
     render(lang);
     flashStatus(
       document.querySelector('[data-join-status]'),
-      t('join.joined', lang).replace('{name}', klass.name),
+      t('join.joined', lang).replace('{name}', myClass.name),
       8000,
     );
     document.getElementById('mano-klase').scrollIntoView({ block: 'start' });
   });
+
+  // Atėjus per QR kodą (/mokinys?kodas=K7B4QX) langas atsidaro su jau įrašytu kodu.
+  const code = codeFromUrl();
+  if (code) {
+    form.elements.code.value = code;
+    openDialog(dialog);
+  }
+}
+
+/** Siunčia kodą serveriui; kol laukiame atsakymo, mygtukas išjungtas. */
+async function sendCode(code, submit) {
+  submit.disabled = true;
+  try {
+    return await joinClass(code);
+  } finally {
+    submit.disabled = false;
+  }
 }
 
 let user = null;
@@ -304,6 +328,10 @@ setupConsentForm();
 setupPage({ page: 'profilis', render });
 getCurrentUser().then((current) => {
   user = current;
+  render(getLang());
+});
+fetchMyClass().then((klass) => {
+  myClass = klass;
   render(getLang());
 });
 fetchMyActivities().then((list) => {
