@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { passwordStrength, roleFields, validateRegistration } from '../src/js/validate.js';
+import {
+  passwordStrength,
+  roleFields,
+  studentAgeGroup,
+  validateRegistration,
+} from '../src/js/validate.js';
 import { messages } from '../src/js/i18n.js';
 
 const good = {
@@ -18,25 +23,41 @@ describe('validateRegistration', () => {
     expect(validateRegistration(good)).toEqual({});
   });
 
-  it('mokiniui reikia mokyklos, klasės ir amžiaus, bet ne kodo', () => {
+  it('mokiniui reikia mokyklos, klasės ir gimimo metų, bet ne kodo', () => {
     const { code, ...rest } = good;
     expect(code).toBeTruthy();
-    const student = { ...rest, role: 'student', grade: '9', age: 'over14' };
-    expect(validateRegistration(student)).toEqual({});
-    expect(Object.keys(validateRegistration({ ...rest, role: 'student' }))).toEqual([
+    const student = { ...rest, role: 'student', grade: '9', birthYear: '2010' };
+    expect(validateRegistration(student, 2026)).toEqual({});
+    expect(Object.keys(validateRegistration({ ...rest, role: 'student' }, 2026))).toEqual([
       'grade',
-      'age',
+      'birthYear',
     ]);
-    expect(validateRegistration({ ...student, grade: '4' }).grade).toBe('register.errorGrade');
+    expect(validateRegistration({ ...student, grade: '4' }, 2026).grade).toBe(
+      'register.errorGrade',
+    );
+    expect(validateRegistration({ ...student, birthYear: '2020' }, 2026).birthYear).toBe(
+      'register.errorBirthYear',
+    );
   });
 
   it('jaunesniam nei 14 m. mokiniui reikia tėvų el. pašto (ne savo)', () => {
-    const student = { ...good, role: 'student', grade: '6', age: 'under14' };
-    expect(validateRegistration(student).parentEmail).toBe('form.errorEmail');
-    expect(validateRegistration({ ...student, parentEmail: 'ONA@pvz.lt' }).parentEmail).toBe(
+    const student = { ...good, role: 'student', grade: '6', birthYear: '2014' };
+    expect(validateRegistration(student, 2026).parentEmail).toBe('form.errorEmail');
+    expect(validateRegistration({ ...student, parentEmail: 'ONA@pvz.lt' }, 2026).parentEmail).toBe(
       'register.errorParentSame',
     );
-    expect(validateRegistration({ ...student, parentEmail: 'mama@pvz.lt' })).toEqual({});
+    expect(validateRegistration({ ...student, parentEmail: 'mama@pvz.lt' }, 2026)).toEqual({});
+  });
+
+  it('tais metais, kai sueina 14, klausiame apie gimtadienį', () => {
+    expect(studentAgeGroup(2011, '', 2026)).toBe('over14');
+    expect(studentAgeGroup(2013, '', 2026)).toBe('under14');
+    expect(studentAgeGroup(2012, '', 2026)).toBe('ask');
+    expect(studentAgeGroup(2012, 'yes', 2026)).toBe('over14');
+    expect(studentAgeGroup(2012, 'no', 2026)).toBe('under14');
+    const student = { ...good, role: 'student', grade: '8', birthYear: '2012' };
+    expect(validateRegistration(student, 2026).birthday).toBe('register.errorBirthday');
+    expect(validateRegistration({ ...student, birthday: 'yes' }, 2026)).toEqual({});
   });
 
   it('mokytojui reikia mokyklos, bet ne kodo', () => {

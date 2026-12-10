@@ -7,7 +7,14 @@ import { homeFor, postJson } from './auth.js';
 import { getLang, t } from './i18n.js';
 import { el, icon, setupPage, showFormErrors } from './layout.js';
 import { setupPasswordField, shake } from './password-field.js';
-import { REGISTER_ROLES, STUDENT_GRADES, roleFields, validateRegistration } from './validate.js';
+import {
+  REGISTER_ROLES,
+  STUDENT_GRADES,
+  birthYearOptions,
+  roleFields,
+  studentAgeGroup,
+  validateRegistration,
+} from './validate.js';
 
 // Rolė ir amžius – radio grupės, jų klaidas rodome atskirai (žr. showErrors).
 const FIELDS = [
@@ -16,12 +23,13 @@ const FIELDS = [
   'placeName',
   'code',
   'grade',
+  'birthYear',
   'parentEmail',
   'email',
   'password',
   'agree',
 ];
-const RADIO_GROUPS = ['role', 'age'];
+const RADIO_GROUPS = ['role', 'birthday'];
 
 const form = document.querySelector('[data-register]');
 const failed = document.querySelector('[data-register-failed]');
@@ -96,18 +104,49 @@ function updateRoleFields(lang) {
 // ---------- Mokinio laukai ----------
 
 const studentBox = document.querySelector('[data-student-extra]');
-const isUnder14 = () => form.querySelector('input[name=age]:checked')?.value === 'under14';
+const thisYear = () => new Date().getFullYear();
+const birthdayAnswer = () => form.querySelector('input[name=birthday]:checked')?.value ?? '';
 
-/** Mokiniui rodome klasę ir amžių, o jaunesniam nei 14 m. – ir tėvų el. paštą. */
+/** Mokinio amžiaus grupė pagal pasirinktus gimimo metus: 'over14', 'under14', 'ask' arba ''. */
+function ageGroup() {
+  const year = form.elements.birthYear.value;
+  return year ? studentAgeGroup(year, birthdayAnswer(), thisYear()) : '';
+}
+
+/**
+ * Mokiniui rodome klasę ir gimimo metus. Jei tais metais sueina 14 – dar klausimą apie gimtadienį,
+ * o jaunesniam nei 14 m. – tėvų el. pašto lauką.
+ */
 function updateStudentFields() {
   const student = selectedRole === 'student';
   studentBox.hidden = !student;
   form.elements.grade.disabled = !student;
-  for (const radio of form.querySelectorAll('input[name=age]')) radio.disabled = !student;
-  const parent = student && isUnder14();
+  form.elements.birthYear.disabled = !student;
+  const year = form.elements.birthYear.value;
+  const askBirthday = student && year !== '' && thisYear() - Number(year) === 14;
+  document.querySelector('[data-birthday-field]').hidden = !askBirthday;
+  for (const radio of form.querySelectorAll('input[name=birthday]')) radio.disabled = !askBirthday;
+  const parent = student && ageGroup() === 'under14';
   document.querySelector('[data-parent-field]').hidden = !parent;
   form.elements.parentEmail.disabled = !parent;
   form.elements.parentEmail.required = parent;
+}
+
+/** Gimimo metų sąrašas (jauniausi viršuje). Pasirinkti metai išlieka pakeitus kalbą. */
+function renderBirthYears(lang) {
+  const select = document.querySelector('[data-birth-year-select]');
+  const value = select.value;
+  const empty = el('option', '', t('register.birthYearChoose', lang));
+  empty.value = '';
+  select.replaceChildren(
+    empty,
+    ...birthYearOptions(thisYear()).map((year) => {
+      const option = el('option', '', String(year));
+      option.value = String(year);
+      return option;
+    }),
+  );
+  select.value = value;
 }
 
 /** Klasių sąrašas 5–12. Perpiešiamas pakeitus kalbą, pasirinkta klasė išlieka. */
@@ -128,10 +167,11 @@ function renderGrades(lang) {
 }
 
 function setupStudentFields() {
-  for (const radio of form.querySelectorAll('input[name=age]')) {
+  form.elements.birthYear.addEventListener('change', updateStudentFields);
+  for (const radio of form.querySelectorAll('input[name=birthday]')) {
     radio.addEventListener('change', () => {
       updateStudentFields();
-      form.querySelector('[data-error="age"]').textContent = '';
+      form.querySelector('[data-error="birthday"]').textContent = '';
     });
   }
 }
@@ -143,7 +183,7 @@ function formValues() {
   const values = Object.fromEntries(new FormData(form));
   values.role = selectedRole;
   values.agree = form.elements.agree.checked;
-  values.age = form.querySelector('input[name=age]:checked')?.value ?? '';
+  values.birthday = birthdayAnswer();
   values.lang = getLang(); // tėvų laiškas siunčiamas ta pačia kalba
   return values;
 }
@@ -156,9 +196,9 @@ function showErrors(errors, lang) {
       : '';
   const firstField = showFormErrors(form, FIELDS, errors, lang);
   if (errors.role) return 'role';
-  // Amžius formoje yra po klase, bet prieš tėvų el. paštą ir kitus laukus.
-  if (errors.age && !['firstName', 'lastName', 'placeName', 'grade'].includes(firstField))
-    return 'age';
+  // Gimtadienio klausimas formoje yra po gimimo metais, bet prieš tėvų el. paštą ir kitus laukus.
+  const before = ['firstName', 'lastName', 'placeName', 'grade', 'birthYear'];
+  if (errors.birthday && !before.includes(firstField)) return 'birthday';
   return firstField;
 }
 
@@ -258,6 +298,7 @@ function render(lang) {
   renderRoles(lang);
   updateRoleFields(lang);
   renderGrades(lang);
+  renderBirthYears(lang);
   if (!success.hidden)
     document.querySelector('[data-success-text]').textContent = t(successKey, lang);
   // Jei forma rodė klaidas, išverčiame jas į naują kalbą.

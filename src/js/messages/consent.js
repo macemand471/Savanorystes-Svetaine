@@ -8,7 +8,7 @@ export default {
       '{name} susikūrė Voluntis paskyrą. Čia mokiniai randa socialinės-pilietinės veiklos ir renka valandas. Vaikui dar nėra 14 metų, todėl reikia jūsų sutikimo.',
     'consent.whatTitle': 'Ką saugome',
     'consent.what1': 'Vardą, pavardę ir el. paštą.',
-    'consent.what2': 'Mokyklą ir klasę.',
+    'consent.what2': 'Mokyklą, klasę ir gimimo metus.',
     'consent.what3': 'Į kurias veiklas vaikas užsirašė ir kiek valandų jam patvirtinta.',
     'consent.what4':
       'Organizacija mato tik į jos veiklą užsirašiusio vaiko vardą ir pavardę. Duomenų neperduodame reklamai.',
@@ -32,7 +32,7 @@ export default {
       '{name} created a Voluntis account. Here students find social and civic activities and collect their hours. Your child is under 14, so we need your consent.',
     'consent.whatTitle': 'What we keep',
     'consent.what1': 'First and last name and email.',
-    'consent.what2': 'School and grade.',
+    'consent.what2': 'School, grade and year of birth.',
     'consent.what3': 'Which activities your child signed up for and how many hours were confirmed.',
     'consent.what4':
       'An organisation sees only the name of a child who signed up for its activity. We never share data for advertising.',

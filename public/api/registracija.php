@@ -59,12 +59,15 @@ try {
     $parentEmail = null;
     if ($role === 'student') {
         // Nuo 14 m. sutikimą duoda pats mokinys (registruodamasis), jaunesniam – tėvai laišku.
-        $self = text_value($input, 'age') === 'over14';
+        // Amžių apskaičiuojame iš gimimo metų (formą jau patikrino validate_registration).
+        $birthYear = birth_year_value($input);
+        $group = student_age_group($birthYear, birthday_passed_value($input), (int) date('Y'));
+        $self = $group === 'over14';
         $parentEmail = $self ? null : mb_strtolower(text_value($input, 'parentEmail'));
         $pdo->prepare(
-            'INSERT INTO students (user_id, school_name, grade, consent_by, consent_at)
-             VALUES (?, ?, ?, ?, ' . ($self ? 'NOW()' : 'NULL') . ')'
-        )->execute([$userId, $place, (int) $input['grade'], $self ? 'self' : 'parent']);
+            'INSERT INTO students (user_id, school_name, grade, birth_year, consent_by, consent_at)
+             VALUES (?, ?, ?, ?, ?, ' . ($self ? 'NOW()' : 'NULL') . ')'
+        )->execute([$userId, $place, (int) $input['grade'], $birthYear, $self ? 'self' : 'parent']);
     } elseif ($role === 'teacher') {
         $pdo->prepare('INSERT INTO teachers (user_id, school_name) VALUES (?, ?)')
             ->execute([$userId, $place]);

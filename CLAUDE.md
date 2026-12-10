@@ -34,8 +34,9 @@ kur logika nėra akivaizdi. Kai baigi užduotį, trumpai lietuviškai paaiškink
   Meniu ten tik šie trys punktai. Puslapiai pažymėti `<body data-area="student">`, turinį mato tik
   prisijungęs mokinys (`guardArea` faile `src/js/layout.js`). Profilyje – tikros mokinio veiklos ir valandos
   (`/api/mokinys/veiklos.php`), privalomas valandų skaičius kol kas pavyzdinis (`src/data/sampleStudent.js`).
-- Mokinių registracija (migracija `008_mokiniai.sql`, lentelė `students`): mokinys nurodo mokyklą, klasę (5–12)
-  ir ar jam jau 14 m. Nuo 14 m. sutikimą duoda pats, jaunesnio tėvai gauna laišką ir puslapyje `/tevu-sutikimas`
+- Mokinių registracija (migracijos `008_mokiniai.sql` ir `009_gimimo_metai.sql`, lentelė `students`): mokinys
+  nurodo mokyklą, klasę (5–12) ir gimimo metus; svetainė pati apskaičiuoja, ar jam jau 14 m. (tais metais, kai
+  sueina 14, dar klausiama, ar gimtadienis jau buvo). Nuo 14 m. sutikimą duoda pats, jaunesnio tėvai gauna laišką ir puslapyje `/tevu-sutikimas`
   paspaudžia „Sutinku“ (arba „Nesutinku“ – paskyra ištrinama). Kol sutikimo nėra, mokinys gali prisijungti,
   bet į veiklas užsirašyti negali; po 14 d. tokia paskyra ištrinama. Logika – `public/api/_lib/student.php`.
   Veiklų puslapyje mokinys užsirašo ar atsisako (`/api/mokinys/registracija.php`, tikrinamos laisvos vietos),
@@ -152,7 +153,7 @@ Tvarkysime nepilnamečių duomenis, o prisijungimą rašome patys, todėl šios 
 - Mokinių duomenų nerašome į logus ir neperduodame analitikos ar reklamos paslaugoms.
 - Lietuvoje vaikas pats sutikimą dėl duomenų gali duoti tik nuo 14 m. Komanda nusprendė (2026-12-10):
   jaunesnio nei 14 m. mokinio sutikimą duoda tėvai el. laišku (žr. „Mokinių registracija“ aukščiau).
-  Gimimo datos nesaugome – tik ar mokiniui jau 14 m. Organizacija mato tik užsirašiusio mokinio vardą ir pavardę.
+  Saugome tik gimimo metus (ne mėnesį ar dieną). Organizacija mato tik užsirašiusio mokinio vardą ir pavardę.
 
 ## Darbo taisyklės
 

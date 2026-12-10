@@ -107,7 +107,7 @@
                 </label>
               </div>
 
-              <!-- Tik mokiniui: klasė, amžius ir (jaunesniam nei 14 m.) tėvų el. paštas -->
+              <!-- Tik mokiniui: klasė, gimimo metai ir (jaunesniam nei 14 m.) tėvų el. paštas -->
               <div class="r-student" data-student-extra hidden>
                 <label class="h-field">
                   <span data-i18n="register.grade"></span>
@@ -115,19 +115,40 @@
                   <span class="h-error" id="klaida-grade" data-error="grade"></span>
                 </label>
 
-                <fieldset class="r-age" aria-describedby="klaida-age">
-                  <legend data-i18n="register.ageLegend"></legend>
+                <label class="h-field">
+                  <span data-i18n="register.birthYear"></span>
+                  <select
+                    name="birthYear"
+                    aria-describedby="patarimas-birthYear klaida-birthYear"
+                    data-birth-year-select
+                  ></select>
+                  <span
+                    class="p-hint"
+                    id="patarimas-birthYear"
+                    data-i18n="register.birthYearHint"
+                  ></span>
+                  <span class="h-error" id="klaida-birthYear" data-error="birthYear"></span>
+                </label>
+
+                <!-- Tik tiems, kuriems šiais metais sueina 14: ar gimtadienis jau buvo? -->
+                <fieldset
+                  class="r-age"
+                  aria-describedby="klaida-birthday"
+                  data-birthday-field
+                  hidden
+                >
+                  <legend data-i18n="register.birthdayLegend"></legend>
                   <div class="r-age-options">
                     <label class="r-check">
-                      <input type="radio" name="age" value="over14" />
-                      <span data-i18n="register.ageOver"></span>
+                      <input type="radio" name="birthday" value="yes" />
+                      <span data-i18n="register.birthdayYes"></span>
                     </label>
                     <label class="r-check">
-                      <input type="radio" name="age" value="under14" />
-                      <span data-i18n="register.ageUnder"></span>
+                      <input type="radio" name="birthday" value="no" />
+                      <span data-i18n="register.birthdayNo"></span>
                     </label>
                   </div>
-                  <span class="h-error" id="klaida-age" data-error="age"></span>
+                  <span class="h-error" id="klaida-birthday" data-error="birthday"></span>
                 </fieldset>
 
                 <label class="h-field" data-parent-field hidden>

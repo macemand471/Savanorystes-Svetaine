@@ -67,9 +67,51 @@ function validate_registration(array $input): array
 /** Klasės, kuriose mokiniai atlieka socialinę-pilietinę veiklą. */
 const STUDENT_GRADES = [5, 6, 7, 8, 9, 10, 11, 12];
 
+// Mokinio amžius pagal gimimo metus: 5 klasėje ~10 m., 12 klasėje ~19 m. (paliekame atsargos).
+const STUDENT_MIN_AGE = 9;
+const STUDENT_MAX_AGE = 21;
+const CONSENT_AGE = 14; // nuo tiek metų vaikas pats duoda sutikimą (Lietuvoje)
+
 /**
- * Mokinio papildomi laukai: klasė (5–12), ar jam jau 14 metų (age: 'over14' | 'under14'),
- * o jaunesniam – tėvų el. paštas (jiems siunčiame sutikimo laišką).
+ * Ar mokiniui jau 14 metų: 'over14', 'under14' arba null, jei nežinome.
+ * Žinome tik gimimo metus, todėl tais metais, kai mokiniui sueina 14, dar klausiame,
+ * ar gimtadienis jau buvo ($birthdayPassed: true / false / null – neatsakė).
+ */
+function student_age_group(int $birthYear, ?bool $birthdayPassed, int $currentYear): ?string
+{
+    $age = $currentYear - $birthYear;
+    if ($age > CONSENT_AGE) {
+        return 'over14';
+    }
+    if ($age < CONSENT_AGE) {
+        return 'under14';
+    }
+    if ($birthdayPassed === null) {
+        return null;
+    }
+    return $birthdayPassed ? 'over14' : 'under14';
+}
+
+/** Gimimo metai iš formos (skaičius arba tekstas „2012“) arba null. */
+function birth_year_value(array $input): ?int
+{
+    $year = $input['birthYear'] ?? null;
+    if (is_string($year) && preg_match('/^\d{4}$/', $year)) {
+        $year = (int) $year;
+    }
+    return is_int($year) ? $year : null;
+}
+
+/** Atsakymas „Ar šiais metais jau buvo tavo gimtadienis?“: true / false / null. */
+function birthday_passed_value(array $input): ?bool
+{
+    $answer = text_value($input, 'birthday');
+    return $answer === 'yes' ? true : ($answer === 'no' ? false : null);
+}
+
+/**
+ * Mokinio papildomi laukai: klasė (5–12), gimimo metai (ir, jei reikia, ar gimtadienis jau buvo),
+ * o jaunesniam nei 14 m. – tėvų el. paštas (jiems siunčiame sutikimo laišką).
  */
 function validate_student_fields(array $input, string $ownEmail): array
 {
@@ -81,11 +123,21 @@ function validate_student_fields(array $input, string $ownEmail): array
     if (!in_array($grade, STUDENT_GRADES, true)) {
         $errors['grade'] = 'register.errorGrade';
     }
-    $age = text_value($input, 'age');
-    if ($age !== 'over14' && $age !== 'under14') {
-        $errors['age'] = 'register.errorAge';
+
+    $currentYear = (int) date('Y');
+    $birthYear = birth_year_value($input);
+    $group = null;
+    if ($birthYear === null || $birthYear > $currentYear - STUDENT_MIN_AGE
+        || $birthYear < $currentYear - STUDENT_MAX_AGE) {
+        $errors['birthYear'] = 'register.errorBirthYear';
+    } else {
+        $group = student_age_group($birthYear, birthday_passed_value($input), $currentYear);
+        if ($group === null) {
+            $errors['birthday'] = 'register.errorBirthday';
+        }
     }
-    if ($age === 'under14') {
+
+    if ($group === 'under14') {
         $parentEmail = mb_strtolower(text_value($input, 'parentEmail'));
         if (strlen($parentEmail) > 254 || !filter_var($parentEmail, FILTER_VALIDATE_EMAIL)) {
             $errors['parentEmail'] = 'form.errorEmail';

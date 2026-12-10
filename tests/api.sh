@@ -35,21 +35,28 @@ out=$(post '{"role":"organization","email":"ne-pastas","password":"123","agree":
 [ "$(tail -n1 <<<"$out")" = 422 ] || fail "tikėtasi 422: $out"
 grep -q '"code":"register.errorCode"' <<<"$out" || fail "nėra kodo klaidos: $out"
 
+# Gimimo metai: vyresnis nei 14 m. ir jaunesnis (12 m.) mokinys.
+OLDER=$(( $(date +%Y) - 16 ))
+YOUNGER=$(( $(date +%Y) - 12 ))
 echo "4. visos 4 rolės registruojasi bandomajame režime"
 for role in student teacher organization school; do
-  body=$(printf '{"role":"%s","firstName":"Testas","lastName":"Testauskas","email":"testas@pvz.lt","password":"slaptazodis1","placeName":"Bandymų gimnazija","code":"123456789","grade":"8","age":"over14","agree":true}' "$role")
+  body=$(printf '{"role":"%s","firstName":"Testas","lastName":"Testauskas","email":"testas@pvz.lt","password":"slaptazodis1","placeName":"Bandymų gimnazija","code":"123456789","grade":"8","birthYear":"%s","agree":true}' "$role" "$OLDER")
   out=$(post "$body")
   [ "$(tail -n1 <<<"$out")" = 200 ] || fail "$role: $out"
   grep -q '"test":true' <<<"$out" || fail "$role: ne bandomasis režimas: $out"
   grep -q '"loggedIn":false' <<<"$out" || fail "$role: bandomajame režime prijungtas: $out"
 done
-echo "4b. mokinys: be klasės ir amžiaus -> 422, jaunesniam reikia tėvų el. pašto"
+echo "4b. mokinys: be klasės ir gimimo metų -> 422, jaunesniam reikia tėvų el. pašto"
 out=$(post '{"role":"student","firstName":"Testas","lastName":"Testauskas","email":"testas@pvz.lt","password":"slaptazodis1","placeName":"Gimnazija","agree":true}')
 [ "$(tail -n1 <<<"$out")" = 422 ] || fail "mokinys be klasės: $out"
 grep -q '"grade":"register.errorGrade"' <<<"$out" || fail "nėra klasės klaidos: $out"
-out=$(post '{"role":"student","firstName":"Testas","lastName":"Testauskas","email":"testas@pvz.lt","password":"slaptazodis1","placeName":"Gimnazija","grade":6,"age":"under14","parentEmail":"testas@pvz.lt","agree":true}')
+grep -q '"birthYear":"register.errorBirthYear"' <<<"$out" || fail "nėra gimimo metų klaidos: $out"
+# Tais metais, kai sueina 14, reikia atsakyti, ar gimtadienis jau buvo.
+out=$(post '{"role":"student","firstName":"Testas","lastName":"Testauskas","email":"testas@pvz.lt","password":"slaptazodis1","placeName":"Gimnazija","grade":8,"birthYear":'"$(( $(date +%Y) - 14 ))"',"agree":true}')
+grep -q '"birthday":"register.errorBirthday"' <<<"$out" || fail "neklausta apie gimtadienį: $out"
+out=$(post '{"role":"student","firstName":"Testas","lastName":"Testauskas","email":"testas@pvz.lt","password":"slaptazodis1","placeName":"Gimnazija","grade":6,"birthYear":'"$YOUNGER"',"parentEmail":"testas@pvz.lt","agree":true}')
 grep -q '"parentEmail":"register.errorParentSame"' <<<"$out" || fail "tėvų el. paštas = savo: $out"
-out=$(post '{"role":"student","firstName":"Testas","lastName":"Testauskas","email":"testas@pvz.lt","password":"slaptazodis1","placeName":"Gimnazija","grade":6,"age":"under14","parentEmail":"tevai@pvz.lt","agree":true}')
+out=$(post '{"role":"student","firstName":"Testas","lastName":"Testauskas","email":"testas@pvz.lt","password":"slaptazodis1","placeName":"Gimnazija","grade":6,"birthYear":'"$YOUNGER"',"parentEmail":"tevai@pvz.lt","agree":true}')
 [ "$(tail -n1 <<<"$out")" = 200 ] || fail "jaunesnio mokinio registracija: $out"
 grep -q '"parentPending":true' <<<"$out" || fail "nėra parentPending: $out"
 

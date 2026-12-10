@@ -120,23 +120,52 @@ export const PASSWORD_LIMITS = { min: 8, max: 72 };
 
 export const STUDENT_GRADES = [5, 6, 7, 8, 9, 10, 11, 12];
 
+// Mokinio amžius pagal gimimo metus (tos pačios ribos kaip serveryje, _lib/validate.php).
+export const STUDENT_AGE = { min: 9, max: 21, consent: 14 };
+
+/** Gimimo metų pasirinkimai: nuo jauniausio (9 m.) iki vyriausio (21 m.) mokinio. */
+export function birthYearOptions(currentYear) {
+  const years = [];
+  for (let age = STUDENT_AGE.min; age <= STUDENT_AGE.max; age++) years.push(currentYear - age);
+  return years;
+}
+
 /**
- * Kurie papildomi laukai reikalingi kiekvienai rolei. Mokiniui – mokykla, klasė ir ar jam jau 14 m.
- * (tėvų el. paštas – tik jaunesniam, žr. validateRegistration).
+ * Ar mokiniui jau 14 metų: 'over14', 'under14' arba 'ask', kai tais metais jam sueina 14
+ * ir reikia paklausti, ar gimtadienis jau buvo (`birthday`: 'yes' / 'no').
+ */
+export function studentAgeGroup(birthYear, birthday, currentYear) {
+  const age = currentYear - Number(birthYear);
+  if (age > STUDENT_AGE.consent) return 'over14';
+  if (age < STUDENT_AGE.consent) return 'under14';
+  if (birthday === 'yes') return 'over14';
+  if (birthday === 'no') return 'under14';
+  return 'ask';
+}
+
+/**
+ * Kurie papildomi laukai reikalingi kiekvienai rolei. Mokiniui – mokykla, klasė ir gimimo metai
+ * (gimtadienio klausimas ir tėvų el. paštas – tik kai reikia, žr. validateStudentFields).
  */
 export function roleFields(role) {
   if (role === 'organization' || role === 'school') return ['placeName', 'code'];
   if (role === 'teacher') return ['placeName'];
-  if (role === 'student') return ['placeName', 'grade', 'age'];
+  if (role === 'student') return ['placeName', 'grade', 'birthYear'];
   return [];
 }
 
-/** Mokinio laukai: klasė 5–12, amžius ir, jei jaunesnis nei 14 m., tėvų el. paštas. */
-function validateStudentFields(values) {
+/** Mokinio laukai: klasė 5–12, gimimo metai, o jaunesniam nei 14 m. – tėvų el. paštas. */
+function validateStudentFields(values, currentYear) {
   const errors = {};
   if (!STUDENT_GRADES.includes(Number(values.grade))) errors.grade = 'register.errorGrade';
-  if (values.age !== 'over14' && values.age !== 'under14') errors.age = 'register.errorAge';
-  if (values.age === 'under14') {
+  const year = Number(values.birthYear);
+  if (!birthYearOptions(currentYear).includes(year)) {
+    errors.birthYear = 'register.errorBirthYear';
+    return errors;
+  }
+  const group = studentAgeGroup(year, values.birthday, currentYear);
+  if (group === 'ask') errors.birthday = 'register.errorBirthday';
+  if (group === 'under14') {
     const parent = text(values.parentEmail).toLowerCase();
     if (!isEmail(parent)) errors.parentEmail = 'form.errorEmail';
     else if (parent === text(values.email).toLowerCase())
@@ -149,7 +178,7 @@ function validateStudentFields(values) {
  * Registracijos forma. Tos pačios taisyklės kaip serveryje (public/api/_lib/validate.php).
  * `agree` – ar pažymėtas sutikimas su privatumo politika (true/false).
  */
-export function validateRegistration(values = {}) {
+export function validateRegistration(values = {}, currentYear = new Date().getFullYear()) {
   const errors = {};
   const role = values.role ?? '';
   if (!REGISTER_ROLES.includes(role)) errors.role = 'register.errorRole';
@@ -172,7 +201,7 @@ export function validateRegistration(values = {}) {
     errors.placeName = 'register.errorPlaceName';
   if (needed.includes('code') && !/^\d{9}$/.test(text(values.code)))
     errors.code = 'register.errorCode';
-  if (role === 'student') Object.assign(errors, validateStudentFields(values));
+  if (role === 'student') Object.assign(errors, validateStudentFields(values, currentYear));
 
   if (values.agree !== true) errors.agree = 'register.errorAgree';
   return errors;
