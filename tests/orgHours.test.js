@@ -82,3 +82,13 @@ describe('naujos veiklos peržiūra', () => {
     expect(item.title.lt).toBe('Šunų vedžiojimas');
   });
 });
+
+describe('veiklos išsaugojimo klaidos', () => {
+  it('kiekvienai serverio klaidai – savas paaiškinimas', async () => {
+    const { saveErrorKey } = await import('../src/js/orgActivities.js');
+    expect(saveErrorKey(403)).toBe('nv.errorRole');
+    expect(saveErrorKey(401)).toBe('nv.errorLogin');
+    expect(saveErrorKey(409)).toBe('org.needsMigration');
+    expect(saveErrorKey(500)).toBe('org.saveFailed');
+  });
+});

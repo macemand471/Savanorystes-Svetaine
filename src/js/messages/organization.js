@@ -76,6 +76,9 @@ export default {
     'nv.previewSampleOrg': 'Jūsų organizacija',
     'nv.previewSampleAddress': 'Adresas',
     'nv.loading': 'Įkeliama veikla…',
+    'nv.errorRole':
+      'Veiklas kelti gali tik organizacijos paskyra. Jūs prisijungę kitokia paskyra (pvz. administratoriaus), todėl išsaugoti negalima: prisijunkite organizacijos paskyra.',
+    'nv.errorLogin': 'Baigėsi prisijungimo laikas. Prisijunkite iš naujo ir pabandykite dar kartą.',
     'nv.notFound': 'Šios veiklos redaguoti negalima: ji nerasta, jau įvyko arba atšaukta.',
     'nv.done.published': 'Veikla paskelbta!',
     'nv.done.drafted': 'Juodraštis išsaugotas',
@@ -198,6 +201,9 @@ export default {
     'nv.previewSampleOrg': 'Your organisation',
     'nv.previewSampleAddress': 'Address',
     'nv.loading': 'Loading the activity…',
+    'nv.errorRole':
+      'Only an organisation account can post activities. You are signed in with another account (e.g. administrator), so saving is not possible: sign in with an organisation account.',
+    'nv.errorLogin': 'Your session has expired. Please sign in again and try once more.',
     'nv.notFound':
       'This activity cannot be edited: it was not found, has already taken place or was cancelled.',
     'nv.done.published': 'Activity published!',
