@@ -1450,3 +1450,58 @@ html.h-menu-locked .h-header.h-header {
     transform: none;
   }
 }
+
+/* ---------- Slinkimo eigos juosta (kairėje) ---------- */
+
+/* Plona linija kairėje: nuo viršaus apačios iki 20px nuo ekrano apačios.
+   Užpildas pildosi iš viršaus žemyn (--scroll-share 0–1, jį nustato scroll-progress.js).
+   Rodoma tik plačiuose ekranuose, kur kairėje yra laisvos vietos ir linija neuždengia turinio. */
+.h-scroll-progress {
+  display: none;
+}
+
+@media (min-width: 1280px) {
+  .h-scroll-progress {
+    display: block;
+    position: fixed;
+    left: 24px;
+    top: calc(var(--scroll-progress-top, var(--header-space)) + 12px);
+    bottom: 20px;
+    z-index: 15;
+    width: 3px;
+    border-radius: 3px;
+    background: var(--color-moss);
+    pointer-events: none;
+  }
+}
+
+.h-scroll-progress-fill {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(var(--scroll-share, 0) * 100%);
+  border-radius: inherit;
+  background: linear-gradient(var(--color-primary), var(--color-accent));
+}
+
+/* Du lapeliai užpildo apačioje – tokie patys kaip logotipe virš „ı“ */
+.h-scroll-progress-leaf {
+  --leaf: 9px;
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  width: var(--leaf);
+  height: var(--leaf);
+  border-radius: 0 50% 0 50%;
+}
+
+.h-scroll-progress-leaf:first-child {
+  margin-left: -4px;
+  transform: translateX(-50%) rotate(10deg);
+  background: var(--color-primary);
+}
+
+.h-scroll-progress-leaf:last-child {
+  margin-left: 4px;
+  transform: translateX(-50%) rotate(80deg);
+  background: var(--color-accent);
+}
