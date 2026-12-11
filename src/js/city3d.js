@@ -666,7 +666,12 @@ function draw(root, canvas, labelCanvas, gl, data) {
     }
   };
   resize();
-  new ResizeObserver(resize).observe(root);
+  // Pakeitus canvas dydį, jo vaizdas išsivalo (tampa juodas). Todėl iškart nupiešiame iš naujo,
+  // kitaip vienam kadrui sumirga juodai. `frame` aprašyta žemiau, bet čia ji kviečiama tik vėliau.
+  new ResizeObserver(() => {
+    resize();
+    if (visible) frame((performance.now() - startTime) / 1000);
+  }).observe(root);
   // Kai sekcija nematoma (nuslinkus žemyn), nepiešiame – taupome bateriją.
   let visible = true;
   new IntersectionObserver((entries) => (visible = entries[0].isIntersecting)).observe(root);
