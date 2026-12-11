@@ -74,8 +74,8 @@ kur logika nėra akivaizdi. Kai baigi užduotį, trumpai lietuviškai paaiškink
   Duomenys tikri, iš `public/api/admin/` (kiekvienas failas `require_role('admin')`). Admin paskyra kuriama
   rankomis (`database/admin-paskyra.sql`). Pridėjus migraciją, įrašyk ją į `EXPECTED_MIGRATIONS` faile `src/js/admin.js`.
 - Viršus (`src/js/layout.js`): viešuose puslapiuose „Veiklos“, „Mokykloms“, „Mokytojams“, „Organizacijoms“ yra po
-  mygtuku „Meniu“ dešinėje (visuose ekranuose), į pradžią veda logotipas. Kalba (LT/EN) ir spalvų tema – nustatymų
-  langelyje (krumpliaratis, `src/js/settings.js`). Erdvėse (mokinio, mokytojo...) meniu punktai kompiuteryje matomi iškart.
+  mygtuku „Meniu“ dešinėje (visuose ekranuose), į pradžią veda logotipas. Kalba (LT/EN) – nustatymų
+  langelyje (krumpliaratis, `src/js/settings.js`). Svetainė turi tik tamsią temą (`src/styles/settings.css`). Erdvėse (mokinio, mokytojo...) meniu punktai kompiuteryje matomi iškart.
 - Pagrindinio puslapio viršuje – 3D Vilniaus maketas (`src/js/city3d.js`, WebGL 2, be paketų). Duomenys iš OpenStreetMap
   `public/zemelapis/vilnius-3d.json` (pastatai, miškai, upės, ribos). Kamerą (atstumą) keisti `CAMERA_DISTANCE`.
   2D rajonų žemėlapis su pasirinkimu liko tik mokinio erdvėje (`/mokinys/zemelapis`).

@@ -1,10 +1,12 @@
-/* Tamsi tema, nustatymų langelis viršuje dešinėje ir patarimų debesėlis (src/js/settings.js, tips.js).
-   Tamsioje temoje keičiame tik CSS kintamuosius, todėl kiti stiliai lieka tokie patys. */
+/* Tamsios spalvos, nustatymų langelis viršuje dešinėje ir patarimų debesėlis (src/js/settings.js, tips.js).
+   Svetainė turi tik tamsią temą (šviesioji pašalinta). Ji tik perrašo CSS kintamuosius iš base.css,
+   todėl kiti stiliai lieka tokie patys. */
 
-/* ---------- Tamsi tema ---------- */
+/* ---------- Tamsi tema (vienintelė) ---------- */
 
-/* Visi kontrastai tikrinti: tekstas ant fono ≥ 4.5:1 (WCAG AA). */
-html[data-theme='dark'] {
+/* Visi kontrastai tikrinti: tekstas ant fono ≥ 4.5:1 (WCAG AA).
+   html:root – stipresnis už :root faile base.css, todėl šios reikšmės visada laimi. */
+html:root {
   color-scheme: dark;
 
   --color-primary: #b4c97c; /* šviesi alyvuogių žalia: nuorodoms ir žaliems mygtukams */
@@ -38,14 +40,14 @@ html[data-theme='dark'] {
   --badge-muted-text: #c9cdbd;
 }
 
-/* Ant geltono fono tekstas visada tamsus (ir tamsioje temoje). Užuot keitę kiekvieną taisyklę,
+/* Ant geltono fono tekstas visada tamsus. Užuot keitę kiekvieną taisyklę,
    šiems elementams tiesiog grąžiname tamsią --color-text reikšmę. */
-html[data-theme='dark'] :is(.h-btn-yellow, .p-cta, .p-count, .r-step-num, .v-stub, .t-step-num) {
+html:root :is(.h-btn-yellow, .p-cta, .p-count, .r-step-num, .v-stub, .t-step-num) {
   --color-text: #1c2321;
 }
 
 /* Tamsūs mygtukai ant tamsaus fono gauna ploną kraštą, kad išsiskirtų. */
-html[data-theme='dark'] .h-btn-dark {
+html:root .h-btn-dark {
   box-shadow: inset 0 0 0 1px var(--color-line-dark);
 }
 
@@ -128,7 +130,7 @@ html[data-theme='dark'] .h-btn-dark {
   font-weight: 700;
 }
 
-/* Šviesi / Tamsi – du mygtukai vienoje juostoje */
+/* Kalbos pasirinkimas (LT / EN) – du mygtukai vienoje juostoje */
 .st-themes {
   display: grid;
   grid-template-columns: 1fr 1fr;
