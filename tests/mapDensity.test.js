@@ -12,12 +12,12 @@ describe('rajonų žemėlapio tankis', () => {
     expect(countByDistrict(items)).toEqual({ antakalnis: 2, rasos: 1 });
   });
 
-  it('be veiklų – šviesiausias lygis, daugiausia turintis rajonas – tamsiausias', () => {
-    expect(densityLevel(0, 10)).toBe(0);
-    expect(densityLevel(undefined, 0)).toBe(0);
-    expect(densityLevel(10, 10)).toBe(4);
-    expect(densityLevel(1, 10)).toBe(1);
-    expect(densityLevel(5, 10)).toBe(2);
-    expect(densityLevel(8, 10)).toBe(4);
+  it('0 veiklų – šviesiausia spalva, 1–4 – vis tamsesnė, nuo 5 – tamsiausia', () => {
+    expect(densityLevel(0)).toBe(0);
+    expect(densityLevel(undefined)).toBe(0);
+    expect(densityLevel(1)).toBe(1);
+    expect(densityLevel(3)).toBe(3);
+    expect(densityLevel(5)).toBe(5);
+    expect(densityLevel(12)).toBe(5);
   });
 });

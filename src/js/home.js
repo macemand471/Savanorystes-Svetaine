@@ -46,7 +46,7 @@ function buildMap(container) {
     const path = document.createElementNS(SVG_NS, 'path');
     path.setAttribute('d', d);
     path.setAttribute('id', `sen-${id}`);
-    // Spalvos lygį (density-0...4) pagal veiklų skaičių uždeda updateMap.
+    // Spalvos lygį (density-0...5) pagal veiklų skaičių uždeda updateMap.
     path.setAttribute('class', 'h-map-district density-0');
     path.setAttribute('role', 'button');
     path.setAttribute('tabindex', '0');
@@ -164,14 +164,13 @@ function updateMap(lang) {
   const svg = document.querySelector('.h-map-svg');
   if (!svg) return;
   svg.setAttribute('aria-label', t('home.mapLabel', lang));
-  // Kuo daugiau veiklų rajone, tuo tamsesnė jo spalva (lyginant su rajonu, kur jų daugiausia).
+  // Kuo daugiau veiklų rajone, tuo tamsesnė jo spalva (0 – šviesiausia, 5 ir daugiau – tamsiausia).
   const counts = countByDistrict(opportunities);
-  const max = Math.max(0, ...Object.values(counts));
   svg.querySelectorAll('.h-map-district').forEach((path) => {
     const key = path.dataset.district;
     const selected = key === selectedDistrict;
     const count = counts[key] ?? 0;
-    path.setAttribute('class', `h-map-district density-${densityLevel(count, max)}`);
+    path.setAttribute('class', `h-map-district density-${densityLevel(count)}`);
     path.classList.toggle('is-selected', selected);
     path.setAttribute('aria-pressed', String(selected));
     // Ekrano skaitytuvui – ir veiklų skaičius, nes spalvos jis nemato.

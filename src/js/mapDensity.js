@@ -1,8 +1,8 @@
 // Rajonų žemėlapio „tankis“: kuo daugiau veiklų rajone, tuo tamsesnė jo spalva.
-// Spalvos – CSS kintamieji --map-density-0 ... --map-density-4 faile home.css.
+// Spalvos – CSS kintamieji --map-density-0 ... --map-density-5 faile home.css.
 
-/** Kiek spalvų lygių turi žemėlapis (0 – nėra veiklų, 4 – daugiausia). */
-export const DENSITY_LEVELS = 5;
+/** Nuo kiek veiklų rajonas jau tamsiausias (5 ir daugiau – ta pati spalva). */
+export const MAX_DENSITY = 5;
 
 /** Suskaičiuoja, kiek veiklų yra kiekviename rajone: { antakalnis: 3, ... }. */
 export function countByDistrict(items) {
@@ -14,10 +14,10 @@ export function countByDistrict(items) {
 }
 
 /**
- * Rajono spalvos lygis pagal veiklų skaičių, lyginant su rajonu, kuriame veiklų daugiausia.
- * 0 – veiklų nėra, 1–4 – kuo daugiau, tuo tamsesnis (daugiausia turintis rajonas visada 4).
+ * Rajono spalvos lygis pagal veiklų skaičių: 0 veiklų – šviesiausia spalva (0),
+ * 1, 2, 3, 4 veiklos – vis tamsesnė, 5 ir daugiau – tamsiausia (5).
  */
-export function densityLevel(count, max) {
-  if (!count || !max) return 0;
-  return Math.max(1, Math.ceil((count / max) * (DENSITY_LEVELS - 1)));
+export function densityLevel(count) {
+  if (!count || count < 0) return 0;
+  return Math.min(count, MAX_DENSITY);
 }
