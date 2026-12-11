@@ -392,7 +392,7 @@ html {
   padding-block: 16px;
 }
 
-/* Logotipas: „v“ žalia, virš „ı“ geltonas taškas */
+/* Logotipas: „v“ žalia, virš „ı“ du lapeliai (žalias ir geltonas) */
 .h-logo {
   font-weight: 800;
   font-size: 32px;
@@ -413,15 +413,29 @@ html {
   display: inline-block;
 }
 
+/* Du lapeliai virš „ı“: kvadratas su dviem užapvalintais kampais.
+   --leaf – lapelio dydis, lapeliai pastumti į šonus per 0.45 dydžio. */
+.h-logo-i::before,
 .h-logo-i::after {
+  --leaf: 0.25em;
   content: '';
   position: absolute;
   left: 50%;
-  top: 0.1em;
-  width: 0.24em;
-  height: 0.24em;
-  margin-left: -0.12em;
-  border-radius: 50%;
+  top: 1px;
+  width: var(--leaf);
+  height: var(--leaf);
+  border-radius: 0 50% 0 50%;
+}
+
+.h-logo-i::before {
+  margin-left: calc(var(--leaf) * -0.45);
+  transform: translateX(-50%) rotate(10deg);
+  background: var(--color-primary);
+}
+
+.h-logo-i::after {
+  margin-left: calc(var(--leaf) * 0.45);
+  transform: translateX(-50%) rotate(80deg);
   background: var(--color-accent);
 }
 
