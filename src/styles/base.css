@@ -686,17 +686,20 @@ html {
   font-size: 22px;
   letter-spacing: -0.01em;
   text-transform: none;
-  transform: translateX(100%);
+  /* Uždarytas skydelis stovi savo vietoje, bet yra „nukirptas“ iš kairės (clip-path).
+     Ne transform: translateX(100%) – toks skydelis išlįstų už ekrano ir puslapį būtų galima
+     paslinkti į šoną (ypač kai viršus turi backdrop-filter, žr. home.css). */
+  clip-path: inset(0 0 0 100%);
   visibility: hidden;
   transition:
-    transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1),
+    clip-path 0.32s cubic-bezier(0.2, 0.8, 0.2, 1),
     visibility 0s linear 0.32s;
 }
 
 .h-header--menu .h-nav.h-drawer.is-open {
-  transform: none;
+  clip-path: inset(0);
   visibility: visible;
-  transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: clip-path 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .h-drawer-top {
