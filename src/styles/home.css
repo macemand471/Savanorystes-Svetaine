@@ -6,12 +6,12 @@
   /* Rajonų žemėlapis (mokinio erdvėje): kuo daugiau veiklų rajone, tuo tamsesnė žalia.
      density-0 – veiklų nėra, density-4 – daugiausia (žr. src/js/mapDensity.js).
      Spalvos tos pačios abiejose temose, nes žemėlapis visada tamsus. */
-  --map-density-0: #6a7b4b;
-  --map-density-1: #566b3b;
-  --map-density-2: #435a2f;
-  --map-density-3: #324824;
-  --map-density-4: #22361a;
-  --map-hover: #8a9c64; /* rajonas, ant kurio užvesta pelė */
+  --map-density-0: #48573a;
+  --map-density-1: #3b4c2c;
+  --map-density-2: #2f4122;
+  --map-density-3: #24351a;
+  --map-density-4: #1a2913;
+  --map-hover: #627550; /* rajonas, ant kurio užvesta pelė */
   --map-label: #f4f2e6;
   --map-label-halo: #232b14;
 
