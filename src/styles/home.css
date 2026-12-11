@@ -602,8 +602,9 @@
   gap: 16px;
 }
 
+/* Didelė antraštė „Voluntis mokiniams“ ir pan. */
 .h-help-text .h-display {
-  font-size: clamp(36px, 7vw, 56px);
+  font-size: clamp(40px, 8vw, 72px);
   line-height: 1;
 }
 
@@ -611,52 +612,35 @@
   margin-top: 8px;
 }
 
+/* Dešinėje – paprastas tekstas: paantraštė ir pastraipa, atskirta plona linija */
 .h-help-list {
   margin: 0;
   padding: 0;
   list-style: none;
-  display: grid;
-  gap: 14px;
 }
 
 .h-help-point {
-  display: flex;
-  align-items: flex-start;
-  gap: 16px;
-  padding: 18px 20px;
-  border-radius: var(--radius-card);
-  background: color-mix(in srgb, var(--color-white) 70%, transparent);
+  padding-block: 20px;
+  border-top: 1px solid var(--color-input-border);
 }
 
-.h-help-icon {
-  flex: 0 0 48px;
-  width: 48px;
-  height: 48px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--color-accent);
-}
-
-.h-help-icon .h-icon {
-  flex: none;
-  width: 24px;
-  height: 24px;
-  stroke: var(--color-on-accent);
+.h-help-point:last-child {
+  border-bottom: 1px solid var(--color-input-border);
 }
 
 .h-help-point-title {
-  margin: 0 0 4px;
+  margin: 0 0 6px;
   font-family: var(--font-display);
   font-weight: var(--font-display-weight);
-  font-size: 19px;
+  font-size: 20px;
   line-height: 1.25;
 }
 
 .h-help-point-text {
   margin: 0;
   color: var(--color-muted);
-  line-height: 1.5;
+  font-size: 17px;
+  line-height: 1.55;
 }
 
 /* Banga skilties apačioje: nupiešta kitos skilties spalva */
@@ -679,11 +663,6 @@
     grid-template-columns: 5fr 6fr;
     align-items: center;
     gap: 64px;
-  }
-
-  /* Vidurinėje skiltyje punktai kairėje, tekstas dešinėje – kad skiltys nesusilietų */
-  .h-help-teachers .h-help-text {
-    order: 2;
   }
 
   .h-wave {

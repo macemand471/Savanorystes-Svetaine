@@ -372,35 +372,27 @@ function renderDistrict(lang) {
 
 // ---------- Kaip Voluntis padeda ----------
 
-// Kiekvienos skilties trys punktai: ikona ir teksto raktai
+// Kiekvienos skilties punktų skaičius. Teksto raktai:
 // home.help.<skiltis>.p1.title, .p1.text ir t. t. (src/js/messages/home.js).
-const HELP_ICONS = {
-  students: ['place', 'verified', 'check'],
-  teachers: ['people', 'check', 'bookmark'],
-  schools: ['school', 'teacher', 'verified'],
-};
+const HELP_POINTS = { students: 3, teachers: 3, schools: 3 };
 
 /**
- * Užpildo skilčių punktų sąrašus (<ul data-help="students"> ir kt.).
+ * Užpildo skilčių punktų sąrašus (<ul data-help="students"> ir kt.): tik paantraštė ir tekstas.
  * Tekstus vėliau išverčia setupPage, todėl čia tik uždedame data-i18n.
  */
 function buildHelpLists() {
   for (const list of document.querySelectorAll('[data-help]')) {
     const group = list.dataset.help;
-    const items = (HELP_ICONS[group] ?? []).map((iconName, index) => {
-      const prefix = `home.help.${group}.p${index + 1}`;
+    const items = [];
+    for (let number = 1; number <= (HELP_POINTS[group] ?? 0); number++) {
       const title = el('h3', 'h-help-point-title');
-      title.dataset.i18n = `${prefix}.title`;
+      title.dataset.i18n = `home.help.${group}.p${number}.title`;
       const text = el('p', 'h-help-point-text');
-      text.dataset.i18n = `${prefix}.text`;
-      const body = el('div');
-      body.append(title, text);
-      const iconBox = el('span', 'h-help-icon');
-      iconBox.append(icon(iconName));
+      text.dataset.i18n = `home.help.${group}.p${number}.text`;
       const item = el('li', 'h-help-point');
-      item.append(iconBox, body);
-      return item;
-    });
+      item.append(title, text);
+      items.push(item);
+    }
     list.replaceChildren(...items);
   }
 }
