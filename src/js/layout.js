@@ -208,13 +208,26 @@ export function isHeaderOverMap(mapBottom, headerHeight) {
  * Pagrindiniame puslapyje, kol viršus yra virš žemėlapio, jis gauna klasę .is-over-map
  * (permatomas fonas); nuslinkus žemiau žemėlapio vėl tampa įprastas.
  */
+/**
+ * Kiek viršaus fonas turi būti ryškus virš žemėlapio: 0 – visai permatomas, 1 – tamsus.
+ * Fonas pradeda ryškėti tik tada, kai nuslinkta `start` (pvz. 80 %) žemėlapio.
+ * `covered` – kokia žemėlapio dalis jau nuslinkta po viršumi (0–1).
+ */
+export function headerFade(covered, start = 0.8) {
+  const fade = (covered - start) / (1 - start);
+  return Math.min(1, Math.max(0, fade));
+}
+
 function watchHeaderScroll(header) {
   const map = document.querySelector('[data-city]');
   const update = () => {
     header.classList.toggle('is-scrolled', globalThis.scrollY > 4);
     if (map) {
-      const over = isHeaderOverMap(map.getBoundingClientRect().bottom, header.offsetHeight);
+      const rect = map.getBoundingClientRect();
+      const over = isHeaderOverMap(rect.bottom, header.offsetHeight);
       header.classList.toggle('is-over-map', over);
+      const covered = (header.offsetHeight - rect.top) / rect.height;
+      header.style.setProperty('--map-fade', headerFade(covered).toFixed(3));
     }
   };
   // Žemėlapis pakišamas po viršumi tiksliai per viršaus aukštį (CSS kintamasis --header-height).
