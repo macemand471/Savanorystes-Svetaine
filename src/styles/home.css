@@ -567,6 +567,131 @@
 }
 
 /* =====================================================================
+   3–5. Kaip Voluntis padeda: mokiniams, mokytojams, mokykloms.
+   Kiekviena skiltis savo fono spalvos, apačioje banga pereina į kitos spalvą.
+   ===================================================================== */
+
+.h-help {
+  --help-bg: var(--color-cream);
+  --wave-next: var(--color-butter);
+  position: relative;
+  padding-block: var(--section-space) calc(var(--section-space) + 48px);
+  background: var(--help-bg);
+}
+
+.h-help-teachers {
+  --help-bg: var(--color-butter);
+  --wave-next: var(--color-mint);
+}
+
+/* Paskutinė banga pereina į apačios (footer) foną */
+.h-help-schools {
+  --help-bg: var(--color-mint);
+  --wave-next: var(--color-cream);
+}
+
+.h-help-grid {
+  display: grid;
+  gap: 32px;
+}
+
+.h-help-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.h-help-text .h-display {
+  font-size: clamp(36px, 7vw, 56px);
+  line-height: 1;
+}
+
+.h-help-text .h-btn {
+  margin-top: 8px;
+}
+
+.h-help-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 14px;
+}
+
+.h-help-point {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 18px 20px;
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--color-white) 70%, transparent);
+}
+
+.h-help-icon {
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+.h-help-icon .h-icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  stroke: var(--color-on-accent);
+}
+
+.h-help-point-title {
+  margin: 0 0 4px;
+  font-family: var(--font-display);
+  font-weight: var(--font-display-weight);
+  font-size: 19px;
+  line-height: 1.25;
+}
+
+.h-help-point-text {
+  margin: 0;
+  color: var(--color-muted);
+  line-height: 1.5;
+}
+
+/* Banga skilties apačioje: nupiešta kitos skilties spalva */
+.h-wave {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  display: block;
+  width: 100%;
+  height: 40px;
+  fill: var(--wave-next);
+}
+
+@media (min-width: 900px) {
+  .h-help {
+    padding-block: 88px 136px;
+  }
+
+  .h-help-grid {
+    grid-template-columns: 5fr 6fr;
+    align-items: center;
+    gap: 64px;
+  }
+
+  /* Vidurinėje skiltyje punktai kairėje, tekstas dešinėje – kad skiltys nesusilietų */
+  .h-help-teachers .h-help-text {
+    order: 2;
+  }
+
+  .h-wave {
+    height: 80px;
+  }
+}
+
+/* =====================================================================
    Animacijos: herojus, žemėlapio susirinkimas, seniūnijos pakilimas,
    pasirinkto pavadinimo atsiradimas, kortelės ir mygtukai.
    Viskas išjungiama, jei sistemoje įjungta „mažiau judesio“ (apačioje).

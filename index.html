@@ -97,62 +97,61 @@
         </div>
       </section>
 
-      <!-- 3. Plati juosta su citata (vėliau fone – nuotrauka iš talkos ar renginio) -->
+      <!-- 2. Plati juosta su citata (vėliau fone – nuotrauka iš talkos ar renginio) -->
       <div class="h-photo">
         <p class="h-slogan" data-i18n="home.slogan"></p>
       </div>
 
-      <!-- 6. Dažni klausimai -->
-      <section class="h-faq-section">
-        <div class="h-wrap">
-          <div class="h-faq-head">
-            <div>
-              <p class="h-eyebrow" data-i18n="home.faqEyebrow">Dažni klausimai</p>
-              <h2 class="h-display" data-i18n="home.faqTitle">Turi klausimų?</h2>
-            </div>
+      <!-- 3. Kaip Voluntis padeda: mokiniams -->
+      <section class="h-help h-help-students" aria-labelledby="padeda-students">
+        <div class="h-wrap h-help-grid">
+          <div class="h-help-text">
+            <p class="h-eyebrow" data-i18n="home.help.students.eyebrow"></p>
+            <h2 class="h-display" id="padeda-students" data-i18n="home.help.students.title"></h2>
+            <p class="h-lead" data-i18n="home.help.students.lead"></p>
+            <a class="h-btn h-btn-green" href="/veiklos" data-i18n="home.help.students.cta"></a>
           </div>
-          <div class="h-faq" id="duk" data-faq></div>
+          <ul class="h-help-list" data-help="students"></ul>
         </div>
+        <svg class="h-wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 48 C 320 92 760 92 1060 56 C 1240 34 1360 28 1440 20 L1440 80 L0 80 Z" />
+        </svg>
+      </section>
+
+      <!-- 4. Kaip Voluntis padeda: mokytojams -->
+      <section class="h-help h-help-teachers" aria-labelledby="padeda-teachers">
+        <div class="h-wrap h-help-grid">
+          <div class="h-help-text">
+            <p class="h-eyebrow" data-i18n="home.help.teachers.eyebrow"></p>
+            <h2 class="h-display" id="padeda-teachers" data-i18n="home.help.teachers.title"></h2>
+            <p class="h-lead" data-i18n="home.help.teachers.lead"></p>
+            <a class="h-btn h-btn-green" href="/mokytojams" data-i18n="home.help.teachers.cta"></a>
+          </div>
+          <ul class="h-help-list" data-help="teachers"></ul>
+        </div>
+        <svg class="h-wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 30 C 360 70 820 74 1100 40 C 1260 20 1380 14 1440 10 L1440 80 L0 80 Z" />
+        </svg>
+      </section>
+
+      <!-- 5. Kaip Voluntis padeda: mokykloms -->
+      <section class="h-help h-help-schools" aria-labelledby="padeda-schools">
+        <div class="h-wrap h-help-grid">
+          <div class="h-help-text">
+            <p class="h-eyebrow" data-i18n="home.help.schools.eyebrow"></p>
+            <h2 class="h-display" id="padeda-schools" data-i18n="home.help.schools.title"></h2>
+            <p class="h-lead" data-i18n="home.help.schools.lead"></p>
+            <a class="h-btn h-btn-green" href="/mokykloms" data-i18n="home.help.schools.cta"></a>
+          </div>
+          <ul class="h-help-list" data-help="schools"></ul>
+        </div>
+        <svg class="h-wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 40 C 300 84 780 86 1080 50 C 1250 30 1370 22 1440 16 L1440 80 L0 80 Z" />
+        </svg>
       </section>
     </main>
 
+    <!-- 6. Apačia: stulpeliai su nuorodomis ir kontaktais (src/js/layout.js) -->
     <footer data-site-footer></footer>
-
-    <!-- „Užduoti klausimą“ langas (atidaromas iš dažnų klausimų) -->
-    <dialog class="p-dialog" id="klausimas" aria-labelledby="klausimas-pavadinimas">
-      <form class="p-dialog-inner p-form" data-ask novalidate>
-        <div class="p-dialog-head">
-          <h2 id="klausimas-pavadinimas" data-i18n="ask.title"></h2>
-          <button class="p-close" type="button" data-close data-i18n-label="common.close">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-          </button>
-        </div>
-        <p data-i18n="ask.text"></p>
-        <label class="h-field">
-          <span data-i18n="contact.email"></span>
-          <input
-            type="email"
-            name="email"
-            autocomplete="email"
-            maxlength="254"
-            required
-            aria-describedby="klaida-email"
-          />
-          <span class="h-error" id="klaida-email" data-error="email"></span>
-        </label>
-        <label class="h-field">
-          <span data-i18n="contact.message"></span>
-          <textarea
-            name="message"
-            maxlength="2000"
-            required
-            aria-describedby="klaida-message"
-          ></textarea>
-          <span class="h-error" id="klaida-message" data-error="message"></span>
-        </label>
-        <p class="p-ask-status" role="status" data-ask-status></p>
-        <button class="h-btn h-btn-green" type="submit" data-i18n="contact.send"></button>
-      </form>
-    </dialog>
   </body>
 </html>

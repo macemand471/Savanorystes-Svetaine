@@ -829,48 +829,100 @@ html[lang='lt'] .h-flag-lt {
 
 /* ---------- Apačia ---------- */
 
+/* Šviesi apačia: keturi stulpeliai su nuorodomis, po jais teisinė informacija
+   ir autorių teisės. Telefone stulpeliai vienas po kito. */
 .h-footer {
-  background: var(--color-forest);
-  color: var(--color-on-dark);
+  background: var(--color-cream);
+  color: var(--color-text);
+  border-top: 1px solid var(--color-line-light);
+  font-size: 15px;
+}
+
+.h-footer a,
+.h-footer-list span,
+.h-footer-legal span {
+  color: var(--color-muted);
 }
 
 .h-footer a {
-  color: var(--color-on-dark-muted);
+  text-decoration: none;
 }
 
 .h-footer a:hover {
-  color: var(--color-bright);
+  color: var(--color-text);
+  text-decoration: underline;
 }
 
-.h-footer-contacts {
-  padding-block: 28px;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 16px;
-  font-size: 14px;
-  border-bottom: 1px solid var(--color-line-dark);
+/* Telefone – du stulpeliai, kompiuteryje – keturi */
+.h-footer-columns {
+  padding-block: 48px 16px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 28px 20px;
 }
 
-.h-footer-contacts[hidden] {
-  display: none;
+.h-footer-title {
+  margin: 0 0 8px;
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 700;
 }
 
-.h-footer-bottom {
-  padding-block: 20px 28px;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  font-size: 13px;
-  color: var(--color-on-dark-muted);
+.h-footer-list,
+.h-footer-legal ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.h-footer-bottom nav a {
+/* Nuorodos ≥ 44 px aukščio, kad lengva paspausti telefone */
+.h-footer-list a,
+.h-footer-list span,
+.h-footer-legal a,
+.h-footer-legal span {
   min-height: 44px;
   display: inline-flex;
   align-items: center;
+}
+
+/* Teisinė informacija vienoje eilutėje, atskirta plonais brūkšneliais */
+.h-footer-legal ul {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 14px;
+  font-size: 14px;
+}
+
+.h-footer-legal li:not(:last-child)::after {
+  content: '';
+  display: inline-block;
+  width: 1px;
+  height: 14px;
+  margin-left: 14px;
+  vertical-align: middle;
+  background: var(--color-input-border);
+}
+
+.h-footer-copy p {
+  max-width: 460px;
+  margin: 16px 0 0;
+  padding-block: 20px 36px;
+  border-top: 1px solid var(--color-input-border);
+  font-size: 14px;
+  color: var(--color-muted);
+}
+
+@media (min-width: 960px) {
+  .h-footer-columns {
+    grid-template-columns: repeat(4, 1fr);
+    padding-top: 64px;
+  }
+
+  /* Kompiuteryje punktai arčiau vienas kito, kaip įprastoje apačioje */
+  .h-footer-list a,
+  .h-footer-list span {
+    min-height: 34px;
+  }
 }
 
 /* Kas nenori judesio (sistemos nustatymas), tam nieko nejudiname */
@@ -889,11 +941,6 @@ html[lang='lt'] .h-flag-lt {
   .h-faq-a {
     animation: none;
   }
-}
-
-/* Linija tarp tamsios paskutinės sekcijos ir apačios */
-.h-footer {
-  border-top: 1px solid var(--color-line-dark);
 }
 
 /* ---------- Atsiradimas slenkant (src/js/motion.js) ---------- */
