@@ -377,6 +377,44 @@ function renderDistrict(lang) {
 // home.help.<skiltis>.p1.title, .p1.text ir t. t. (src/js/messages/home.js).
 const HELP_POINTS = { students: 3, teachers: 3, schools: 3, orgs: 3 };
 
+// Lipduko ikona kiekvienai skilčiai (ikonos – src/js/layout.js ICONS).
+const STICKER_ICONS = {
+  students: 'student',
+  teachers: 'teacher',
+  schools: 'school',
+  orgs: 'organization',
+};
+
+/**
+ * Spygliuoto skritulio (žvaigždės) kontūras: `spikes` spyglių, kurių galai
+ * siekia `outer`, o tarpai – `inner` spindulį. Centras – (50, 50).
+ */
+function starburstPath(spikes = 18, outer = 50, inner = 41) {
+  const points = [];
+  for (let i = 0; i < spikes * 2; i++) {
+    const radius = i % 2 === 0 ? outer : inner;
+    const angle = (Math.PI * i) / spikes - Math.PI / 2;
+    points.push(
+      `${(50 + radius * Math.cos(angle)).toFixed(1)} ${(50 + radius * Math.sin(angle)).toFixed(1)}`,
+    );
+  }
+  return `M${points.join('L')}Z`;
+}
+
+/** Mažas dekoratyvus lipdukas: spygliuotas skritulys su ikona viduje. */
+function createSticker(group) {
+  const sticker = el('span', 'h-sticker');
+  sticker.setAttribute('aria-hidden', 'true');
+  const shape = document.createElementNS(SVG_NS, 'svg');
+  shape.setAttribute('viewBox', '0 0 100 100');
+  shape.setAttribute('class', 'h-sticker-shape');
+  const path = document.createElementNS(SVG_NS, 'path');
+  path.setAttribute('d', starburstPath());
+  shape.append(path);
+  sticker.append(shape, icon(STICKER_ICONS[group], 'h-icon h-sticker-icon'));
+  return sticker;
+}
+
 /**
  * Užpildo skilčių punktų sąrašus (<ul data-help="students"> ir kt.): tik paantraštė ir tekstas.
  * Tekstus vėliau išverčia setupPage, todėl čia tik uždedame data-i18n.
@@ -395,6 +433,8 @@ function buildHelpLists() {
       items.push(item);
     }
     list.replaceChildren(...items);
+    // Lipdukas prie antraštės „Voluntis mokiniams“ ir pan.
+    list.closest('.h-help')?.querySelector('.h-help-text')?.prepend(createSticker(group));
   }
 }
 
