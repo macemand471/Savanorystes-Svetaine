@@ -1,7 +1,8 @@
-// Nustatymai viršuje dešinėje: spalvų tema (šviesi / tamsi) ir patarimų jungiklis.
+// Nustatymai viršuje dešinėje: kalba (LT / EN), spalvų tema (šviesi / tamsi) ir patarimų jungiklis.
 // Tema įrašoma naršyklėje (localStorage), kad liktų ir kitame puslapyje.
 // Kad puslapis nesumirksėtų šviesiai, temą dar prieš piešimą uždeda public/theme-init.js.
 // Kol vartotojas nesirinko, rodome šviesią temą.
+import { getLang } from './i18n.js';
 import { hasTips, startTips, stopTips, tipsEnabled, setTipsEnabled } from './tips.js';
 
 export const THEMES = ['light', 'dark'];
@@ -73,6 +74,35 @@ function themeChooser() {
   return group;
 }
 
+export const LANGS = ['lt', 'en'];
+
+/**
+ * Kalbos pasirinkimas: tokie pat du mygtukai kaip temos. Pakeitus kalbą siunčiamas įvykis
+ * „voluntis:lang“ – jį gauna setupPage (layout.js) ir perpiešia puslapį nauja kalba.
+ */
+function languageChooser() {
+  const group = make('fieldset', 'st-group');
+  group.append(make('legend', 'st-label', 'settings.language'));
+  const options = make('div', 'st-themes');
+  for (const lang of LANGS) {
+    const label = make('label', 'st-theme');
+    const input = document.createElement('input');
+    input.type = 'radio';
+    input.name = 'kalba';
+    input.value = lang;
+    input.checked = getLang() === lang;
+    input.addEventListener('change', () => {
+      document.dispatchEvent(new CustomEvent('voluntis:lang', { detail: lang }));
+    });
+    const text = make('span', '', `settings.lang.${lang}`);
+    text.lang = lang; // ekrano skaitytuvas taria kalbos pavadinimą ta kalba
+    label.append(input, text);
+    options.append(label);
+  }
+  group.append(options);
+  return group;
+}
+
 /** Patarimų jungiklis (tikras checkbox su role="switch"). Rodomas tik puslapiuose su patarimais. */
 function tipsSwitch(page) {
   const row = make('div', 'st-group st-switch-row');
@@ -126,7 +156,7 @@ export function buildSettings(page) {
   panel.setAttribute('aria-labelledby', 'nustatymai-pavadinimas');
   const title = make('p', 'st-title', 'settings.title');
   title.id = 'nustatymai-pavadinimas';
-  panel.append(title, themeChooser());
+  panel.append(title, languageChooser(), themeChooser());
   if (hasTips(page)) panel.append(tipsSwitch(page));
 
   const setOpen = (open) => {

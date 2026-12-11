@@ -395,7 +395,7 @@ html {
 /* Logotipas: „v“ žalia, virš „ı“ geltonas taškas */
 .h-logo {
   font-weight: 800;
-  font-size: 26px;
+  font-size: 32px;
   letter-spacing: -0.03em;
   color: var(--color-text);
   text-decoration: none;
@@ -521,20 +521,6 @@ html {
   color: var(--color-on-accent);
 }
 
-.h-lang {
-  min-height: 44px;
-  min-width: 44px;
-  padding: 0 12px;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  border: 0;
-  background: transparent;
-  font-weight: 700;
-  font-size: 14px;
-  cursor: pointer;
-}
-
 /* Paskyros mygtukai („Prisijungti“, „Registruotis“, vardas, „Atsijungti“):
    telefone ir planšetėje – meniu punktai, plačiame ekrane – mygtukai viršuje dešinėje.
    Viršaus riba 1180 px: siauresniame ekrane meniu ir keturi mygtukai netelpa į vieną eilutę. */
@@ -651,25 +637,49 @@ html {
   }
 }
 
-/* Maža vėliavėlė prie kalbos mygtuko: rodome tos kalbos, į kurią perjungsime */
-.h-flag {
-  height: 14px;
-  width: auto;
-  border-radius: 2px;
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 15%);
-}
+/* ---------- Viešų puslapių meniu: mygtukas „Meniu“ dešinėje ---------- */
+/* Kompiuteryje meniu atsidaro kaip kortelė po mygtuku, telefone – per visą plotį po viršumi. */
+@media (min-width: 1180px) {
+  .h-logo {
+    font-size: 40px;
+  }
 
-.h-flag-en {
-  width: 28px;
-}
+  .h-header--menu .h-header-inner {
+    position: relative;
+  }
 
-.h-flag-lt {
-  width: 23px;
-}
+  .h-header--menu .h-menu-btn {
+    display: inline-flex;
+    margin-left: 4px;
+  }
 
-html[lang='en'] .h-flag-en,
-html[lang='lt'] .h-flag-lt {
-  display: none;
+  .h-header--menu .h-nav,
+  .h-header--menu .h-nav.is-open {
+    display: none;
+  }
+
+  .h-header--menu .h-nav.is-open {
+    position: absolute;
+    z-index: 30;
+    top: calc(100% - 10px);
+    right: 0;
+    width: 300px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 12px 20px 16px;
+    background: var(--color-white);
+    border: 1.5px solid var(--color-text);
+    border-radius: 22px;
+    box-shadow: 0 22px 40px -22px rgb(16 41 29 / 55%);
+    font-size: 14px;
+  }
+
+  .h-header--menu .h-nav a {
+    min-height: 48px;
+    border-bottom: 1px solid var(--color-line-light);
+  }
 }
 
 .h-status {

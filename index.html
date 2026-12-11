@@ -16,57 +16,55 @@
     <header data-site-header></header>
 
     <main id="turinys">
-      <!-- 1. Viršus su žemėlapiu -->
-      <section class="h-wrap h-hero">
+      <!-- 1. Viršus: 3D Vilniaus maketas per visą plotį (src/js/city3d.js) -->
+      <section class="h-city" data-city aria-labelledby="h-city-title">
+        <canvas
+          class="h-city-canvas"
+          data-city-gl
+          role="img"
+          data-i18n-label="home.city.label"
+        ></canvas>
+        <canvas class="h-city-canvas h-city-labels" data-city-labels aria-hidden="true"></canvas>
+        <div class="h-city-scrim" aria-hidden="true"></div>
+        <div class="h-wrap h-city-copy">
+          <p class="h-city-eyebrow" data-i18n="home.city.eyebrow"></p>
+          <h1 class="h-display" id="h-city-title" data-i18n="home.title">
+            Rask savanorystę savo rajone
+          </h1>
+          <p class="h-lead" data-i18n="home.lead"></p>
+          <div class="h-hero-actions">
+            <a class="h-btn h-btn-yellow" href="#zemelapis" data-i18n="home.cta">
+              Rasti veiklą rajone
+            </a>
+          </div>
+          <!-- Kvietimas registruotis: rodomas tik neprisijungusiems (žr. home.js) -->
+          <aside class="h-join" data-guest-only hidden>
+            <h2 class="h-join-title" data-i18n="home.join.title"></h2>
+            <p class="h-join-text" data-i18n="home.join.text"></p>
+            <a
+              class="h-btn h-btn-green"
+              href="/registracija?role=student"
+              data-i18n="home.join.button"
+            ></a>
+          </aside>
+        </div>
+        <p class="h-city-hint" aria-hidden="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l6 16 2.2-6.8L20 10z" /></svg>
+          <span data-i18n="home.city.hint"></span>
+        </p>
+        <p class="h-city-status" data-city-status role="status" hidden></p>
+        <p class="h-city-credit">
+          <a href="https://www.openstreetmap.org/copyright" data-i18n="home.city.credit"></a>
+        </p>
+      </section>
+
+      <!-- 2. Rajono pasirinkimas žemėlapyje ir jo veiklos -->
+      <section class="h-wrap h-hero" id="zemelapis" tabindex="-1" aria-labelledby="h-pick-title">
         <div class="h-hero-grid">
           <div class="h-hero-text">
-            <h1 class="h-display" data-i18n="home.title">Rask savanorystę savo rajone</h1>
-            <p class="h-lead" data-i18n="home.lead"></p>
-            <div class="h-hero-actions">
-              <a class="h-btn h-btn-yellow" href="#rajonas" data-i18n="home.cta">
-                Rasti veiklą rajone
-              </a>
-              <svg
-                class="h-hero-pin"
-                width="150"
-                height="130"
-                viewBox="0 0 220 190"
-                aria-hidden="true"
-              >
-                <path d="M30 130 L30 142 L110 172 L110 160 Z" fill="#efe6b8" />
-                <path d="M190 130 L190 142 L110 172 L110 160 Z" fill="#e3d89f" />
-                <path d="M110 100 L190 130 L110 160 L30 130 Z" fill="#fbf4d3" />
-                <path
-                  d="M70 122 L110 107 M90 140 L150 118 M118 150 L165 132"
-                  fill="none"
-                  opacity="0.5"
-                />
-                <ellipse
-                  cx="110"
-                  cy="131"
-                  rx="16"
-                  ry="6"
-                  fill="#1f7a4d"
-                  opacity="0.25"
-                  stroke="none"
-                />
-                <path
-                  d="M110 128 C92 100 84 86 84 70 a26 26 0 0 1 52 0 c0 16-8 30-26 58 Z"
-                  fill="#f2b705"
-                />
-                <circle cx="110" cy="70" r="10" fill="#faf6ef" />
-              </svg>
-            </div>
-            <!-- Kvietimas registruotis: rodomas tik neprisijungusiems (žr. home.js) -->
-            <aside class="h-join" data-guest-only hidden>
-              <h2 class="h-join-title" data-i18n="home.join.title"></h2>
-              <p class="h-join-text" data-i18n="home.join.text"></p>
-              <a
-                class="h-btn h-btn-green"
-                href="/registracija?role=student"
-                data-i18n="home.join.button"
-              ></a>
-            </aside>
+            <h2 class="h-display" id="h-pick-title" data-i18n="home.pickTitle">
+              Pasirink savo rajoną
+            </h2>
           </div>
           <div class="h-map">
             <div class="h-map-scroll" data-map></div>
@@ -97,12 +95,12 @@
         </div>
       </section>
 
-      <!-- 2. Plati juosta su citata (vėliau fone – nuotrauka iš talkos ar renginio) -->
+      <!-- 3. Plati juosta su citata (vėliau fone – nuotrauka iš talkos ar renginio) -->
       <div class="h-photo">
         <p class="h-slogan" data-i18n="home.slogan"></p>
       </div>
 
-      <!-- 3. Kaip Voluntis padeda: mokiniams -->
+      <!-- 4. Kaip Voluntis padeda: mokiniams -->
       <section class="h-help h-help-students" aria-labelledby="padeda-students">
         <div class="h-wrap h-help-grid">
           <div class="h-help-text">
