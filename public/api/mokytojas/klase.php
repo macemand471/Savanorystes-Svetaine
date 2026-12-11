@@ -12,7 +12,7 @@ require_method('POST');
 require_csrf();
 
 try {
-    $user = require_role('teacher');
+    $user = require_class_owner(); // mokytojas arba patvirtinta mokykla
     require_classes_table();
     $teacherId = (int) $user['id'];
     $input = read_json_body();

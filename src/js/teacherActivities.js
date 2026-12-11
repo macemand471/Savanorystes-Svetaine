@@ -1,4 +1,5 @@
-// Mokytojo erdvė: mokyklos veiklų puslapis (mokytojas/veiklos.html).
+// Mokytojo erdvė: mokyklos veiklų puslapis (mokytojas/veiklos.html). Tas pats skriptas ir mokyklos
+// erdvėje (mokykla/veiklos.html): mokyklos veiklas mato tik jos klasių mokiniai.
 // Sąrašas, tuščia būsena „Kol kas nėra sukurtų veiklų“ ir langas naujai veiklai sukurti.
 // Veiklos ir klasės – iš duomenų bazės (migracijos 010 ir 011).
 import '../styles/base.css';
@@ -6,11 +7,12 @@ import '../styles/pages.css';
 import '../styles/organization.css';
 import '../styles/teacher.css';
 import { t } from './i18n.js';
-import { flashStatus, setupPage } from './layout.js';
+import { flashStatus, getCurrentUser, setupPage } from './layout.js';
 import {
   fetchSchoolActivities,
   renderActivityList,
   setupActivityDialog,
+  showSchoolApproval,
 } from './schoolActivities.js';
 import { fetchTeacherClasses } from './teacherClasses.js';
 
@@ -76,6 +78,7 @@ function render(language) {
 }
 
 setupPage({ page: 'mokyklos-veiklos', render });
+getCurrentUser().then(showSchoolApproval);
 Promise.all([fetchTeacherClasses(), fetchSchoolActivities()]).then(([classResult, result]) => {
   classes = classResult.ready ? classResult.classes : [];
   activities = result.ready ? result.activities : [];

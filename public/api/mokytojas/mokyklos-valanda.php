@@ -11,7 +11,7 @@ require_method('POST');
 require_csrf();
 
 try {
-    $user = require_role('teacher');
+    $user = require_class_owner(); // mokytojas arba patvirtinta mokykla
     require_school_activities_table();
     $input = read_json_body();
     $action = $input['action'] ?? '';

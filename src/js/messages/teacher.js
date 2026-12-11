@@ -122,6 +122,14 @@ export default {
     'tch.removeYes': 'Taip, pašalinti',
     'tch.removeNo': 'Ne',
     'tch.removed': 'Pašalintas iš klasės',
+    // Mokyklos erdvė (mokykla/) naudoja tuos pačius tekstus, skiriasi tik šie.
+    'sch.pageTitle': 'Mokyklos erdvė – Voluntis',
+    'sch.eyebrow': 'Mokyklos erdvė',
+    'sch.listText':
+      'Veiklos jūsų mokyklos mokiniams. Jas mato tik pasirinktų jūsų klasių mokiniai, kiti Voluntis vartotojai – ne.',
+    'sch.onlyOurStudents': 'Šias veiklas mato tik jūsų mokyklos klasių mokiniai.',
+    'sch.notApproved':
+      'Jūsų mokyklą dar tikrina Voluntis komanda. Kai ją patvirtinsime, galėsite kurti klases ir veiklas.',
   },
   en: {
     'tch.pageTitle': 'Teacher space – Voluntis',
@@ -244,5 +252,12 @@ export default {
     'tch.removeYes': 'Yes, remove',
     'tch.removeNo': 'No',
     'tch.removed': 'Removed from the class',
+    'sch.pageTitle': 'School space – Voluntis',
+    'sch.eyebrow': 'School space',
+    'sch.listText':
+      'Activities for your school’s students. Only students in the classes you choose can see them, nobody else on Voluntis.',
+    'sch.onlyOurStudents': 'Only students in your school’s classes can see these activities.',
+    'sch.notApproved':
+      'The Voluntis team is still checking your school. Once it is approved, you can create classes and activities.',
   },
 };

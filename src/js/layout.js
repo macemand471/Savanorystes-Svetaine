@@ -50,6 +50,15 @@ const TEACHER_NAV_LINKS = [
 ];
 
 /**
+ * Mokyklos erdvės meniu (puslapiai aplanke mokykla/): mokyklos klasės ir veiklos tik jos mokiniams.
+ * Puslapiai naudoja tuos pačius skriptus kaip mokytojo erdvė (teacher.js, teacherActivities.js).
+ */
+const SCHOOL_NAV_LINKS = [
+  { href: '/mokykla', key: 'nav.classes', page: 'klases' },
+  { href: '/mokykla/veiklos', key: 'nav.schoolActivities', page: 'mokyklos-veiklos' },
+];
+
+/**
  * Administratoriaus erdvės meniu (admin/): skydelis, vartotojai ir klausimai.
  */
 const ADMIN_NAV_LINKS = [
@@ -60,13 +69,14 @@ const ADMIN_NAV_LINKS = [
 
 /**
  * Uždaros erdvės: kokia rolė gali jas matyti, kur veda logotipas ir koks meniu.
- * Puslapis pažymimas <body data-area="student">, "organization", "teacher" arba "admin".
+ * Puslapis pažymimas <body data-area="student">, "organization", "teacher", "school" arba "admin".
  * Administratorius (komanda) gali atidaryti kiekvieną erdvę (žr. areaRedirect).
  */
 const AREAS = {
   student: { role: 'student', home: '/mokinys', links: STUDENT_NAV_LINKS },
   organization: { role: 'organization', home: '/organizacija', links: ORG_NAV_LINKS },
   teacher: { role: 'teacher', home: '/mokytojas', links: TEACHER_NAV_LINKS },
+  school: { role: 'school', home: '/mokykla', links: SCHOOL_NAV_LINKS },
   admin: { role: 'admin', home: '/admin', links: ADMIN_NAV_LINKS },
 };
 
@@ -78,6 +88,11 @@ function currentArea(doc = document) {
 /** Erdvės raktas iš <body data-area="..."> ('student', 'admin' ...) arba undefined. */
 function currentAreaKey(doc = document) {
   return doc.body?.dataset.area;
+}
+
+/** Ar šis puslapis yra mokyklos erdvėje (<body data-area="school">). Ten veikia mokytojo erdvės skriptai. */
+export function isSchoolArea(doc = document) {
+  return doc.body?.dataset.area === 'school';
 }
 
 /** Ar šis puslapis yra mokinio erdvėje (<body data-area="student">). */
