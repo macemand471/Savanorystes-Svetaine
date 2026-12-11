@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { applyTranslations, messages, setLang } from '../src/js/i18n.js';
-import { isHeaderOverMap, setupFaq, setupPage } from '../src/js/layout.js';
+import { isHeaderOverMap, setupFaq, setupPage, shouldShowBackToTop } from '../src/js/layout.js';
 
 describe('i18n', () => {
   it('abi kalbos turi tuos pačius raktus', () => {
@@ -107,5 +107,13 @@ describe('viršus virš žemėlapio', () => {
     expect(isHeaderOverMap(600, 88)).toBe(true);
     expect(isHeaderOverMap(88, 88)).toBe(false);
     expect(isHeaderOverMap(-200, 88)).toBe(false);
+  });
+});
+
+describe('mygtukas „Į viršų“', () => {
+  it('rodomas tik nuslinkus daugiau nei 400 px', () => {
+    expect(shouldShowBackToTop(0)).toBe(false);
+    expect(shouldShowBackToTop(400)).toBe(false);
+    expect(shouldShowBackToTop(401)).toBe(true);
   });
 });

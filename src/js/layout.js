@@ -579,6 +579,7 @@ export function setupPage({ page, render, mapCredit = false }) {
   // Patarimų debesėlis rodomas tik tada, kai turinys jau matomas.
   if (area) guardArea(area).then((shown) => shown && setTimeout(() => startTips(page), 300));
   if (footer) buildFooter(footer, { mapCredit });
+  setupBackToTop();
 
   const draw = () => {
     const lang = getLang();
@@ -593,6 +594,51 @@ export function setupPage({ page, render, mapCredit = false }) {
   });
   draw();
   enhanceSelects();
+}
+
+// ---------- Mygtukas „Į viršų“ ----------
+
+/** Kiek pikselių reikia nuslinkti žemyn, kad atsirastų mygtukas „Į viršų“. */
+export const BACK_TO_TOP_OFFSET = 400;
+
+/** Ar rodyti mygtuką „Į viršų“? Taip, kai nuslinkta daugiau nei BACK_TO_TOP_OFFSET. */
+export function shouldShowBackToTop(scrollY) {
+  return scrollY > BACK_TO_TOP_OFFSET;
+}
+
+/**
+ * Apvalių kampų mygtukas dešiniame apatiniame kampe. Atsiranda nuslinkus žemyn,
+ * paspaudus sklandžiai grąžina į puslapio viršų (be animacijos, jei vartotojas jų nenori).
+ */
+function setupBackToTop() {
+  const button = el('button', 'h-to-top');
+  button.type = 'button';
+  button.dataset.i18nLabel = 'nav.backToTop';
+  button.setAttribute('aria-label', t('nav.backToTop', getLang()));
+  button.append(backToTopArrow());
+  document.body.append(button);
+
+  const update = () =>
+    button.classList.toggle('is-visible', shouldShowBackToTop(globalThis.scrollY));
+  globalThis.addEventListener('scroll', update, { passive: true });
+  update();
+
+  button.addEventListener('click', () => {
+    const reduceMotion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    globalThis.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+  });
+}
+
+/** Rodyklė aukštyn (SVG). Ekrano skaitytuvai jos neskaito – pavadinimas yra aria-label. */
+function backToTopArrow() {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('class', 'h-to-top-icon');
+  svg.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS(SVG_NS, 'path');
+  path.setAttribute('d', 'M12 19V5M5 12l7-7 7 7');
+  svg.append(path);
+  return svg;
 }
 
 // ---------- Dažni klausimai ----------
