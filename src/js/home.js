@@ -407,10 +407,33 @@ function buildHelpLists() {
   }
 }
 
+/** Per kiek milisekundžių lipdukas apsisuka vieną kartą (45 s). */
+const STICKER_SPIN_MS = 45000;
+/** Kiek laipsnių papildomai pasisuka už kiekvieną paslinktą pikselį. */
+const STICKER_SCROLL_DEG = 0.25;
+
+/**
+ * Lipdukų žvaigždės forma lėtai sukasi ir slenkant pasisuka dar šiek tiek.
+ * Sukame tik foną (.h-sticker-shape), ikona viduje lieka stati.
+ * Su „mažiau judesio“ niekas nesisuka.
+ */
+function spinStickers() {
+  const shapes = document.querySelectorAll('.h-sticker-shape');
+  if (shapes.length === 0 || prefersReducedMotion()) return;
+
+  function frame(time) {
+    const angle = (time / STICKER_SPIN_MS) * 360 + globalThis.scrollY * STICKER_SCROLL_DEG;
+    for (const shape of shapes) shape.style.transform = `rotate(${angle % 360}deg)`;
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
 // ---------- Viskas kartu ----------
 
 // Mokinio erdvės žemėlapio puslapyje (mokinys/zemelapis.html) šių skilčių nėra – tada nieko nevyksta.
 buildHelpLists();
+spinStickers();
 
 // 2D rajonų žemėlapis su pasirinkimu yra tik mokinio erdvėje (mokinys/zemelapis.html).
 // Pagrindiniame puslapyje jo nebėra – ten viršuje 3D maketas.
