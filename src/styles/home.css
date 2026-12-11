@@ -1096,6 +1096,21 @@
   box-shadow: none;
 }
 
+/* Pradėjus slinkti tekstas lenda po viršumi, todėl fonas tampa tamsus ir šiek tiek permatomas
+   (žemėlapis vis dar matosi pro jį), o logotipas nebeuždengia teksto. */
+.home .h-header.is-over-map.is-scrolled:not(:has(.h-nav.is-open)) {
+  background: rgb(27 35 16 / 82%);
+  backdrop-filter: blur(8px);
+}
+
+/* Plačiame ekrane logotipas ir mygtukai prie pat kraštų, ne teksto stulpelyje */
+@media (min-width: 1180px) {
+  .home .h-header .h-header-inner {
+    max-width: none;
+    padding-inline: 40px;
+  }
+}
+
 /* Ant tamsaus žemėlapio viršaus tekstas ir rėmeliai šviesūs (abiejose temose) */
 .home
   .h-header.is-over-map:not(:has(.h-nav.is-open))
