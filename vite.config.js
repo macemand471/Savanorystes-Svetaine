@@ -24,6 +24,9 @@ const pages = [
   'mokytojas/index',
   'mokytojas/veiklos',
   'mokytojas/apie',
+  // Mokyklos erdvė (tik prisijungusiai mokyklai): klasės ir veiklos tik jos mokiniams
+  'mokykla/index',
+  'mokykla/veiklos',
   // Administratoriaus erdvė (tik komandai, rolė admin)
   'admin/index',
 ];

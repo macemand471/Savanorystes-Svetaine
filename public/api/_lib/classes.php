@@ -278,14 +278,24 @@ function add_school_hours(array &$classes, array $students, int $teacherId): voi
     }
 }
 
+/**
+ * Kas veda klasę, mokinio akimis: mokytojo vardas ir pavardė arba, jei klasę sukūrė mokykla
+ * (mokyklos erdvėje), mokyklos pavadinimas.
+ */
+function class_owner_name(array $row): string
+{
+    return $row['school_name'] ?? ($row['first_name'] . ' ' . $row['last_name']);
+}
+
 /** Mokinio klasė (pavadinimas, aprašymas, mokytojas) arba null, jei prie klasės neprisijungęs. */
 function student_class(int $studentId): ?array
 {
     $stmt = db()->prepare(
-        'SELECT c.id, c.name, c.description, u.first_name, u.last_name
+        'SELECT c.id, c.name, c.description, u.first_name, u.last_name, sc.name AS school_name
          FROM students s
          JOIN classes c ON c.id = s.class_id
          JOIN users u ON u.id = c.teacher_id
+         LEFT JOIN schools sc ON sc.user_id = c.teacher_id
          WHERE s.user_id = ?'
     );
     $stmt->execute([$studentId]);
@@ -297,7 +307,7 @@ function student_class(int $studentId): ?array
         'id' => (int) $row['id'],
         'name' => $row['name'],
         'description' => $row['description'],
-        'teacher' => $row['first_name'] . ' ' . $row['last_name'],
+        'teacher' => class_owner_name($row),
     ];
 }
 
@@ -311,10 +321,11 @@ function student_class_request(int $studentId): ?array
         return null;
     }
     $stmt = db()->prepare(
-        'SELECT c.id, c.name, u.first_name, u.last_name
+        'SELECT c.id, c.name, u.first_name, u.last_name, sc.name AS school_name
          FROM students s
          JOIN classes c ON c.id = s.requested_class_id
          JOIN users u ON u.id = c.teacher_id
+         LEFT JOIN schools sc ON sc.user_id = c.teacher_id
          WHERE s.user_id = ?'
     );
     $stmt->execute([$studentId]);
@@ -325,6 +336,6 @@ function student_class_request(int $studentId): ?array
     return [
         'id' => (int) $row['id'],
         'name' => $row['name'],
-        'teacher' => $row['first_name'] . ' ' . $row['last_name'],
+        'teacher' => class_owner_name($row),
     ];
 }

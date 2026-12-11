@@ -64,6 +64,31 @@ function require_login(): array
     return $user;
 }
 
+/** Ar komanda (admin) jau patvirtino šio mokyklos atstovo mokyklą. */
+function school_approved(int $userId): bool
+{
+    $stmt = db()->prepare('SELECT approved_at FROM schools WHERE user_id = ?');
+    $stmt->execute([$userId]);
+    $approvedAt = $stmt->fetchColumn();
+    return $approvedAt !== false && $approvedAt !== null;
+}
+
+/**
+ * Klasių ir mokyklos veiklų savininkas: mokytojas arba mokykla (mokyklos atstovas).
+ * Mokykla klases ir veiklas kurti ar keisti gali tik tada, kai ją patvirtino komanda
+ * (kaip ir organizacija valandas). Kitaip – 403 { error: 'sch.notApproved' }.
+ * Visi duomenys toliau filtruojami pagal classes.teacher_id = šio vartotojo ID, todėl mokykla
+ * mato tik savo klases, o mokytojas – tik savo.
+ */
+function require_class_owner(): array
+{
+    $user = require_role('teacher', 'school');
+    if ($user['role'] === 'school' && !school_approved((int) $user['id'])) {
+        json_response(['ok' => false, 'error' => 'sch.notApproved'], 403);
+    }
+    return $user;
+}
+
 /** Sustabdo užklausą (403), jei vartotojo rolė ne viena iš nurodytų. */
 function require_role(string ...$roles): array
 {
@@ -115,7 +140,8 @@ function public_user(array $user): array
 /**
  * Papildoma informacija erdvės viršui: organizacijai – pavadinimas, ar ją patvirtino komanda
  * ir, jei atmetė, kodėl;
- * mokytojui – mokyklos pavadinimas. Kitoms rolėms – nieko.
+ * mokytojui – mokyklos pavadinimas; mokyklai – pavadinimas ir ar ją patvirtino komanda.
+ * Kitoms rolėms – nieko.
  */
 function account_details(array $user): array
 {
@@ -139,6 +165,15 @@ function account_details(array $user): array
         $stmt->execute([$user['id']]);
         $schoolName = $stmt->fetchColumn();
         return ['schoolName' => $schoolName === false ? null : $schoolName];
+    }
+    if ($user['role'] === 'school') {
+        $stmt = db()->prepare('SELECT name, approved_at FROM schools WHERE user_id = ?');
+        $stmt->execute([$user['id']]);
+        $school = $stmt->fetch();
+        return [
+            'schoolName' => $school ? $school['name'] : null,
+            'schoolApproved' => $school !== false && $school['approved_at'] !== null,
+        ];
     }
     return [];
 }

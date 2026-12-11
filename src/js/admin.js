@@ -37,6 +37,7 @@ export const ROLES = ['student', 'teacher', 'organization', 'school', 'admin'];
 const AREA_LINKS = [
   { href: '/mokinys', key: 'adm.area.student' },
   { href: '/mokytojas', key: 'adm.area.teacher' },
+  { href: '/mokykla', key: 'adm.area.school' },
   { href: '/organizacija', key: 'adm.area.organization' },
   { href: '/', key: 'adm.area.public' },
   { href: '/registracija', key: 'adm.area.register' },

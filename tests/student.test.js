@@ -18,7 +18,7 @@ describe('mokinio erdvė', () => {
     expect(homeFor({ role: 'student' })).toBe('/mokinys');
     expect(homeFor({ role: 'organization' })).toBe('/organizacija');
     expect(homeFor({ role: 'teacher' })).toBe('/mokytojas');
-    expect(homeFor({ role: 'school' })).toBe('/');
+    expect(homeFor({ role: 'school' })).toBe('/mokykla');
     expect(homeFor(null)).toBe('/');
   });
 });
