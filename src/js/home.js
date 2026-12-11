@@ -429,6 +429,46 @@ function spinStickers() {
   requestAnimationFrame(frame);
 }
 
+/** Kiek skilties turi būti ekrane (25 %), kad prasidėtų jos atsiradimas. */
+const HELP_REVEAL_THRESHOLD = 0.25;
+/** Kada baigiasi ilgiausia atsiradimo animacija (0,55 s vėlavimas + 0,7 s) su atsarga. */
+const HELP_REVEAL_DONE_MS = 1400;
+
+/**
+ * „Iškyla iš apačios“: kai skiltis ~25 % patenka į ekraną, jos antraštė, tekstas,
+ * mygtukas ir dešinės pusės punktai iškyla po vieną (vėlavimai – home.css).
+ * Vyksta tik vieną kartą. Be JavaScript ar su „mažiau judesio“ viskas matoma iš karto,
+ * nes slepiančią klasę .is-revealing prideda tik šis kodas.
+ */
+function revealHelpSections() {
+  const sections = document.querySelectorAll('.h-help');
+  if (sections.length === 0 || prefersReducedMotion()) return;
+  if (!('IntersectionObserver' in globalThis)) return;
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const section = entry.target;
+        observer.unobserve(section);
+        section.classList.add('is-visible');
+        // Animacijai pasibaigus nuimame klases, kad mygtuko „pakilimas“ užvedus pelę
+        // vėl veiktų su savo įprastu greičiu.
+        setTimeout(
+          () => section.classList.remove('is-revealing', 'is-visible'),
+          HELP_REVEAL_DONE_MS,
+        );
+      }
+    },
+    { threshold: HELP_REVEAL_THRESHOLD },
+  );
+
+  for (const section of sections) {
+    section.classList.add('is-revealing');
+    observer.observe(section);
+  }
+}
+
 // ---------- Viskas kartu ----------
 
 // Mokinio erdvės žemėlapio puslapyje (mokinys/zemelapis.html) šių skilčių nėra – tada nieko nevyksta.
@@ -463,11 +503,9 @@ const city = document.querySelector('[data-city]');
 if (city) startCity(city, city.querySelector('[data-city-status]'));
 
 // Sekcijos ir jų dalys švelniai iškyla, kai nuslenki iki jų.
-setupReveal([
-  { selector: '.h-district-head' },
-  { selector: '.h-photo' },
-  { selector: '.h-help-text, .h-help-list' },
-]);
+setupReveal([{ selector: '.h-district-head' }, { selector: '.h-photo' }]);
+// Skiltys „Voluntis mokiniams“ ir kt.: antraštė, tekstas, mygtukas ir punktai iškyla po vieną.
+revealHelpSections();
 if (mapBox) {
   // Kai šriftai įsikelia, teksto plotis pasikeičia, todėl pavadinimo lentelę perpiešiame.
   document.fonts?.ready.then(() => updateMap(getLang()));
