@@ -584,9 +584,14 @@
   --wave-next: var(--color-mint);
 }
 
-/* Paskutinė banga pereina į apačios (footer) foną */
 .h-help-schools {
   --help-bg: var(--color-mint);
+  --wave-next: var(--color-butter);
+}
+
+/* Paskutinė banga pereina į apačios (footer) foną */
+.h-help-orgs {
+  --help-bg: var(--color-butter);
   --wave-next: var(--color-cream);
 }
 
@@ -604,8 +609,9 @@
 
 /* Didelė antraštė „Voluntis mokiniams“ ir pan. */
 .h-help-text .h-display {
-  font-size: clamp(40px, 8vw, 72px);
+  font-size: clamp(38px, 8vw, 64px);
   line-height: 1;
+  overflow-wrap: anywhere; /* ilgas žodis „organizacijoms“ neišlįs už krašto */
 }
 
 .h-help-text .h-btn {
@@ -660,7 +666,7 @@
   }
 
   .h-help-grid {
-    grid-template-columns: 5fr 6fr;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
     align-items: center;
     gap: 64px;
   }

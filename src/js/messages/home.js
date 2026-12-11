@@ -1,5 +1,5 @@
-// Pagrindinio puslapio skilčių „Kaip Voluntis padeda“ ir puslapio apačios tekstai (lt ir en).
-// Mokiniams kreipiamės „tu“, mokytojams ir mokykloms – „jūs“.
+// Pagrindinio puslapio skilčių „Voluntis mokiniams / mokytojams / mokykloms / organizacijoms“ ir puslapio apačios tekstai (lt ir en).
+// Mokiniams kreipiamės „tu“, mokytojams, mokykloms ir organizacijoms – „jūs“.
 export default {
   lt: {
     // 3. Mokiniams
@@ -44,7 +44,21 @@ export default {
       'Organizacijas tikriname, o apie mokinius renkame tik būtinus duomenis.',
     'home.help.schools.cta': 'Daugiau mokykloms',
 
-    // 6. Puslapio apačia. Kontaktai – pavyzdiniai laukeliai, komanda įrašys tikrus.
+    // 6. Organizacijoms
+    'home.help.orgs.title': 'Voluntis organizacijoms',
+    'home.help.orgs.lead':
+      'Raskite jaunų savanorių savo veikloms ir patvirtinkite jų valandas vienoje vietoje.',
+    'home.help.orgs.p1.title': 'Veiklos skelbimas',
+    'home.help.orgs.p1.text':
+      'Įkeliate veiklą per kelias minutes, o mokiniai ją mato žemėlapyje ir sąraše.',
+    'home.help.orgs.p2.title': 'Užsiregistravę mokiniai',
+    'home.help.orgs.p2.text': 'Matote, kas užsirašė į jūsų veiklą ir kiek vietų dar liko.',
+    'home.help.orgs.p3.title': 'Valandų patvirtinimas',
+    'home.help.orgs.p3.text':
+      'Po veiklos patvirtinate arba atmetate valandas, ir jas iš karto mato mokytojas.',
+    'home.help.orgs.cta': 'Daugiau organizacijoms',
+
+    // 7. Puslapio apačia. Kontaktai – pavyzdiniai laukeliai, komanda įrašys tikrus.
     'footer.col.platform': 'Platforma',
     'footer.col.account': 'Paskyra',
     'footer.col.contact': 'Susisiekite su mumis',
@@ -97,6 +111,19 @@ export default {
     'home.help.schools.p3.text':
       'We verify organisations and collect only the data we really need about students.',
     'home.help.schools.cta': 'More for schools',
+
+    'home.help.orgs.title': 'Voluntis for organisations',
+    'home.help.orgs.lead':
+      'Find young volunteers for your activities and confirm their hours in one place.',
+    'home.help.orgs.p1.title': 'Post activities',
+    'home.help.orgs.p1.text':
+      'Add an activity in a few minutes, and students see it on the map and in the list.',
+    'home.help.orgs.p2.title': 'Registered students',
+    'home.help.orgs.p2.text': 'See who signed up for your activity and how many places are left.',
+    'home.help.orgs.p3.title': 'Confirm hours',
+    'home.help.orgs.p3.text':
+      'After the activity, confirm or reject hours, and the teacher sees them right away.',
+    'home.help.orgs.cta': 'More for organisations',
 
     'footer.col.platform': 'Platform',
     'footer.col.account': 'Account',
