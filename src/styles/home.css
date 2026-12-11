@@ -1226,3 +1226,43 @@
     transition: none;
   }
 }
+
+/* Pagrindinis mygtukas „Rasti veiklą rajone“: užvedus pelę arba pasiekus klaviatūra
+   jis pakyla, atsiranda švelnus geltonas šešėlis, o rodyklė pasislenka į dešinę. */
+.home .h-btn-lift {
+  gap: 10px;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.home .h-btn-lift .h-btn-arrow {
+  display: inline-block;
+  transition: transform 0.25s ease;
+}
+
+.home .h-btn-lift:hover,
+.home .h-btn-lift:focus-visible {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--color-accent) 35%, transparent);
+}
+
+.home .h-btn-lift:hover .h-btn-arrow,
+.home .h-btn-lift:focus-visible .h-btn-arrow {
+  transform: translateX(5px);
+}
+
+/* Kas išjungė animacijas: jokio judėjimo, lieka tik šešėlis */
+@media (prefers-reduced-motion: reduce) {
+  .home .h-btn-lift,
+  .home .h-btn-lift .h-btn-arrow {
+    transition: box-shadow 0.25s ease;
+  }
+
+  .home .h-btn-lift:hover,
+  .home .h-btn-lift:focus-visible,
+  .home .h-btn-lift:hover .h-btn-arrow,
+  .home .h-btn-lift:focus-visible .h-btn-arrow {
+    transform: none;
+  }
+}
