@@ -3,13 +3,15 @@
 :root {
   --color-accent-soft: #efcf7d; /* žemėlapio „banga“ */
 
-  /* Rajonų žemėlapis (mokinio erdvėje): vienspalviai žali atspalviai be rašto.
+  /* Rajonų žemėlapis (mokinio erdvėje): kuo daugiau veiklų rajone, tuo tamsesnė žalia.
+     density-0 – veiklų nėra, density-4 – daugiausia (žr. src/js/mapDensity.js).
      Spalvos tos pačios abiejose temose, nes žemėlapis visada tamsus. */
-  --map-tone-0: #3f4b2a;
-  --map-tone-1: #36421f;
-  --map-tone-2: #465530;
-  --map-tone-3: #313c1c;
-  --map-hover: #58693a; /* rajonas, ant kurio užvesta pelė */
+  --map-density-0: #6a7b4b;
+  --map-density-1: #566b3b;
+  --map-density-2: #435a2f;
+  --map-density-3: #324824;
+  --map-density-4: #22361a;
+  --map-hover: #8a9c64; /* rajonas, ant kurio užvesta pelė */
   --map-label: #f4f2e6;
   --map-label-halo: #232b14;
 
@@ -374,7 +376,7 @@
 }
 
 .h-map-district {
-  fill: var(--map-tone-0);
+  fill: var(--map-density-0);
   stroke: var(--color-cream);
   stroke-width: 2.5;
   stroke-linejoin: round;
@@ -383,16 +385,20 @@
   transition: fill 0.15s ease;
 }
 
-.h-map-district.tone-1 {
-  fill: var(--map-tone-1);
+.h-map-district.density-1 {
+  fill: var(--map-density-1);
 }
 
-.h-map-district.tone-2 {
-  fill: var(--map-tone-2);
+.h-map-district.density-2 {
+  fill: var(--map-density-2);
 }
 
-.h-map-district.tone-3 {
-  fill: var(--map-tone-3);
+.h-map-district.density-3 {
+  fill: var(--map-density-3);
+}
+
+.h-map-district.density-4 {
+  fill: var(--map-density-4);
 }
 
 .h-map-district:hover {
@@ -479,6 +485,34 @@
 
 .h-map-picked {
   pointer-events: none;
+}
+
+/* Legenda po žemėlapiu: „Mažiau veiklų“ [5 spalvos] „Daugiau veiklų“ */
+.h-map-legend {
+  margin: 10px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+.h-map-legend-title {
+  flex-basis: 100%;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.h-map-legend-scale {
+  display: flex;
+  gap: 3px;
+}
+
+.h-map-legend-scale span {
+  width: 24px;
+  height: 12px;
+  border-radius: 3px;
 }
 
 .h-map-credit {

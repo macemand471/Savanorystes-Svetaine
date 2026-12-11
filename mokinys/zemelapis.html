@@ -62,6 +62,19 @@
           </div>
           <div class="h-map">
             <div class="h-map-scroll" data-map></div>
+            <!-- Kuo tamsesnis rajonas, tuo daugiau jame veiklų (spalvos – home.css --map-density-*) -->
+            <div class="h-map-legend">
+              <span class="h-map-legend-title" data-i18n="studentMap.legend"></span>
+              <span data-i18n="studentMap.legendFew"></span>
+              <span class="h-map-legend-scale" aria-hidden="true">
+                <span style="background: var(--map-density-0)"></span>
+                <span style="background: var(--map-density-1)"></span>
+                <span style="background: var(--map-density-2)"></span>
+                <span style="background: var(--map-density-3)"></span>
+                <span style="background: var(--map-density-4)"></span>
+              </span>
+              <span data-i18n="studentMap.legendMany"></span>
+            </div>
             <p class="h-map-credit" data-i18n="home.mapCredit"></p>
           </div>
           <!-- Aiškiai parodo, kuri seniūnija pasirinkta ir kiek joje veiklų -->

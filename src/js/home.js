@@ -12,10 +12,10 @@ import { prefersReducedMotion, replayClass, setupReveal } from './motion.js';
 import { fetchPublicActivities } from './publicActivities.js';
 import { setupScrollProgress } from './scroll-progress.js';
 import { startCity } from './city3d.js';
+import { countByDistrict, densityLevel } from './mapDensity.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const CARDS_PER_DISTRICT = 3;
-const MAP_TONES = 4; // kiek skirtingų žalių atspalvių žemėlapyje (spalvos – home.css)
 
 // Pradžioje jokia seniūnija nepasirinkta (null): mokinys pats ją paspaudžia žemėlapyje.
 // Kol nieko nepasirinkta, po žemėlapiu rodome artimiausias visų seniūnijų veiklas.
@@ -42,12 +42,12 @@ function buildMap(container) {
   labels.setAttribute('class', 'h-map-labels');
   labels.setAttribute('aria-hidden', 'true');
 
-  districtShapes.forEach(({ id, d, label, labelSize }, index) => {
+  for (const { id, d, label, labelSize } of districtShapes) {
     const path = document.createElementNS(SVG_NS, 'path');
     path.setAttribute('d', d);
     path.setAttribute('id', `sen-${id}`);
-    // Seniūnijos pakaitomis keturių žalių atspalvių, kad ribos geriau matytųsi.
-    path.setAttribute('class', `h-map-district tone-${index % MAP_TONES}`);
+    // Spalvos lygį (density-0...4) pagal veiklų skaičių uždeda updateMap.
+    path.setAttribute('class', 'h-map-district density-0');
     path.setAttribute('role', 'button');
     path.setAttribute('tabindex', '0');
     path.dataset.district = id;
@@ -61,7 +61,7 @@ function buildMap(container) {
       text.dataset.district = id;
       labels.append(text);
     }
-  });
+  }
 
   // Punktyrinis pasirinktos seniūnijos kontūras piešiamas virš visų kitų.
   const outline = document.createElementNS(SVG_NS, 'use');
@@ -164,12 +164,19 @@ function updateMap(lang) {
   const svg = document.querySelector('.h-map-svg');
   if (!svg) return;
   svg.setAttribute('aria-label', t('home.mapLabel', lang));
+  // Kuo daugiau veiklų rajone, tuo tamsesnė jo spalva (lyginant su rajonu, kur jų daugiausia).
+  const counts = countByDistrict(opportunities);
+  const max = Math.max(0, ...Object.values(counts));
   svg.querySelectorAll('.h-map-district').forEach((path) => {
     const key = path.dataset.district;
     const selected = key === selectedDistrict;
+    const count = counts[key] ?? 0;
+    path.setAttribute('class', `h-map-district density-${densityLevel(count, max)}`);
     path.classList.toggle('is-selected', selected);
     path.setAttribute('aria-pressed', String(selected));
-    path.setAttribute('aria-label', districtName(key, lang));
+    // Ekrano skaitytuvui – ir veiklų skaičius, nes spalvos jis nemato.
+    const label = `${districtName(key, lang)}, ${countText(count, 'home.count', lang)}`;
+    path.setAttribute('aria-label', label);
   });
   svg.querySelectorAll('.h-map-labels text').forEach((text) => {
     text.textContent = districtName(text.dataset.district, lang);
@@ -444,6 +451,6 @@ if (mapBox) {
   document.fonts?.ready.then(() => updateMap(getLang()));
   fetchPublicActivities().then((list) => {
     opportunities = list ?? [];
-    renderDistrict(getLang());
+    render(getLang()); // perpiešia ir žemėlapio spalvas pagal veiklų skaičių
   });
 }
