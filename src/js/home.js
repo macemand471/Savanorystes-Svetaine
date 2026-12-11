@@ -15,6 +15,9 @@ import { fetchPublicActivities } from './publicActivities.js';
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const FAQ_COUNT = 4; // penktas mygtukas – „Užduoti klausimą“
 const CARDS_PER_DISTRICT = 3;
+const PINE_TONES = 4; // kiek skirtingų miško atspalvių žemėlapyje
+// Dvi eglutės viename 26×26 rašto langelyje.
+const PINE_TREES = 'M6 4l4 7H7.5l3.5 6H1l3.5-6H2zM19 15l3.5 6h-2l3 5h-9l3-5h-2z';
 
 // Pradžioje jokia seniūnija nepasirinkta (null): mokinys pats ją paspaudžia žemėlapyje.
 // Kol nieko nepasirinkta, po žemėlapiu rodome artimiausias visų seniūnijų veiklas.
@@ -41,11 +44,12 @@ function buildMap(container) {
   labels.setAttribute('class', 'h-map-labels');
   labels.setAttribute('aria-hidden', 'true');
 
-  for (const { id, d, label, labelSize } of districtShapes) {
+  districtShapes.forEach(({ id, d, label, labelSize }, index) => {
     const path = document.createElementNS(SVG_NS, 'path');
     path.setAttribute('d', d);
     path.setAttribute('id', `sen-${id}`);
-    path.setAttribute('class', 'h-map-district');
+    // Seniūnijos pakaitomis keturių miško atspalvių, kad ribos geriau matytųsi.
+    path.setAttribute('class', `h-map-district tone-${index % PINE_TONES}`);
     path.setAttribute('role', 'button');
     path.setAttribute('tabindex', '0');
     path.dataset.district = id;
@@ -59,7 +63,7 @@ function buildMap(container) {
       text.dataset.district = id;
       labels.append(text);
     }
-  }
+  });
 
   // Punktyrinis pasirinktos seniūnijos kontūras piešiamas virš visų kitų.
   const outline = document.createElementNS(SVG_NS, 'use');
@@ -81,7 +85,7 @@ function buildMap(container) {
   lift.setAttribute('class', 'h-map-lift');
   lift.setAttribute('aria-hidden', 'true');
 
-  svg.append(shapes, lift, outline, labels, picked);
+  svg.append(buildPinePatterns(), shapes, lift, outline, labels, picked);
   container.replaceChildren(svg);
 
   svg.addEventListener('click', (event) => {
@@ -107,6 +111,42 @@ function buildMap(container) {
       selectDistrict(key);
     }
   });
+}
+
+/**
+ * Žemėlapio „Pušynas“ raštai: tamsus fonas su dviem eglutėmis, kartojamas per visą seniūniją.
+ * Keturi atspalviai (pusynas-0...3) ir šviesesnis, kai užvesta pelė (pusynas-hover).
+ * Spalvos – CSS kintamieji faile home.css (--map-tone-0 ir t. t.).
+ */
+function buildPinePatterns() {
+  const defs = document.createElementNS(SVG_NS, 'defs');
+  const tones = Array.from({ length: PINE_TONES }, (_, i) => [
+    String(i),
+    `--map-tone-${i}`,
+    '--map-tree',
+  ]);
+  tones.push(['hover', '--map-hover', '--map-tree-hover']);
+
+  for (const [name, background, tree] of tones) {
+    const pattern = document.createElementNS(SVG_NS, 'pattern');
+    pattern.setAttribute('id', `pusynas-${name}`);
+    pattern.setAttribute('width', '26');
+    pattern.setAttribute('height', '26');
+    pattern.setAttribute('patternUnits', 'userSpaceOnUse');
+
+    const ground = document.createElementNS(SVG_NS, 'rect');
+    ground.setAttribute('width', '26');
+    ground.setAttribute('height', '26');
+    ground.style.fill = `var(${background})`;
+
+    const trees = document.createElementNS(SVG_NS, 'path');
+    trees.setAttribute('d', PINE_TREES);
+    trees.style.fill = `var(${tree})`;
+
+    pattern.append(ground, trees);
+    defs.append(pattern);
+  }
+  return defs;
 }
 
 /** Pakelia seniūnijos kopiją virš žemėlapio (arba nuleidžia, kai key = null). */

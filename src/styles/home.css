@@ -2,6 +2,18 @@
 
 :root {
   --color-accent-soft: #efcf7d; /* žemėlapio „banga“ */
+
+  /* Žemėlapis „Pušynas“: tamsūs miško atspalviai, eglutės ir šviesūs pavadinimai.
+     Spalvos tos pačios abiejose temose, nes žemėlapis visada tamsus. */
+  --map-tone-0: #3a4428;
+  --map-tone-1: #34401f;
+  --map-tone-2: #404c2a;
+  --map-tone-3: #2f3a1d;
+  --map-hover: #4a5a2f; /* seniūnija, ant kurios užvesta pelė */
+  --map-tree: #5f7436; /* eglutės */
+  --map-tree-hover: #71883f;
+  --map-label: #f4f2e6;
+  --map-label-halo: #232b14;
 }
 
 /* ---------- Herojus su žemėlapiu ---------- */
@@ -207,26 +219,38 @@
 }
 
 .h-map-district {
-  fill: var(--color-mint);
+  fill: url(#pusynas-0); /* raštas su eglutėmis, žr. buildPinePatterns() faile home.js */
   stroke: var(--color-cream);
-  stroke-width: 3;
+  stroke-width: 2.5;
   stroke-linejoin: round;
   cursor: pointer;
   outline: none;
   transition: fill 0.15s ease;
 }
 
+.h-map-district.tone-1 {
+  fill: url(#pusynas-1);
+}
+
+.h-map-district.tone-2 {
+  fill: url(#pusynas-2);
+}
+
+.h-map-district.tone-3 {
+  fill: url(#pusynas-3);
+}
+
 .h-map-district:hover {
-  fill: var(--color-mint-hover);
+  fill: url(#pusynas-hover);
 }
 
 .h-map-district.is-selected {
   fill: var(--color-accent);
 }
 
-/* Klaviatūros fokusas žemėlapyje: storas tamsus kontūras */
+/* Klaviatūros fokusas žemėlapyje: storas geltonas kontūras (matosi ant tamsaus miško) */
 .h-map-district:focus-visible {
-  stroke: var(--color-text);
+  stroke: var(--color-accent);
   stroke-width: 4;
 }
 
@@ -250,8 +274,8 @@
 .h-map-labels text {
   font-family: var(--font-body);
   font-weight: 700;
-  fill: var(--color-text);
-  stroke: var(--color-cream);
+  fill: var(--map-label);
+  stroke: var(--map-label-halo);
   stroke-width: 3px;
   paint-order: stroke;
   text-anchor: middle;
@@ -262,9 +286,9 @@
   display: none;
 }
 
-/* Užvedus pelę ant seniūnijos, jos pavadinimas tampa žalias */
+/* Užvedus pelę ant seniūnijos, jos pavadinimas tampa geltonas */
 .h-map-labels text.is-hover {
-  fill: var(--color-primary-dark);
+  fill: var(--color-accent);
   font-weight: 800;
 }
 
@@ -612,9 +636,9 @@
 
 /* --- Seniūnijos pakilimas užvedus pelę --- */
 .h-map-lift {
-  fill: var(--color-mint-hover);
+  fill: url(#pusynas-hover);
   stroke: var(--color-cream);
-  stroke-width: 3;
+  stroke-width: 2.5;
   stroke-linejoin: round;
   pointer-events: none;
   opacity: 0;
