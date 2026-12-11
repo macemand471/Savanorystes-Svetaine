@@ -42,11 +42,6 @@ const DISTRICT_LABELS = [
   ['Paneriai', 54.643, 25.19],
 ].map(([name, lat, lon]) => ({ name, p: toXZ(lat, lon) }));
 
-const RIVER_LABELS = [
-  { name: 'Neris', p: [-991, -700] },
-  { name: 'Vilnia', p: [1080, 330] },
-];
-
 // ---------- Kameros nustatymai ----------
 // Kuo didesnis CAMERA_DISTANCE, tuo toliau kamera ir tuo daugiau miesto matosi.
 const CAMERA_DISTANCE = 15500;
@@ -807,7 +802,7 @@ function draw(root, canvas, labelCanvas, gl, data) {
   step();
 }
 
-/** Rajonų ir upių pavadinimai – paprastas 2D tekstas virš 3D vaizdo. */
+/** Rajonų pavadinimai – paprastas 2D tekstas virš 3D vaizdo. */
 function drawLabels(ctx, VP, target, time, { W, H, DPR, wide }) {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.clearRect(0, 0, W, H);
@@ -837,16 +832,5 @@ function drawLabels(ctx, VP, target, time, { W, H, DPR, wide }) {
     ctx.strokeText(text, s[0], s[1]);
     ctx.fillStyle = `rgba(244,242,230,${0.92 * a})`;
     ctx.fillText(text, s[0], s[1]);
-  }
-
-  ctx.font = `italic ${wide ? 28 : 22}px "Instrument Serif", serif`;
-  for (const { name, p } of RIVER_LABELS) {
-    const s = project(p, 0);
-    if (!s) continue;
-    ctx.lineWidth = 5;
-    ctx.strokeStyle = `rgba(27,35,16,${0.6 * appear})`;
-    ctx.strokeText(name, s[0], s[1] - 22);
-    ctx.fillStyle = `rgba(242,183,5,${appear})`;
-    ctx.fillText(name, s[0], s[1] - 22);
   }
 }
