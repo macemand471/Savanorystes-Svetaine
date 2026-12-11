@@ -1,4 +1,4 @@
-/* Tamsios spalvos, nustatymų langelis viršuje dešinėje ir patarimų debesėlis (src/js/settings.js, tips.js).
+/* Tamsios spalvos, nustatymai meniu skydelyje ir patarimų debesėlis (src/js/settings.js, tips.js).
    Svetainė turi tik tamsią temą (šviesioji pašalinta). Ji tik perrašo CSS kintamuosius iš base.css,
    todėl kiti stiliai lieka tokie patys. */
 
@@ -51,62 +51,20 @@ html:root .h-btn-dark {
   box-shadow: inset 0 0 0 1px var(--color-line-dark);
 }
 
-/* ---------- Nustatymų mygtukas ir langelis ---------- */
+/* ---------- Nustatymai meniu skydelio apačioje (src/js/settings.js) ---------- */
 
-.st {
-  position: relative;
-}
-
-.st-btn {
-  width: 44px;
-  height: 44px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--color-text);
-  cursor: pointer;
-}
-
-.st-btn:hover,
-.st-btn[aria-expanded='true'] {
-  background: var(--color-butter);
-}
-
-.st-btn svg {
-  width: 22px;
-  height: 22px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linejoin: round;
-}
-
-.st-panel {
-  position: absolute;
-  z-index: 40;
-  top: calc(100% + 8px);
-  right: -60px;
-  width: min(300px, calc(100vw - 24px));
-  padding: 18px;
+/* Skydelis naudoja didelį antraščių šriftą, todėl čia grąžiname įprastą tekstą. */
+.h-drawer .st {
+  margin-top: 24px;
+  padding-top: 20px;
   display: grid;
   gap: 16px;
-  background: var(--color-white);
-  border: 1.5px solid var(--color-text);
-  border-radius: 22px;
-  box-shadow: 0 22px 40px -22px rgb(16 41 29 / 55%);
-}
-
-.st-panel[hidden] {
-  display: none;
-}
-
-@media (min-width: 1180px) {
-  .st-panel {
-    right: 0;
-  }
+  border-top: 1px solid var(--color-line-light);
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 15px;
+  letter-spacing: normal;
+  text-transform: none;
 }
 
 .st-title {
@@ -339,6 +297,11 @@ html:root .h-btn-dark {
   stroke: currentColor;
   stroke-width: 2;
   stroke-linecap: round;
+}
+
+/* Kol atidarytas meniu skydelis, debesėlis jo neuždengia */
+html.h-menu-locked .tip {
+  visibility: hidden;
 }
 
 /* Elementas, apie kurį dabar pasakoja debesėlis */

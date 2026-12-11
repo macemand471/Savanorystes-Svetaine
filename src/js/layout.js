@@ -267,9 +267,9 @@ function watchHeaderScroll(header) {
 /** Piešia viršų: logotipas, meniu (telefone – po mygtuku „Meniu“) ir kalbos mygtukas. */
 function buildHeader(header, activePage) {
   const area = currentArea();
-  // Viešuose puslapiuose meniu visada po mygtuku „Meniu“ dešinėje (h-header--menu),
-  // erdvėse (mokinio, mokytojo...) kompiuteryje punktai matomi iškart.
-  header.className = area ? 'h-header' : 'h-header h-header--menu';
+  // Visuose puslapiuose meniu – šoninis skydelis po mygtuku „Meniu“ dešinėje (h-header--menu).
+  // Erdvėse (mokinio, mokytojo...) kompiuteryje erdvės punktai dar matomi ir viršuje (žr. areaLinks).
+  header.className = 'h-header h-header--menu';
   const inner = el('div', 'h-wrap h-header-inner');
 
   const logo = el('a', 'h-logo');
@@ -296,6 +296,7 @@ function buildHeader(header, activePage) {
 
   const menu = el('button', 'h-menu-btn');
   menu.type = 'button';
+  menu.dataset.menuToggle = ''; // prie jo rodomas paskutinis patarimas (tips.js)
   menu.setAttribute('aria-expanded', 'false');
   menu.setAttribute('aria-controls', 'meniu');
   const menuText = el('span');
@@ -343,57 +344,67 @@ function buildHeader(header, activePage) {
     navItem('button', 'nav.logout', 'user'),
   );
 
-  // Nustatymų mygtukas (kalba ir patarimai) – visada matomas, šalia kalbos.
-  tools.append(
-    login,
-    register,
-    adminLink,
-    areaSwitch,
-    account,
-    logout,
-    buildSettings(activePage),
-    menu,
-  );
-  inner.append(logo, nav, tools);
+  // Nustatymai (kalba ir patarimai) – meniu skydelio apačioje.
+  // Įjungus patarimus meniu užsidaro, kad debesėlis būtų matomas.
+  const settings = buildSettings(activePage, { onTipsStart: () => closeMenu() });
+  nav.append(settings);
+
+  tools.append(login, register, adminLink, areaSwitch, account, logout, menu);
+  inner.append(logo);
+  if (area) inner.append(areaLinks(area, activePage));
+  inner.append(nav, tools);
   header.replaceChildren(inner);
-  setupMenu(header, nav, menu, !area);
+  const closeMenu = setupMenu(header, nav, menu);
   watchHeaderScroll(header);
   setupLogout(header);
 }
 
 /**
- * Mygtuko „Meniu“ elgesys.
- * Viešuose puslapiuose (`asDrawer`) meniu išslenka iš dešinės kaip šoninis skydelis:
- * fonas už jo patamsėja ir susilieja, viršuje – uždarymo mygtukas (X), puslapis neslenka.
- * Erdvėse meniu telefone tiesiog atsiveria po viršumi (kompiuteryje punktai matomi iškart).
+ * Erdvės punktai (pvz. „Klasės“, „Mokyklos veiklos“) viršuje – matomi tik plačiame ekrane.
+ * Telefone tie patys punktai yra meniu skydelyje.
  */
-function setupMenu(header, nav, menu, asDrawer) {
-  let backdrop = null;
-  let close = null;
-  let unlockTimer = 0;
-  if (asDrawer) {
-    nav.classList.add('h-drawer');
-    // Skydelio viršus: pavadinimas „Meniu“ ir apvalus X mygtukas
-    const top = el('div', 'h-drawer-top');
-    const title = el('span', 'h-drawer-title');
-    title.dataset.i18n = 'nav.menu';
-    close = el('button', 'h-drawer-close');
-    close.type = 'button';
-    close.dataset.i18nLabel = 'common.close';
-    close.append(icon('cross', ''));
-    top.append(title, close);
-    nav.prepend(top);
-    // Patamsintas, sulietas fonas už skydelio; paspaudus jį meniu užsidaro
-    backdrop = el('div', 'h-drawer-backdrop');
-    backdrop.setAttribute('aria-hidden', 'true');
-    header.append(backdrop);
+function areaLinks(area, activePage) {
+  const links = el('nav', 'h-area-links');
+  links.dataset.i18nLabel = 'nav.area';
+  for (const link of area.links) {
+    const a = el('a');
+    a.href = link.href;
+    const text = el('span');
+    text.dataset.i18n = link.key;
+    a.append(text);
+    if (link.page === activePage) a.setAttribute('aria-current', 'page');
+    links.append(a);
   }
+  return links;
+}
+
+/**
+ * Mygtuko „Meniu“ elgesys: meniu išslenka iš dešinės kaip šoninis skydelis,
+ * fonas už jo patamsėja ir susilieja, viršuje – uždarymo mygtukas (X), puslapis neslenka.
+ * Grąžina funkciją, kuri meniu uždaro.
+ */
+function setupMenu(header, nav, menu) {
+  let unlockTimer = 0;
+  nav.classList.add('h-drawer');
+  // Skydelio viršus: pavadinimas „Meniu“ ir apvalus X mygtukas
+  const top = el('div', 'h-drawer-top');
+  const title = el('span', 'h-drawer-title');
+  title.dataset.i18n = 'nav.menu';
+  const close = el('button', 'h-drawer-close');
+  close.type = 'button';
+  close.dataset.i18nLabel = 'common.close';
+  close.append(icon('cross', ''));
+  top.append(title, close);
+  nav.prepend(top);
+  // Patamsintas, sulietas fonas už skydelio; paspaudus jį meniu užsidaro
+  const backdrop = el('div', 'h-drawer-backdrop');
+  backdrop.setAttribute('aria-hidden', 'true');
+  header.append(backdrop);
 
   const isOpen = () => nav.classList.contains('is-open');
   const setOpen = (open, { focusButton = false } = {}) => {
     nav.classList.toggle('is-open', open);
     menu.setAttribute('aria-expanded', String(open));
-    if (!asDrawer) return;
     backdrop.classList.toggle('is-open', open);
     // Puslapis neslenka, o viršus netenka backdrop-filter (kitaip skydelis liktų jo ribose).
     // Uždarant klasę nuimame tik pasibaigus animacijai (0,32 s), kad skydelis nesusitrauktų.
@@ -409,29 +420,30 @@ function setupMenu(header, nav, menu, asDrawer) {
   };
 
   menu.addEventListener('click', () => setOpen(!isOpen()));
-  close?.addEventListener('click', () => setOpen(false, { focusButton: true }));
-  backdrop?.addEventListener('click', () => setOpen(false));
+  close.addEventListener('click', () => setOpen(false, { focusButton: true }));
+  backdrop.addEventListener('click', () => setOpen(false));
   // Paspaudus nuorodą meniu užsidaro.
   nav.addEventListener('click', (event) => {
     if (event.target.closest('a')) setOpen(false);
-  });
-  // Paspaudus už meniu ribų (be skydelio – ten tai daro fonas) meniu užsidaro.
-  document.addEventListener('click', (event) => {
-    if (isOpen() && !nav.contains(event.target) && !menu.contains(event.target)) setOpen(false);
   });
   document.addEventListener('keydown', (event) => {
     if (!isOpen()) return;
     // Escape uždaro meniu ir grąžina fokusą į mygtuką „Meniu“.
     if (event.key === 'Escape') setOpen(false, { focusButton: true });
     // Skydelyje Tab sukasi tik po jo mygtukus ir nuorodas (neišeina į paslėptą puslapį).
-    if (asDrawer && event.key === 'Tab') keepFocusInside(nav, event);
+    if (event.key === 'Tab') keepFocusInside(nav, event);
   });
+  return () => {
+    if (isOpen()) setOpen(false);
+  };
 }
 
 /** Tab ant paskutinio elemento grįžta į pirmą (ir atvirkščiai su Shift+Tab). */
 function keepFocusInside(container, event) {
-  const items = [...container.querySelectorAll('a[href], button')].filter(
-    (node) => !node.hidden && node.offsetParent !== null,
+  // Iš radijo mygtukų grupės (kalba) Tab pasiekia tik pažymėtąjį, todėl kitų nesiskaičiuojame.
+  const items = [...container.querySelectorAll('a[href], button, input')].filter(
+    (node) =>
+      !node.hidden && node.offsetParent !== null && !(node.type === 'radio' && !node.checked),
   );
   if (items.length === 0) return;
   const first = items[0];
@@ -675,7 +687,7 @@ export function setupPage({ page, render, mapCredit = false }) {
     render(lang);
     refreshTips(lang);
   };
-  // Kalba pasirenkama nustatymų langelyje (settings.js).
+  // Kalba pasirenkama meniu skydelio nustatymuose (settings.js).
   document.addEventListener('voluntis:lang', (event) => {
     setLang(event.detail);
     draw();

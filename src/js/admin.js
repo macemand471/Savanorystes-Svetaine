@@ -553,12 +553,14 @@ const prefersReducedMotion = () =>
 
 /** Viršaus meniu nuorodos į šio puslapio dalis: /admin (viršus), /admin#vartotojai, /admin#klausimai. */
 function sectionLinks() {
-  return [...document.querySelectorAll('.h-nav a[href^="/admin"]:not([data-admin-link])')].map(
-    (link) => {
-      const id = link.getAttribute('href').split('#')[1] ?? '';
-      return { link, key: id || 'top', target: id ? document.getElementById(id) : null };
-    },
-  );
+  return [
+    ...document.querySelectorAll(
+      ':is(.h-nav, .h-area-links) a[href^="/admin"]:not([data-admin-link])',
+    ),
+  ].map((link) => {
+    const id = link.getAttribute('href').split('#')[1] ?? '';
+    return { link, key: id || 'top', target: id ? document.getElementById(id) : null };
+  });
 }
 
 /** Pažymi aktyvų meniu punktą (aria-current – nuo jo priklauso žalia juosta apačioje). */
@@ -572,16 +574,13 @@ function markActive(items, key) {
 function setupSectionNav() {
   const items = sectionLinks();
   const header = document.querySelector('[data-site-header]');
-  const menuButton = document.querySelector('.h-menu-btn');
   let lockedKey = null; // paspaustas punktas, kol puslapis dar slenka prie jo
   let unlockTimer = 0;
 
   for (const item of items) {
     item.link.addEventListener('click', (event) => {
       event.preventDefault();
-      // Telefone meniu uždarome, kad matytųsi, kur nuslinkome.
-      header.querySelector('.h-nav')?.classList.remove('is-open');
-      menuButton?.setAttribute('aria-expanded', 'false');
+      // Meniu skydelis užsidaro pats (layout.js), kai jame paspaudžiama nuoroda.
 
       const behavior = prefersReducedMotion() ? 'auto' : 'smooth';
       if (item.target) item.target.scrollIntoView({ behavior, block: 'start' });

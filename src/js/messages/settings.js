@@ -1,8 +1,7 @@
-// Nustatymų lango (viršuje dešinėje) ir patarimų debesėlių tekstai (lt ir en).
+// Nustatymų (meniu skydelyje) ir patarimų debesėlių tekstai (lt ir en).
 // Patarimai kol kas rodomi tik mokytojo erdvėje, todėl kreipiamės „jūs“.
 export default {
   lt: {
-    'settings.open': 'Nustatymai',
     'settings.title': 'Nustatymai',
     'settings.language': 'Kalba',
     'settings.lang.lt': 'Lietuvių',
@@ -32,7 +31,7 @@ export default {
       'Sukurkite veiklą savo mokykloje, pvz. šventės ruošimą. Jos valandas patvirtinsite patys.',
     'tips.klases.6.title': 'Patarimai baigti',
     'tips.klases.6.text':
-      'Paspaudus „Baigti“, patarimai išsijungs. Jei norėsite juos pamatyti dar kartą, įjunkite juos čia, nustatymuose.',
+      'Paspaudus „Baigti“, patarimai išsijungs. Jei norėsite juos pamatyti dar kartą, atidarykite „Meniu“ ir įjunkite juos skiltyje „Nustatymai“.',
 
     'tips.mokyklos-veiklos.1.title': 'Nauja veikla',
     'tips.mokyklos-veiklos.1.text':
@@ -42,10 +41,9 @@ export default {
       'Čia matote sukurtas veiklas. Jei veikla neįvyks, ją galite atšaukti.',
     'tips.mokyklos-veiklos.3.title': 'Patarimai baigti',
     'tips.mokyklos-veiklos.3.text':
-      'Paspaudus „Baigti“, patarimai išsijungs. Jei norėsite juos pamatyti dar kartą, įjunkite juos čia, nustatymuose.',
+      'Paspaudus „Baigti“, patarimai išsijungs. Jei norėsite juos pamatyti dar kartą, atidarykite „Meniu“ ir įjunkite juos skiltyje „Nustatymai“.',
   },
   en: {
-    'settings.open': 'Settings',
     'settings.title': 'Settings',
     'settings.language': 'Language',
     'settings.lang.lt': 'Lietuvių',
@@ -74,7 +72,7 @@ export default {
       'Create an activity at your school, e.g. preparing a celebration. You approve its hours yourself.',
     'tips.klases.6.title': 'That’s all',
     'tips.klases.6.text':
-      'When you click “Finish”, the tips turn off. To see them again, turn them on here in the settings.',
+      'When you click “Finish”, the tips turn off. To see them again, open “Menu” and turn them on under “Settings”.',
 
     'tips.mokyklos-veiklos.1.title': 'New activity',
     'tips.mokyklos-veiklos.1.text':
@@ -84,6 +82,6 @@ export default {
       'Here you see the activities you created. If an activity will not happen, you can cancel it.',
     'tips.mokyklos-veiklos.3.title': 'That’s all',
     'tips.mokyklos-veiklos.3.text':
-      'When you click “Finish”, the tips turn off. To see them again, turn them on here in the settings.',
+      'When you click “Finish”, the tips turn off. To see them again, open “Menu” and turn them on under “Settings”.',
   },
 };

@@ -1,28 +1,7 @@
-// Nustatymai viršuje dešinėje: kalba (LT / EN) ir patarimų jungiklis.
+// Nustatymai šoniniame meniu (po mygtuku „Meniu“): kalba (LT / EN) ir patarimų jungiklis.
 // Svetainė turi tik tamsią temą, todėl temos pasirinkimo nėra (spalvos – src/styles/settings.css).
 import { getLang } from './i18n.js';
 import { hasTips, startTips, stopTips, tipsEnabled, setTipsEnabled } from './tips.js';
-
-const SVG_NS = 'http://www.w3.org/2000/svg';
-
-/** Krumpliaračio ikona nustatymų mygtukui. */
-function gearIcon() {
-  const svg = document.createElementNS(SVG_NS, 'svg');
-  svg.setAttribute('viewBox', '0 0 24 24');
-  svg.setAttribute('aria-hidden', 'true');
-  const circle = document.createElementNS(SVG_NS, 'circle');
-  circle.setAttribute('cx', '12');
-  circle.setAttribute('cy', '12');
-  circle.setAttribute('r', '3');
-  const path = document.createElementNS(SVG_NS, 'path');
-  path.setAttribute(
-    'd',
-    'M12 2.8l1.6 2.3 2.7-.7.7 2.7 2.6 1-.9 2.6 1.6 2.3-2.3 1.6.1 2.8-2.8.2-1.2 2.5-2.5-1.2' +
-      '-2.5 1.2-1.2-2.5-2.8-.2.1-2.8-2.3-1.6 1.6-2.3-.9-2.6 2.6-1 .7-2.7 2.7.7z',
-  );
-  svg.append(circle, path);
-  return svg;
-}
 
 function make(tag, className, i18nKey) {
   const node = document.createElement(tag);
@@ -61,7 +40,7 @@ function languageChooser() {
 }
 
 /** Patarimų jungiklis (tikras checkbox su role="switch"). Rodomas tik puslapiuose su patarimais. */
-function tipsSwitch(page) {
+function tipsSwitch(page, onTipsStart) {
   const row = make('div', 'st-group st-switch-row');
   const label = make('label', 'st-switch');
   const input = document.createElement('input');
@@ -76,7 +55,7 @@ function tipsSwitch(page) {
   input.addEventListener('change', () => {
     setTipsEnabled(input.checked);
     if (input.checked) {
-      closePanel();
+      onTipsStart();
       startTips(page, { restart: true });
     } else {
       stopTips();
@@ -90,54 +69,18 @@ function tipsSwitch(page) {
   return row;
 }
 
-let closePanel = () => {};
-
 /**
- * Sukuria nustatymų mygtuką ir jo langelį. Grąžina elementą, kurį dedame į viršų.
+ * Sukuria nustatymų skiltį, kurią layout.js įdeda į meniu skydelio apačią.
  * `page` – puslapio vardas (pagal jį žinome, ar čia yra patarimų).
+ * `onTipsStart` – kas daroma prieš rodant patarimus (pvz. uždaromas meniu, kad jo neuždengtų).
  */
-export function buildSettings(page) {
-  const wrap = make('div', 'st');
-  const button = make('button', 'st-btn');
-  button.type = 'button';
-  button.dataset.settingsToggle = '';
-  button.dataset.i18nLabel = 'settings.open';
-  button.setAttribute('aria-expanded', 'false');
-  button.setAttribute('aria-controls', 'nustatymai');
-  button.append(gearIcon());
-
-  const panel = make('div', 'st-panel');
-  panel.id = 'nustatymai';
-  panel.hidden = true;
-  panel.setAttribute('role', 'group');
-  panel.setAttribute('aria-labelledby', 'nustatymai-pavadinimas');
+export function buildSettings(page, { onTipsStart = () => {} } = {}) {
+  const section = make('div', 'st');
+  section.setAttribute('role', 'group');
+  section.setAttribute('aria-labelledby', 'nustatymai-pavadinimas');
   const title = make('p', 'st-title', 'settings.title');
   title.id = 'nustatymai-pavadinimas';
-  panel.append(title, languageChooser());
-  if (hasTips(page)) panel.append(tipsSwitch(page));
-
-  const setOpen = (open) => {
-    panel.hidden = !open;
-    button.setAttribute('aria-expanded', String(open));
-  };
-  closePanel = () => setOpen(false);
-
-  button.addEventListener('click', () => {
-    const open = panel.hidden;
-    setOpen(open);
-    if (open) panel.querySelector('input:checked, input')?.focus();
-  });
-  // Escape arba paspaudimas už langelio ribų jį uždaro.
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && !panel.hidden) {
-      setOpen(false);
-      button.focus();
-    }
-  });
-  document.addEventListener('click', (event) => {
-    if (!panel.hidden && !wrap.contains(event.target)) setOpen(false);
-  });
-
-  wrap.append(button, panel);
-  return wrap;
+  section.append(title, languageChooser());
+  if (hasTips(page)) section.append(tipsSwitch(page, onTipsStart));
+  return section;
 }

@@ -79,7 +79,7 @@ describe('viršus', () => {
     expect(document.querySelector('.h-nav').classList.contains('is-open')).toBe(true);
   });
 
-  it('viešame puslapyje meniu po mygtuku, be „Žemėlapis“; kalba – nustatymuose', () => {
+  it('viešame puslapyje meniu po mygtuku, be „Žemėlapis“; kalba – nustatymuose meniu', () => {
     document.body.innerHTML =
       '<header data-site-header></header><footer data-site-footer></footer>';
     setupPage({ page: 'veiklos', render: () => {} });
@@ -98,8 +98,12 @@ describe('viršus', () => {
     links[1].dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
     expect(header.querySelector('.h-nav').classList.contains('is-open')).toBe(false);
 
+    // Nustatymai – meniu skydelio apačioje, krumpliaračio mygtuko viršuje nebėra
+    expect(header.querySelector('.h-nav .st')).not.toBeNull();
+    expect(header.querySelector('.st-btn, [data-settings-toggle]')).toBeNull();
+
     // Kalbos pasirinkimas nustatymuose perpiešia puslapį angliškai
-    const english = header.querySelector('input[name=kalba][value=en]');
+    const english = header.querySelector('.h-nav input[name=kalba][value=en]');
     english.checked = true;
     english.dispatchEvent(new Event('change'));
     expect(document.documentElement.lang).toBe('en');
