@@ -1079,10 +1079,24 @@
    o žemėlapis prasideda pačiame puslapio viršuje, po juo. Nuslinkus iki skilčių viršus vėl įprastas.
    Atidarius meniu telefone fonas grįžta, kad meniu punktai būtų įskaitomi. */
 .home .h-header {
+  /* Lėtas, švelnus perėjimas, kai juosta virš žemėlapio keičiasi į įprastą ir atgal */
+  --header-fade: 0.7s ease-in-out;
+
   transition:
-    background-color 0.25s ease,
-    border-color 0.25s ease,
-    box-shadow 0.25s ease;
+    background-color var(--header-fade),
+    border-color var(--header-fade),
+    box-shadow var(--header-fade),
+    backdrop-filter var(--header-fade);
+}
+
+/* Logotipas ir mygtukai keičia spalvą tokiu pat greičiu kaip fonas */
+.home .h-header :is(.h-logo, .h-logo-v, .h-menu-btn, .st-btn, .h-header-user, .h-btn) {
+  transition:
+    color var(--header-fade),
+    background-color var(--header-fade),
+    border-color var(--header-fade),
+    box-shadow var(--header-fade),
+    transform 0.15s ease;
 }
 
 .home .h-city {
@@ -1148,7 +1162,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home .h-header {
+  .home .h-header,
+  .home .h-header :is(.h-logo, .h-logo-v, .h-menu-btn, .st-btn, .h-header-user, .h-btn) {
     transition: none;
   }
 }
