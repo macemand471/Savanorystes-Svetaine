@@ -482,6 +482,81 @@ function revealHelpSections() {
   }
 }
 
+// ---------- Citata: žodžiai iškyla po vieną ----------
+
+/** Kiek citatos turi būti ekrane (40 %), kad žodžiai pradėtų kilti. */
+const SLOGAN_REVEAL_THRESHOLD = 0.4;
+/** Kiekvienas kitas žodis pradeda kilti 90 ms vėliau; vienas žodis kyla 0,7 s (kaip home.css). */
+const SLOGAN_WORD_DELAY_MS = 90;
+const SLOGAN_ANIMATION_MS = 700;
+
+/** Ar citatos animacija įjungta (ją įjungia setupSloganWords). */
+let sloganAnimated = false;
+
+/**
+ * Citatos tekstą suskaido į žodžius (kiekvienas – atskiras <span>).
+ * Ekrano skaitytuvams paliekame visą sakinį paslėptame elemente, o žodžių
+ * eilutę nuo jų slepiame (aria-hidden), kad citata būtų perskaityta vientisai.
+ * Kviečiama po kiekvieno vertimo, nes vertimas perrašo citatos tekstą.
+ */
+function buildSloganWords(slogan, lang) {
+  const text = t(slogan.dataset.i18n, lang);
+  const words = text.split(/\s+/);
+
+  const fullText = el('span', 'h-slogan-sr', text);
+  const wordLine = el('span', 'h-slogan-words');
+  wordLine.setAttribute('aria-hidden', 'true');
+  words.forEach((word, index) => {
+    const wordSpan = el('span', 'h-slogan-word', word);
+    wordSpan.style.setProperty('--word-i', String(index));
+    // Tarpas tarp žodžių – paprastas tekstas, kad eilutė lūžtų kaip įprastai.
+    wordLine.append(wordSpan, index < words.length - 1 ? ' ' : '');
+  });
+  slogan.replaceChildren(fullText, wordLine);
+}
+
+/** Citata pateko į ekraną: žodžiai po vieną pakyla į vietą (vėlavimai – home.css). */
+function showSlogan(slogan) {
+  if (slogan.classList.contains('is-visible')) return;
+  slogan.classList.add('is-animating', 'is-visible');
+  clearTimeout(slogan.revealTimer);
+  const wordCount = slogan.querySelectorAll('.h-slogan-word').length;
+  slogan.revealTimer = setTimeout(
+    () => slogan.classList.remove('is-animating'),
+    wordCount * SLOGAN_WORD_DELAY_MS + SLOGAN_ANIMATION_MS + 200,
+  );
+}
+
+/** Citata visai išėjo iš ekrano: žodžius be judesio grąžiname žemyn (paslėptus). */
+function resetSlogan(slogan) {
+  clearTimeout(slogan.revealTimer);
+  slogan.classList.remove('is-animating', 'is-visible');
+}
+
+/**
+ * Citatos žodžiai iškyla po vieną, kai citata patenka į ekraną, ir tai kartojasi
+ * kiekvieną kartą grįžus prie jos (kaip skiltyse žemiau).
+ * Be JavaScript ar su „mažiau judesio“ citata matoma iš karto.
+ */
+function setupSloganWords() {
+  const slogan = document.querySelector('.h-slogan');
+  if (!slogan || prefersReducedMotion()) return;
+  if (!('IntersectionObserver' in globalThis)) return;
+
+  sloganAnimated = true;
+  slogan.classList.add('is-revealing');
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.intersectionRatio >= SLOGAN_REVEAL_THRESHOLD) showSlogan(entry.target);
+        else if (!entry.isIntersecting) resetSlogan(entry.target);
+      }
+    },
+    { threshold: [0, SLOGAN_REVEAL_THRESHOLD] },
+  );
+  observer.observe(slogan);
+}
+
 // ---------- Viskas kartu ----------
 
 // Mokinio erdvės žemėlapio puslapyje (mokinys/zemelapis.html) šių skilčių nėra – tada nieko nevyksta.
@@ -493,6 +568,9 @@ spinStickers();
 const mapBox = document.querySelector('[data-map]');
 
 function render(lang) {
+  // Vertimas ką tik perrašė citatos tekstą, todėl vėl suskaidome jį į žodžius.
+  const slogan = document.querySelector('.h-slogan');
+  if (slogan && sloganAnimated) buildSloganWords(slogan, lang);
   if (!mapBox) return;
   updateMap(lang);
   renderDistrict(lang);
@@ -507,6 +585,8 @@ if (mapBox) {
     .matchMedia?.('(min-width: 600px)')
     .addEventListener('change', () => updateMap(getLang()));
 }
+// Citatą paruošiame prieš setupPage, nes jis iškart išverčia tekstus ir kviečia render.
+setupSloganWords();
 setupPage({ page: 'map', render, mapCredit: true });
 // Slinkimo eigos juosta kairėje – tik pagrindiniame puslapyje.
 setupScrollProgress(document.querySelector('[data-site-header]'));
