@@ -1384,6 +1384,30 @@ html.h-menu-locked .h-header.h-header {
   visibility: visible;
 }
 
+/* Kituose puslapiuose mygtukas atsirasdamas dar švelniai pakyla iš apačios */
+.h-to-top:not(.is-map-linked) {
+  translate: 0 12px;
+  transition:
+    opacity 0.3s ease,
+    visibility 0.3s ease,
+    translate 0.3s ease,
+    transform 0.2s ease;
+}
+
+.h-to-top:not(.is-map-linked).is-visible {
+  translate: 0 0;
+}
+
+/* Pagrindiniame puslapyje mygtukas ryškėja ir kyla kartu su viršaus fonu (--map-fade 0–1,
+   nustato layout.js slenkant), todėl čia laiko animacijos nereikia – ją „veda“ slinkimas. */
+.h-to-top.is-map-linked.is-visible {
+  opacity: var(--map-fade, 1);
+  translate: 0 calc((1 - var(--map-fade, 1)) * 12px);
+  transition:
+    visibility 0s,
+    transform 0.2s ease;
+}
+
 .h-to-top:hover {
   transform: translateY(-3px);
 }
@@ -1412,7 +1436,10 @@ html.h-menu-locked .h-header.h-header {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .h-to-top {
+  .h-to-top,
+  .h-to-top:not(.is-map-linked),
+  .h-to-top.is-map-linked.is-visible {
+    translate: none;
     transition: none;
   }
 
