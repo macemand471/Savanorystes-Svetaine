@@ -295,37 +295,6 @@ function buildHeader(header, activePage) {
   const menuText = el('span');
   menuText.dataset.i18n = 'nav.menu';
   menu.append(icon('menu', ''), menuText);
-  menu.addEventListener('click', () => {
-    const open = menu.getAttribute('aria-expanded') !== 'true';
-    menu.setAttribute('aria-expanded', String(open));
-    nav.classList.toggle('is-open', open);
-  });
-  // Paspaudus nuorodą meniu arba už jo ribų, meniu užsidaro.
-  const closeMenu = () => {
-    nav.classList.remove('is-open');
-    menu.setAttribute('aria-expanded', 'false');
-  };
-  nav.addEventListener('click', (event) => {
-    if (event.target.closest('a')) closeMenu();
-  });
-  document.addEventListener('click', (event) => {
-    if (
-      nav.classList.contains('is-open') &&
-      !nav.contains(event.target) &&
-      !menu.contains(event.target)
-    ) {
-      closeMenu();
-    }
-  });
-  // Escape uždaro atidarytą meniu.
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && nav.classList.contains('is-open')) {
-      nav.classList.remove('is-open');
-      menu.setAttribute('aria-expanded', 'false');
-      menu.focus();
-    }
-  });
-
   // Paskyros mygtukai. Kompiuteryje – viršuje dešinėje, telefone – meniu punktai (žr. CSS).
   // data-auth="guest" rodomi neprisijungusiems, data-auth="user" – prisijungusiems (žr. showAccount).
   const login = headerButton('a', 'nav.login', 'guest', activePage === 'prisijungti');
@@ -381,8 +350,84 @@ function buildHeader(header, activePage) {
   );
   inner.append(logo, nav, tools);
   header.replaceChildren(inner);
+  setupMenu(header, nav, menu, !area);
   watchHeaderScroll(header);
   setupLogout(header);
+}
+
+/**
+ * Mygtuko „Meniu“ elgesys.
+ * Viešuose puslapiuose (`asDrawer`) meniu išslenka iš dešinės kaip šoninis skydelis:
+ * fonas už jo patamsėja ir susilieja, viršuje – uždarymo mygtukas (X), puslapis neslenka.
+ * Erdvėse meniu telefone tiesiog atsiveria po viršumi (kompiuteryje punktai matomi iškart).
+ */
+function setupMenu(header, nav, menu, asDrawer) {
+  let backdrop = null;
+  let close = null;
+  if (asDrawer) {
+    nav.classList.add('h-drawer');
+    // Skydelio viršus: pavadinimas „Meniu“ ir apvalus X mygtukas
+    const top = el('div', 'h-drawer-top');
+    const title = el('span', 'h-drawer-title');
+    title.dataset.i18n = 'nav.menu';
+    close = el('button', 'h-drawer-close');
+    close.type = 'button';
+    close.dataset.i18nLabel = 'common.close';
+    close.append(icon('cross', ''));
+    top.append(title, close);
+    nav.prepend(top);
+    // Patamsintas, sulietas fonas už skydelio; paspaudus jį meniu užsidaro
+    backdrop = el('div', 'h-drawer-backdrop');
+    backdrop.setAttribute('aria-hidden', 'true');
+    header.append(backdrop);
+  }
+
+  const isOpen = () => nav.classList.contains('is-open');
+  const setOpen = (open, { focusButton = false } = {}) => {
+    nav.classList.toggle('is-open', open);
+    menu.setAttribute('aria-expanded', String(open));
+    if (!asDrawer) return;
+    backdrop.classList.toggle('is-open', open);
+    document.documentElement.classList.toggle('h-menu-locked', open); // puslapis neslenka
+    if (open) close.focus();
+    else if (focusButton) menu.focus();
+  };
+
+  menu.addEventListener('click', () => setOpen(!isOpen()));
+  close?.addEventListener('click', () => setOpen(false, { focusButton: true }));
+  backdrop?.addEventListener('click', () => setOpen(false));
+  // Paspaudus nuorodą meniu užsidaro.
+  nav.addEventListener('click', (event) => {
+    if (event.target.closest('a')) setOpen(false);
+  });
+  // Paspaudus už meniu ribų (be skydelio – ten tai daro fonas) meniu užsidaro.
+  document.addEventListener('click', (event) => {
+    if (isOpen() && !nav.contains(event.target) && !menu.contains(event.target)) setOpen(false);
+  });
+  document.addEventListener('keydown', (event) => {
+    if (!isOpen()) return;
+    // Escape uždaro meniu ir grąžina fokusą į mygtuką „Meniu“.
+    if (event.key === 'Escape') setOpen(false, { focusButton: true });
+    // Skydelyje Tab sukasi tik po jo mygtukus ir nuorodas (neišeina į paslėptą puslapį).
+    if (asDrawer && event.key === 'Tab') keepFocusInside(nav, event);
+  });
+}
+
+/** Tab ant paskutinio elemento grįžta į pirmą (ir atvirkščiai su Shift+Tab). */
+function keepFocusInside(container, event) {
+  const items = [...container.querySelectorAll('a[href], button')].filter(
+    (node) => !node.hidden && node.offsetParent !== null,
+  );
+  if (items.length === 0) return;
+  const first = items[0];
+  const last = items.at(-1);
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
 }
 
 /** Viršaus mygtukas kompiuteriui („Prisijungti“, „Registruotis“, „Atsijungti“). */
