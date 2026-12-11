@@ -1,6 +1,6 @@
 // Bendros visų puslapių dalys: viršus su meniu, apačia, kalbos perjungimas,
 // dažnų klausimų blokas ir mažos pagalbinės funkcijos (el, icon, dialogai).
-import { contacts } from '../data/contacts.js';
+import { footerColumns, footerLegal } from '../data/footer.js';
 import { fetchCurrentUser, homeFor, logOut } from './auth.js';
 import { applyTranslations, getLang, setLang, t } from './i18n.js';
 import { enhanceSelects } from './select.js';
@@ -493,49 +493,51 @@ function scrollToHash() {
   if (target) target.scrollIntoView();
 }
 
-/** Piešia apačią: kontaktai (jei užpildyti) ir teisinė informacija. */
-function buildFooter(footer, { mapCredit = false } = {}) {
-  footer.className = 'h-footer';
-  const contactsRow = el('div', 'h-wrap h-footer-contacts');
-  contactsRow.dataset.contacts = '';
-
-  const bottom = el('div', 'h-wrap h-footer-bottom');
-  const copy = el('span', '', `© ${new Date().getFullYear()} Voluntis · Vilnius`);
-  const legal = el('nav');
-  legal.dataset.i18nLabel = 'nav.legal';
-  const privacy = el('a');
-  privacy.href = '/privatumas';
-  privacy.dataset.i18n = 'nav.privacy';
-  legal.append(privacy);
-  bottom.append(copy, legal);
-  if (mapCredit) {
-    const credit = el('span');
-    credit.dataset.i18n = 'footer.mapData';
-    bottom.append(credit);
-  }
-  footer.replaceChildren(contactsRow, bottom);
+/** Vienas apačios punktas: nuoroda, jei yra `href`, kitaip paprastas tekstas. */
+function footerItem({ key, text, href }) {
+  const item = el(href ? 'a' : 'span', '', text ?? '');
+  if (href) item.href = href;
+  if (key) item.dataset.i18n = key;
+  return item;
 }
 
-/** Užpildo kontaktų eilutę apačioje. Tušti kontaktai nerodomi. */
-function renderContacts(lang) {
-  const row = document.querySelector('[data-contacts]');
-  if (!row) return;
-  const parts = [];
-  const add = (labelKey, text, href) => {
-    const item = el('span');
-    item.append(el('strong', '', t(labelKey, lang)), ' ');
-    const link = el('a', '', text);
-    link.href = href;
-    item.append(link);
-    parts.push(item);
-  };
-  if (contacts.email) add('footer.email', contacts.email, `mailto:${contacts.email}`);
-  if (contacts.phone)
-    add('footer.phone', contacts.phone, `tel:${contacts.phone.replace(/\s/g, '')}`);
-  if (contacts.social.label && contacts.social.url)
-    add('footer.social', contacts.social.label, contacts.social.url);
-  row.replaceChildren(...parts);
-  row.hidden = parts.length === 0;
+/**
+ * Piešia apačią: keturi stulpeliai su nuorodomis, po jais teisinė informacija
+ * ir autorių teisės. Tekstus išverčia applyTranslations (data-i18n).
+ */
+function buildFooter(footer, { mapCredit = false } = {}) {
+  footer.className = 'h-footer';
+
+  const columns = el('div', 'h-wrap h-footer-columns');
+  for (const column of footerColumns) {
+    const box = el('div', 'h-footer-column');
+    const title = el('h2', 'h-footer-title');
+    title.dataset.i18n = column.titleKey;
+    const list = el('ul', 'h-footer-list');
+    for (const item of column.items) {
+      const li = el('li');
+      li.append(footerItem(item));
+      list.append(li);
+    }
+    box.append(title, list);
+    columns.append(box);
+  }
+
+  const legal = el('nav', 'h-wrap h-footer-legal');
+  legal.dataset.i18nLabel = 'nav.legal';
+  const legalList = el('ul');
+  const legalItems = mapCredit ? [...footerLegal, { key: 'footer.mapData' }] : footerLegal;
+  for (const item of legalItems) {
+    const li = el('li');
+    li.append(footerItem(item));
+    legalList.append(li);
+  }
+  legal.append(legalList);
+
+  const copy = el('div', 'h-wrap h-footer-copy');
+  copy.append(el('p', '', `© ${new Date().getFullYear()} Voluntis · Vilnius`));
+
+  footer.replaceChildren(columns, legal, copy);
 }
 
 /**
@@ -558,7 +560,6 @@ export function setupPage({ page, render, mapCredit = false }) {
   const draw = () => {
     const lang = getLang();
     applyTranslations(document, lang);
-    renderContacts(lang);
     render(lang);
     refreshTips(lang);
   };

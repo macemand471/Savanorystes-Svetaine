@@ -1,4 +1,5 @@
 // Paprasti LT/EN vertimai. Elementai su data-i18n="raktas" gauna tekstą iš čia.
+import home from './messages/home.js';
 import schools from './messages/schools.js';
 import teachers from './messages/teachers.js';
 import orgs from './messages/orgs.js';
@@ -100,20 +101,6 @@ export const messages = {
     'home.step3.title': 'Gauk patvirtintas valandas',
     'home.step3.text':
       'Po veiklos organizacija patvirtina valandas, o mokytojas jas mato vienoje vietoje.',
-    'home.faqEyebrow': 'Dažni klausimai',
-    'home.faqTitle': 'Turi klausimų?',
-    'home.faq1.q': 'Kiek valandų man reikia surinkti?',
-    'home.faq1.a':
-      'Tai priklauso nuo tavo klasės ir mokyklos. Tikslų skaičių pasakys mokytojas, o Voluntis rodys, kiek jau surinkai.',
-    'home.faq2.q': 'Kas patvirtina mano valandas?',
-    'home.faq2.a':
-      'Organizacija, kurios veikloje dalyvavai, arba tavo mokytojas, jei veiklą organizavo mokykla. Tvirtinti gali tik patikrintos organizacijos.',
-    'home.faq3.q': 'Ar organizacijos patikrintos?',
-    'home.faq3.a':
-      'Taip. Prieš skelbdama veiklas, kiekviena organizacija pateikia savo duomenis, o mūsų komanda juos patikrina.',
-    'home.faq4.q': 'Kokius mano duomenis renkate?',
-    'home.faq4.a':
-      'Tik tuos, kurių reikia valandoms skaičiuoti: vardą, pavardę, klasę ir el. paštą. Daugiau rasi puslapyje „Privatumas“.',
     'home.joinTitle': 'Prisijunkite prie Voluntis',
     'home.joinLead':
       'Esate mokykla ar organizacija? Skelbkite veiklas mokiniams arba matykite visos klasės valandas vienoje vietoje. Parašykite mums.',
@@ -134,9 +121,6 @@ export const messages = {
     'ask.failedYou': 'Kažkas nepavyko. Pabandykite dar kartą vėliau.',
     'contact.errorEmailYou': 'Įrašykite teisingą el. pašto adresą, pvz. vardas@mokykla.lt.',
     'contact.errorMessageYou': 'Parašykite žinutę (bent 10 simbolių).',
-    'footer.email': 'El. paštas',
-    'footer.phone': 'Telefonas',
-    'footer.social': 'Socialiniai tinklai',
     'footer.mapData': 'Žemėlapio duomenys © OpenStreetMap bendraautoriai',
     'filters.searchPlaceholder': 'Pvz. vaikai, parkas…',
     'filters.district': 'Rajonas',
@@ -234,20 +218,6 @@ export const messages = {
     'home.step3.title': 'Get your hours confirmed',
     'home.step3.text':
       'After the activity, the organisation confirms your hours and your teacher sees them in one place.',
-    'home.faqEyebrow': 'FAQ',
-    'home.faqTitle': 'Got questions?',
-    'home.faq1.q': 'How many hours do I need?',
-    'home.faq1.a':
-      'It depends on your class and school. Your teacher will tell you the exact number, and Voluntis shows how many you already have.',
-    'home.faq2.q': 'Who confirms my hours?',
-    'home.faq2.a':
-      'The organisation whose activity you joined, or your teacher if the school ran the activity. Only verified organisations can confirm hours.',
-    'home.faq3.q': 'Are the organisations verified?',
-    'home.faq3.a':
-      'Yes. Before posting activities, every organisation submits its details and our team checks them.',
-    'home.faq4.q': 'What data do you collect about me?',
-    'home.faq4.a':
-      'Only what hour tracking needs: first name, last name, class and email. Read more on the Privacy page.',
     'home.joinTitle': 'Join Voluntis',
     'home.joinLead':
       'Are you a school or an organisation? Post activities for students or see your whole class’s hours in one place. Write to us.',
@@ -268,9 +238,6 @@ export const messages = {
     'ask.failedYou': 'Something went wrong. Please try again later.',
     'contact.errorEmailYou': 'Please enter a valid email address, e.g. name@school.lt.',
     'contact.errorMessageYou': 'Please write a message (at least 10 characters).',
-    'footer.email': 'Email',
-    'footer.phone': 'Phone',
-    'footer.social': 'Social media',
     'footer.mapData': 'Map data © OpenStreetMap contributors',
     'filters.searchPlaceholder': 'e.g. children, park…',
     'filters.district': 'District',
@@ -287,6 +254,7 @@ export const messages = {
 
 // Puslapių tekstai laikomi atskiruose failuose (src/js/messages/), čia sujungiami į vieną vietą.
 for (const part of [
+  home,
   schools,
   teachers,
   orgs,

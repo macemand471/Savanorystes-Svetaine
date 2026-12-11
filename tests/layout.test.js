@@ -22,7 +22,7 @@ describe('dažni klausimai', () => {
 
   it('pradžioje atidarytas pirmas klausimas, paspaudus – kitas', () => {
     const box = document.getElementById('duk');
-    setupFaq(box, 'home.faq', 4)('lt');
+    setupFaq(box, 'schools.faq', 4)('lt');
     const buttons = box.querySelectorAll('.h-faq-q');
     const answers = box.querySelectorAll('.h-faq-a');
     expect(buttons).toHaveLength(4);
@@ -33,12 +33,12 @@ describe('dažni klausimai', () => {
     expect(buttons[0].getAttribute('aria-expanded')).toBe('false');
     expect(buttons[2].getAttribute('aria-expanded')).toBe('true');
     expect(answers[2].hidden).toBe(false);
-    expect(answers[2].textContent).toContain(messages.lt['home.faq3.a']);
+    expect(answers[2].textContent).toContain(messages.lt['schools.faq3.a']);
   });
 
   it('rodyklė žemyn pereina prie kito klausimo', () => {
     const box = document.getElementById('duk');
-    setupFaq(box, 'home.faq', 4)('lt');
+    setupFaq(box, 'schools.faq', 4)('lt');
     const buttons = box.querySelectorAll('.h-faq-q');
     buttons[3].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
     expect(buttons[0].getAttribute('aria-expanded')).toBe('true');
@@ -49,7 +49,7 @@ describe('dažni klausimai', () => {
     const box = document.getElementById('duk');
     let clicks = 0;
     const ask = { labelKey: 'ask.title', onClick: () => clicks++ };
-    setupFaq(box, 'home.faq', 4, { ask })('lt');
+    setupFaq(box, 'schools.faq', 4, { ask })('lt');
     const buttons = box.querySelectorAll('.h-faq-q');
     expect(buttons).toHaveLength(5);
     expect(buttons[4].textContent).toBe('05' + messages.lt['ask.title']);

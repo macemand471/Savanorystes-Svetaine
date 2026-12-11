@@ -1,19 +1,17 @@
-// Pagrindinio puslapio logika: žemėlapis, seniūnijos veiklos,
-// ir dažni klausimai.
+// Pagrindinio puslapio logika: žemėlapis, seniūnijos veiklos
+// ir skiltys „Kaip Voluntis padeda“ (mokiniams, mokytojams, mokykloms).
 import '../styles/base.css';
 import '../styles/pages.css';
 import '../styles/home.css';
 import { districts, categories } from '../data/catalog.js';
 import { districtShapes, MAP_VIEWBOX } from '../data/vilniusMap.js';
 import { countText, getLang, t } from './i18n.js';
-import { el, getCurrentUser, icon, setupFaq, setupPage } from './layout.js';
-import { setupAsk } from './ask.js';
+import { el, getCurrentUser, icon, setupPage } from './layout.js';
 import { filterOpportunities, formatDate, searchUrl } from './filter.js';
 import { prefersReducedMotion, replayClass, setupReveal } from './motion.js';
 import { fetchPublicActivities } from './publicActivities.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
-const FAQ_COUNT = 4; // penktas mygtukas – „Užduoti klausimą“
 const CARDS_PER_DISTRICT = 3;
 const PINE_TONES = 4; // kiek skirtingų miško atspalvių žemėlapyje
 // Dvi eglutės viename 26×26 rašto langelyje.
@@ -372,20 +370,49 @@ function renderDistrict(lang) {
   );
 }
 
+// ---------- Kaip Voluntis padeda ----------
+
+// Kiekvienos skilties trys punktai: ikona ir teksto raktai
+// home.help.<skiltis>.p1.title, .p1.text ir t. t. (src/js/messages/home.js).
+const HELP_ICONS = {
+  students: ['place', 'verified', 'check'],
+  teachers: ['people', 'check', 'bookmark'],
+  schools: ['school', 'teacher', 'verified'],
+};
+
+/**
+ * Užpildo skilčių punktų sąrašus (<ul data-help="students"> ir kt.).
+ * Tekstus vėliau išverčia setupPage, todėl čia tik uždedame data-i18n.
+ */
+function buildHelpLists() {
+  for (const list of document.querySelectorAll('[data-help]')) {
+    const group = list.dataset.help;
+    const items = (HELP_ICONS[group] ?? []).map((iconName, index) => {
+      const prefix = `home.help.${group}.p${index + 1}`;
+      const title = el('h3', 'h-help-point-title');
+      title.dataset.i18n = `${prefix}.title`;
+      const text = el('p', 'h-help-point-text');
+      text.dataset.i18n = `${prefix}.text`;
+      const body = el('div');
+      body.append(title, text);
+      const iconBox = el('span', 'h-help-icon');
+      iconBox.append(icon(iconName));
+      const item = el('li', 'h-help-point');
+      item.append(iconBox, body);
+      return item;
+    });
+    list.replaceChildren(...items);
+  }
+}
+
 // ---------- Viskas kartu ----------
 
-// Mokinio erdvės žemėlapio puslapyje (mokinys/zemelapis.html) dažnų klausimų nėra.
-const faqBox = document.querySelector('[data-faq]');
-const renderFaq = faqBox
-  ? setupFaq(faqBox, 'home.faq', FAQ_COUNT, {
-      ask: { labelKey: 'ask.title', onClick: setupAsk() },
-    })
-  : () => {};
+// Mokinio erdvės žemėlapio puslapyje (mokinys/zemelapis.html) šių skilčių nėra – tada nieko nevyksta.
+buildHelpLists();
 
 function render(lang) {
   updateMap(lang);
   renderDistrict(lang);
-  renderFaq(lang);
 }
 
 const mapBox = document.querySelector('[data-map]');
@@ -406,7 +433,7 @@ getCurrentUser().then((user) => {
 setupReveal([
   { selector: '.h-district-head' },
   { selector: '.h-photo' },
-  { selector: '.h-faq-head, .h-faq' },
+  { selector: '.h-help-text, .h-help-list' },
 ]);
 // Kai šriftai įsikelia, teksto plotis pasikeičia, todėl pavadinimo lentelę perpiešiame.
 document.fonts?.ready.then(() => updateMap(getLang()));
