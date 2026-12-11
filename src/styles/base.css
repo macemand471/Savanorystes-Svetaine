@@ -293,6 +293,24 @@ button {
   color: var(--color-on-dark);
 }
 
+/* Švelnus mygtukas (kaip Gmail meniu): paprastas tekstas su vos matomu fonu,
+   užvedus pelę ar pasiekus klaviatūra fonas tampa ryškesnis. */
+.h-btn-soft {
+  min-height: 48px;
+  padding: 0 22px;
+  font-weight: 600;
+  color: var(--color-text);
+  background: color-mix(in srgb, var(--color-text) 6%, transparent);
+  transition: background 0.15s ease;
+}
+
+.h-btn-soft:hover,
+.h-btn-soft:focus-visible {
+  transform: none;
+  color: var(--color-text);
+  background: color-mix(in srgb, var(--color-text) 14%, transparent);
+}
+
 .h-btn-green:hover {
   color: var(--color-on-primary);
 }
