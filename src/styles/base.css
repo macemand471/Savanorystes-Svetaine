@@ -847,8 +847,16 @@ html {
   cursor: pointer;
 }
 
-.h-drawer-close:hover {
-  background: var(--color-butter);
+/* X užvedus pelę pasisuka ir gauna tamsiai žalią foną */
+.h-drawer-close {
+  transition:
+    transform 0.3s ease,
+    background 0.3s ease;
+}
+
+.h-drawer-close:is(:hover, :focus-visible) {
+  transform: rotate(90deg);
+  background: var(--color-forest);
 }
 
 .h-drawer-close svg {
@@ -866,11 +874,75 @@ html {
   border-bottom: 0;
 }
 
-/* „Veiklos“ skydelyje – geltona „piliulė“, kaip ir anksčiau */
-.h-header--menu .h-drawer a.h-nav-highlight {
+/* Pagrindiniai punktai skydelyje – „piliulės“ pagal teksto plotį. Geltonas fonas ne ant
+   pačio punkto, o atskiras žymeklis (.h-nav-marker), kuris slysta tarp jų (layout.js, setupNavMarker). */
+.h-header--menu .h-drawer a:not(.h-nav-mobile) {
+  position: relative; /* tekstas virš žymeklio */
+  z-index: 1;
+  align-self: flex-start;
   min-height: 48px;
-  margin-block: 4px 8px;
+  margin-block: 4px;
   padding: 0 20px;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text);
+  transition: color 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.h-header--menu .h-drawer a:not(.h-nav-mobile):hover {
+  background: transparent;
+  color: var(--color-text);
+}
+
+/* Punktas, po kuriuo dabar yra žymeklis: tamsus tekstas ant geltono */
+.h-header--menu .h-drawer a.is-marked,
+.h-header--menu .h-drawer a.is-marked:hover {
+  color: var(--color-on-accent);
+}
+
+/* Fokusas matomas ir be žymeklio spalvos */
+.h-header--menu .h-drawer a:not(.h-nav-mobile):focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+.h-nav-marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 999px;
+  background: var(--color-accent);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+    width 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+    height 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 0.2s ease;
+}
+
+.h-nav-marker.is-visible {
+  opacity: 1;
+}
+
+/* Atidarant meniu žymeklis atsiranda savo vietoje iškart (be slydimo) */
+.h-nav-marker.no-anim {
+  transition: none;
+}
+
+/* Atidarant meniu punktai įslysta iš kairės po vieną (--i – eilės numeris, layout.js).
+   Žymeklis įslysta kartu su punktu, ant kurio jis stovi. */
+.h-drawer.is-open > :not(.h-drawer-top) {
+  animation: h-nav-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(0.08s + var(--i, 0) * 0.07s);
+}
+
+@keyframes h-nav-in {
+  from {
+    opacity: 0;
+    /* atskira savybė translate, ne transform – žymeklio vietą (transform) nustato layout.js */
+    translate: -24px 0;
+  }
 }
 
 /* Paskyros punktai (telefone) – mažesni, atskirti linija */
@@ -925,8 +997,15 @@ html.h-menu-locked .h-header.h-header {
   .h-header--menu .h-nav.h-drawer,
   .h-header--menu .h-nav.h-drawer.is-open,
   .h-drawer-backdrop,
-  .h-drawer-backdrop.is-open {
+  .h-drawer-backdrop.is-open,
+  .h-drawer-close,
+  .h-nav-marker,
+  .h-header--menu .h-drawer a:not(.h-nav-mobile) {
     transition: none;
+  }
+
+  .h-drawer.is-open > :not(.h-drawer-top) {
+    animation: none;
   }
 }
 
