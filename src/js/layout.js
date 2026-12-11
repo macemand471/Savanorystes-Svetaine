@@ -6,6 +6,7 @@ import { applyTranslations, getLang, setLang, t } from './i18n.js';
 import { enhanceSelects } from './select.js';
 import '../styles/settings.css';
 import { buildSettings } from './settings.js';
+import { setupScrollProgress } from './scroll-progress.js';
 import { refreshTips, startTips } from './tips.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -668,6 +669,7 @@ export function setupPage({ page, render, mapCredit = false }) {
   if (area) guardArea(area).then((shown) => shown && setTimeout(() => startTips(page), 300));
   if (footer) buildFooter(footer, { mapCredit });
   setupBackToTop();
+  setupScrollProgress(header);
 
   const draw = () => {
     const lang = getLang();
