@@ -233,6 +233,13 @@ export function headerFade(covered, start = 0.8) {
   return Math.min(1, Math.max(0, fade));
 }
 
+/** Kiek viršaus fonas ryškus dabar (0–1), pagal tai, kiek žemėlapio nuslinkta po viršumi. */
+function currentMapFade(map, header) {
+  const rect = map.getBoundingClientRect();
+  const covered = (header.offsetHeight - rect.top) / rect.height;
+  return headerFade(covered);
+}
+
 function watchHeaderScroll(header) {
   const map = document.querySelector('[data-city]');
   const update = () => {
@@ -241,8 +248,7 @@ function watchHeaderScroll(header) {
       const rect = map.getBoundingClientRect();
       const over = isHeaderOverMap(rect.bottom, header.offsetHeight);
       header.classList.toggle('is-over-map', over);
-      const covered = (header.offsetHeight - rect.top) / rect.height;
-      header.style.setProperty('--map-fade', headerFade(covered).toFixed(3));
+      header.style.setProperty('--map-fade', currentMapFade(map, header).toFixed(3));
     }
   };
   // Žemėlapis pakišamas po viršumi tiksliai per viršaus aukštį (CSS kintamasis --header-height).
@@ -646,9 +652,25 @@ function setupBackToTop() {
   button.append(backToTopArrow());
   document.body.append(button);
 
-  const update = () =>
-    button.classList.toggle('is-visible', shouldShowBackToTop(globalThis.scrollY));
+  // Pagrindiniame puslapyje (su žemėlapiu) mygtukas ryškėja kartu su viršaus fonu:
+  // ta pati reikšmė --map-fade, tas pats slinkimo momentas. Kituose puslapiuose –
+  // atsiranda nuslinkus BACK_TO_TOP_OFFSET.
+  const map = document.querySelector('[data-city]');
+  const header = document.querySelector('[data-site-header]');
+  const linkedToMap = Boolean(map && header);
+  button.classList.toggle('is-map-linked', linkedToMap);
+
+  const update = () => {
+    if (linkedToMap) {
+      const fade = currentMapFade(map, header);
+      button.style.setProperty('--map-fade', fade.toFixed(3));
+      button.classList.toggle('is-visible', fade > 0);
+    } else {
+      button.classList.toggle('is-visible', shouldShowBackToTop(globalThis.scrollY));
+    }
+  };
   globalThis.addEventListener('scroll', update, { passive: true });
+  globalThis.addEventListener('resize', update);
   update();
 
   button.addEventListener('click', () => {
