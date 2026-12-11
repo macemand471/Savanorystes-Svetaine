@@ -98,8 +98,31 @@ html:root .h-btn-dark {
   background: var(--color-cream);
 }
 
+/* Pasirinktos kalbos fonas – vienas elementas, kuris nuslysta į kitą pusę */
+.st-themes {
+  position: relative;
+}
+
+.st-thumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 6px); /* pusė juostos be vidinio tarpo (4px) ir pusės tarpo tarp mygtukų */
+  border-radius: 999px;
+  background: var(--color-forest);
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Pasirinkta antra kalba: fonas nuslysta per savo plotį ir tarpą tarp mygtukų */
+.st-themes:has(.st-theme:nth-of-type(2) input:checked) .st-thumb {
+  transform: translateX(calc(100% + 4px));
+}
+
 .st-theme {
   position: relative;
+  z-index: 1; /* tekstas virš slenkančio fono */
+  transition: color 0.35s ease;
   min-height: 44px;
   display: flex;
   align-items: center;
@@ -120,7 +143,6 @@ html:root .h-btn-dark {
 }
 
 .st-theme:has(input:checked) {
-  background: var(--color-forest);
   color: var(--color-on-dark);
 }
 
@@ -323,7 +345,9 @@ html.h-menu-locked .tip {
   }
 
   .st-switch-track,
-  .st-switch-track::after {
+  .st-switch-track::after,
+  .st-thumb,
+  .st-theme {
     transition: none;
   }
 }

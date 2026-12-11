@@ -419,6 +419,8 @@ function setupMenu(header, nav, menu) {
   const backdrop = el('div', 'h-drawer-backdrop');
   backdrop.setAttribute('aria-hidden', 'true');
   header.append(backdrop);
+  const resetMarker = setupNavMarker(nav, top);
+  staggerDrawerItems(nav, top);
 
   const isOpen = () => nav.classList.contains('is-open');
   const setOpen = (open, { focusButton = false } = {}) => {
@@ -428,8 +430,10 @@ function setupMenu(header, nav, menu) {
     // Puslapis neslenka, o viršus netenka backdrop-filter (kitaip skydelis liktų jo ribose).
     // Uždarant klasę nuimame tik pasibaigus animacijai (0,32 s), kad skydelis nesusitrauktų.
     clearTimeout(unlockTimer);
-    if (open) lockPageScroll();
-    else
+    if (open) {
+      lockPageScroll();
+      resetMarker(); // geltonas žymeklis – ant dabartinio puslapio punkto
+    } else
       unlockTimer = setTimeout(
         () => document.documentElement.classList.remove('h-menu-locked'),
         350,
@@ -455,6 +459,73 @@ function setupMenu(header, nav, menu) {
   return () => {
     if (isOpen()) setOpen(false);
   };
+}
+
+/**
+ * Geltonas žymeklis meniu skydelyje: vienas elementas, kuris nuslysta po punktu,
+ * ant kurio užvesta pelė arba yra klaviatūros fokusas, ir prisitaiko prie jo dydžio.
+ * Kai pelė palieka punktus, žymeklis grįžta ant dabartinio puslapio punkto
+ * (jei jo meniu nėra – ant išskirtojo „Veiklos“). Grąžina funkciją, kuri žymeklį grąžina be animacijos.
+ */
+function setupNavMarker(nav, top) {
+  const links = [...nav.querySelectorAll(':scope > a:not(.h-nav-mobile)')];
+  const marker = el('div', 'h-nav-marker');
+  marker.setAttribute('aria-hidden', 'true'); // tik puošmena
+  top.after(marker);
+  let marked = null;
+  let leaveTimer = 0;
+
+  const homeLink = () =>
+    links.find((a) => a.getAttribute('aria-current') === 'page') ??
+    links.find((a) => a.classList.contains('h-nav-highlight')) ??
+    null;
+
+  const moveTo = (link) => {
+    clearTimeout(leaveTimer);
+    marked = link;
+    for (const a of links) a.classList.toggle('is-marked', a === link);
+    marker.classList.toggle('is-visible', Boolean(link));
+    if (!link) return;
+    // offsetLeft / offsetTop – nuo skydelio krašto, be įslydimo animacijos poslinkio
+    marker.style.width = `${link.offsetWidth}px`;
+    marker.style.height = `${link.offsetHeight}px`;
+    marker.style.transform = `translate(${link.offsetLeft}px, ${link.offsetTop}px)`;
+    marker.style.setProperty('--i', link.style.getPropertyValue('--i') || '0');
+  };
+
+  // Tarp punktų yra mažas tarpas, todėl grįžtame tik po akimirkos – jei pelė neužėjo ant kito.
+  const goHomeSoon = () => {
+    clearTimeout(leaveTimer);
+    leaveTimer = setTimeout(() => moveTo(homeLink()), 80);
+  };
+
+  for (const link of links) {
+    link.addEventListener('pointerenter', () => moveTo(link));
+    link.addEventListener('pointerleave', goHomeSoon);
+    link.addEventListener('focus', () => moveTo(link));
+    link.addEventListener('blur', goHomeSoon);
+  }
+  // Pakeitus kalbą punktų plotis pasikeičia: žymeklį pritaikome, kai nauji tekstai jau įrašyti.
+  document.addEventListener('voluntis:lang', () => requestAnimationFrame(() => moveTo(marked)));
+  globalThis.addEventListener('resize', () => moveTo(marked));
+
+  return () => {
+    marker.classList.add('no-anim');
+    moveTo(homeLink());
+    void marker.offsetWidth; // naršyklė pritaiko vietą be perėjimo
+    marker.classList.remove('no-anim');
+  };
+}
+
+/**
+ * Skydelio punktams (be viršaus su X) suteikia eilės numerį --i:
+ * atidarant meniu jie įslysta iš kairės po vieną (žr. base.css, h-nav-in).
+ */
+function staggerDrawerItems(nav, top) {
+  const items = [...nav.children].filter(
+    (node) => node !== top && !node.classList.contains('h-nav-marker'),
+  );
+  items.forEach((node, index) => node.style.setProperty('--i', String(index)));
 }
 
 /** Tab ant paskutinio elemento grįžta į pirmą (ir atvirkščiai su Shift+Tab). */

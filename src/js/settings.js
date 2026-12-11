@@ -20,6 +20,10 @@ function languageChooser() {
   const group = make('fieldset', 'st-group');
   group.append(make('legend', 'st-label', 'settings.language'));
   const options = make('div', 'st-themes');
+  // Tamsus fonas po pasirinkta kalba – vienas elementas, kuris nuslysta į kitą pusę (settings.css)
+  const thumb = make('span', 'st-thumb');
+  thumb.setAttribute('aria-hidden', 'true');
+  options.append(thumb);
   for (const lang of LANGS) {
     const label = make('label', 'st-theme');
     const input = document.createElement('input');
