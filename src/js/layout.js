@@ -195,11 +195,39 @@ export function icon(kind, className = 'h-icon') {
   return svg;
 }
 
-/** Kai puslapis pasislenka žemyn, viršui uždeda klasę .is-scrolled (atsiranda linija po juo). */
+/**
+ * Ar viršus dar yra virš žemėlapio? Taip, kol žemėlapio bloko apačia žemiau viršaus apačios.
+ * `mapBottom` – žemėlapio apačia nuo ekrano viršaus, `headerHeight` – viršaus aukštis (px).
+ */
+export function isHeaderOverMap(mapBottom, headerHeight) {
+  return mapBottom > headerHeight;
+}
+
+/**
+ * Kai puslapis pasislenka žemyn, viršui uždeda klasę .is-scrolled (atsiranda linija po juo).
+ * Pagrindiniame puslapyje, kol viršus yra virš žemėlapio, jis gauna klasę .is-over-map
+ * (permatomas fonas); nuslinkus žemiau žemėlapio vėl tampa įprastas.
+ */
 function watchHeaderScroll(header) {
-  const update = () => header.classList.toggle('is-scrolled', globalThis.scrollY > 4);
+  const map = document.querySelector('[data-city]');
+  const update = () => {
+    header.classList.toggle('is-scrolled', globalThis.scrollY > 4);
+    if (map) {
+      const over = isHeaderOverMap(map.getBoundingClientRect().bottom, header.offsetHeight);
+      header.classList.toggle('is-over-map', over);
+    }
+  };
+  // Žemėlapis pakišamas po viršumi tiksliai per viršaus aukštį (CSS kintamasis --header-height).
+  // Matuojame tik pradžioje ir pakeitus lango dydį, kad atidarytas meniu žemėlapio nepastumtų.
+  const measure = () => {
+    if (map)
+      document.documentElement.style.setProperty('--header-height', `${header.offsetHeight}px`);
+    update();
+  };
   globalThis.addEventListener('scroll', update, { passive: true });
-  update();
+  globalThis.addEventListener('resize', measure);
+  globalThis.addEventListener('load', measure);
+  measure();
 }
 
 /** Piešia viršų: logotipas, meniu (telefone – po mygtuku „Meniu“) ir kalbos mygtukas. */
