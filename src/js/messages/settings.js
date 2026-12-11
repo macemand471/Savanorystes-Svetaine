@@ -7,6 +7,9 @@ export default {
     'settings.theme': 'Spalvų tema',
     'settings.light': 'Šviesi',
     'settings.dark': 'Tamsi',
+    'settings.language': 'Kalba',
+    'settings.lang.lt': 'Lietuvių',
+    'settings.lang.en': 'English',
     'settings.tips': 'Patarimai',
     'settings.tipsHint': 'Trumpi žingsniai, kurie parodo, kaip naudotis šiuo puslapiu.',
 
@@ -50,6 +53,9 @@ export default {
     'settings.theme': 'Colour theme',
     'settings.light': 'Light',
     'settings.dark': 'Dark',
+    'settings.language': 'Language',
+    'settings.lang.lt': 'Lietuvių',
+    'settings.lang.en': 'English',
     'settings.tips': 'Tips',
     'settings.tipsHint': 'Short steps that show you how to use this page.',
 

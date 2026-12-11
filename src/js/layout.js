@@ -10,9 +10,10 @@ import { refreshTips, startTips } from './tips.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
-/** Meniu punktai. `page` – puslapio vardas, pagal kurį paryškiname aktyvų punktą. */
+/**
+ * Viešų puslapių meniu punktai. Jie paslėpti po mygtuku „Meniu“ dešinėje (visuose ekranuose),
+ * o į pradžią (žemėlapį) veda logotipas. `page` – puslapio vardas, pagal kurį paryškiname aktyvų punktą. */
 const NAV_LINKS = [
-  { href: '/', key: 'nav.map', page: 'map' },
   { href: '/veiklos', key: 'nav.opportunities', page: 'veiklos' },
   { href: '/mokykloms', key: 'nav.schools', page: 'mokykloms' },
   { href: '/mokytojams', key: 'nav.teachers', page: 'mokytojams' },
@@ -194,22 +195,6 @@ export function icon(kind, className = 'h-icon') {
   return svg;
 }
 
-// Vėliavėlės prie kalbos mygtuko. Kuri matoma, nusprendžia CSS pagal <html lang>.
-const FLAGS = `
-  <svg class="h-flag h-flag-en" viewBox="0 0 60 30" aria-hidden="true">
-    <clipPath id="veliava-kryzius"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z" /></clipPath>
-    <path d="M0,0 v30 h60 v-30 z" fill="#012169" />
-    <path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6" />
-    <path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#veliava-kryzius)" stroke="#c8102e" stroke-width="4" />
-    <path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10" />
-    <path d="M30,0 v30 M0,15 h60" stroke="#c8102e" stroke-width="6" />
-  </svg>
-  <svg class="h-flag h-flag-lt" viewBox="0 0 5 3" aria-hidden="true">
-    <rect width="5" height="1" fill="#fdb913" />
-    <rect y="1" width="5" height="1" fill="#006a44" />
-    <rect y="2" width="5" height="1" fill="#c1272d" />
-  </svg>`;
-
 /** Kai puslapis pasislenka žemyn, viršui uždeda klasę .is-scrolled (atsiranda linija po juo). */
 function watchHeaderScroll(header) {
   const update = () => header.classList.toggle('is-scrolled', globalThis.scrollY > 4);
@@ -219,9 +204,11 @@ function watchHeaderScroll(header) {
 
 /** Piešia viršų: logotipas, meniu (telefone – po mygtuku „Meniu“) ir kalbos mygtukas. */
 function buildHeader(header, activePage) {
-  header.className = 'h-header';
-  const inner = el('div', 'h-wrap h-header-inner');
   const area = currentArea();
+  // Viešuose puslapiuose meniu visada po mygtuku „Meniu“ dešinėje (h-header--menu),
+  // erdvėse (mokinio, mokytojo...) kompiuteryje punktai matomi iškart.
+  header.className = area ? 'h-header' : 'h-header h-header--menu';
+  const inner = el('div', 'h-wrap h-header-inner');
 
   const logo = el('a', 'h-logo');
   logo.href = area ? area.home : '/';
@@ -244,14 +231,6 @@ function buildHeader(header, activePage) {
   }
 
   const tools = el('div', 'h-header-tools');
-  const lang = el('button', 'h-lang');
-  lang.type = 'button';
-  lang.dataset.langToggle = '';
-  lang.dataset.i18nLabel = 'lang.label';
-  lang.innerHTML = FLAGS; // pastovus mūsų pačių SVG, ne vartotojo tekstas
-  const langText = el('span');
-  langText.dataset.i18n = 'lang.switch';
-  lang.append(langText);
 
   const menu = el('button', 'h-menu-btn');
   menu.type = 'button';
@@ -265,7 +244,24 @@ function buildHeader(header, activePage) {
     menu.setAttribute('aria-expanded', String(open));
     nav.classList.toggle('is-open', open);
   });
-  // Escape uždaro atidarytą meniu telefone.
+  // Paspaudus nuorodą meniu arba už jo ribų, meniu užsidaro.
+  const closeMenu = () => {
+    nav.classList.remove('is-open');
+    menu.setAttribute('aria-expanded', 'false');
+  };
+  nav.addEventListener('click', (event) => {
+    if (event.target.closest('a')) closeMenu();
+  });
+  document.addEventListener('click', (event) => {
+    if (
+      nav.classList.contains('is-open') &&
+      !nav.contains(event.target) &&
+      !menu.contains(event.target)
+    ) {
+      closeMenu();
+    }
+  });
+  // Escape uždaro atidarytą meniu.
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && nav.classList.contains('is-open')) {
       nav.classList.remove('is-open');
@@ -325,7 +321,6 @@ function buildHeader(header, activePage) {
     account,
     logout,
     buildSettings(activePage),
-    lang,
     menu,
   );
   inner.append(logo, nav, tools);
@@ -563,8 +558,9 @@ export function setupPage({ page, render, mapCredit = false }) {
     render(lang);
     refreshTips(lang);
   };
-  document.querySelector('[data-lang-toggle]')?.addEventListener('click', () => {
-    setLang(getLang() === 'lt' ? 'en' : 'lt');
+  // Kalba pasirenkama nustatymų langelyje (settings.js).
+  document.addEventListener('voluntis:lang', (event) => {
+    setLang(event.detail);
     draw();
   });
   draw();

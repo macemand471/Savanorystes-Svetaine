@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { applyTranslations, messages } from '../src/js/i18n.js';
+import { applyTranslations, messages, setLang } from '../src/js/i18n.js';
 import { setupFaq, setupPage } from '../src/js/layout.js';
 
 describe('i18n', () => {
@@ -71,5 +71,33 @@ describe('viršus', () => {
     menu.click();
     expect(menu.getAttribute('aria-expanded')).toBe('true');
     expect(document.querySelector('.h-nav').classList.contains('is-open')).toBe(true);
+  });
+
+  it('viešame puslapyje meniu po mygtuku, be „Žemėlapis“; kalba – nustatymuose', () => {
+    document.body.innerHTML =
+      '<header data-site-header></header><footer data-site-footer></footer>';
+    setupPage({ page: 'veiklos', render: () => {} });
+    const header = document.querySelector('[data-site-header]');
+    expect(header.classList.contains('h-header--menu')).toBe(true);
+    const links = [...header.querySelectorAll('.h-nav a:not(.h-nav-mobile)')];
+    expect(links.map((a) => a.getAttribute('href'))).toEqual([
+      '/veiklos',
+      '/mokykloms',
+      '/mokytojams',
+      '/organizacijoms',
+    ]);
+    // Paspaudus nuorodą meniu užsidaro
+    header.querySelector('.h-menu-btn').click();
+    links[1].addEventListener('click', (event) => event.preventDefault());
+    links[1].dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    expect(header.querySelector('.h-nav').classList.contains('is-open')).toBe(false);
+
+    // Kalbos pasirinkimas nustatymuose perpiešia puslapį angliškai
+    const english = header.querySelector('input[name=kalba][value=en]');
+    english.checked = true;
+    english.dispatchEvent(new Event('change'));
+    expect(document.documentElement.lang).toBe('en');
+    expect(header.querySelector('.h-menu-btn span').textContent).toBe(messages.en['nav.menu']);
+    setLang('lt');
   });
 });
