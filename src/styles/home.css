@@ -1090,7 +1090,7 @@
 }
 
 /* Logotipas ir mygtukai keičia spalvą tokiu pat greičiu kaip fonas */
-.home .h-header :is(.h-logo, .h-logo-v, .h-menu-btn, .st-btn, .h-header-user, .h-btn) {
+.home .h-header :is(.h-logo, .h-logo-v, .h-menu-btn, .h-header-user, .h-btn) {
   transition:
     color var(--header-fade),
     background-color var(--header-fade),
@@ -1127,7 +1127,7 @@
 /* Ant tamsaus žemėlapio viršaus tekstas ir rėmeliai šviesūs (abiejose temose) */
 .home
   .h-header.is-over-map:not(:has(.h-nav.is-open))
-  :is(.h-logo, .h-menu-btn, .st-btn, .h-header-user, .h-btn-line) {
+  :is(.h-logo, .h-menu-btn, .h-header-user, .h-btn-line) {
   --color-text: var(--color-on-dark);
   --color-primary: #b4c97c; /* šviesi alyvuogių: „v“ logotipe gerai matoma ant tamsaus */
   --color-white: rgb(255 255 255 / 12%); /* rėmelinio mygtuko fonas užvedus */
@@ -1162,7 +1162,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .home .h-header,
-  .home .h-header :is(.h-logo, .h-logo-v, .h-menu-btn, .st-btn, .h-header-user, .h-btn) {
+  .home .h-header :is(.h-logo, .h-logo-v, .h-menu-btn, .h-header-user, .h-btn) {
     transition: none;
   }
 }

@@ -14,12 +14,12 @@ export const TIPS = {
     { target: '#tab-pending' },
     { target: '#tab-export' },
     { target: '.p-hero [data-open="nauja-veikla"]' },
-    { target: '[data-settings-toggle]' },
+    { target: '[data-menu-toggle]' },
   ],
   'mokyklos-veiklos': [
     { target: '[data-top-create] [data-open="nauja-veikla"]' },
     { target: '[data-activity-list]' },
-    { target: '[data-settings-toggle]' },
+    { target: '[data-menu-toggle]' },
   ],
 };
 

@@ -651,7 +651,43 @@ html {
   }
 }
 
-/* ---------- Viešų puslapių meniu: šoninis skydelis iš dešinės ---------- */
+/* Erdvės punktai viršuje (mokinio, mokytojo... erdvėse) – tik plačiame ekrane */
+.h-area-links {
+  display: none;
+}
+
+@media (min-width: 1180px) {
+  .h-area-links {
+    flex: 1 1 auto;
+    display: flex;
+    justify-content: center;
+    gap: 4px 28px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .h-area-links a {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .h-area-links a:hover,
+  .h-area-links a[aria-current='page'] {
+    color: var(--color-primary);
+  }
+
+  .h-area-links a[aria-current='page'] span {
+    font-size: 1.3em;
+    letter-spacing: 0.08em;
+  }
+}
+
+/* ---------- Meniu: šoninis skydelis iš dešinės ---------- */
 /* Paspaudus „Meniu“, skydelis išslenka iš dešinės, fonas už jo patamsėja ir susilieja.
    Klasės: .h-drawer (skydelis), .h-drawer-backdrop (fonas), uždeda layout.js (setupMenu). */
 @media (min-width: 1180px) {
