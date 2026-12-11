@@ -3,11 +3,10 @@
 export default {
   lt: {
     // 3. Mokiniams
-    'home.help.students.eyebrow': 'Mokiniams',
-    'home.help.students.title': 'Valandos be vargo',
+    'home.help.students.title': 'Voluntis mokiniams',
     'home.help.students.lead':
       'Rask veiklą prie namų, užsiregistruok ir matyk, kiek valandų jau surinkai.',
-    'home.help.students.p1.title': 'Veiklos tavo seniūnijoje',
+    'home.help.students.p1.title': 'Veiklos tavo rajone',
     'home.help.students.p1.text': 'Žemėlapyje iš karto matai, kas vyksta šalia tavęs.',
     'home.help.students.p2.title': 'Patikrintos organizacijos',
     'home.help.students.p2.text':
@@ -18,8 +17,7 @@ export default {
     'home.help.students.cta': 'Žiūrėti veiklas',
 
     // 4. Mokytojams
-    'home.help.teachers.eyebrow': 'Mokytojams',
-    'home.help.teachers.title': 'Visa klasė vienoje vietoje',
+    'home.help.teachers.title': 'Voluntis mokytojams',
     'home.help.teachers.lead':
       'Nebereikia rinkti popierėlių. Matote, kiek valandų surinko kiekvienas jūsų mokinys.',
     'home.help.teachers.p1.title': 'Klasė su kodu',
@@ -33,8 +31,7 @@ export default {
     'home.help.teachers.cta': 'Daugiau mokytojams',
 
     // 5. Mokykloms
-    'home.help.schools.eyebrow': 'Mokykloms',
-    'home.help.schools.title': 'Aiškus vaizdas visai mokyklai',
+    'home.help.schools.title': 'Voluntis mokykloms',
     'home.help.schools.lead':
       'Matote, kaip visoms klasėms sekasi rinkti socialinės-pilietinės veiklos valandas.',
     'home.help.schools.p1.title': 'Visos klasės kartu',
@@ -64,8 +61,7 @@ export default {
     'footer.sample.accessibility': '[Prieinamumas]',
   },
   en: {
-    'home.help.students.eyebrow': 'For students',
-    'home.help.students.title': 'Hours made easy',
+    'home.help.students.title': 'Voluntis for students',
     'home.help.students.lead':
       'Find an activity close to home, sign up and see how many hours you already have.',
     'home.help.students.p1.title': 'Activities in your district',
@@ -77,8 +73,7 @@ export default {
       'After the activity, the organisation confirms your hours and they appear in your profile.',
     'home.help.students.cta': 'See activities',
 
-    'home.help.teachers.eyebrow': 'For teachers',
-    'home.help.teachers.title': 'The whole class in one place',
+    'home.help.teachers.title': 'Voluntis for teachers',
     'home.help.teachers.lead':
       'No more collecting paper slips. See how many hours each of your students has.',
     'home.help.teachers.p1.title': 'A class with a code',
@@ -90,8 +85,7 @@ export default {
     'home.help.teachers.p3.text': 'Download the hours as a CSV file and move them to the e-diary.',
     'home.help.teachers.cta': 'More for teachers',
 
-    'home.help.schools.eyebrow': 'For schools',
-    'home.help.schools.title': 'A clear view of the whole school',
+    'home.help.schools.title': 'Voluntis for schools',
     'home.help.schools.lead':
       'See how every class is doing with its civic and social activity hours.',
     'home.help.schools.p1.title': 'All classes together',
