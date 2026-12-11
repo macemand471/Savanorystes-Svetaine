@@ -434,10 +434,30 @@ const HELP_REVEAL_THRESHOLD = 0.25;
 /** Kada baigiasi ilgiausia atsiradimo animacija (0,55 s vėlavimas + 0,7 s) su atsarga. */
 const HELP_REVEAL_DONE_MS = 1400;
 
+/** Skiltis iškyla: elementai po vieną pakyla į vietą (vėlavimai – home.css). */
+function showHelpSection(section) {
+  if (section.classList.contains('is-visible')) return;
+  section.classList.add('is-animating', 'is-visible');
+  clearTimeout(section.helpRevealTimer);
+  // Animacijai pasibaigus judesį išjungiame, kad mygtuko „pakilimas“ užvedus pelę
+  // vėl veiktų su savo įprastu greičiu.
+  section.helpRevealTimer = setTimeout(
+    () => section.classList.remove('is-animating'),
+    HELP_REVEAL_DONE_MS,
+  );
+}
+
+/** Skiltis visai išėjo iš ekrano: elementus be judesio grąžiname į pradinę (paslėptą) vietą. */
+function resetHelpSection(section) {
+  clearTimeout(section.helpRevealTimer);
+  section.classList.remove('is-animating', 'is-visible');
+}
+
 /**
  * „Iškyla iš apačios“: kai skiltis ~25 % patenka į ekraną, jos antraštė, tekstas,
- * mygtukas ir dešinės pusės punktai iškyla po vieną (vėlavimai – home.css).
- * Vyksta tik vieną kartą. Be JavaScript ar su „mažiau judesio“ viskas matoma iš karto,
+ * mygtukas ir dešinės pusės punktai iškyla po vieną. Kai skiltis visai išeina iš ekrano,
+ * viskas grįžta į pradžią, todėl grįžus atgal animaciją galima pamatyti iš naujo.
+ * Be JavaScript ar su „mažiau judesio“ viskas matoma iš karto,
  * nes slepiančią klasę .is-revealing prideda tik šis kodas.
  */
 function revealHelpSections() {
@@ -448,19 +468,12 @@ function revealHelpSections() {
   const observer = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        const section = entry.target;
-        observer.unobserve(section);
-        section.classList.add('is-visible');
-        // Animacijai pasibaigus nuimame klases, kad mygtuko „pakilimas“ užvedus pelę
-        // vėl veiktų su savo įprastu greičiu.
-        setTimeout(
-          () => section.classList.remove('is-revealing', 'is-visible'),
-          HELP_REVEAL_DONE_MS,
-        );
+        if (entry.intersectionRatio >= HELP_REVEAL_THRESHOLD) showHelpSection(entry.target);
+        else if (!entry.isIntersecting) resetHelpSection(entry.target);
       }
     },
-    { threshold: HELP_REVEAL_THRESHOLD },
+    // 0 – kad sužinotume, kada skiltis visai išėjo; 0.25 – kada pradėti animaciją.
+    { threshold: [0, HELP_REVEAL_THRESHOLD] },
   );
 
   for (const section of sections) {

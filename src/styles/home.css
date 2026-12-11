@@ -894,53 +894,62 @@
 
 /* „Iškyla iš apačios“ (src/js/home.js, revealHelpSections).
    Klasę .is-revealing prideda tik JavaScript, todėl be jo viskas matoma iš karto.
-   Lipdukas tik išryškėja (be poslinkio), kad nesugadintų jo pasukimo ir sukimosi. */
-.h-help.is-revealing
+   Kol skiltis nematoma (.is-visible nėra), elementai paslėpti žemiau. Judesys (transition)
+   galioja tik kol .is-animating, todėl išėjus iš ekrano jie grįžta akimirksniu, o vėliau
+   mygtuko „pakilimas“ užvedus pelę veikia įprastu greičiu.
+   Lipdukas tik išryškėja: jo transform neliečiame, kad jis visada liktų pasviręs. */
+.h-help.is-revealing:not(.is-visible)
   :is(.h-help-text > .h-display, .h-help-text > .h-lead, .h-help-text > .h-btn, .h-help-point) {
   opacity: 0;
   transform: translateY(40px);
+}
+
+.h-help.is-revealing:not(.is-visible) .h-sticker {
+  opacity: 0;
+}
+
+.h-help.is-animating
+  :is(.h-help-text > .h-display, .h-help-text > .h-lead, .h-help-text > .h-btn, .h-help-point) {
   transition:
     opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
     transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-.h-help.is-revealing .h-sticker {
-  opacity: 0;
+.h-help.is-animating .h-sticker {
   transition: opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-.h-help.is-revealing.is-visible
-  :is(.h-help-text > .h-display, .h-help-text > .h-lead, .h-help-text > .h-btn, .h-help-point),
-.h-help.is-revealing.is-visible .h-sticker {
-  opacity: 1;
-  transform: none;
-}
-
 /* Eilės tvarka: antraštė 0 s, tekstas 0,2 s, mygtukas 0,3 s, punktai 0,25 / 0,4 / 0,55 s */
-.h-help.is-revealing .h-help-text > .h-lead {
+.h-help.is-animating .h-help-text > .h-lead {
   transition-delay: 0.2s;
 }
 
-.h-help.is-revealing .h-help-text > .h-btn {
+.h-help.is-animating .h-help-text > .h-btn {
   transition-delay: 0.3s;
 }
 
-.h-help.is-revealing .h-help-point:nth-child(1) {
+.h-help.is-animating .h-help-point:nth-child(1) {
   transition-delay: 0.25s;
 }
 
-.h-help.is-revealing .h-help-point:nth-child(2) {
+.h-help.is-animating .h-help-point:nth-child(2) {
   transition-delay: 0.4s;
 }
 
-.h-help.is-revealing .h-help-point:nth-child(3) {
+.h-help.is-animating .h-help-point:nth-child(3) {
   transition-delay: 0.55s;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .h-help.is-revealing :is(.h-help-text > *, .h-help-point) {
+  .h-help.is-revealing
+    :is(.h-help-text > .h-display, .h-help-text > .h-lead, .h-help-text > .h-btn, .h-help-point) {
     opacity: 1;
     transform: none;
+    transition: none;
+  }
+
+  .h-help.is-revealing .h-sticker {
+    opacity: 1;
     transition: none;
   }
 }
