@@ -1,6 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { applyTranslations, messages, setLang } from '../src/js/i18n.js';
-import { isHeaderOverMap, setupFaq, setupPage, shouldShowBackToTop } from '../src/js/layout.js';
+import {
+  headerFade,
+  isHeaderOverMap,
+  setupFaq,
+  setupPage,
+  shouldShowBackToTop,
+} from '../src/js/layout.js';
 
 describe('i18n', () => {
   it('abi kalbos turi tuos pačius raktus', () => {
@@ -115,5 +121,14 @@ describe('mygtukas „Į viršų“', () => {
     expect(shouldShowBackToTop(0)).toBe(false);
     expect(shouldShowBackToTop(400)).toBe(false);
     expect(shouldShowBackToTop(401)).toBe(true);
+  });
+});
+
+describe('viršaus fono ryškėjimas', () => {
+  it('ryškėja tik nuslinkus 80 % žemėlapio', () => {
+    expect(headerFade(0.1)).toBe(0);
+    expect(headerFade(0.8)).toBe(0);
+    expect(headerFade(0.9)).toBeCloseTo(0.5);
+    expect(headerFade(1.2)).toBe(1);
   });
 });

@@ -9,8 +9,9 @@ require __DIR__ . '/../_lib/school_activities.php';
 require_method('GET');
 
 try {
-    // Administratorius gali atidaryti mokytojo erdvę – jam sąrašas tiesiog tuščias.
-    $user = require_role('teacher', 'admin');
+    // Mokykla (mokyklos erdvė /mokykla) naudoja tuos pačius failus ir mato tik savo klases.
+    // Administratorius gali atidaryti erdvę – jam sąrašas tiesiog tuščias.
+    $user = require_role('teacher', 'school', 'admin');
     require_school_activities_table();
     json_response(['ok' => true, 'activities' => teacher_school_activities((int) $user['id'])]);
 } catch (Throwable $error) {

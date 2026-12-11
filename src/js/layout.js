@@ -50,6 +50,15 @@ const TEACHER_NAV_LINKS = [
 ];
 
 /**
+ * Mokyklos erdvės meniu (puslapiai aplanke mokykla/): mokyklos klasės ir veiklos tik jos mokiniams.
+ * Puslapiai naudoja tuos pačius skriptus kaip mokytojo erdvė (teacher.js, teacherActivities.js).
+ */
+const SCHOOL_NAV_LINKS = [
+  { href: '/mokykla', key: 'nav.classes', page: 'klases' },
+  { href: '/mokykla/veiklos', key: 'nav.schoolActivities', page: 'mokyklos-veiklos' },
+];
+
+/**
  * Administratoriaus erdvės meniu (admin/): skydelis, vartotojai ir klausimai.
  */
 const ADMIN_NAV_LINKS = [
@@ -60,13 +69,14 @@ const ADMIN_NAV_LINKS = [
 
 /**
  * Uždaros erdvės: kokia rolė gali jas matyti, kur veda logotipas ir koks meniu.
- * Puslapis pažymimas <body data-area="student">, "organization", "teacher" arba "admin".
+ * Puslapis pažymimas <body data-area="student">, "organization", "teacher", "school" arba "admin".
  * Administratorius (komanda) gali atidaryti kiekvieną erdvę (žr. areaRedirect).
  */
 const AREAS = {
   student: { role: 'student', home: '/mokinys', links: STUDENT_NAV_LINKS },
   organization: { role: 'organization', home: '/organizacija', links: ORG_NAV_LINKS },
   teacher: { role: 'teacher', home: '/mokytojas', links: TEACHER_NAV_LINKS },
+  school: { role: 'school', home: '/mokykla', links: SCHOOL_NAV_LINKS },
   admin: { role: 'admin', home: '/admin', links: ADMIN_NAV_LINKS },
 };
 
@@ -78,6 +88,11 @@ function currentArea(doc = document) {
 /** Erdvės raktas iš <body data-area="..."> ('student', 'admin' ...) arba undefined. */
 function currentAreaKey(doc = document) {
   return doc.body?.dataset.area;
+}
+
+/** Ar šis puslapis yra mokyklos erdvėje (<body data-area="school">). Ten veikia mokytojo erdvės skriptai. */
+export function isSchoolArea(doc = document) {
+  return doc.body?.dataset.area === 'school';
 }
 
 /** Ar šis puslapis yra mokinio erdvėje (<body data-area="student">). */
@@ -208,13 +223,26 @@ export function isHeaderOverMap(mapBottom, headerHeight) {
  * Pagrindiniame puslapyje, kol viršus yra virš žemėlapio, jis gauna klasę .is-over-map
  * (permatomas fonas); nuslinkus žemiau žemėlapio vėl tampa įprastas.
  */
+/**
+ * Kiek viršaus fonas turi būti ryškus virš žemėlapio: 0 – visai permatomas, 1 – tamsus.
+ * Fonas pradeda ryškėti tik tada, kai nuslinkta `start` (pvz. 80 %) žemėlapio.
+ * `covered` – kokia žemėlapio dalis jau nuslinkta po viršumi (0–1).
+ */
+export function headerFade(covered, start = 0.8) {
+  const fade = (covered - start) / (1 - start);
+  return Math.min(1, Math.max(0, fade));
+}
+
 function watchHeaderScroll(header) {
   const map = document.querySelector('[data-city]');
   const update = () => {
     header.classList.toggle('is-scrolled', globalThis.scrollY > 4);
     if (map) {
-      const over = isHeaderOverMap(map.getBoundingClientRect().bottom, header.offsetHeight);
+      const rect = map.getBoundingClientRect();
+      const over = isHeaderOverMap(rect.bottom, header.offsetHeight);
       header.classList.toggle('is-over-map', over);
+      const covered = (header.offsetHeight - rect.top) / rect.height;
+      header.style.setProperty('--map-fade', headerFade(covered).toFixed(3));
     }
   };
   // Žemėlapis pakišamas po viršumi tiksliai per viršaus aukštį (CSS kintamasis --header-height).

@@ -5,6 +5,8 @@
 // migracija 010, rodomos pavyzdinės klasės (src/data/sampleTeacher.js). Mokyklos veiklų valandos,
 // laukiančios patvirtinimo, irgi ateina su klasėmis (migracija 011). Skelbimai kol kas laikomi naršyklėje.
 // Mokinių prašymai prisijungti prie klasės (migracija 012) ir mokinio šalinimas – /api/mokytojas/mokinys.php.
+// Tas pats skriptas veikia ir mokyklos erdvėje (mokykla/index.html, <body data-area="school">):
+// mokykla kuria savo klases ir veiklas tik savo mokiniams, serveris filtruoja pagal prisijungusį vartotoją.
 import '../styles/base.css';
 import '../styles/pages.css';
 import '../styles/teachers.css';
@@ -16,6 +18,7 @@ import {
   el,
   flashStatus,
   getCurrentUser,
+  isSchoolArea,
   openDialog,
   setupDialog,
   setupPage,
@@ -39,7 +42,7 @@ import {
   studentStatus,
 } from './progress.js';
 import { parseNumber, validateClassEdit, validateNewClass } from './validate.js';
-import { setupActivityDialog } from './schoolActivities.js';
+import { setupActivityDialog, showSchoolApproval } from './schoolActivities.js';
 import {
   fetchTeacherClasses,
   fromServer,
@@ -68,6 +71,13 @@ let activeTab = 'students';
 let fromDatabase = false;
 
 const lang = () => document.documentElement.lang;
+// true – tai mokyklos erdvė (/mokykla), ne mokytojo. Skiriasi tik keli tekstai ir nuorodos.
+const inSchool = isSchoolArea();
+
+/** Klaidos raktas, kai serveris neišsaugojo: mokyklos dar nepatvirtino komanda arba bendra klaida. */
+function saveErrorKey(data) {
+  return data.error === 'sch.notApproved' ? data.error : 'tch.saveFailed';
+}
 // Mokytojo mokykla iš serverio (/api/vartotojas.php). Kol neatėjo – pavyzdinis „[Mokykla]“.
 let schoolName = sampleTeacher.school;
 const number = (n, language) => n.toLocaleString(language === 'en' ? 'en-GB' : 'lt-LT');
@@ -659,7 +669,7 @@ async function createClass(name) {
   }
   const { data } = await postJson('/api/mokytojas/klase.php', { action: 'create', name });
   if (data.ok) return fromServer(data.class);
-  return { errors: data.errors ?? { className: 'tch.saveFailed' } };
+  return { errors: data.errors ?? { className: saveErrorKey(data) } };
 }
 
 function setupNewClass() {
@@ -811,7 +821,7 @@ async function saveClass(id, changes) {
       ...changes,
     });
     if (data.ok) return {};
-    return data.errors ?? { className: 'tch.saveFailed' };
+    return data.errors ?? { className: saveErrorKey(data) };
   } catch {
     return { className: 'tch.saveFailed' };
   }
@@ -872,14 +882,14 @@ function showCreated(activity) {
   const language = lang();
   const status = document.querySelector('[data-activity-status]');
   const link = el('a', '', t('tch.seeActivities', language));
-  link.href = '/mokytojas/veiklos';
+  link.href = inSchool ? '/mokykla/veiklos' : '/mokytojas/veiklos';
   status.replaceChildren(`${t('tch.activityCreated', language)}: ${activity.title}. `, link);
 }
 
 // ---------- Viskas kartu ----------
 
 function render(language) {
-  document.title = t('tch.pageTitle', language);
+  document.title = t(inSchool ? 'sch.pageTitle' : 'tch.pageTitle', language);
   const klass = selectedClass();
   renderHead(language);
   renderClassCards(language);
@@ -921,6 +931,7 @@ fetchTeacherClasses().then((result) => {
   render(lang());
 });
 getCurrentUser().then((user) => {
+  showSchoolApproval(user);
   if (!user?.schoolName) return;
   schoolName = user.schoolName;
   render(lang());

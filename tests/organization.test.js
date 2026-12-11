@@ -20,7 +20,6 @@ describe('valdymo skydelio nuoroda viršuje', () => {
 
   it('nerodoma neprisijungusiam, be erdvės ir mokinio erdvėje', () => {
     expect(areaSwitchLink(null, false)).toBeNull();
-    expect(areaSwitchLink({ role: 'school' }, false)).toBeNull();
     expect(areaSwitchLink({ role: 'student' }, true, true)).toBeNull();
   });
 });

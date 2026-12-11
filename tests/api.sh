@@ -2,7 +2,7 @@
 # PHP API patikra: paleisk `npm run api` (ar php -S) ir duomenų bazę su migracijomis, tada:
 #   bash tests/api.sh            (numatytas adresas http://localhost:8000)
 # Tikrina /api/busena.php, CSRF apsaugą, registraciją bandomajame režime, klausimų siuntimą,
-# prisijungimą, atsijungimą, slaptažodžio atkūrimą ir administratoriaus API.
+# prisijungimą, atsijungimą, slaptažodžio atkūrimą, administratoriaus API ir mokyklos erdvę.
 # Prisijungimo testams reikia tiesioginės prieigos prie bazės (MYSQL – komanda, kuri skaito SQL iš stdin):
 #   MYSQL="docker exec -i db mariadb -uvoluntis -pvietinis voluntis" bash tests/api.sh
 set -euo pipefail
@@ -552,5 +552,49 @@ out=$(api mokytojas/mokyklos-veikla.php "{\"action\":\"create\",\"title\":\"Vaka
 grep -q '"date":"orgs.errorDate"' <<<"$out" || fail "sukurta praeities veikla: $out"
 sql "DELETE FROM users WHERE email IN ('$T1', '$T2', '$S1', '$S2');"
 rm -f "$JT1" "$JT2" "$JS1" "$JS2"
+
+echo "22. mokyklos erdvė: nepatvirtinta mokykla nekuria, patvirtinta kuria klasę ir veiklą tik savo mokiniams"
+SCH='mokykla@pvz.lt'
+SCH_T='mokykla-mokytojas@pvz.lt'
+SCH_S='mokykla-mokinys@pvz.lt'
+SCH_X='mokykla-svetimas@pvz.lt'
+JM="$(mktemp)"; JMT="$(mktemp)"; JMS="$(mktemp)"; JMX="$(mktemp)"
+hash=$(php -r 'echo password_hash("mokykla-slaptazodis", PASSWORD_DEFAULT);')
+sql "DELETE FROM users WHERE email IN ('$SCH', '$SCH_T', '$SCH_S', '$SCH_X');
+     DELETE FROM schools WHERE legal_code = '190000022';
+     INSERT INTO users (email, password_hash, role, first_name, last_name) VALUES
+       ('$SCH', '$hash', 'school', 'Vida', 'Pavaduotoja'), ('$SCH_T', '$hash', 'teacher', 'Ona', 'Mokytoja'),
+       ('$SCH_S', '$hash', 'student', 'Ieva', 'Mokinė'), ('$SCH_X', '$hash', 'student', 'Rokas', 'Svetimas');
+     INSERT INTO schools (user_id, name, legal_code) SELECT id, 'Bandymų progimnazija', '190000022' FROM users WHERE email = '$SCH';
+     INSERT INTO students (user_id, school_name, grade, birth_year, consent_by, consent_at)
+       SELECT id, 'Gimnazija', 8, 2010, 'self', NOW() FROM users WHERE email IN ('$SCH_S', '$SCH_X');"
+for pair in "$SCH:$JM" "$SCH_T:$JMT" "$SCH_S:$JMS" "$SCH_X:$JMX"; do
+  api prisijungti.php "{\"email\":\"${pair%%:*}\",\"password\":\"mokykla-slaptazodis\"}" "${pair#*:}" >/dev/null
+done
+curl -sf -b "$JM" "$BASE/vartotojas.php" | grep -q '"schoolApproved":false' || fail "mokykla nemato, kad nepatvirtinta"
+curl -sf -b "$JM" "$BASE/mokytojas/klases.php" | grep -q '"classes":\[\]' || fail "mokykla negauna (tuščio) klasių sąrašo"
+out=$(api mokytojas/klase.php '{"action":"create","name":"8a"}' "$JM")
+[ "$(status "$out")" = 403 ] && grep -q '"error":"sch.notApproved"' <<<"$out" || fail "nepatvirtinta mokykla sukūrė klasę: $out"
+sql "UPDATE schools SET approved_at = NOW() WHERE legal_code = '190000022';"
+curl -sf -b "$JM" "$BASE/vartotojas.php" | grep -q '"schoolName":"Bandymų progimnazija","schoolApproved":true' ||
+  fail "mokyklos duomenys viršuje"
+out=$(api mokytojas/klase.php '{"action":"create","name":"8a"}' "$JM")
+[ "$(status "$out")" = 200 ] || fail "patvirtinta mokykla nesukūrė klasės: $out"
+code=$(sed -nE 's/.*"joinCode":"([A-Z0-9]{6})".*/\1/p' <<<"$out")
+sch_class=$(sed -nE 's/.*"id":([0-9]+).*/\1/p' <<<"$out" | head -n1)
+curl -sf -b "$JMT" "$BASE/mokytojas/klases.php" | grep -q '8a' && fail "mokytojas mato mokyklos klasę"
+# Mokinys prisijungia su kodu, mokykla priima – mokinys mato mokyklos pavadinimą, ne atstovo vardą.
+out=$(api mokinys/klase.php "{\"code\":\"$code\"}" "$JMS")
+grep -q '"teacher":"Bandymų progimnazija"' <<<"$out" || fail "mokinys nemato mokyklos pavadinimo: $out"
+sch_student=$(sql "SELECT id FROM users WHERE email = '$SCH_S';")
+out=$(api mokytojas/mokinys.php "{\"action\":\"approve\",\"studentId\":$sch_student}" "$JM")
+[ "$(status "$out")" = 200 ] || fail "mokykla nepriėmė mokinio: $out"
+out=$(api mokytojas/mokyklos-veikla.php "{\"action\":\"create\",\"title\":\"Mokyklos talka\",\"date\":\"$(date +%F)\",\"hours\":2,\"spots\":30,\"classIds\":[$sch_class]}" "$JM")
+[ "$(status "$out")" = 200 ] || fail "mokykla nesukūrė veiklos: $out"
+curl -sf -b "$JMS" "$BASE/mokinys/mokyklos-veiklos.php" | grep -q 'Mokyklos talka' || fail "mokyklos mokinys nemato veiklos"
+curl -sf -b "$JMX" "$BASE/mokinys/mokyklos-veiklos.php" | grep -q 'Mokyklos talka' && fail "svetimas mokinys mato mokyklos veiklą"
+curl -sf "$BASE/veiklos.php" | grep -q 'Mokyklos talka' && fail "mokyklos veikla matoma viešai"
+sql "DELETE FROM users WHERE email IN ('$SCH', '$SCH_T', '$SCH_S', '$SCH_X');"
+rm -f "$JM" "$JMT" "$JMS" "$JMX"
 
 echo "Viskas gerai."
