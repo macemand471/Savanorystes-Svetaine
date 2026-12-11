@@ -515,13 +515,9 @@
 }
 
 .h-map-legend-scale span {
-  min-width: 30px;
-  padding: 2px 0;
-  border-radius: 4px;
-  font-size: 12px;
-  font-weight: 700;
-  text-align: center;
-  color: var(--map-label);
+  width: 24px;
+  height: 12px;
+  border-radius: 3px;
 }
 
 .h-map-credit {

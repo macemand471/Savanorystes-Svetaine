@@ -57,7 +57,8 @@ export const messages = {
     'home.cta': 'Rasti veiklą rajone',
     'studentMap.eyebrow': '5–12 klasių Vilniaus mokiniams',
     'studentMap.legend': 'Kuo tamsesnis rajonas, tuo daugiau jame veiklų',
-    'studentMap.legendCount': 'Veiklų skaičius:',
+    'studentMap.legendFew': 'Mažiau',
+    'studentMap.legendMany': 'Daugiau',
     'home.city.eyebrow': 'Socialinė-pilietinė veikla Vilniuje',
     'home.city.label': 'Vilniaus žemėlapis: pasviręs 3D miesto maketas. Duomenys: OpenStreetMap.',
     'home.city.lead':
@@ -181,7 +182,8 @@ export const messages = {
     'home.cta': 'Find activities nearby',
     'studentMap.eyebrow': 'For Vilnius students in grades 5–12',
     'studentMap.legend': 'The darker the district, the more activities it has',
-    'studentMap.legendCount': 'Number of activities:',
+    'studentMap.legendFew': 'Fewer',
+    'studentMap.legendMany': 'More',
     'home.city.eyebrow': 'Civic and social activities in Vilnius',
     'home.city.label': 'Map of Vilnius: a tilted 3D model of the city. Data: OpenStreetMap.',
     'home.city.lead':
