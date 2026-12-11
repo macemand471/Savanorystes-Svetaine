@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { applyTranslations, messages, setLang } from '../src/js/i18n.js';
-import { setupFaq, setupPage } from '../src/js/layout.js';
+import { isHeaderOverMap, setupFaq, setupPage } from '../src/js/layout.js';
 
 describe('i18n', () => {
   it('abi kalbos turi tuos pačius raktus', () => {
@@ -99,5 +99,13 @@ describe('viršus', () => {
     expect(document.documentElement.lang).toBe('en');
     expect(header.querySelector('.h-menu-btn span').textContent).toBe(messages.en['nav.menu']);
     setLang('lt');
+  });
+});
+
+describe('viršus virš žemėlapio', () => {
+  it('permatomas, kol žemėlapio apačia žemiau viršaus', () => {
+    expect(isHeaderOverMap(600, 88)).toBe(true);
+    expect(isHeaderOverMap(88, 88)).toBe(false);
+    expect(isHeaderOverMap(-200, 88)).toBe(false);
   });
 });
