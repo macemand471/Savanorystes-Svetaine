@@ -651,48 +651,163 @@ html {
   }
 }
 
-/* ---------- Viešų puslapių meniu: mygtukas „Meniu“ dešinėje ---------- */
-/* Kompiuteryje meniu atsidaro kaip kortelė po mygtuku, telefone – per visą plotį po viršumi. */
+/* ---------- Viešų puslapių meniu: šoninis skydelis iš dešinės ---------- */
+/* Paspaudus „Meniu“, skydelis išslenka iš dešinės, fonas už jo patamsėja ir susilieja.
+   Klasės: .h-drawer (skydelis), .h-drawer-backdrop (fonas), uždeda layout.js (setupMenu). */
 @media (min-width: 1180px) {
   .h-logo {
     font-size: 40px;
-  }
-
-  .h-header--menu .h-header-inner {
-    position: relative;
   }
 
   .h-header--menu .h-menu-btn {
     display: inline-flex;
     margin-left: 4px;
   }
+}
 
-  .h-header--menu .h-nav,
-  .h-header--menu .h-nav.is-open {
-    display: none;
-  }
+.h-header--menu .h-nav.h-drawer,
+.h-header--menu .h-nav.h-drawer.is-open {
+  position: fixed;
+  z-index: 50;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(380px, 88vw);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 0;
+  padding: 0 28px 28px;
+  overflow-y: auto;
+  background: var(--color-cream);
+  box-shadow: -24px 0 48px -24px rgb(16 41 29 / 45%);
+  font-family: var(--font-display);
+  font-weight: var(--font-display-weight);
+  font-size: 22px;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  transform: translateX(100%);
+  visibility: hidden;
+  transition:
+    transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1),
+    visibility 0s linear 0.32s;
+}
 
-  .h-header--menu .h-nav.is-open {
-    position: absolute;
-    z-index: 30;
-    top: calc(100% - 10px);
-    right: 0;
-    width: 300px;
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0;
-    padding: 12px 20px 16px;
-    background: var(--color-white);
-    border: 1.5px solid var(--color-text);
-    border-radius: 22px;
-    box-shadow: 0 22px 40px -22px rgb(16 41 29 / 55%);
-    font-size: 14px;
-  }
+.h-header--menu .h-nav.h-drawer.is-open {
+  transform: none;
+  visibility: visible;
+  transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
 
-  .h-header--menu .h-nav a {
-    min-height: 48px;
-    border-bottom: 1px solid var(--color-line-light);
+.h-drawer-top {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 76px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--color-line-light);
+  background: var(--color-cream);
+}
+
+.h-drawer-title {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.h-drawer-close {
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--color-text);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.h-drawer-close:hover {
+  background: var(--color-butter);
+}
+
+.h-drawer-close svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.h-header--menu .h-drawer a,
+.h-header--menu .h-drawer button.h-nav-mobile {
+  min-height: 56px;
+  border-bottom: 0;
+}
+
+/* „Veiklos“ skydelyje – geltona „piliulė“, kaip ir anksčiau */
+.h-header--menu .h-drawer a.h-nav-highlight {
+  min-height: 48px;
+  margin-block: 4px 8px;
+  padding: 0 20px;
+}
+
+/* Paskyros punktai (telefone) – mažesni, atskirti linija */
+.h-header--menu .h-drawer .h-nav-mobile {
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.h-header--menu .h-drawer .h-nav-mobile:first-of-type {
+  margin-top: 16px;
+  border-top: 1px solid var(--color-line-light);
+}
+
+.h-drawer-backdrop {
+  position: fixed;
+  z-index: 45;
+  inset: 0;
+  background: rgb(16 22 10 / 45%);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.32s ease,
+    visibility 0s linear 0.32s;
+}
+
+.h-drawer-backdrop.is-open {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.32s ease;
+}
+
+/* Kol meniu atidarytas, puslapis po juo neslenka */
+html.h-menu-locked {
+  overflow: hidden;
+}
+
+/* Viršus su backdrop-filter (permatomas virš žemėlapio) „įkalintų“ fiksuotą skydelį savo ribose,
+   todėl kol meniu atidarytas, šis efektas išjungiamas iškart, be perėjimo. */
+html.h-menu-locked .h-header.h-header {
+  backdrop-filter: none;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .h-header--menu .h-nav.h-drawer,
+  .h-header--menu .h-nav.h-drawer.is-open,
+  .h-drawer-backdrop,
+  .h-drawer-backdrop.is-open {
+    transition: none;
   }
 }
 
