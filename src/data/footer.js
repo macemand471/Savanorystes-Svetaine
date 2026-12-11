@@ -6,6 +6,7 @@ export const footerColumns = [
     titleKey: 'footer.col.platform',
     items: [
       { key: 'nav.opportunities', href: '/veiklos' },
+      { key: 'nav.students', href: '/mokiniams' },
       { key: 'nav.schools', href: '/mokykloms' },
       { key: 'nav.teachers', href: '/mokytojams' },
       { key: 'nav.organizations', href: '/organizacijoms' },

@@ -4,3 +4,9 @@
 export const sampleStudent = {
   requiredHours: 10,
 };
+
+// Pavyzdinė „Tavo valandos“ kortelė puslapyje /mokiniams (tikrų mokinio duomenų čia nėra).
+export const sampleStudentPreview = {
+  confirmedHours: 6,
+  activities: 3,
+};

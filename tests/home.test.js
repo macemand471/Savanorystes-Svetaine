@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { countText, messages } from '../src/js/i18n.js';
-import { readSearchParams, searchUrl } from '../src/js/filter.js';
+import { readCategoryParam, readSearchParams, searchUrl } from '../src/js/filter.js';
 import { validateContact } from '../src/js/contact.js';
-import { districts } from '../src/data/catalog.js';
+import { categories, districts } from '../src/data/catalog.js';
 import { districtShapes } from '../src/data/vilniusMap.js';
 
 describe('žemėlapis', () => {
@@ -66,5 +66,14 @@ describe('validateContact', () => {
       expect(messages.lt[key]).toBeTruthy();
       expect(messages.en[key]).toBeTruthy();
     }
+  });
+});
+
+describe('sritis adrese (nuorodos iš puslapio „Mokiniams“)', () => {
+  it('perskaito žinomą sritį ir praleidžia nežinomą', () => {
+    expect(readCategoryParam('?category=animals', categories)).toEqual(['animals']);
+    expect(readCategoryParam('?category=marsas', categories)).toEqual([]);
+    expect(readCategoryParam('?category=toString', categories)).toEqual([]);
+    expect(readCategoryParam('', categories)).toEqual([]);
   });
 });

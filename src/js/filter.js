@@ -55,6 +55,15 @@ export function readSearchParams(search, knownDistricts) {
   };
 }
 
+/**
+ * Sritis iš adreso, pvz. veiklos?category=animals (nuorodos iš puslapio „Mokiniams“).
+ * Grąžina sąrašą: [] arba ['animals']. Nežinomą sritį praleidžiame.
+ */
+export function readCategoryParam(search, knownCategories) {
+  const category = new URLSearchParams(search).get('category') ?? '';
+  return Object.hasOwn(knownCategories, category) ? [category] : [];
+}
+
 // ---------- Veiklų puslapio filtrai ----------
 
 /** Prideda dienų prie ISO datos, pvz. addDays('2026-12-07', 5) → '2026-12-12'. */

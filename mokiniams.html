@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="lt">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Kaip mokiniui rasti socialinę-pilietinę veiklą Vilniuje ir gauti patvirtintas valandas."
+    />
+    <meta name="theme-color" content="#232b14" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>Mokiniams – Voluntis</title>
+    <script type="module" src="/src/js/students.js"></script>
+  </head>
+  <body class="page-students">
+    <a class="skip" href="#turinys" data-i18n="skip">Pereiti prie turinio</a>
+    <header data-site-header></header>
+
+    <main id="turinys">
+      <!-- 1. Viršus su pavyzdine „Tavo valandos“ kortele -->
+      <section class="h-wrap p-hero">
+        <div class="p-hero-grid">
+          <div class="p-hero-text">
+            <p class="h-eyebrow" data-i18n="students.eyebrow"></p>
+            <h1 class="h-display" data-i18n="students.title"></h1>
+            <p class="h-lead" data-i18n="students.lead"></p>
+            <div class="p-actions">
+              <a
+                class="h-btn h-btn-yellow"
+                href="/registracija?role=student"
+                data-start
+                data-i18n="students.register"
+              ></a>
+              <a class="h-btn h-btn-line" href="/veiklos" data-i18n="students.browse"></a>
+            </div>
+          </div>
+          <div class="p-dark-card">
+            <p class="h-eyebrow" data-i18n="students.cardEyebrow"></p>
+            <p class="p-card-title" data-i18n="students.cardTitle"></p>
+            <dl class="p-stats">
+              <div>
+                <dt data-i18n="students.statHours"></dt>
+                <dd data-stat="hours"></dd>
+              </div>
+              <div>
+                <dt data-i18n="students.statActivities"></dt>
+                <dd data-stat="activities"></dd>
+              </div>
+              <div>
+                <dt data-i18n="students.statLeft"></dt>
+                <dd data-stat="left"></dd>
+              </div>
+            </dl>
+            <div
+              class="p-bar"
+              role="progressbar"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              data-hours-bar
+            >
+              <span></span>
+            </div>
+            <p class="p-demo-note" data-i18n="demo.note"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Kaip tai veikia -->
+      <section class="p-section p-butter" id="kaip" tabindex="-1">
+        <div class="h-wrap">
+          <div class="p-head">
+            <h2 class="h-display" data-i18n="students.howTitle"></h2>
+            <p class="p-head-text" data-i18n="students.howText"></p>
+          </div>
+          <ol class="p-steps" data-steps></ol>
+        </div>
+      </section>
+
+      <!-- 3. Ką gali veikti: sritys, kiekviena veda į veiklų sąrašą su tuo filtru -->
+      <section class="p-section" id="sritys">
+        <div class="h-wrap">
+          <div class="p-head">
+            <div class="p-head-title">
+              <p class="h-eyebrow" data-i18n="students.areasEyebrow"></p>
+              <h2 class="h-display" data-i18n="students.areasTitle"></h2>
+            </div>
+            <p class="p-head-text" data-i18n="students.areasText"></p>
+          </div>
+          <ul class="sd-areas" data-areas></ul>
+        </div>
+      </section>
+
+      <!-- 4. Kodėl verta -->
+      <section class="p-section p-dark">
+        <div class="h-wrap">
+          <div class="p-head">
+            <h2 class="h-display" data-i18n="students.whyTitle"></h2>
+          </div>
+          <ul class="sd-why" data-why></ul>
+        </div>
+      </section>
+
+      <!-- 5. Tėvams -->
+      <section class="p-section p-butter" id="tevams">
+        <div class="h-wrap p-split">
+          <div class="p-split-side">
+            <p class="h-eyebrow" data-i18n="students.parentsEyebrow"></p>
+            <h2 class="h-display" data-i18n="students.parentsTitle"></h2>
+            <p data-i18n="students.parentsText"></p>
+          </div>
+          <ul class="p-panel sd-checks" data-parents></ul>
+        </div>
+      </section>
+
+      <!-- 6. Dažni klausimai -->
+      <section class="h-faq-section">
+        <div class="h-wrap">
+          <div class="h-faq-head">
+            <div>
+              <p class="h-eyebrow" data-i18n="students.faqEyebrow"></p>
+              <h2 class="h-display" data-i18n="students.faqTitle"></h2>
+            </div>
+          </div>
+          <div class="h-faq" id="duk-mokiniams" data-faq></div>
+        </div>
+      </section>
+
+      <!-- 7. Kvietimas -->
+      <section class="p-cta">
+        <div class="h-wrap p-cta-inner">
+          <h2 class="h-display" data-i18n="students.ctaTitle"></h2>
+          <a
+            class="h-btn h-btn-dark"
+            href="/registracija?role=student"
+            data-start
+            data-i18n="students.register"
+          ></a>
+        </div>
+      </section>
+    </main>
+
+    <footer data-site-footer></footer>
+
+    <!-- „Užduoti klausimą“ langas (atidaromas iš dažnų klausimų) -->
+    <dialog class="p-dialog" id="klausimas" aria-labelledby="klausimas-pavadinimas">
+      <form class="p-dialog-inner p-form" data-ask novalidate>
+        <div class="p-dialog-head">
+          <h2 id="klausimas-pavadinimas" data-i18n="ask.title"></h2>
+          <button class="p-close" type="button" data-close data-i18n-label="common.close">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </div>
+        <p data-i18n="ask.text"></p>
+        <label class="h-field">
+          <span data-i18n="contact.email"></span>
+          <input
+            type="email"
+            name="email"
+            autocomplete="email"
+            maxlength="254"
+            required
+            aria-describedby="klaida-email"
+          />
+          <span class="h-error" id="klaida-email" data-error="email"></span>
+        </label>
+        <label class="h-field">
+          <span data-i18n="contact.message"></span>
+          <textarea
+            name="message"
+            maxlength="2000"
+            required
+            aria-describedby="klaida-message"
+          ></textarea>
+          <span class="h-error" id="klaida-message" data-error="message"></span>
+        </label>
+        <p class="p-ask-status" role="status" data-ask-status></p>
+        <button class="h-btn h-btn-green" type="submit" data-i18n="contact.send"></button>
+      </form>
+    </dialog>
+  </body>
+</html>
