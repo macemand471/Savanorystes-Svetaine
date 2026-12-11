@@ -4,9 +4,6 @@ export default {
   lt: {
     'settings.open': 'Nustatymai',
     'settings.title': 'Nustatymai',
-    'settings.theme': 'Spalvų tema',
-    'settings.light': 'Šviesi',
-    'settings.dark': 'Tamsi',
     'settings.language': 'Kalba',
     'settings.lang.lt': 'Lietuvių',
     'settings.lang.en': 'English',
@@ -50,9 +47,6 @@ export default {
   en: {
     'settings.open': 'Settings',
     'settings.title': 'Settings',
-    'settings.theme': 'Colour theme',
-    'settings.light': 'Light',
-    'settings.dark': 'Dark',
     'settings.language': 'Language',
     'settings.lang.lt': 'Lietuvių',
     'settings.lang.en': 'English',

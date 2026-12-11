@@ -340,7 +340,7 @@ function buildHeader(header, activePage) {
     navItem('button', 'nav.logout', 'user'),
   );
 
-  // Nustatymų mygtukas (tema ir patarimai) – visada matomas, šalia kalbos.
+  // Nustatymų mygtukas (kalba ir patarimai) – visada matomas, šalia kalbos.
   tools.append(
     login,
     register,

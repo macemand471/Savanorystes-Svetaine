@@ -1,30 +1,7 @@
-// Nustatymai viršuje dešinėje: kalba (LT / EN), spalvų tema (šviesi / tamsi) ir patarimų jungiklis.
-// Tema įrašoma naršyklėje (localStorage), kad liktų ir kitame puslapyje.
-// Kad puslapis nesumirksėtų šviesiai, temą dar prieš piešimą uždeda public/theme-init.js.
-// Kol vartotojas nesirinko, rodome šviesią temą.
+// Nustatymai viršuje dešinėje: kalba (LT / EN) ir patarimų jungiklis.
+// Svetainė turi tik tamsią temą, todėl temos pasirinkimo nėra (spalvos – src/styles/settings.css).
 import { getLang } from './i18n.js';
 import { hasTips, startTips, stopTips, tipsEnabled, setTipsEnabled } from './tips.js';
-
-export const THEMES = ['light', 'dark'];
-const THEME_KEY = 'voluntis-theme';
-
-/**
- * Kokią temą rodyti: tą, kurią vartotojas pasirinko, o jei dar nesirinko – šviesią.
- * `saved` – reikšmė iš localStorage.
- */
-export function resolveTheme(saved) {
-  return THEMES.includes(saved) ? saved : 'light';
-}
-
-export function getTheme() {
-  return resolveTheme(globalThis.localStorage?.getItem(THEME_KEY));
-}
-
-/** Uždeda temą puslapiui (<html data-theme="dark">) ir ją įsimena. */
-export function setTheme(theme) {
-  globalThis.localStorage?.setItem(THEME_KEY, theme);
-  document.documentElement.dataset.theme = theme;
-}
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -54,30 +31,10 @@ function make(tag, className, i18nKey) {
   return node;
 }
 
-/** Temos pasirinkimas: du radijo mygtukai, atrodantys kaip perjungiklis. */
-function themeChooser() {
-  const group = make('fieldset', 'st-group');
-  group.append(make('legend', 'st-label', 'settings.theme'));
-  const options = make('div', 'st-themes');
-  for (const theme of THEMES) {
-    const label = make('label', 'st-theme');
-    const input = document.createElement('input');
-    input.type = 'radio';
-    input.name = 'tema';
-    input.value = theme;
-    input.checked = getTheme() === theme;
-    input.addEventListener('change', () => setTheme(theme));
-    label.append(input, make('span', '', `settings.${theme}`));
-    options.append(label);
-  }
-  group.append(options);
-  return group;
-}
-
 export const LANGS = ['lt', 'en'];
 
 /**
- * Kalbos pasirinkimas: tokie pat du mygtukai kaip temos. Pakeitus kalbą siunčiamas įvykis
+ * Kalbos pasirinkimas: du mygtukai vienoje juostoje. Pakeitus kalbą siunčiamas įvykis
  * „voluntis:lang“ – jį gauna setupPage (layout.js) ir perpiešia puslapį nauja kalba.
  */
 function languageChooser() {
@@ -156,7 +113,7 @@ export function buildSettings(page) {
   panel.setAttribute('aria-labelledby', 'nustatymai-pavadinimas');
   const title = make('p', 'st-title', 'settings.title');
   title.id = 'nustatymai-pavadinimas';
-  panel.append(title, languageChooser(), themeChooser());
+  panel.append(title, languageChooser());
   if (hasTips(page)) panel.append(tipsSwitch(page));
 
   const setOpen = (open) => {

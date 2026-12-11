@@ -1,18 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { resolveTheme } from '../src/js/settings.js';
 import { hasTips, placeBubble } from '../src/js/tips.js';
-
-describe('resolveTheme', () => {
-  it('grąžina pasirinktą temą', () => {
-    expect(resolveTheme('dark')).toBe('dark');
-    expect(resolveTheme('light')).toBe('light');
-  });
-
-  it('kol nepasirinkta arba reikšmė keista – šviesi', () => {
-    expect(resolveTheme(null)).toBe('light');
-    expect(resolveTheme('violetinė')).toBe('light');
-  });
-});
 
 describe('patarimai', () => {
   it('kol kas yra tik mokytojo puslapiuose', () => {
