@@ -10,6 +10,7 @@ import { el, icon, setupPage } from './layout.js';
 import { filterOpportunities, formatDate, searchUrl } from './filter.js';
 import { prefersReducedMotion, replayClass, setupReveal } from './motion.js';
 import { fetchPublicActivities } from './publicActivities.js';
+import { setupScrollProgress } from './scroll-progress.js';
 import { startCity } from './city3d.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -463,6 +464,8 @@ if (mapBox) {
     .addEventListener('change', () => updateMap(getLang()));
 }
 setupPage({ page: 'map', render, mapCredit: true });
+// Slinkimo eigos juosta kairėje – tik pagrindiniame puslapyje.
+setupScrollProgress(document.querySelector('[data-site-header]'));
 
 // 3D Vilniaus maketas viršuje (tik pagrindiniame puslapyje; mokinio žemėlapyje jo nėra).
 const city = document.querySelector('[data-city]');
