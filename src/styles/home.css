@@ -1105,16 +1105,15 @@
 }
 
 .home .h-header.is-over-map:not(:has(.h-nav.is-open)) {
-  background: transparent;
   border-bottom-color: transparent;
   box-shadow: none;
 }
 
-/* Pradėjus slinkti tekstas lenda po viršumi, todėl fonas tampa tamsus ir šiek tiek permatomas
-   (žemėlapis vis dar matosi pro jį), o logotipas nebeuždengia teksto. */
-.home .h-header.is-over-map.is-scrolled:not(:has(.h-nav.is-open)) {
-  background: rgb(27 35 16 / 82%);
-  backdrop-filter: blur(8px);
+/* Fonas pamažu ryškėja tik tada, kai nuslinkta apie 80 % žemėlapio.
+   --map-fade (0–1) slenkant nustato layout.js (funkcija headerFade). */
+.home .h-header.is-over-map:not(:has(.h-nav.is-open)) {
+  background: rgb(27 35 16 / calc(var(--map-fade, 0) * 82%));
+  backdrop-filter: blur(calc(var(--map-fade, 0) * 8px));
 }
 
 /* Plačiame ekrane logotipas ir mygtukai prie pat kraštų, ne teksto stulpelyje */
