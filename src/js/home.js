@@ -374,7 +374,7 @@ function renderDistrict(lang) {
 
 // Kiekvienos skilties punktų skaičius. Teksto raktai:
 // home.help.<skiltis>.p1.title, .p1.text ir t. t. (src/js/messages/home.js).
-const HELP_POINTS = { students: 3, teachers: 3, schools: 3 };
+const HELP_POINTS = { students: 3, teachers: 3, schools: 3, orgs: 3 };
 
 /**
  * Užpildo skilčių punktų sąrašus (<ul data-help="students"> ir kt.): tik paantraštė ir tekstas.
