@@ -3,15 +3,13 @@
 :root {
   --color-accent-soft: #efcf7d; /* žemėlapio „banga“ */
 
-  /* Žemėlapis „Pušynas“: tamsūs miško atspalviai, eglutės ir šviesūs pavadinimai.
+  /* Rajonų žemėlapis (mokinio erdvėje): vienspalviai žali atspalviai be rašto.
      Spalvos tos pačios abiejose temose, nes žemėlapis visada tamsus. */
-  --map-tone-0: #3a4428;
-  --map-tone-1: #34401f;
-  --map-tone-2: #404c2a;
-  --map-tone-3: #2f3a1d;
-  --map-hover: #4a5a2f; /* seniūnija, ant kurios užvesta pelė */
-  --map-tree: #5f7436; /* eglutės */
-  --map-tree-hover: #71883f;
+  --map-tone-0: #3f4b2a;
+  --map-tone-1: #36421f;
+  --map-tone-2: #465530;
+  --map-tone-3: #313c1c;
+  --map-hover: #58693a; /* rajonas, ant kurio užvesta pelė */
   --map-label: #f4f2e6;
   --map-label-halo: #232b14;
 
@@ -237,11 +235,34 @@
 }
 
 .h-pick-pin {
-  flex: 0 0 18px;
-  height: 18px;
-  border-radius: 50%;
+  --leaf: 14px;
+  position: relative;
+  flex: 0 0 calc(var(--leaf) * 2);
+  height: calc(var(--leaf) * 1.4);
+}
+
+/* Du lapeliai (žalias ir geltonas), kaip virš „ı“ logotipe (.h-logo-i faile base.css) */
+.h-pick-pin::before,
+.h-pick-pin::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--leaf);
+  height: var(--leaf);
+  border-radius: 0 50% 0 50%;
+}
+
+.h-pick-pin::before {
+  margin-left: calc(var(--leaf) * -0.45);
+  transform: translate(-50%, -50%) rotate(10deg);
+  background: var(--color-primary);
+}
+
+.h-pick-pin::after {
+  margin-left: calc(var(--leaf) * 0.45);
+  transform: translate(-50%, -50%) rotate(80deg);
   background: var(--color-accent);
-  border: 2px solid var(--color-text);
 }
 
 .h-pick-text {
@@ -353,7 +374,7 @@
 }
 
 .h-map-district {
-  fill: url(#pusynas-0); /* raštas su eglutėmis, žr. buildPinePatterns() faile home.js */
+  fill: var(--map-tone-0);
   stroke: var(--color-cream);
   stroke-width: 2.5;
   stroke-linejoin: round;
@@ -363,19 +384,19 @@
 }
 
 .h-map-district.tone-1 {
-  fill: url(#pusynas-1);
+  fill: var(--map-tone-1);
 }
 
 .h-map-district.tone-2 {
-  fill: url(#pusynas-2);
+  fill: var(--map-tone-2);
 }
 
 .h-map-district.tone-3 {
-  fill: url(#pusynas-3);
+  fill: var(--map-tone-3);
 }
 
 .h-map-district:hover {
-  fill: url(#pusynas-hover);
+  fill: var(--map-hover);
 }
 
 .h-map-district.is-selected {
@@ -928,7 +949,7 @@
 
 /* --- Seniūnijos pakilimas užvedus pelę --- */
 .h-map-lift {
-  fill: url(#pusynas-hover);
+  fill: var(--map-hover);
   stroke: var(--color-cream);
   stroke-width: 2.5;
   stroke-linejoin: round;
