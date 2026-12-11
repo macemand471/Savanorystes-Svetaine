@@ -389,6 +389,19 @@ function areaLinks(area, activePage) {
  * fonas už jo patamsėja ir susilieja, viršuje – uždarymo mygtukas (X), puslapis neslenka.
  * Grąžina funkciją, kuri meniu uždaro.
  */
+/**
+ * Užrakina puslapio slinkimą, kol meniu atidarytas.
+ * Dingus slinkties juostai (Windows ji apie 15 px pločio), puslapis paplatėtų ir „šoktelėtų“,
+ * o žemėlapis persipieštų. Todėl juostos vietą užpildome tokiu pat tarpu (--h-scrollbar, žr. base.css).
+ */
+function lockPageScroll() {
+  const root = document.documentElement;
+  if (root.classList.contains('h-menu-locked')) return;
+  const scrollbar = globalThis.innerWidth - root.clientWidth;
+  root.style.setProperty('--h-scrollbar', `${scrollbar}px`);
+  root.classList.add('h-menu-locked');
+}
+
 function setupMenu(header, nav, menu) {
   let unlockTimer = 0;
   nav.classList.add('h-drawer');
@@ -415,7 +428,7 @@ function setupMenu(header, nav, menu) {
     // Puslapis neslenka, o viršus netenka backdrop-filter (kitaip skydelis liktų jo ribose).
     // Uždarant klasę nuimame tik pasibaigus animacijai (0,32 s), kad skydelis nesusitrauktų.
     clearTimeout(unlockTimer);
-    if (open) document.documentElement.classList.add('h-menu-locked');
+    if (open) lockPageScroll();
     else
       unlockTimer = setTimeout(
         () => document.documentElement.classList.remove('h-menu-locked'),

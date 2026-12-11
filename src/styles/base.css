@@ -908,6 +908,11 @@ html.h-menu-locked {
   overflow: hidden;
 }
 
+/* Vietoj dingusios slinkties juostos – tokio pat pločio tarpas, kad puslapis nepaplatėtų (layout.js) */
+html.h-menu-locked body {
+  padding-right: var(--h-scrollbar, 0);
+}
+
 /* Viršus su backdrop-filter (permatomas virš žemėlapio) „įkalintų“ fiksuotą skydelį savo ribose,
    todėl kol meniu atidarytas, šis efektas išjungiamas iškart, be perėjimo. */
 html.h-menu-locked .h-header.h-header {
