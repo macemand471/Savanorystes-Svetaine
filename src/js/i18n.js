@@ -61,10 +61,6 @@ export const messages = {
     'home.city.error': 'Žemėlapio nepavyko parodyti.',
     'home.city.noWebgl': 'Ši naršyklė negali parodyti 3D žemėlapio.',
     'home.city.credit': '© OpenStreetMap bendraautoriai',
-    'home.join.title': 'Dar neturi paskyros?',
-    'home.join.text':
-      'Užsiregistruok kaip mokinys: rinkis veiklas, o patvirtintas valandas matysi vienoje vietoje.',
-    'home.join.button': 'Registruotis kaip mokinys',
     'home.mapLabel': 'Vilniaus rajonų žemėlapis. Pasirink rajoną.',
     'home.picked': 'Pasirinktas rajonas',
     'home.pickPrompt': 'Pasirink rajoną',
@@ -184,10 +180,6 @@ export const messages = {
     'home.city.error': 'The map could not be shown.',
     'home.city.noWebgl': 'This browser cannot show the 3D map.',
     'home.city.credit': '© OpenStreetMap contributors',
-    'home.join.title': "Don't have an account yet?",
-    'home.join.text':
-      'Sign up as a student: choose activities and see your confirmed hours in one place.',
-    'home.join.button': 'Sign up as a student',
     'home.mapLabel': 'Map of Vilnius districts. Choose a district.',
     'home.picked': 'Selected district',
     'home.pickPrompt': 'Choose a district',
