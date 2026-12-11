@@ -54,6 +54,10 @@ export const messages = {
     'home.lead':
       'Pasirink rajoną žemėlapyje ir pamatyk, kur netoli namų gali padėti. Atidirbtas valandas patvirtina patikrintos organizacijos.',
     'home.cta': 'Rasti veiklą rajone',
+    'home.join.title': 'Dar neturi paskyros?',
+    'home.join.text':
+      'Užsiregistruok kaip mokinys: rinkis veiklas, o patvirtintas valandas matysi vienoje vietoje.',
+    'home.join.button': 'Registruotis kaip mokinys',
     'home.mapLabel': 'Vilniaus rajonų žemėlapis. Pasirink rajoną.',
     'home.picked': 'Pasirinktas rajonas',
     'home.pickPrompt': 'Pasirink rajoną',
@@ -184,6 +188,10 @@ export const messages = {
     'home.lead':
       'Pick a district on the map and see where you can help close to home. Verified organisations confirm the hours you complete.',
     'home.cta': 'Find activities nearby',
+    'home.join.title': "Don't have an account yet?",
+    'home.join.text':
+      'Sign up as a student: choose activities and see your confirmed hours in one place.',
+    'home.join.button': 'Sign up as a student',
     'home.mapLabel': 'Map of Vilnius districts. Choose a district.',
     'home.picked': 'Selected district',
     'home.pickPrompt': 'Choose a district',

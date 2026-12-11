@@ -100,6 +100,8 @@
   --color-text: #1c2321;
   --color-muted: #5b6662;
   --color-accent: #e0a526;
+  --color-accent-hover: #ecb94a; /* šviesesnė garstyčia užvedus pelę */
+  --color-on-accent: #1c2321; /* ant geltono – tik tamsus tekstas (abiejose temose) */
   --color-white: #ffffff; /* kortelių ir laukų fonas (tamsioje temoje – tamsus) */
   --color-on-primary: #ffffff; /* tekstas ant žalio ar raudono mygtuko */
   --color-bright: #ffffff; /* ryškiausias tekstas ant tamsaus fono (abiejose temose baltas) */
@@ -470,14 +472,35 @@ html {
   color: var(--color-primary);
 }
 
-/* Aktyvus puslapis: žalias tekstas ir pabraukimas */
+/* Aktyvus puslapis: be pabraukimo, tik didesnis pavadinimas */
+.h-nav a span {
+  transition: font-size 0.15s ease;
+}
+
 .h-nav a[aria-current='page'] {
   color: var(--color-primary);
 }
 
 .h-nav a[aria-current='page'] span {
-  box-shadow: inset 0 -2px 0 currentColor;
-  padding-bottom: 4px;
+  font-size: 1.3em;
+  letter-spacing: 0.08em;
+}
+
+/* „Veiklos“ išskirta: geltonas apvalus fonas, tamsus tekstas */
+.h-nav a.h-nav-highlight {
+  align-self: flex-start;
+  min-height: 44px;
+  margin-block: 4px;
+  padding: 0 16px;
+  border-bottom: 0;
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.h-nav a.h-nav-highlight:hover {
+  background: var(--color-accent-hover);
+  color: var(--color-on-accent);
 }
 
 .h-lang {

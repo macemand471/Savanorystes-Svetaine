@@ -39,8 +39,12 @@
   order: 5;
 }
 
-.h-pick {
+.h-join {
   order: 6;
+}
+
+.h-pick {
+  order: 7;
 }
 
 .h-hero .h-display {
@@ -68,6 +72,28 @@
 .h-hero-pin {
   width: 110px;
   height: auto;
+}
+
+/* Kvietimas registruotis neprisijungusiems */
+.h-join {
+  max-width: 460px;
+  padding: 20px 22px 22px;
+  border: 1.5px solid var(--color-line-dark);
+  border-radius: 20px;
+  background: var(--color-butter);
+}
+
+.h-join-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--font-display-weight);
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+.h-join-text {
+  margin: 8px 0 16px;
+  color: var(--color-muted);
 }
 
 /* Žemėlapis – pagrindinis akcentas: visas telpa į pirmą ekraną.
