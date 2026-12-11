@@ -57,6 +57,16 @@
                 <circle cx="110" cy="70" r="10" fill="#faf6ef" />
               </svg>
             </div>
+            <!-- Kvietimas registruotis: rodomas tik neprisijungusiems (žr. home.js) -->
+            <aside class="h-join" data-guest-only hidden>
+              <h2 class="h-join-title" data-i18n="home.join.title"></h2>
+              <p class="h-join-text" data-i18n="home.join.text"></p>
+              <a
+                class="h-btn h-btn-green"
+                href="/registracija?role=student"
+                data-i18n="home.join.button"
+              ></a>
+            </aside>
           </div>
           <div class="h-map">
             <div class="h-map-scroll" data-map></div>

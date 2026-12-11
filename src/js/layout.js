@@ -238,6 +238,8 @@ function buildHeader(header, activePage) {
     text.dataset.i18n = link.key;
     a.append(text);
     if (link.page === activePage) a.setAttribute('aria-current', 'page');
+    // „Veiklos“ – svarbiausias punktas, todėl išskirtas kita spalva
+    if (link.page === 'veiklos') a.classList.add('h-nav-highlight');
     nav.append(a);
   }
 

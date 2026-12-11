@@ -6,7 +6,7 @@ import '../styles/home.css';
 import { districts, categories } from '../data/catalog.js';
 import { districtShapes, MAP_VIEWBOX } from '../data/vilniusMap.js';
 import { countText, getLang, t } from './i18n.js';
-import { el, icon, setupFaq, setupPage } from './layout.js';
+import { el, getCurrentUser, icon, setupFaq, setupPage } from './layout.js';
 import { setupAsk } from './ask.js';
 import { filterOpportunities, formatDate, searchUrl } from './filter.js';
 import { prefersReducedMotion, replayClass, setupReveal } from './motion.js';
@@ -397,6 +397,11 @@ globalThis
   .matchMedia?.('(min-width: 600px)')
   .addEventListener('change', () => updateMap(getLang()));
 setupPage({ page: 'map', render, mapCredit: true });
+
+// Kvietimą registruotis rodome tik tada, kai serveris patvirtina, kad niekas neprisijungęs.
+getCurrentUser().then((user) => {
+  for (const node of document.querySelectorAll('[data-guest-only]')) node.hidden = Boolean(user);
+});
 // Sekcijos ir jų dalys švelniai iškyla, kai nuslenki iki jų.
 setupReveal([
   { selector: '.h-district-head' },
