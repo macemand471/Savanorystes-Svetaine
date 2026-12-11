@@ -370,6 +370,7 @@ function buildHeader(header, activePage) {
 function setupMenu(header, nav, menu, asDrawer) {
   let backdrop = null;
   let close = null;
+  let unlockTimer = 0;
   if (asDrawer) {
     nav.classList.add('h-drawer');
     // Skydelio viršus: pavadinimas „Meniu“ ir apvalus X mygtukas
@@ -394,7 +395,15 @@ function setupMenu(header, nav, menu, asDrawer) {
     menu.setAttribute('aria-expanded', String(open));
     if (!asDrawer) return;
     backdrop.classList.toggle('is-open', open);
-    document.documentElement.classList.toggle('h-menu-locked', open); // puslapis neslenka
+    // Puslapis neslenka, o viršus netenka backdrop-filter (kitaip skydelis liktų jo ribose).
+    // Uždarant klasę nuimame tik pasibaigus animacijai (0,32 s), kad skydelis nesusitrauktų.
+    clearTimeout(unlockTimer);
+    if (open) document.documentElement.classList.add('h-menu-locked');
+    else
+      unlockTimer = setTimeout(
+        () => document.documentElement.classList.remove('h-menu-locked'),
+        350,
+      );
     if (open) close.focus();
     else if (focusButton) menu.focus();
   };
