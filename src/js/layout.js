@@ -145,7 +145,11 @@ const ICONS = {
   chevron: [['path', { d: 'M7 10l5 5 5-5' }]],
   cross: [['path', { d: 'M6 6l12 12M18 6L6 18' }]],
   bookmark: [['path', { d: 'M7 4h10v16l-5-4-5 4z' }]],
-  menu: [['path', { d: 'M4 7h16M4 12h16M4 17h16' }]],
+  // Vidurinė linija atskira, kad užvedus pelę ją būtų galima sutrumpinti (žr. .h-menu-mid CSS)
+  menu: [
+    ['path', { d: 'M4 7h16M4 17h16' }],
+    ['path', { d: 'M4 12h16', class: 'h-menu-mid' }],
+  ],
   people: [
     ['circle', { cx: 9, cy: 8, r: 3.2 }],
     [
@@ -307,9 +311,11 @@ function buildHeader(header, activePage) {
   const login = headerButton('a', 'nav.login', 'guest', activePage === 'prisijungti');
   login.classList.add('h-btn-line');
   login.href = '/prisijungti';
+  addLeaf(login);
   const register = headerButton('a', 'nav.register', 'guest', activePage === 'registracija');
   register.classList.add('h-btn-dark');
   register.href = '/registracija';
+  addLeaf(register);
 
   const account = el('span', 'h-header-user h-header-cta');
   account.dataset.auth = 'user';
@@ -465,6 +471,20 @@ function headerButton(tag, key, auth, current = false) {
   node.hidden = auth === 'user';
   if (current) node.setAttribute('aria-current', 'page');
   return node;
+}
+
+/**
+ * Prideda mygtukui mažą lapelį, kuris išdygsta prieš tekstą užvedus pelę (žr. .h-btn-leafy CSS).
+ * Tekstą perkeliame į atskirą <span>, nes vertimas (data-i18n) perrašo visą elemento turinį.
+ */
+function addLeaf(button) {
+  const text = el('span');
+  text.dataset.i18n = button.dataset.i18n;
+  delete button.dataset.i18n;
+  const leaf = el('span', 'h-btn-leaf');
+  leaf.setAttribute('aria-hidden', 'true'); // tik puošmena
+  button.classList.add('h-btn-leafy');
+  button.append(leaf, text);
 }
 
 /** Tas pats telefono meniu punktas (kompiuteryje paslėptas). */

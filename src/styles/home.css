@@ -1159,6 +1159,17 @@
     transform 0.15s ease;
 }
 
+/* Viršaus mygtukai su pakilimo animacija (žr. base.css): spalva keičiasi kaip fonas,
+   o pakilimas, šešėlis ir kontūras – greitai, kaip kituose puslapiuose */
+.home .h-header .h-header-tools :is(.h-btn-leafy, .h-menu-btn) {
+  transition:
+    color var(--header-fade),
+    background-color var(--header-fade),
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    transform 0.25s ease;
+}
+
 .home .h-city {
   margin-top: calc(-1 * var(--header-height, var(--header-space)));
   padding-top: var(--header-height, var(--header-space));
@@ -1196,6 +1207,13 @@
 
 .home .h-header.is-over-map:not(:has(.h-nav.is-open)) .h-btn-dark {
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 28%);
+}
+
+/* Užvedus pelę ir virš žemėlapio – žalias kontūras ir šešėlis (kaip base.css) */
+.home .h-header.is-over-map:not(:has(.h-nav.is-open)) .h-btn-leafy:is(:hover, :focus-visible) {
+  box-shadow:
+    inset 0 0 0 1.5px var(--color-primary),
+    0 8px 20px color-mix(in srgb, var(--color-leaf) 25%, transparent);
 }
 
 @media (min-width: 900px) {
