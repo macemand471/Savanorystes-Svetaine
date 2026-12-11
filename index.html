@@ -31,9 +31,9 @@
           <h1 class="h-display" id="h-city-title" data-i18n="home.title">
             Rask savanorystę savo rajone
           </h1>
-          <p class="h-lead" data-i18n="home.lead"></p>
+          <p class="h-lead" data-i18n="home.city.lead"></p>
           <div class="h-hero-actions">
-            <a class="h-btn h-btn-yellow" href="#zemelapis" data-i18n="home.cta">
+            <a class="h-btn h-btn-yellow" href="/veiklos" data-i18n="home.cta">
               Rasti veiklą rajone
             </a>
           </div>
@@ -48,59 +48,18 @@
             ></a>
           </aside>
         </div>
-        <p class="h-city-hint" aria-hidden="true">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l6 16 2.2-6.8L20 10z" /></svg>
-          <span data-i18n="home.city.hint"></span>
-        </p>
         <p class="h-city-status" data-city-status role="status" hidden></p>
         <p class="h-city-credit">
           <a href="https://www.openstreetmap.org/copyright" data-i18n="home.city.credit"></a>
         </p>
       </section>
 
-      <!-- 2. Rajono pasirinkimas žemėlapyje ir jo veiklos -->
-      <section class="h-wrap h-hero" id="zemelapis" tabindex="-1" aria-labelledby="h-pick-title">
-        <div class="h-hero-grid">
-          <div class="h-hero-text">
-            <h2 class="h-display" id="h-pick-title" data-i18n="home.pickTitle">
-              Pasirink savo rajoną
-            </h2>
-          </div>
-          <div class="h-map">
-            <div class="h-map-scroll" data-map></div>
-            <p class="h-map-credit" data-i18n="home.mapCredit"></p>
-          </div>
-          <!-- Aiškiai parodo, kuri seniūnija pasirinkta ir kiek joje veiklų -->
-          <div class="h-pick" aria-live="polite">
-            <span class="h-pick-pin" aria-hidden="true"></span>
-            <div class="h-pick-text">
-              <span class="h-pick-label" data-pick-label></span>
-              <strong class="h-pick-name" data-pick-name></strong>
-              <span class="h-pick-count" data-pick-count></span>
-            </div>
-            <a class="h-btn h-btn-dark h-btn-small" href="#rajonas" data-i18n="home.showActivities">
-              Rodyti veiklas
-            </a>
-            <ul class="h-pick-list" data-pick-list></ul>
-          </div>
-        </div>
-
-        <!-- Pasirinktos seniūnijos veiklos -->
-        <div class="h-district" id="rajonas" tabindex="-1">
-          <div class="h-district-head">
-            <h2 class="h-display" data-district-name></h2>
-            <span class="h-eyebrow h-eyebrow-dark" data-district-count></span>
-          </div>
-          <div class="h-cards" data-district-list></div>
-        </div>
-      </section>
-
-      <!-- 3. Plati juosta su citata (vėliau fone – nuotrauka iš talkos ar renginio) -->
+      <!-- 2. Plati juosta su citata (vėliau fone – nuotrauka iš talkos ar renginio) -->
       <div class="h-photo">
         <p class="h-slogan" data-i18n="home.slogan"></p>
       </div>
 
-      <!-- 4. Kaip Voluntis padeda: mokiniams -->
+      <!-- 3. Kaip Voluntis padeda: mokiniams -->
       <section class="h-help h-help-students" aria-labelledby="padeda-students">
         <div class="h-wrap h-help-grid">
           <div class="h-help-text">
@@ -115,7 +74,7 @@
         </svg>
       </section>
 
-      <!-- 4. Kaip Voluntis padeda: mokytojams -->
+      <!-- 3. Kaip Voluntis padeda: mokytojams -->
       <section class="h-help h-help-teachers" aria-labelledby="padeda-teachers">
         <div class="h-wrap h-help-grid">
           <div class="h-help-text">
@@ -130,7 +89,7 @@
         </svg>
       </section>
 
-      <!-- 5. Kaip Voluntis padeda: mokykloms -->
+      <!-- 4. Kaip Voluntis padeda: mokykloms -->
       <section class="h-help h-help-schools" aria-labelledby="padeda-schools">
         <div class="h-wrap h-help-grid">
           <div class="h-help-text">
@@ -145,7 +104,7 @@
         </svg>
       </section>
 
-      <!-- 6. Kaip Voluntis padeda: organizacijoms -->
+      <!-- 5. Kaip Voluntis padeda: organizacijoms -->
       <section class="h-help h-help-orgs" aria-labelledby="padeda-orgs">
         <div class="h-wrap h-help-grid">
           <div class="h-help-text">
@@ -161,7 +120,7 @@
       </section>
     </main>
 
-    <!-- 7. Apačia: stulpeliai su nuorodomis ir kontaktais (src/js/layout.js) -->
+    <!-- 6. Apačia: stulpeliai su nuorodomis ir kontaktais (src/js/layout.js) -->
     <footer data-site-footer></footer>
   </body>
 </html>

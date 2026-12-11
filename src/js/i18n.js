@@ -55,12 +55,12 @@ export const messages = {
     'home.cta': 'Rasti veiklą rajone',
     'home.city.eyebrow': 'Socialinė-pilietinė veikla Vilniuje',
     'home.city.label': 'Vilniaus žemėlapis: pasviręs 3D miesto maketas. Duomenys: OpenStreetMap.',
-    'home.city.hint': 'Vesk pelę, ir miestas pasisuks paskui tave',
+    'home.city.lead':
+      'Pamatyk, kur netoli namų gali padėti. Atidirbtas valandas patvirtina patikrintos organizacijos.',
     'home.city.loading': 'Kraunamas Vilniaus žemėlapis…',
     'home.city.error': 'Žemėlapio nepavyko parodyti.',
     'home.city.noWebgl': 'Ši naršyklė negali parodyti 3D žemėlapio.',
     'home.city.credit': '© OpenStreetMap bendraautoriai',
-    'home.pickTitle': 'Pasirink savo rajoną',
     'home.join.title': 'Dar neturi paskyros?',
     'home.join.text':
       'Užsiregistruok kaip mokinys: rinkis veiklas, o patvirtintas valandas matysi vienoje vietoje.',
@@ -178,12 +178,12 @@ export const messages = {
     'home.cta': 'Find activities nearby',
     'home.city.eyebrow': 'Civic and social activities in Vilnius',
     'home.city.label': 'Map of Vilnius: a tilted 3D model of the city. Data: OpenStreetMap.',
-    'home.city.hint': 'Move your mouse and the city turns with you',
+    'home.city.lead':
+      'See where you can help close to home. Verified organisations confirm the hours you complete.',
     'home.city.loading': 'Loading the map of Vilnius…',
     'home.city.error': 'The map could not be shown.',
     'home.city.noWebgl': 'This browser cannot show the 3D map.',
     'home.city.credit': '© OpenStreetMap contributors',
-    'home.pickTitle': 'Choose your district',
     'home.join.title': "Don't have an account yet?",
     'home.join.text':
       'Sign up as a student: choose activities and see your confirmed hours in one place.',

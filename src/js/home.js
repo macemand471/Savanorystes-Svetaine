@@ -443,19 +443,25 @@ function buildHelpLists() {
 // Mokinio erdvės žemėlapio puslapyje (mokinys/zemelapis.html) šių skilčių nėra – tada nieko nevyksta.
 buildHelpLists();
 
+// 2D rajonų žemėlapis su pasirinkimu yra tik mokinio erdvėje (mokinys/zemelapis.html).
+// Pagrindiniame puslapyje jo nebėra – ten viršuje 3D maketas.
+const mapBox = document.querySelector('[data-map]');
+
 function render(lang) {
+  if (!mapBox) return;
   updateMap(lang);
   renderDistrict(lang);
 }
 
-const mapBox = document.querySelector('[data-map]');
-buildMap(mapBox);
-assembleMap(mapBox.querySelector('svg'));
-// Telefone ir kompiuteryje pavadinimo lentelės dydis skiriasi (CSS), todėl pasikeitus
-// ekrano pločiui ją padedame iš naujo.
-globalThis
-  .matchMedia?.('(min-width: 600px)')
-  .addEventListener('change', () => updateMap(getLang()));
+if (mapBox) {
+  buildMap(mapBox);
+  assembleMap(mapBox.querySelector('svg'));
+  // Telefone ir kompiuteryje pavadinimo lentelės dydis skiriasi (CSS), todėl pasikeitus
+  // ekrano pločiui ją padedame iš naujo.
+  globalThis
+    .matchMedia?.('(min-width: 600px)')
+    .addEventListener('change', () => updateMap(getLang()));
+}
 setupPage({ page: 'map', render, mapCredit: true });
 
 // 3D Vilniaus maketas viršuje (tik pagrindiniame puslapyje; mokinio žemėlapyje jo nėra).
@@ -472,9 +478,11 @@ setupReveal([
   { selector: '.h-photo' },
   { selector: '.h-help-text, .h-help-list' },
 ]);
-// Kai šriftai įsikelia, teksto plotis pasikeičia, todėl pavadinimo lentelę perpiešiame.
-document.fonts?.ready.then(() => updateMap(getLang()));
-fetchPublicActivities().then((list) => {
-  opportunities = list ?? [];
-  renderDistrict(getLang());
-});
+if (mapBox) {
+  // Kai šriftai įsikelia, teksto plotis pasikeičia, todėl pavadinimo lentelę perpiešiame.
+  document.fonts?.ready.then(() => updateMap(getLang()));
+  fetchPublicActivities().then((list) => {
+    opportunities = list ?? [];
+    renderDistrict(getLang());
+  });
+}

@@ -78,7 +78,7 @@ kur logika nėra akivaizdi. Kai baigi užduotį, trumpai lietuviškai paaiškink
   langelyje (krumpliaratis, `src/js/settings.js`). Erdvėse (mokinio, mokytojo...) meniu punktai kompiuteryje matomi iškart.
 - Pagrindinio puslapio viršuje – 3D Vilniaus maketas (`src/js/city3d.js`, WebGL 2, be paketų). Duomenys iš OpenStreetMap
   `public/zemelapis/vilnius-3d.json` (pastatai, miškai, upės, ribos). Kamerą (atstumą) keisti `CAMERA_DISTANCE`.
-  Po juo – 2D rajonų žemėlapis su pasirinkimu (`#zemelapis`).
+  2D rajonų žemėlapis su pasirinkimu liko tik mokinio erdvėje (`/mokinys/zemelapis`).
 - Nekeisk karkaso (pvz., nepereik į Next.js ar React).
 
 ## Duomenų bazė ir prisijungimai (planas): Hostinger MySQL + PHP
