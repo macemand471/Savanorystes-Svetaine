@@ -110,6 +110,6 @@ setupCreateClassLinks();
 setupPage({ page: 'mokytojams', render });
 // Slinkimo juosta kairėje, kaip pagrindiniame puslapyje (matoma tik plačiame ekrane).
 setupScrollProgress(document.querySelector('[data-site-header]'));
-setupPageMotion();
+setupPageMotion({ repeat: true });
 // Žingsniai atsiranda slenkant, kiekvieno etapo – iš eilės.
-setupGuideReveal();
+setupGuideReveal({ repeat: true });

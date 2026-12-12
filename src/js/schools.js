@@ -245,4 +245,4 @@ function render(lang) {
 document.querySelector('[data-report]').addEventListener('click', downloadReport);
 setupInvite();
 setupPage({ page: 'mokykloms', render });
-setupPageMotion();
+setupPageMotion({ repeat: true });
