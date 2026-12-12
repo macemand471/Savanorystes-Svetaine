@@ -78,6 +78,26 @@ export function withoutUser(overview, user) {
 }
 
 /**
+ * Po atmestos organizacijos ar mokyklos trynimo pašalina ją iš skydelio duomenų
+ * kartu su jos paskyra (vartotojų sąrašas ir rolių skaičius).
+ */
+export function withoutPlace(overview, type, place) {
+  const listName = type === 'school' ? 'schools' : 'organizations';
+  const user = overview.users.find((item) => item.email === place.email) ?? {
+    id: null,
+    email: place.email,
+    role: type,
+  };
+  const after = withoutUser(overview, user);
+  return { ...after, [listName]: after[listName].filter((item) => item.id !== place.id) };
+}
+
+/** Po klausimo trynimo pašalina jį iš skydelio duomenų. */
+export function withoutQuestion(overview, question) {
+  return { ...overview, questions: overview.questions.filter((item) => item.id !== question.id) };
+}
+
+/**
  * Kuri skydelio dalis dabar matoma (pagal ją paryškinamas meniu punktas).
  * `sections` – [{ key, top }], kur `top` – dalies viršaus atstumas nuo lango viršaus.
  * Aktyvi paskutinė dalis, kurios viršus jau pakilo iki `offset` (po viršaus juosta);
@@ -125,6 +145,7 @@ export function adminSummary(data) {
 let data = null; // serverio atsakymas (/api/admin/apzvalga.php)
 let refreshActiveSection = () => {}; // perskaičiuoja aktyvų meniu punktą (žr. setupSectionNav)
 let confirmDeleteId = null; // kurio vartotojo trynimą dabar reikia patvirtinti
+let confirmRemoveKey = null; // kurio atmesto įrašo ar klausimo trynimą reikia patvirtinti, pvz., 'question:3'
 let rejectKey = null; // kurios organizacijos ar mokyklos atmetimo forma atidaryta, pvz., 'organization:5'
 let rejectDraft = '';
 let mailNotice = null; // organizacijos pavadinimas, jei atmetimo laiško išsiųsti nepavyko // ką administratorius jau parašė priežasties laukelyje (kad neprarastų perpiešiant)
@@ -289,10 +310,70 @@ function placeRow(type, place, language) {
     });
     actions.append(reject);
   }
+  // Atmestą organizaciją ar mokyklą galima ištrinti visai (kartu su paskyra).
+  let confirm = null;
+  if (status === 'rejected' && type !== 'teacher') {
+    const removeKey = `${type}:${place.id}`;
+    if (confirmRemoveKey === removeKey) {
+      confirm = confirmBox(
+        t('adm.deleteAskRejected', language).replace('{name}', place.name),
+        error,
+        '/api/admin/trinti-atmesta.php',
+        { type, id: place.id },
+        () => {
+          data = withoutPlace(data, type, place);
+        },
+        language,
+      );
+    } else {
+      actions.append(removeButton(removeKey, place.name, language));
+    }
+  }
   row.append(main, actions);
   if (rejectKey === key) row.append(rejectForm(type, place, language));
+  if (confirm) row.append(confirm);
   row.append(error);
   return row;
+}
+
+/** Mygtukas „Ištrinti“ (atmestai organizacijai, mokyklai ar klausimui). Atidaro patvirtinimą. */
+function removeButton(removeKey, name, language) {
+  const button = el('button', 'h-btn h-btn-small h-btn-line', t('adm.delete', language));
+  button.type = 'button';
+  button.setAttribute('aria-label', `${t('adm.delete', language)}: ${name}`);
+  button.addEventListener('click', () => {
+    confirmRemoveKey = removeKey;
+    rejectKey = null;
+    render(lang());
+    // Klaviatūros fokusas pereina į „Taip, ištrinti“.
+    document.querySelector('[data-confirm-remove]')?.focus();
+  });
+  return button;
+}
+
+/** Patvirtinimas „Tikrai ištrinti?“ su „Taip, ištrinti“ ir „Atšaukti“. */
+function confirmBox(question, error, path, body, apply, language) {
+  const box = el('div', 'adm-confirm');
+  box.append(el('p', '', question));
+  const yes = el('button', 'h-btn h-btn-small adm-btn-danger', t('adm.deleteYes', language));
+  yes.type = 'button';
+  yes.dataset.confirmRemove = '';
+  const no = el('button', 'h-btn h-btn-small h-btn-line', t('adm.cancel', language));
+  no.type = 'button';
+  no.addEventListener('click', () => {
+    confirmRemoveKey = null;
+    render(lang());
+  });
+  yes.addEventListener('click', () =>
+    save(yes, error, path, body, () => {
+      confirmRemoveKey = null;
+      apply();
+    }),
+  );
+  const buttons = el('div', 'adm-actions');
+  buttons.append(yes, no);
+  box.append(buttons);
+  return box;
 }
 
 /** Atmetimo forma: priežasties laukelis, „Atmesti ir pranešti“ ir „Atšaukti“. */
@@ -527,7 +608,23 @@ function questionRow(question, language) {
   );
   const actions = el('div', 'adm-actions');
   actions.append(badge, reply, button);
-  row.append(main, actions, error);
+  const removeKey = `question:${question.id}`;
+  if (confirmRemoveKey === removeKey) {
+    const confirm = confirmBox(
+      t('adm.deleteAskQuestion', language).replace('{email}', question.email),
+      error,
+      '/api/admin/trinti-klausima.php',
+      { id: question.id },
+      () => {
+        data = withoutQuestion(data, question);
+      },
+      language,
+    );
+    row.append(main, actions, confirm, error);
+  } else {
+    actions.append(removeButton(removeKey, question.email, language));
+    row.append(main, actions, error);
+  }
   return row;
 }
 
