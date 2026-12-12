@@ -24,6 +24,7 @@ import {
 import { validateEmailOnly } from './validate.js';
 import { formatDate } from './filter.js';
 import { progressPercent } from './progress.js';
+import { countUp, prefersReducedMotion, setupPageMotion, setupReveal } from './motion.js';
 import { announcementsFor, fetchAnnouncements } from './classAnnouncements.js';
 import {
   checkCode,
@@ -411,7 +412,24 @@ fetchMyClass().then(async ({ klass, request }) => {
   if (klass) await Promise.all([reloadClassActivities(), reloadClassNews()]);
   render(getLang());
 });
-fetchMyActivities().then((list) => {
+const activitiesLoaded = fetchMyActivities().then((list) => {
   myActivities = list ?? [];
   render(getLang());
 });
+
+// Animacijas paleidžiame, kai jau aišku, kas prisijungęs (turinys nebepaslėptas),
+// ir kai valandos įkeltos, kad skaičiai „suskaičiuotų“ iki tikros reikšmės.
+Promise.all([getCurrentUser(), activitiesLoaded]).then(startMotion);
+
+/** Tos pačios animacijos kaip kituose puslapiuose. */
+function startMotion() {
+  if (prefersReducedMotion()) return;
+  // Tamsi kortelė: skaičiai suskaičiuoja nuo nulio, juosta prisipildo.
+  setupPageMotion();
+  countUp(document.querySelector('[data-hours-confirmed]'), { delay: 450 });
+  // Skiltys po viršumi ir veiklų eilutės iškyla, kai nuslenki iki jų.
+  setupReveal([
+    { selector: '.s-class-section > .p-panel, .s-list-section > .p-panel' },
+    { selector: '.s-row', stagger: true },
+  ]);
+}
