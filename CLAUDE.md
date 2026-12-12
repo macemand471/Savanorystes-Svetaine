@@ -63,6 +63,9 @@ kur logika nėra akivaizdi. Kai baigi užduotį, trumpai lietuviškai paaiškink
   `012_klases_prasymai.sql` kodas tik nusiunčia prašymą (`students.requested_class_id`): mokytojas skiltyje „Prašymai“
   jį priima arba atmeta, o mokinių lentelėje gali mokinį pašalinti iš klasės (`/api/mokytojas/mokinys.php`). Mokytojas mato
   savo klasių mokinius su klase, gimimo metais ir tėvų sutikimo būsena (`/api/mokytojas/klases.php`, `klase.php`).
+  Klasėmis naudotis (kurti, matyti mokinius, rašyti skelbimus) gali tik patvirtintas mokytojas: jį patvirtina
+  mokykla („Jūsų mokytojai“) arba komanda `/admin` skiltyje „Mokytojai“ (`teacher_approved()` faile `_lib/auth.php`,
+  migracija `016_saugumas.sql`, `teachers.approved_at`). Nepatvirtinto mokytojo klasės kodas mokiniui „nerandamas“.
   Kol migracija 010 nepaleista, rodomos pavyzdinės klasės (`src/data/sampleTeacher.js`). Mokyklos veiklos (migracija 011):
   mokytojas jas kuria savo klasėms, tų klasių mokiniai užsirašo `/mokinys` skiltyje „Mano klasė“
   (`/api/mokinys/mokyklos-registracija.php`, reikia sutikimo), o nuo veiklos dienos mokytojas skiltyje
@@ -182,6 +185,10 @@ Tvarkysime nepilnamečių duomenis, o prisijungimą rašome patys, todėl šios 
 - **Slaptažodžiai** tik per `password_hash()` ir `password_verify()`. Niekada nesaugok ir nerašyk į logus atviru tekstu.
 - **Sesijos:** slapukas `HttpOnly`, `Secure`, `SameSite=Lax`; po prisijungimo `session_regenerate_id(true)`.
   Duomenis keičiantys veiksmai – tik `POST` su CSRF žetonu.
+- **Bandymų ribojimas** (registracija, slaptažodžio atkūrimas, klausimai, klasės kodai, tėvų laiškai) – duomenų bazėje
+  (`_lib/rate_limit.php`, lentelė `rate_limits`, migracija 016), ne sesijoje: sesiją apeina kiekvienas, ištrynęs slapuką.
+- **Antraštės** (`public/.htaccess`): HSTS ir Content-Security-Policy (tik savo serveris). Pridėjus išorinę paslaugą,
+  ją reikia įrašyti į CSP, kitaip naršyklė jos neįkels.
 - **Prisijungimo bandymų ribojimas** (pvz., 5 nesėkmingi bandymai – palaukti 15 min.), slaptažodžio atkūrimo
   nuorodos vienkartinės ir galioja ribotą laiką.
 - **Saugykla vieša, todėl jokių slaptažodžių ar raktų kode.** Duomenų bazės prisijungimai – faile

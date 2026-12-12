@@ -14,6 +14,11 @@ require __DIR__ . '/_lib/session.php';
 require __DIR__ . '/_lib/student.php';
 require __DIR__ . '/_lib/validate.php';
 
+// Iš vieno IP – ne daugiau kaip 30 registracijų per valandą. Skaičius didokas, nes visa klasė
+// mokykloje dažnai jungiasi per tą patį IP, bet daugybės netikrų paskyrų taip nesukursi.
+const REGISTER_MAX_PER_IP = 30;
+const REGISTER_WINDOW_SECONDS = 3600;
+
 require_method('POST');
 require_csrf();
 
@@ -23,6 +28,11 @@ if ($errors) {
     json_response(['ok' => false, 'errors' => $errors], 422);
 }
 
+if (rate_limited(ip_bucket('register'), REGISTER_MAX_PER_IP, REGISTER_WINDOW_SECONDS)) {
+    json_response(['ok' => false, 'error' => 'register.errorTooMany'], 429);
+}
+rate_limit_record(ip_bucket('register'));
+
 $role = text_value($input, 'role');
 $testing = test_mode();
 
@@ -31,6 +41,12 @@ $lang = text_value($input, 'lang') === 'en' ? 'en' : 'lt';
 // Mokinių paskyrų nekuriame, kol serveryje nepaleista migracija 008 (lentelė students).
 if ($role === 'student' && !students_ready()) {
     json_response(['ok' => false, 'errors' => ['role' => 'register.studentsClosed']], 422);
+}
+
+// Tam pačiam tėvų el. paštui – ne daugiau kaip 3 laiškai per parą.
+$parentEmailInput = mb_strtolower(text_value($input, 'parentEmail'));
+if ($role === 'student' && $parentEmailInput !== '' && parent_mail_limited($parentEmailInput)) {
+    json_response(['ok' => false, 'errors' => ['parentEmail' => 'register.errorParentLimit']], 422);
 }
 
 $pdo = db();

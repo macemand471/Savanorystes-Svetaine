@@ -28,6 +28,9 @@ describe('mokyklos erdvė', () => {
     expect(schoolWaitsApproval({ role: 'school' })).toBe(true);
     expect(schoolWaitsApproval({ role: 'school', schoolApproved: true })).toBe(false);
     expect(schoolWaitsApproval({ role: 'teacher' })).toBe(false);
+    // Mokytojas, kurio dar nepatvirtino nei mokykla, nei komanda.
+    expect(schoolWaitsApproval({ role: 'teacher', teacherApproved: false })).toBe(true);
+    expect(schoolWaitsApproval({ role: 'teacher', teacherApproved: true })).toBe(false);
     expect(schoolWaitsApproval(null)).toBe(false);
   });
 });

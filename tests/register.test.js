@@ -23,6 +23,17 @@ describe('validateRegistration', () => {
     expect(validateRegistration(good)).toEqual({});
   });
 
+  it('vardas – tik raidės, tarpai, brūkšnelis ir apostrofas (be nuorodų ir skaičių)', () => {
+    expect(validateRegistration({ ...good, firstName: 'Ona-Marija' }).firstName).toBeUndefined();
+    expect(validateRegistration({ ...good, lastName: "O'Neil" }).lastName).toBeUndefined();
+    expect(validateRegistration({ ...good, firstName: 'www.evil.lt' }).firstName).toBe(
+      'register.errorFirstName',
+    );
+    expect(validateRegistration({ ...good, lastName: 'Jonas2' }).lastName).toBe(
+      'register.errorLastName',
+    );
+  });
+
   it('mokiniui reikia mokyklos, klasės ir gimimo metų, bet ne kodo', () => {
     const { code, ...rest } = good;
     expect(code).toBeTruthy();

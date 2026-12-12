@@ -6,6 +6,14 @@ declare(strict_types=1);
 const ROLES = ['student', 'teacher', 'organization', 'school'];
 const PASSWORD_MIN = 8;
 const PASSWORD_MAX = 72; // password_hash (bcrypt) daugiau nei 72 baitų neskaito
+// Vardas ir pavardė: tik raidės, tarpai, brūkšnelis ir apostrofas. Taip į tėvų laišką
+// negalima įrašyti nuorodos ar kito teksto. Ta pati taisyklė – src/js/validate.js (NAME_PATTERN).
+const NAME_PATTERN = "/^\\p{L}[\\p{L}\\p{M} '’-]*$/u";
+
+function valid_name(string $name): bool
+{
+    return mb_strlen($name) >= 2 && mb_strlen($name) <= 60 && preg_match(NAME_PATTERN, $name) === 1;
+}
 
 function text_value(array $input, string $key): string
 {
@@ -23,10 +31,10 @@ function validate_registration(array $input): array
 
     $firstName = text_value($input, 'firstName');
     $lastName = text_value($input, 'lastName');
-    if (mb_strlen($firstName) < 2 || mb_strlen($firstName) > 60) {
+    if (!valid_name($firstName)) {
         $errors['firstName'] = 'register.errorFirstName';
     }
-    if (mb_strlen($lastName) < 2 || mb_strlen($lastName) > 60) {
+    if (!valid_name($lastName)) {
         $errors['lastName'] = 'register.errorLastName';
     }
 

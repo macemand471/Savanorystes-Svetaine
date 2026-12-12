@@ -1,7 +1,8 @@
 <?php
 // POST /api/admin/patvirtinti.php – patvirtina organizaciją ar mokyklą arba atšaukia patvirtinimą
 // (atmesti su priežastimi – admin/atmesti.php):
-// { type: 'organization' | 'school', id: 5, approve: true | false }.
+// { type: 'organization' | 'school' | 'teacher', id: 5, approve: true | false }.
+// Mokytojo id – jo vartotojo ID (teachers.user_id), mokytojų patvirtinimui reikia migracijos 016.
 // Tik rolei „admin“. Valandas tvirtinti gali tik patvirtinta organizacija.
 declare(strict_types=1);
 
@@ -19,6 +20,9 @@ try {
     $table = APPROVE_TABLES[$input['type'] ?? ''] ?? null;
     $id = $input['id'] ?? null;
     $approve = $input['approve'] ?? null;
+    if (($input['type'] ?? '') === 'teacher' && is_int($id) && is_bool($approve)) {
+        approve_teacher($id, $approve, (int) $admin['id']);
+    }
     if ($table === null || !is_int($id) || $id < 1 || !is_bool($approve)) {
         json_response(['ok' => false], 422);
     }
@@ -48,4 +52,21 @@ try {
 } catch (Throwable $error) {
     error_log('admin/patvirtinti.php: ' . $error->getCode());
     json_response(['ok' => false], 500);
+}
+
+/** Patvirtina mokytoją (arba atšaukia patvirtinimą) ir baigia užklausą. */
+function approve_teacher(int $userId, bool $approve, int $adminId): never
+{
+    if (!has_migration('016_saugumas')) {
+        json_response(['ok' => false], 409);
+    }
+    db()->prepare('UPDATE teachers SET approved_at = ' . ($approve ? 'NOW()' : 'NULL') . ', approved_by = ? WHERE user_id = ?')
+        ->execute([$approve ? $adminId : null, $userId]);
+    $row = db()->prepare('SELECT approved_at FROM teachers WHERE user_id = ?');
+    $row->execute([$userId]);
+    $teacher = $row->fetch();
+    if (!$teacher) {
+        json_response(['ok' => false], 404);
+    }
+    json_response(['ok' => true, 'approvedAt' => $teacher['approved_at']]);
 }

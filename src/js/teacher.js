@@ -81,9 +81,14 @@ const lang = () => document.documentElement.lang;
 // true – tai mokyklos erdvė (/mokykla), ne mokytojo. Skiriasi tik keli tekstai ir nuorodos.
 const inSchool = isSchoolArea();
 
-/** Klaidos raktas, kai serveris neišsaugojo: mokyklos dar nepatvirtino komanda arba bendra klaida. */
+/**
+ * Klaidos raktas, kai serveris neišsaugojo: mokyklos dar nepatvirtino komanda, mokytojo dar
+ * nepatvirtino mokykla ar komanda, arba bendra klaida.
+ */
 function saveErrorKey(data) {
-  return data.error === 'sch.notApproved' ? data.error : 'tch.saveFailed';
+  return ['sch.notApproved', 'tch.notApproved'].includes(data.error)
+    ? data.error
+    : 'tch.saveFailed';
 }
 // Mokytojo mokykla iš serverio (/api/vartotojas.php). Kol neatėjo – pavyzdinis „[Mokykla]“.
 let schoolName = sampleTeacher.school;

@@ -35,7 +35,7 @@ try {
            AND consent_sent_at > NOW() - INTERVAL ' . PARENT_MAIL_WAIT_MINUTES . ' MINUTE'
     );
     $recent->execute([$user['id']]);
-    if ((int) $recent->fetchColumn() > 0) {
+    if ((int) $recent->fetchColumn() > 0 || parent_mail_limited($parentEmail)) {
         json_response(['ok' => false, 'error' => 'consent.wait'], 429);
     }
 

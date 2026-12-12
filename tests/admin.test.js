@@ -95,6 +95,11 @@ describe('administratoriaus skydelis', () => {
     expect(placeStatus({ approvedAt: null })).toBe('waiting');
   });
 
+  it('mokytoją patvirtina komanda arba jo mokykla', () => {
+    expect(placeStatus({ approvedAt: null, schoolConfirmed: true })).toBe('approved');
+    expect(placeStatus({ approvedAt: null, schoolConfirmed: false })).toBe('waiting');
+  });
+
   it('atmetimo priežastis privaloma: 5–500 simbolių', () => {
     expect(rejectionReasonError('')).toBe('adm.rejectReasonError');
     expect(rejectionReasonError('   abc  ')).toBe('adm.rejectReasonError');
