@@ -93,7 +93,7 @@ kur logika nėra akivaizdi. Kai baigi užduotį, trumpai lietuviškai paaiškink
 - Viršus (`src/js/layout.js`): visuose puslapiuose meniu – šoninis skydelis po mygtuku „Meniu“ dešinėje
   (viešuose: „Veiklos“, „Mokiniams“, „Mokykloms“, „Mokytojams“, „Organizacijoms“), į pradžią veda logotipas. Skydelio apačioje –
   „Nustatymai“: kalba (LT/EN) (`src/js/settings.js`). Patarimų debesėlių nebėra (pašalinti, per daug trukdė); krumpliaračio mygtuko viršuje nėra.
-  Svetainė turi tik tamsią temą (`src/styles/settings.css`). Erdvėse (mokinio, mokytojo...) erdvės punktai
+  Svetainė turi tik tamsią temą (`src/styles/settings.css`). Pagrindiniame puslapyje ir mokytojo (bei mokyklos) erdvėje kairėje – slinkimo juosta su lapeliais (`src/js/scroll-progress.js`, matoma nuo 1280 px). Erdvėse (mokinio, mokytojo...) erdvės punktai
   kompiuteryje dar matomi ir viršuje (`.h-area-links`).
 - Pagrindinio puslapio viršuje – 3D Vilniaus maketas (`src/js/city3d.js`, WebGL 2, be paketų). Duomenys iš OpenStreetMap
   `public/zemelapis/vilnius-3d.json` (pastatai, miškai, upės, ribos). Kamerą (atstumą) keisti `CAMERA_DISTANCE`.
