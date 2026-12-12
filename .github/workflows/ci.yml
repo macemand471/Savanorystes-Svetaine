@@ -82,6 +82,9 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
+      - name: Įdiegti osmium (OSM failų keitimui)
+        if: steps.map-cache.outputs.cache-hit != 'true'
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends osmium-tool
       - name: Sukurti Vilniaus žemėlapį
         if: steps.map-cache.outputs.cache-hit != 'true'
         run: bash scripts/zemelapis.sh
