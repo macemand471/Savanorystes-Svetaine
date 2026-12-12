@@ -7,6 +7,7 @@
 declare(strict_types=1);
 
 require __DIR__ . '/../_lib/auth.php';
+require __DIR__ . '/../_lib/mail_queue.php';
 
 // Kuri lentelė kokiam tipui. Lentelės pavadinimas imamas tik iš šio sąrašo, ne iš užklausos.
 const APPROVE_TABLES = ['organization' => 'organizations', 'school' => 'schools'];
@@ -48,6 +49,9 @@ try {
     if (!$row) {
         json_response(['ok' => false], 404);
     }
+    if ($approve) {
+        notify_place_approved($table, $input['type'], $id);
+    }
     json_response(['ok' => true, 'approvedAt' => $row['approved_at']]);
 } catch (Throwable $error) {
     error_log('admin/patvirtinti.php: ' . $error->getCode());
@@ -68,5 +72,20 @@ function approve_teacher(int $userId, bool $approve, int $adminId): never
     if (!$teacher) {
         json_response(['ok' => false], 404);
     }
+    if ($approve) {
+        queue_mail($userId, "approved:teacher:u$userId", 'approved_teacher', [], '/mokytojas');
+    }
     json_response(['ok' => true, 'approvedAt' => $teacher['approved_at']]);
+}
+
+/** Laiškas organizacijos ar mokyklos atstovui, kad paskyra patvirtinta. */
+function notify_place_approved(string $table, string $type, int $id): void
+{
+    $find = db()->prepare("SELECT user_id, name FROM $table WHERE id = ?");
+    $find->execute([$id]);
+    $place = $find->fetch();
+    if ($place) {
+        $userId = (int) $place['user_id'];
+        queue_mail($userId, "approved:$type:$id", 'approved_' . $type, ['place' => $place['name']], ROLE_HOME[$type]);
+    }
 }

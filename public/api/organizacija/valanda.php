@@ -7,6 +7,7 @@
 declare(strict_types=1);
 
 require __DIR__ . '/../_lib/organizacija.php';
+require __DIR__ . '/../_lib/mail_events.php';
 
 const HOURS_ACTIONS = ['confirm', 'reject', 'undo', 'confirmAll'];
 
@@ -36,11 +37,18 @@ try {
         if ($activity === null) {
             json_response(['ok' => false], 404); // nėra, ne šios organizacijos arba dar neįvyko
         }
+        // Kurie dalyviai dar laukia – jiems po patvirtinimo išsiųsime laiškus.
+        $waiting = db()->prepare(
+            "SELECT id FROM activity_registrations WHERE activity_id = ? AND status = 'registered'"
+        );
+        $waiting->execute([$activityId]);
+        $waitingIds = $waiting->fetchAll(PDO::FETCH_COLUMN);
         db()->prepare(
             "UPDATE activity_registrations
              SET status = 'confirmed', hours = ?, decided_at = NOW(), decided_by = ?
              WHERE activity_id = ? AND status = 'registered'"
         )->execute([$activity['hours'], $user['id'], $activityId]);
+        notify_hours_decided($waitingIds);
         json_response(['ok' => true]);
     }
 
@@ -53,6 +61,7 @@ try {
         json_response(['ok' => false], 404);
     }
     decide($action, $registrationId, $activity, (int) $user['id']);
+    notify_hours_decided([$registrationId]); // „undo“ atveju laiško nėra
     json_response(['ok' => true]);
 } catch (Throwable $error) {
     error_log('organizacija/valanda.php: ' . $error->getCode());

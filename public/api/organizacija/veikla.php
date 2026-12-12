@@ -8,6 +8,7 @@
 declare(strict_types=1);
 
 require __DIR__ . '/../_lib/organizacija.php';
+require __DIR__ . '/../_lib/mail_events.php';
 
 const ACTIVITY_ACTIONS = ['create', 'update', 'publish', 'cancel', 'restore', 'delete'];
 
@@ -110,9 +111,13 @@ function change_activity(string $action, int $id, array $input): void
     } elseif ($action === 'publish') {
         $pdo->prepare("UPDATE activities SET status = 'published' WHERE id = ?")->execute([$id]);
     } elseif ($action === 'cancel') {
-        $pdo->prepare(
-            "UPDATE activities SET cancelled_at = NOW() WHERE id = ? AND status = 'published'"
-        )->execute([$id]);
+        $cancel = $pdo->prepare(
+            "UPDATE activities SET cancelled_at = NOW() WHERE id = ? AND status = 'published' AND cancelled_at IS NULL"
+        );
+        $cancel->execute([$id]);
+        if ($cancel->rowCount() === 1) {
+            notify_activity_cancelled($id); // užsirašę mokiniai gauna laišką
+        }
     } elseif ($action === 'restore') {
         $pdo->prepare('UPDATE activities SET cancelled_at = NULL WHERE id = ?')->execute([$id]);
     } elseif ($action === 'delete') {

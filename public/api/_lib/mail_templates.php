@@ -1,0 +1,111 @@
+<?php
+// Automatinių laiškų tekstai (lietuvių ir anglų kalba).
+// Tekste {vardas} pakeičiamas reikšme iš $vars, pvz. ['title' => 'Pagalba gyvūnų prieglaudai'].
+// Mokiniams rašome „tu“, mokytojams, mokykloms ir organizacijoms – „jūs“.
+declare(strict_types=1);
+
+const MAIL_TEMPLATES = [
+    // --- Patvirtinimai: siunčiami iškart po veiksmo ---
+    'welcome_student' => [
+        'lt' => ['Sveikas prisijungęs prie Voluntis', "Labas, {name},\n\nTavo Voluntis paskyra sukurta. Čia rasi socialinės-pilietinės veiklos Vilniuje, į jas užsirašysi ir matysi savo patvirtintas valandas.\n\nTavo erdvė: {link}"],
+        'en' => ['Welcome to Voluntis', "Hi {name},\n\nYour Voluntis account is ready. Find community activities in Vilnius, sign up and see your confirmed hours.\n\nYour space: {link}"],
+    ],
+    'welcome_teacher' => [
+        'lt' => ['Jūsų Voluntis paskyra sukurta', "Sveiki, {name},\n\nJūsų mokytojo paskyra sukurta. Kad galėtumėte kurti klases, paskyrą turi patvirtinti jūsų mokykla arba Voluntis komanda. Apie patvirtinimą parašysime laišku.\n\nJūsų erdvė: {link}"],
+        'en' => ['Your Voluntis account is ready', "Hello {name},\n\nYour teacher account has been created. Before you can create classes, your school or the Voluntis team needs to approve it. We will email you when that happens.\n\nYour space: {link}"],
+    ],
+    'welcome_organization' => [
+        'lt' => ['Gavome jūsų organizacijos registraciją', "Sveiki, {name},\n\nGavome „{place}“ registraciją. Voluntis komanda patikrins organizacijos duomenis ir parašys, kai paskyra bus patvirtinta. Kol laukiate, jau galite ruošti veiklų juodraščius.\n\nJūsų erdvė: {link}"],
+        'en' => ['We received your organisation registration', "Hello {name},\n\nWe received the registration of \"{place}\". The Voluntis team will check it and email you once it is approved. Meanwhile you can already prepare activity drafts.\n\nYour space: {link}"],
+    ],
+    'welcome_school' => [
+        'lt' => ['Gavome jūsų mokyklos registraciją', "Sveiki, {name},\n\nGavome „{place}“ registraciją. Voluntis komanda ją patikrins ir parašys, kai paskyra bus patvirtinta.\n\nJūsų erdvė: {link}"],
+        'en' => ['We received your school registration', "Hello {name},\n\nWe received the registration of \"{place}\". The Voluntis team will check it and email you once it is approved.\n\nYour space: {link}"],
+    ],
+    'approved_organization' => [
+        'lt' => ['Jūsų organizacija patvirtinta', "Sveiki, {name},\n\n„{place}“ patvirtinta Voluntis platformoje. Dabar jūsų paskelbtas veiklas mato mokiniai, o po veiklos galite patvirtinti jų valandas.\n\nJūsų erdvė: {link}"],
+        'en' => ['Your organisation is approved', "Hello {name},\n\n\"{place}\" is now approved on Voluntis. Students can see your published activities, and after each activity you can confirm their hours.\n\nYour space: {link}"],
+    ],
+    'approved_school' => [
+        'lt' => ['Jūsų mokykla patvirtinta', "Sveiki, {name},\n\n„{place}“ patvirtinta Voluntis platformoje. Dabar galite kurti klases, mokyklos veiklas ir patvirtinti savo mokytojus.\n\nJūsų erdvė: {link}"],
+        'en' => ['Your school is approved', "Hello {name},\n\n\"{place}\" is now approved on Voluntis. You can create classes and school activities, and approve your teachers.\n\nYour space: {link}"],
+    ],
+    'approved_teacher' => [
+        'lt' => ['Jūsų mokytojo paskyra patvirtinta', "Sveiki, {name},\n\nJūsų mokytojo paskyra patvirtinta. Dabar galite kurti klases, priimti mokinius ir matyti jų valandas.\n\nJūsų erdvė: {link}"],
+        'en' => ['Your teacher account is approved', "Hello {name},\n\nYour teacher account is approved. You can now create classes, accept students and see their hours.\n\nYour space: {link}"],
+    ],
+    'signup' => [
+        'lt' => ['Užsirašei į veiklą', "Labas, {name},\n\nTu užsirašei į veiklą „{title}“.\n\nKada: {when}\nKur: {address}\nOrganizatorius: {organization}\n\nDieną prieš veiklą atsiųsime priminimą. Jei negalėsi ateiti, atsisakyk savo erdvėje, kad vieta atitektų kitam: {link}"],
+        'en' => ['You signed up for an activity', "Hi {name},\n\nYou signed up for \"{title}\".\n\nWhen: {when}\nWhere: {address}\nOrganiser: {organization}\n\nWe will send a reminder the day before. If you can't come, cancel in your space so someone else can take the spot: {link}"],
+    ],
+    'signup_school' => [
+        'lt' => ['Užsirašei į mokyklos veiklą', "Labas, {name},\n\nTu užsirašei į mokyklos veiklą „{title}“ ({when}).\n\nDieną prieš veiklą atsiųsime priminimą. Daugiau – tavo erdvėje: {link}"],
+        'en' => ['You signed up for a school activity', "Hi {name},\n\nYou signed up for the school activity \"{title}\" ({when}).\n\nWe will send a reminder the day before. More in your space: {link}"],
+    ],
+    'cancelled' => [
+        'lt' => ['Veikla atšaukta', "Labas, {name},\n\nDeja, veikla „{title}“ ({when}) atšaukta. Kitų veiklų rasi čia: {link}"],
+        'en' => ['Activity cancelled', "Hi {name},\n\nUnfortunately \"{title}\" ({when}) has been cancelled. Find other activities here: {link}"],
+    ],
+    'hours_confirmed' => [
+        'lt' => ['Tavo valandos patvirtintos', "Labas, {name},\n\n{who} patvirtino tavo valandas už veiklą „{title}“: {hours} val. Jos jau matomos tavo profilyje ir mokytojui.\n\nTavo valandos: {link}"],
+        'en' => ['Your hours are confirmed', "Hi {name},\n\n{who} confirmed your hours for \"{title}\": {hours} h. You and your teacher can now see them.\n\nYour hours: {link}"],
+    ],
+    'hours_rejected' => [
+        'lt' => ['Valandos nepatvirtintos', "Labas, {name},\n\n{who} nepatvirtino valandų už veiklą „{title}“ (pavyzdžiui, jei tavęs nebuvo veikloje). Jei manai, kad tai klaida, pasikalbėk su savo mokytoju.\n\nTavo valandos: {link}"],
+        'en' => ['Hours not confirmed', "Hi {name},\n\n{who} did not confirm your hours for \"{title}\" (for example, if you were not there). If you think this is a mistake, talk to your teacher.\n\nYour hours: {link}"],
+    ],
+
+    // --- Priminimai: siunčia cron (public/api/cron/laiskai.php) ---
+    'remind_activity' => [
+        'lt' => ['Priminimas: veikla jau rytoj', "Labas, {name},\n\nPrimename, kad užsirašei į veiklą „{title}“.\n\nKada: {when}\nKur: {address}\nOrganizatorius: {organization}\n\nJei negalėsi ateiti, atsisakyk savo erdvėje: {link}"],
+        'en' => ['Reminder: your activity is tomorrow', "Hi {name},\n\nA reminder that you signed up for \"{title}\".\n\nWhen: {when}\nWhere: {address}\nOrganiser: {organization}\n\nIf you can't come, cancel in your space: {link}"],
+    ],
+    'remind_school_activity' => [
+        'lt' => ['Priminimas: mokyklos veikla jau rytoj', "Labas, {name},\n\nPrimename, kad rytoj ({when}) vyksta mokyklos veikla „{title}“, į kurią užsirašei.\n\nTavo erdvė: {link}"],
+        'en' => ['Reminder: school activity tomorrow', "Hi {name},\n\nA reminder that the school activity \"{title}\" you signed up for is tomorrow ({when}).\n\nYour space: {link}"],
+    ],
+    'remind_hours' => [
+        'lt' => ['Laukia valandų patvirtinimas', "Sveiki, {name},\n\nVeikla „{title}“ ({when}) jau įvyko. {count} mok. laukia, kol patvirtinsite arba atmesite jų valandas. Be patvirtinimo valandos neįskaitomos.\n\nPatvirtinti: {link}"],
+        'en' => ['Hours are waiting for your confirmation', "Hello {name},\n\n\"{title}\" ({when}) has taken place. {count} student(s) are waiting for you to confirm or reject their hours. Hours only count once confirmed.\n\nConfirm: {link}"],
+    ],
+];
+
+// Visų laiškų pabaiga.
+const MAIL_FOOTER = [
+    'lt' => "\n\nVoluntis komanda\n\nŠis laiškas išsiųstas automatiškai iš voluntis.lt.",
+    'en' => "\n\nThe Voluntis team\n\nThis email was sent automatically by voluntis.lt.",
+];
+
+/**
+ * Sukuria laišką iš šablono: grąžina [tema, tekstas].
+ * $vars reikšmės įrašomos tik į tekstą; temoje vartotojo teksto nėra.
+ * Reikšmė gali būti ir ['lt' => ..., 'en' => ...] (tada imama gavėjo kalba) arba skaičius (valandos).
+ */
+function render_mail(string $template, string $lang, array $vars): array
+{
+    $lang = $lang === 'en' ? 'en' : 'lt';
+    [$subject, $body] = MAIL_TEMPLATES[$template][$lang];
+    $replace = [];
+    foreach ($vars as $key => $value) {
+        if (is_array($value)) {
+            $value = $value[$lang];
+        } elseif (is_float($value)) {
+            $value = mail_hours($value, $lang);
+        }
+        $replace['{' . $key . '}'] = (string) $value;
+    }
+    return [$subject, strtr($body, $replace) . MAIL_FOOTER[$lang]];
+}
+
+/** Data ir laikas laiške, pvz. „2026-12-20 10:00“ arba be laiko. */
+function mail_when(string $date, ?string $time = null): string
+{
+    return $time ? $date . ' ' . substr($time, 0, 5) : $date;
+}
+
+/** Valandos laiške: „2“, „1,5“ (lietuviškai – kablelis). */
+function mail_hours(float $hours, string $lang): string
+{
+    $text = rtrim(rtrim(number_format($hours, 1, '.', ''), '0'), '.');
+    return $lang === 'en' ? $text : str_replace('.', ',', $text);
+}

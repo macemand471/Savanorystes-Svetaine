@@ -13,6 +13,7 @@ require __DIR__ . '/_lib/db.php';
 require __DIR__ . '/_lib/session.php';
 require __DIR__ . '/_lib/student.php';
 require __DIR__ . '/_lib/validate.php';
+require __DIR__ . '/_lib/mail_queue.php';
 
 // Iš vieno IP – ne daugiau kaip 30 registracijų per valandą. Skaičius didokas, nes visa klasė
 // mokykloje dažnai jungiasi per tą patį IP, bet daugybės netikrų paskyrų taip nesukursi.
@@ -68,6 +69,10 @@ try {
         'last' => text_value($input, 'lastName'),
     ]);
     $userId = (int) $pdo->lastInsertId();
+    // Kokia kalba rašyti laiškus (migracija 017).
+    if (mail_queue_ready()) {
+        $pdo->prepare('UPDATE users SET lang = ? WHERE id = ?')->execute([$lang, $userId]);
+    }
 
     // Kiekviena rolė turi savo papildomą lentelę.
     $place = text_value($input, 'placeName');
@@ -108,6 +113,10 @@ try {
         if (!send_parent_consent($pdo, $userId, $childName, $parentEmail, $lang)) {
             error_log('registracija.php: tėvų laiško išsiųsti nepavyko');
         }
+    }
+    // Pasisveikinimo laiškas (tik kai paskyra tikrai išsaugota).
+    if (!$testing) {
+        queue_mail($userId, "welcome:u$userId", 'welcome_' . $role, ['place' => $place], ROLE_HOME[$role]);
     }
     // Paskyra sukurta – iškart prijungiame, kad nereikėtų prisijungti dar kartą.
     // Bandomajame režime paskyros nėra, todėl ir prijungti nėra ko.
