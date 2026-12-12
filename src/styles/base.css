@@ -128,6 +128,14 @@
   --area-culture: #9cc3ee;
   --area-sport: #7fd1c4;
 
+  /* Prislopintos sričių spalvos: ikonos veiklų filtre */
+  --area-icon-social: #c9a44a;
+  --area-icon-animals: #9aaa78;
+  --area-icon-education: #c49a7a;
+  --area-icon-environment: #7f9a63;
+  --area-icon-culture: #a898b2;
+  --area-icon-sport: #8ba4a8;
+
   --font-body: 'Roboto', system-ui, sans-serif;
   --font-display: 'Montserrat', system-ui, sans-serif;
   --font-poster: 'Roboto Condensed', 'Arial Narrow', sans-serif;

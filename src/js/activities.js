@@ -93,28 +93,36 @@ function update(changes) {
   if (focusKey) document.querySelector(`[data-focus-key="${focusKey}"]`)?.focus();
 }
 
+/** Viena sritis: spalvota ikona apskritime, pavadinimas ir varnelė dešinėje. */
+function createArea(key) {
+  const label = el('label', `a-area a-area-${key}`);
+  const circle = el('span', 'a-area-circle');
+  circle.append(icon(`area-${key}`, 'a-area-icon'));
+  const input = el('input');
+  input.type = 'checkbox';
+  input.value = key;
+  input.dataset.focusKey = `area-${key}`;
+  input.addEventListener('change', () => {
+    const next = input.checked
+      ? [...state.categories, key]
+      : state.categories.filter((c) => c !== key);
+    update({ categories: next });
+  });
+  label.append(circle, el('span', 'a-area-name'), input);
+  return label;
+}
+
 function renderAreas(language) {
   const box = document.querySelector('[data-areas]');
-  box.replaceChildren(
-    ...Object.entries(categories).map(([key, names]) => {
-      const label = el('label', `a-area v-cat-${key}`);
-      const input = el('input');
-      input.type = 'checkbox';
-      input.value = key;
-      input.dataset.focusKey = `area-${key}`;
-      input.checked = state.categories.includes(key);
-      input.addEventListener('change', () => {
-        const next = input.checked
-          ? [...state.categories, key]
-          : state.categories.filter((c) => c !== key);
-        update({ categories: next });
-      });
-      const dot = el('span', 'a-dot');
-      dot.setAttribute('aria-hidden', 'true');
-      label.append(input, dot, el('span', '', names[language]));
-      return label;
-    }),
-  );
+  // Sritis sukuriame tik vieną kartą. Jei jas perpieštume kaskart, neveiktų animacijos.
+  if (!box.children.length) {
+    box.replaceChildren(...Object.keys(categories).map(createArea));
+  }
+  for (const input of box.querySelectorAll('input')) {
+    const key = input.value;
+    input.checked = state.categories.includes(key);
+    input.closest('.a-area').querySelector('.a-area-name').textContent = categories[key][language];
+  }
 }
 
 /** Vieno pasirinkimo mygtukai: antras paspaudimas pasirinkimą nuima. */

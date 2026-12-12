@@ -199,6 +199,45 @@ const ICONS = {
     ['circle', { cx: 12, cy: 12, r: 9, class: 'i-fill' }],
     ['path', { d: 'M8 12.3l2.7 2.7L16 9.7', class: 'i-on-fill' }],
   ],
+  // Veiklų sritys (veiklų puslapio filtras)
+  'area-social': [
+    [
+      'path',
+      { d: 'M12 20s-7-4.4-7-9.5A3.8 3.8 0 0 1 12 8a3.8 3.8 0 0 1 7 2.5C19 15.6 12 20 12 20z' },
+    ],
+  ],
+  'area-animals': [
+    ['circle', { cx: 7, cy: 9, r: 1.8 }],
+    ['circle', { cx: 12, cy: 6.5, r: 1.8 }],
+    ['circle', { cx: 17, cy: 9, r: 1.8 }],
+    ['path', { d: 'M8.5 17c0-2.5 1.6-4.5 3.5-4.5s3.5 2 3.5 4.5c0 1.5-1.5 2-3.5 2s-3.5-.5-3.5-2z' }],
+  ],
+  'area-education': [
+    ['path', { d: 'M4 6.5C6.5 5 9.5 5 12 6.5V19c-2.5-1.5-5.5-1.5-8 0z' }],
+    ['path', { d: 'M20 6.5C17.5 5 14.5 5 12 6.5V19c2.5-1.5 5.5-1.5 8 0z' }],
+  ],
+  'area-environment': [
+    ['path', { d: 'M5 19c0-8 5-13 14-14-1 9-6 14-14 14z' }],
+    ['path', { d: 'M5 19l7-7' }],
+  ],
+  'area-culture': [
+    [
+      'path',
+      {
+        d: 'M12 4a8 8 0 1 0 0 16c1.2 0 1.6-1 1-2-.7-1.2.2-2.5 1.5-2.5H17a3 3 0 0 0 3-3C20 7.4 16.4 4 12 4z',
+      },
+    ],
+    ['circle', { cx: 8, cy: 11, r: 1 }],
+    ['circle', { cx: 11, cy: 7.8, r: 1 }],
+    ['circle', { cx: 15.5, cy: 8.5, r: 1 }],
+  ],
+  'area-sport': [
+    ['circle', { cx: 12, cy: 12, r: 8 }],
+    [
+      'path',
+      { d: 'M4.5 9.5c3 1 5 3.5 5.5 10.3M19.5 9.5c-3 1-5 3.5-5.5 10.3M8 4.9c2.5 2 5.5 2 8 0' },
+    ],
+  ],
 };
 
 /** Maža SVG ikona. Ekrano skaitytuvai jos neskaito (aria-hidden). */
