@@ -59,10 +59,11 @@ export function renderGuide({ phases, keyPrefix, icons, language }) {
   });
 }
 
-/** Etapų antraštės ir kortelės atsiranda slenkant, kiekvieno etapo kortelės – iš eilės. */
-export function setupGuideReveal() {
-  setupReveal([{ selector: '.tg-phase-head' }, { selector: '.tg-not' }]);
+/** Etapų antraštės ir kortelės atsiranda slenkant, kiekvieno etapo kortelės – iš eilės.
+    repeat: true – nuslinkus ir grįžus animacija pasikartoja. */
+export function setupGuideReveal({ repeat = false } = {}) {
+  setupReveal([{ selector: '.tg-phase-head' }, { selector: '.tg-not' }], document, { repeat });
   document.querySelectorAll('.tg-steps').forEach((list) => {
-    setupReveal([{ selector: ':scope > li', stagger: true }], list);
+    setupReveal([{ selector: ':scope > li', stagger: true }], list, { repeat });
   });
 }
