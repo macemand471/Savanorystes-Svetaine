@@ -2,7 +2,7 @@
 # PHP API patikra: paleisk `npm run api` (ar php -S) ir duomenų bazę su migracijomis, tada:
 #   bash tests/api.sh            (numatytas adresas http://localhost:8000)
 # Tikrina /api/busena.php, CSRF apsaugą, registraciją bandomajame režime, klausimų siuntimą,
-# prisijungimą, atsijungimą, slaptažodžio atkūrimą, administratoriaus API ir mokyklos erdvę.
+# prisijungimą, atsijungimą, slaptažodžio atkūrimą, administratoriaus API, klasių skelbimus ir mokyklos erdvę.
 # Prisijungimo testams reikia tiesioginės prieigos prie bazės (MYSQL – komanda, kuri skaito SQL iš stdin):
 #   MYSQL="docker exec -i db mariadb -uvoluntis -pvietinis voluntis" bash tests/api.sh
 set -euo pipefail
@@ -441,6 +441,25 @@ out=$(curl -sf -b "$JAR11" "$BASE/mokytojas/klases.php")
 grep -q '"name":"Lukas Klasiokas"' <<<"$out" || fail "mokytojas nemato mokinio: $out"
 grep -q '"birthYear":2013' <<<"$out" || fail "nėra gimimo metų: $out"
 curl -sf -b "$JAR12" "$BASE/mokytojas/klases.php" | grep -q 'Klasiokas' && fail "kitas mokytojas mato svetimą mokinį"
+# Skelbimai klasei (migracija 014): rašo tik klasės mokytojas, skaito tik tos klasės mokinys.
+out=$(api mokytojas/skelbimai.php "{\"action\":\"create\",\"classId\":$class_id,\"text\":\"   \"}" "$JAR11")
+[ "$(status "$out")" = 422 ] || fail "tuščias skelbimas: $out"
+out=$(api mokytojas/skelbimai.php "{\"action\":\"create\",\"classId\":$class_id,\"text\":\"Svetimas\"}" "$JAR12")
+[ "$(status "$out")" = 404 ] || fail "kitas mokytojas paskelbė svetimai klasei: $out"
+out=$(api mokytojas/skelbimai.php "{\"action\":\"create\",\"classId\":$class_id,\"text\":\"Svetimas\"}" "$JAR13")
+[ "$(status "$out")" = 403 ] || fail "mokinys paskelbė skelbimą: $out"
+out=$(api mokytojas/skelbimai.php "{\"action\":\"create\",\"classId\":$class_id,\"text\":\" Penktadienį talka <b>14.00</b> \"}" "$JAR11")
+[ "$(status "$out")" = 200 ] || fail "skelbimo kūrimas: $out"
+grep -q '"text":"Penktadienį talka <b>14.00<\\/b>"' <<<"$out" || fail "skelbimo tekstas: $out"
+news_id=$(sed -nE 's/.*"announcement":\{"id":([0-9]+).*/\1/p' <<<"$out")
+curl -sf -b "$JAR13" "$BASE/mokinys/skelbimai.php" | grep -q 'Penktadienį talka' || fail "mokinys nemato skelbimo"
+curl -sf -b "$JAR11" "$BASE/mokytojas/skelbimai.php" | grep -q 'Penktadienį talka' || fail "mokytojas nemato skelbimo"
+curl -sf -b "$JAR12" "$BASE/mokytojas/skelbimai.php" | grep -q 'Penktadienį talka' && fail "kitas mokytojas mato svetimą skelbimą"
+out=$(api mokytojas/skelbimai.php "{\"action\":\"delete\",\"id\":$news_id}" "$JAR12")
+[ "$(status "$out")" = 404 ] || fail "kitas mokytojas ištrynė svetimą skelbimą: $out"
+out=$(api mokytojas/skelbimai.php "{\"action\":\"delete\",\"id\":$news_id}" "$JAR11")
+[ "$(status "$out")" = 200 ] || fail "skelbimo trynimas: $out"
+curl -sf -b "$JAR13" "$BASE/mokinys/skelbimai.php" | grep -q '"announcements":\[\]' || fail "ištrintas skelbimas liko"
 # Spėliojimo ribojimas: po 10 neteisingų kodų – 429.
 for i in $(seq 1 10); do api mokinys/klase.php '{"code":"ZZZZZZ"}' "$JAR13" >/dev/null; done
 out=$(api mokinys/klase.php "{\"code\":\"$code\"}" "$JAR13")

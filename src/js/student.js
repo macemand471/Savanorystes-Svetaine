@@ -24,7 +24,7 @@ import {
 import { validateEmailOnly } from './validate.js';
 import { formatDate } from './filter.js';
 import { progressPercent } from './progress.js';
-import { announcementsFor, loadAnnouncements } from './classAnnouncements.js';
+import { announcementsFor, fetchAnnouncements } from './classAnnouncements.js';
 import {
   checkCode,
   codeFromUrl,
@@ -49,6 +49,8 @@ let myRequest = null;
 let myActivities = null;
 // Būsimos mokytojo veiklos mokinio klasei (iš serverio).
 let classActivities = [];
+// Mokytojo skelbimai mokinio klasei (iš serverio, migracija 014).
+let classNews = [];
 
 /** Po vardu: klasė ir mokykla (iš registracijos), arba mokytojo klasė, jei prie jos prisijungta. */
 function renderName(user, lang) {
@@ -269,6 +271,11 @@ async function reloadClassActivities() {
   classActivities = await fetchClassActivities();
 }
 
+/** Mokytojo skelbimai mokinio klasei. Jei nepavyko gauti – lieka tuščias sąrašas. */
+async function reloadClassNews() {
+  classNews = (await fetchAnnouncements('/api/mokinys/skelbimai.php')) ?? [];
+}
+
 async function reloadMyActivities() {
   myActivities = (await fetchMyActivities()) ?? myActivities;
 }
@@ -276,7 +283,7 @@ async function reloadMyActivities() {
 /** Klasės aprašymas ir mokytojo skelbimai (naujausi viršuje). Be klasės – nieko. */
 function renderClassNews(klass, lang) {
   document.querySelector('[data-class-desc]').textContent = klass?.description ?? '';
-  const items = klass ? announcementsFor(klass.id, loadAnnouncements()) : [];
+  const items = klass ? announcementsFor(klass.id, classNews) : [];
   document.querySelector('[data-class-news]').hidden = items.length === 0;
   document.querySelector('[data-class-news-list]').replaceChildren(
     ...items.map((item) => {
@@ -347,7 +354,7 @@ function setupJoinDialog() {
     }
     myClass = result.klass;
     myRequest = result.request;
-    await reloadClassActivities(); // naujos klasės veiklos
+    await Promise.all([reloadClassActivities(), reloadClassNews()]); // naujos klasės veiklos ir skelbimai
     form.reset();
     dialog.close();
     // Kodas iš QR nuorodos jau panaudotas – nuimame jį nuo adreso, kad langas neatsidarytų vėl.
@@ -401,7 +408,7 @@ getCurrentUser().then((current) => {
 fetchMyClass().then(async ({ klass, request }) => {
   myClass = klass;
   myRequest = request;
-  if (klass) await reloadClassActivities();
+  if (klass) await Promise.all([reloadClassActivities(), reloadClassNews()]);
   render(getLang());
 });
 fetchMyActivities().then((list) => {
