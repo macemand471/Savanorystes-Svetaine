@@ -1241,7 +1241,7 @@
 /* ---------- Permatomas viršus virš žemėlapio ---------- */
 /* Kol viršus yra virš žemėlapio (klasė .is-over-map, ją uždeda layout.js), jo fonas permatomas,
    o žemėlapis prasideda pačiame puslapio viršuje, po juo. Nuslinkus iki skilčių viršus vėl įprastas.
-   Atidarius meniu telefone fonas grįžta, kad meniu punktai būtų įskaitomi. */
+   Atidarius meniu viršus lieka toks pat (permatomas), skydelis atsiranda šalia jo. */
 .home .h-header {
   /* Lėtas, švelnus perėjimas, kai juosta virš žemėlapio keičiasi į įprastą ir atgal */
   --header-fade: 0.7s ease-in-out;
@@ -1279,14 +1279,14 @@
   padding-top: var(--header-height, var(--header-space));
 }
 
-.home .h-header.is-over-map:not(:has(.h-nav.is-open)) {
+.home .h-header.is-over-map {
   border-bottom-color: transparent;
   box-shadow: none;
 }
 
 /* Fonas pamažu ryškėja tik tada, kai nuslinkta apie 80 % žemėlapio.
    --map-fade (0–1) slenkant nustato layout.js (funkcija headerFade). */
-.home .h-header.is-over-map:not(:has(.h-nav.is-open)) {
+.home .h-header.is-over-map {
   background: rgb(27 35 16 / calc(var(--map-fade, 0) * 82%));
   backdrop-filter: blur(calc(var(--map-fade, 0) * 8px));
 }
@@ -1300,21 +1300,19 @@
 }
 
 /* Ant tamsaus žemėlapio viršaus tekstas ir rėmeliai šviesūs (abiejose temose) */
-.home
-  .h-header.is-over-map:not(:has(.h-nav.is-open))
-  :is(.h-logo, .h-menu-btn, .h-header-user, .h-btn-line) {
+.home .h-header.is-over-map :is(.h-logo, .h-menu-btn, .h-header-user, .h-btn-line) {
   --color-text: var(--color-on-dark);
   --color-primary: #b4c97c; /* šviesi alyvuogių: „v“ logotipe gerai matoma ant tamsaus */
   --color-white: rgb(255 255 255 / 12%); /* rėmelinio mygtuko fonas užvedus */
   --color-butter: rgb(255 255 255 / 12%); /* nustatymų mygtuko fonas užvedus */
 }
 
-.home .h-header.is-over-map:not(:has(.h-nav.is-open)) .h-btn-dark {
+.home .h-header.is-over-map .h-btn-dark {
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 28%);
 }
 
 /* Užvedus pelę ir virš žemėlapio – žalias kontūras ir šešėlis (kaip base.css) */
-.home .h-header.is-over-map:not(:has(.h-nav.is-open)) .h-btn-leafy:is(:hover, :focus-visible) {
+.home .h-header.is-over-map .h-btn-leafy:is(:hover, :focus-visible) {
   box-shadow:
     inset 0 0 0 1.5px var(--color-primary),
     0 8px 20px color-mix(in srgb, var(--color-leaf) 25%, transparent);

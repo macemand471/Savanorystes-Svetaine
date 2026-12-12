@@ -415,7 +415,7 @@ function setupMenu(header, nav, menu) {
   close.append(icon('cross', ''));
   top.append(title, close);
   nav.prepend(top);
-  // Patamsintas, sulietas fonas už skydelio; paspaudus jį meniu užsidaro
+  // Nematomas sluoksnis už skydelio; paspaudus jį meniu užsidaro
   const backdrop = el('div', 'h-drawer-backdrop');
   backdrop.setAttribute('aria-hidden', 'true');
   header.append(backdrop);
@@ -428,15 +428,16 @@ function setupMenu(header, nav, menu) {
     menu.setAttribute('aria-expanded', String(open));
     backdrop.classList.toggle('is-open', open);
     // Puslapis neslenka, o viršus netenka backdrop-filter (kitaip skydelis liktų jo ribose).
-    // Uždarant klasę nuimame tik pasibaigus animacijai (0,32 s), kad skydelis nesusitrauktų.
+    // Uždarant klasę nuimame tik pasibaigus animacijai (0,55 s), kad skydelis nesusitrauktų.
     clearTimeout(unlockTimer);
     if (open) {
+      placeMenuCircle(nav, menu);
       lockPageScroll();
       resetMarker(); // geltonas žymeklis – ant dabartinio puslapio punkto
     } else
       unlockTimer = setTimeout(
         () => document.documentElement.classList.remove('h-menu-locked'),
-        350,
+        600,
       );
     if (open) close.focus();
     else if (focusButton) menu.focus();
@@ -521,6 +522,17 @@ function setupNavMarker(nav, top) {
  * Skydelio punktams (be viršaus su X) suteikia eilės numerį --i:
  * atidarant meniu jie įslysta iš kairės po vieną (žr. base.css, h-nav-in).
  */
+/**
+ * Meniu skydelis atsiranda ratu iš mygtuko „Meniu“. Rato centras – mygtuko vidurys,
+ * skaičiuojamas nuo skydelio kampo (CSS kintamieji --menu-x ir --menu-y, žr. base.css).
+ */
+function placeMenuCircle(nav, menu) {
+  const button = menu.getBoundingClientRect();
+  const panel = nav.getBoundingClientRect();
+  nav.style.setProperty('--menu-x', `${button.left + button.width / 2 - panel.left}px`);
+  nav.style.setProperty('--menu-y', `${button.top + button.height / 2 - panel.top}px`);
+}
+
 function staggerDrawerItems(nav, top) {
   const items = [...nav.children].filter(
     (node) => node !== top && !node.classList.contains('h-nav-marker'),
