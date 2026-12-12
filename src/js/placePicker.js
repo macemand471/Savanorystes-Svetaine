@@ -2,9 +2,10 @@
 // Paspaudus žemėlapyje atsiranda taškas (jį galima patempti), o jo koordinatės įrašomos
 // į paslėptus laukus lat ir lng. Mokinio 3D žemėlapyje veikla bus rodoma būtent ten.
 // Su klaviatūra: rodyklėmis pastumti žemėlapį ir paspausti „Pažymėti žemėlapio viduryje“.
-// Įrašius adresą, taškas pats atsiranda adreso vietoje (findAddress, serveris /api/organizacija/adresas.php).
+// Įrašius adresą, taškas pats atsiranda adreso vietoje (findAddress, paieška geocode.js).
 import { t } from './i18n.js';
 import { DISTRICT_CENTERS, isInVilnius, pointInRing } from './cityData.js';
+import { geocodeAddress } from './geocode.js';
 
 /**
  * Paruošia vietos pasirinkimą. `box` – [data-place] blokas formoje, `getLang` – dabartinė kalba.
@@ -84,16 +85,11 @@ export function setupPlacePicker(box, getLang) {
     search = 'searching';
     render();
     let point = null;
-    let failed = false; // paieška neveikė (ne „nerado“, o serveris ar paieška neatsakė)
+    let failed = false; // paieška neveikė (ne „nerado“, o paieška neatsakė)
     try {
-      const response = await fetch(`/api/organizacija/adresas.php?q=${encodeURIComponent(text)}`, {
-        credentials: 'same-origin',
-      });
-      const data = await response.json();
-      if (data.ok) point = { lat: data.lat, lng: data.lng };
-      else failed = response.status !== 404;
+      point = await geocodeAddress(text);
     } catch {
-      failed = true; // serveris neatsakė – organizacija tašką gali pažymėti pati
+      failed = true; // organizacija tašką gali pažymėti pati
     }
     if (id !== searchId) return; // jau rašomas kitas adresas
     if (point) setPlace(point.lat, point.lng);
