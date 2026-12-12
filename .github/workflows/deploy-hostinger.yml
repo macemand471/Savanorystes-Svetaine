@@ -23,6 +23,26 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      # Detalus Vilniaus žemėlapis (public/zemelapis/vilnius.pmtiles) iš OpenStreetMap.
+      # Kuriamas kartą per mėnesį (talpykla pagal mėnesį), kitais kartais paimamas iš talpyklos.
+      - name: Žemėlapio mėnuo
+        id: month
+        run: echo "month=$(date +%Y-%m)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        id: map-cache
+        with:
+          path: public/zemelapis/vilnius.pmtiles
+          key: zemelapis-${{ steps.month.outputs.month }}-${{ hashFiles('scripts/zemelapis.sh') }}
+      - uses: actions/setup-java@v4
+        if: steps.map-cache.outputs.cache-hit != 'true'
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Sukurti Vilniaus žemėlapį
+        if: steps.map-cache.outputs.cache-hit != 'true'
+        # Jei nepavyktų (pvz. neveikia OSM serveris), svetainė vis tiek įkeliama – žemėlapis tada paprastesnis.
+        continue-on-error: true
+        run: bash scripts/zemelapis.sh
       - run: npm run build
       - name: Įkelti dist/ per FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
