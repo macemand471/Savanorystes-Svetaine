@@ -42,6 +42,89 @@ function renderCard(language) {
 
 // ---------- Žingsniai ----------
 
+// Kiekvieno žingsnio piešinėlis: sėkla, daigas, augalas, medis (augimas iki patvirtintų valandų).
+// Formos piešiamos 64×64 plote, spalva – srities spalva iš CSS (currentColor).
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const GROUND = [
+  'path',
+  {
+    d: 'M8 58h48',
+    fill: 'none',
+    stroke: 'currentColor',
+    'stroke-width': '3',
+    'stroke-linecap': 'round',
+  },
+];
+const STEP_PLANTS = {
+  1: [GROUND, ['ellipse', { cx: '32', cy: '50', rx: '9', ry: '6' }]],
+  2: [
+    GROUND,
+    [
+      'path',
+      {
+        d: 'M32 58V36',
+        fill: 'none',
+        stroke: 'currentColor',
+        'stroke-width': '3',
+        'stroke-linecap': 'round',
+      },
+    ],
+    [
+      'path',
+      { d: 'M32 40c-2-10-10-14-18-13 1 9 8 14 18 13zM32 38c2-10 10-14 18-13-1 9-8 14-18 13z' },
+    ],
+  ],
+  3: [
+    GROUND,
+    [
+      'path',
+      {
+        d: 'M32 58V18',
+        fill: 'none',
+        stroke: 'currentColor',
+        'stroke-width': '3',
+        'stroke-linecap': 'round',
+      },
+    ],
+    [
+      'path',
+      {
+        d: 'M32 46c-2-9-9-12-16-11 1 8 7 12 16 11zM32 34c2-9 9-12 16-11-1 8-7 12-16 11zM32 22c-1-8 3-13 8-15 2 7-1 13-8 15z',
+      },
+    ],
+  ],
+  4: [
+    GROUND,
+    [
+      'path',
+      {
+        d: 'M32 58V34',
+        fill: 'none',
+        stroke: 'currentColor',
+        'stroke-width': '3.5',
+        'stroke-linecap': 'round',
+      },
+    ],
+    ['circle', { cx: '32', cy: '24', r: '16' }],
+    ['circle', { cx: '20', cy: '32', r: '9' }],
+    ['circle', { cx: '44', cy: '32', r: '9' }],
+  ],
+};
+
+function plantIcon(step) {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 64 64');
+  svg.setAttribute('class', 'sd-step-plant');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('fill', 'currentColor');
+  for (const [tag, attrs] of STEP_PLANTS[step]) {
+    const shape = document.createElementNS(SVG_NS, tag);
+    for (const [key, value] of Object.entries(attrs)) shape.setAttribute(key, value);
+    svg.append(shape);
+  }
+  return svg;
+}
+
 function renderSteps(language) {
   const items = [];
   for (let i = 1; i <= STEPS; i++) {
@@ -49,6 +132,7 @@ function renderSteps(language) {
     const num = el('span', 'sd-step-num', String(i));
     num.setAttribute('aria-hidden', 'true');
     li.append(
+      plantIcon(i),
       num,
       el('h3', '', t(`students.step${i}.title`, language)),
       el('p', '', t(`students.step${i}.text`, language)),

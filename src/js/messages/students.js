@@ -16,7 +16,6 @@ export default {
     'students.statLeft': 'Dar liko val.',
     'students.barLabel': 'Kiek jau surinkta',
     'students.howTitle': 'Kaip tai veikia',
-    'students.howText': 'Keturi žingsniai nuo registracijos iki patvirtintų valandų.',
     'students.step1.title': 'Užsiregistruok',
     'students.step1.text':
       'Įrašyk vardą, mokyklą, klasę ir gimimo metus. Jei tau dar nėra 14, tėvams nusiųsime laišką.',
@@ -91,7 +90,6 @@ export default {
     'students.statLeft': 'Hours left',
     'students.barLabel': 'Progress so far',
     'students.howTitle': 'How it works',
-    'students.howText': 'Four steps from signing up to confirmed hours.',
     'students.step1.title': 'Sign up',
     'students.step1.text':
       'Enter your name, school, class and year of birth. If you are under 14, we email your parents.',
