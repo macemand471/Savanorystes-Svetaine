@@ -4,6 +4,10 @@
 
 export const DATA_URL = '/zemelapis/vilnius-3d.json';
 
+// Vilniaus miesto savivaldybės riba (GeoJSON daugiakampis). Ją sukuria scripts/miesto-ribos.mjs.
+// Mokinio žemėlapyje rodome tik miestą: viskas už šios ribos uždengiama.
+export const CITY_OUTLINE_URL = '/zemelapis/vilniaus-ribos.json';
+
 // Koordinačių pradžia (miesto centras) – tokia pati kaip duomenų faile.
 export const LON0 = 25.2877;
 export const LAT0 = 54.6857;
@@ -30,6 +34,27 @@ export function isInVilnius(lat, lng) {
     lng >= b.minLng &&
     lng <= b.maxLng
   );
+}
+
+/** Ar taškas [ilguma, platuma] yra daugiakampio žiede (spindulio metodas). */
+export function pointInRing(lng, lat, ring) {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [x1, y1] = ring[i];
+    const [x2, y2] = ring[j];
+    if (y1 > lat !== y2 > lat && lng < ((x2 - x1) * (lat - y1)) / (y2 - y1) + x1) inside = !inside;
+  }
+  return inside;
+}
+
+/** Žiedo ribos [[vakarai, pietūs], [rytai, šiaurė]]. */
+export function ringBounds(ring) {
+  const lngs = ring.map((p) => p[0]);
+  const lats = ring.map((p) => p[1]);
+  return [
+    [Math.min(...lngs), Math.min(...lats)],
+    [Math.max(...lngs), Math.max(...lats)],
+  ];
 }
 
 // Rajonų (seniūnijų) vidurio taškai [platuma, ilguma]. Raktai kaip src/data/catalog.js.

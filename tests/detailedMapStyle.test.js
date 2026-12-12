@@ -20,3 +20,34 @@ describe('detailedStyle', () => {
     expect(style.layers.find((layer) => layer.id === 'buildings').type).toBe('fill-extrusion');
   });
 });
+
+describe('detailedStyle tik miestui', () => {
+  const outline = {
+    type: 'Polygon',
+    coordinates: [
+      [
+        [25.1, 54.6],
+        [25.4, 54.6],
+        [25.4, 54.8],
+        [25.1, 54.8],
+        [25.1, 54.6],
+      ],
+    ],
+  };
+  const style = detailedStyle('https://voluntis.lt', [24.95, 54.56, 25.5, 54.84], outline);
+
+  it('be klaidų', () => {
+    expect(validateStyleMin(style)).toEqual([]);
+  });
+
+  it('uždanga už miesto – po pastatais', () => {
+    const ids = style.layers.map((layer) => layer.id);
+    expect(ids.indexOf('outside')).toBeLessThan(ids.indexOf('buildings'));
+    expect(ids).toContain('city-edge');
+  });
+
+  it('pastatai ir užrašai tik mieste', () => {
+    const buildings = style.layers.find((layer) => layer.id === 'buildings');
+    expect(JSON.stringify(buildings.filter)).toContain('distance');
+  });
+});

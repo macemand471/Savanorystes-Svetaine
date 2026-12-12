@@ -6,11 +6,15 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 // MapLibre duomenis ruošia atskirame „darbininke“ (Web Worker). Vite jį sudeda į atskirą failą,
 // o čia pasakome, kur jį rasti (kitaip naršyklė jo neranda).
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
-import { DATA_URL, VILNIUS_BOUNDS, cityGeoJSON } from './cityData.js';
+import { CITY_OUTLINE_URL, DATA_URL, VILNIUS_BOUNDS, cityGeoJSON, ringBounds } from './cityData.js';
 import { detailedStyle, hasDetailedTiles } from './detailedMapStyle.js';
 
-// Pradinis vaizdas: visas miestas, pasuktas kampu.
+// Pradinis vaizdas: visas miestas, pasuktas kampu (tikslų priartinimą parenka showWholeCity).
 export const CITY_VIEW = { center: [25.262, 54.695], zoom: 11.3, pitch: 50, bearing: -12 };
+
+// Kiek už miesto ribos dar galima pastumti žemėlapį (laipsniais). MapLibre neleidžia, kad
+// ekrane matytųsi kas nors už šių ribų, todėl pakreiptam vaizdui reikia nemažos atsargos.
+const BOUNDS_MARGIN = { lng: 0.35, lat: 0.2 };
 
 // Spalvos – kaip pagrindinio puslapio 3D makete (tamsiai žalias miestas, kreminiai pastatai).
 const COLORS = {
@@ -135,14 +139,95 @@ function loadLayers() {
 const OSM_CREDIT =
   '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>';
 
-/** Detalus stilius, jei serveryje yra plytelės, kitaip – paprastesnis iš vilnius-3d.json. */
-async function chooseStyle() {
+/** Miesto riba (GeoJSON daugiakampis) arba null, jei failo nepavyko gauti. */
+let outlinePromise = null;
+function loadOutline() {
+  outlinePromise ??= fetch(CITY_OUTLINE_URL)
+    .then((response) => (response.ok ? response.json() : null))
+    .catch(() => null);
+  return outlinePromise;
+}
+
+/**
+ * Detalus stilius, jei serveryje yra plytelės, kitaip – paprastesnis iš vilnius-3d.json.
+ * Detaliose plytelėse yra ir Vilniaus rajonas, todėl jame uždengiame viską už miesto ribos.
+ */
+async function chooseStyle(outline) {
   const origin = globalThis.location.origin;
   if (await hasDetailedTiles(origin)) {
     const b = VILNIUS_BOUNDS;
-    return detailedStyle(origin, [b.minLng, b.minLat, b.maxLng, b.maxLat]);
+    return detailedStyle(origin, [b.minLng, b.minLat, b.maxLng, b.maxLat], outline);
   }
   return cityStyle(await loadLayers());
+}
+
+/** Miesto ribos [[vakarai, pietūs], [rytai, šiaurė]] (be ribos failo – apytikslės). */
+function cityBounds(outline) {
+  if (outline) return ringBounds(outline.coordinates[0]);
+  const b = VILNIUS_BOUNDS;
+  return [
+    [b.minLng, b.minLat],
+    [b.maxLng, b.maxLat],
+  ];
+}
+
+/** Ar visi taškai matomi žemėlapyje (su `margin` pikselių atsarga nuo kraštų). */
+function allVisible(map, points, margin) {
+  const { clientWidth: width, clientHeight: height } = map.getContainer();
+  return points.every((point) => {
+    const { x, y } = map.project(point);
+    return x >= margin && x <= width - margin && y >= margin && y <= height - margin;
+  });
+}
+
+/**
+ * Vaizdas, kuriame matosi visas miestas, pasuktas kampu (kaip pagrindinio puslapio makete).
+ * Pakreiptame vaizde artimas miesto kraštas atrodo didesnis, todėl priartinimą parenkame bandydami:
+ * mažiname, kol visa miesto riba telpa ekrane.
+ */
+function wholeCityView(map) {
+  const [[west, south], [east, north]] = map.cityBounds;
+  const points = map.cityOutline?.coordinates[0] ?? [
+    [west, south],
+    [east, south],
+    [east, north],
+    [west, north],
+  ];
+  const view = {
+    center: [(west + east) / 2, (south + north) / 2],
+    zoom: 14,
+    bearing: CITY_VIEW.bearing,
+    pitch: CITY_VIEW.pitch,
+    padding: { top: 0, bottom: 0, left: 0, right: 0 },
+  };
+  const saved = {
+    center: map.getCenter(),
+    zoom: map.getZoom(),
+    bearing: map.getBearing(),
+    pitch: map.getPitch(),
+    padding: map.getPadding(),
+  };
+  const minZoom = map.getMinZoom();
+  map.setMinZoom(0); // kad bandymų metu žemėlapis leistų atitolinti
+  map.jumpTo(view);
+  while (view.zoom > 6 && !allVisible(map, points, 16)) {
+    view.zoom -= 0.1;
+    map.jumpTo(view);
+  }
+  map.jumpTo(saved); // tik skaičiavome: grąžiname, kaip buvo
+  map.setMinZoom(minZoom);
+  return view;
+}
+
+/**
+ * Parodo visą miestą. `options` – papildomi flyTo nustatymai (pvz. duration).
+ * Grąžina vaizdą (centras, priartinimas, kampai).
+ */
+export function showWholeCity(map, options = {}) {
+  const view = wholeCityView(map);
+  if (options.duration === 0) map.jumpTo(view);
+  else map.flyTo({ ...view, ...options });
+  return view;
 }
 
 /** Ar naršyklė gali piešti 3D (WebGL 2). Jei ne – rodome pranešimą vietoj žemėlapio. */
@@ -162,16 +247,19 @@ export function supportsWebGL() {
 export async function createCityMap(container, options = {}) {
   if (!supportsWebGL()) throw new Error('webgl');
   setWorkerUrl(workerUrl);
+  const outline = await loadOutline();
+  const [[west, south], [east, north]] = cityBounds(outline);
   const map = new MapLibre({
     container,
-    style: await chooseStyle(),
+    style: await chooseStyle(outline),
     ...CITY_VIEW,
-    minZoom: 10,
+    minZoom: 6, // tikslią ribą nustatome, kai žinome, kiek reikia visam miestui
     maxZoom: 18,
     maxPitch: 70,
+    // Žemėlapio nepastumsi toli nuo miesto – kitur vis tiek nieko nėra.
     maxBounds: [
-      [VILNIUS_BOUNDS.minLng - 0.1, VILNIUS_BOUNDS.minLat - 0.05],
-      [VILNIUS_BOUNDS.maxLng + 0.1, VILNIUS_BOUNDS.maxLat + 0.05],
+      [west - BOUNDS_MARGIN.lng, south - BOUNDS_MARGIN.lat],
+      [east + BOUNDS_MARGIN.lng, north + BOUNDS_MARGIN.lat],
     ],
     attributionControl: { compact: true, customAttribution: OSM_CREDIT },
     fadeDuration: 200, // pavadinimai atsiranda švelniai
@@ -179,7 +267,18 @@ export async function createCityMap(container, options = {}) {
     ...options,
   });
   map.addControl(new NavigationControl({ visualizePitch: true }), 'top-right');
+  map.cityOutline = outline; // kad kiti failai galėtų patikrinti, ar taškas mieste
+  map.cityBounds = [
+    [west, south],
+    [east, north],
+  ];
   await new Promise((resolve) => map.once('load', resolve));
+  // Jei puslapis nenurodė kitos vietos – iš karto visas miestas (kaip pagrindiniame puslapyje).
+  if (!options.center) {
+    const view = showWholeCity(map, { duration: 0 });
+    // Atitolinti galima tik šiek tiek daugiau nei visas miestas.
+    map.setMinZoom(Math.max(6, view.zoom - 0.6));
+  }
   return map;
 }
 

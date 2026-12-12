@@ -100,7 +100,9 @@ kur logika nėra akivaizdi. Kai baigi užduotį, trumpai lietuviškai paaiškink
   Mokinio žemėlapis `/mokinys/zemelapis` – interaktyvus 3D Vilnius (MapLibre GL, npm `maplibre-gl`; `src/js/cityMap.js`,
   puslapis `src/js/studentMap.js`), be išorinių žemėlapių serverių. Detalus stilius (`src/js/detailedMapStyle.js`: pastatai
   su aukščiais, gatvių pavadinimai, parkai) naudoja plyteles `/zemelapis/plyteles/{z}/{x}/{y}.pbf` ir šriftus
-  `public/zemelapis/fonts/`. Plyteles (OSM, Protomaps ištrauka) sukuria `scripts/zemelapis.sh` GitHub Actions'e prieš
+  `public/zemelapis/fonts/`. Kol kas rodome tik Vilniaus miestą (ne rajoną): plytelėse yra ir rajonas, todėl viskas už
+  miesto ribos (`public/zemelapis/vilniaus-ribos.json`, kuria `scripts/miesto-ribos.mjs`) uždengiama, o žemėlapis atsidaro
+  rodydamas visą miestą (`showWholeCity` faile `src/js/cityMap.js`). Organizacija tašką gali pažymėti tik mieste. Plyteles (OSM, Protomaps ištrauka) sukuria `scripts/zemelapis.sh` GitHub Actions'e prieš
   įkeliant svetainę (talpykla – kartą per mėnesį); Git'e jų nėra. Be plytelių (lokaliai) – paprastesnis stilius iš
   `vilnius-3d.json`. Kiekviena veikla –
   smeigtukas; paspaudus kamera priskrenda ir atsiranda bilietas su „Registruotis“. Vietą organizacija pažymi formoje
