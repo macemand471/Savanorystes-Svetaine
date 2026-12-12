@@ -221,8 +221,11 @@ async function loadEditing() {
   render(lang());
 }
 
-// Vieta žemėlapyje. Pasirinkus rajoną, žemėlapis nuskrenda į jį.
+// Vieta žemėlapyje. Pasirinkus rajoną, žemėlapis nuskrenda į jį, o įrašius adresą – taškas atsiranda ten.
 const place = setupPlacePicker(form.querySelector('[data-place]'), lang);
+form.elements.address.addEventListener('change', () =>
+  place.findAddress(form.elements.address.value),
+);
 form.elements.district.addEventListener('change', () =>
   place.showDistrict(form.elements.district.value),
 );

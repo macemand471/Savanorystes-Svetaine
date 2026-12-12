@@ -116,7 +116,7 @@ kur logika nėra akivaizdi. Kai baigi užduotį, trumpai lietuviškai paaiškink
   smeigtukas; paspaudus kamera priskrenda ir atsiranda bilietas su „Registruotis“. Vietą organizacija pažymi formoje
   `/organizacija/nauja-veikla` (`src/js/placePicker.js`, stulpeliai `activities.lat/lng`, migracija `013_veiklu_vieta.sql`);
   be taško veikla rodoma rajono viduryje (`DISTRICT_CENTERS` faile `src/js/cityData.js`). Kol tikrų veiklų nėra,
-  rodomos pavyzdinės (`src/data/sampleMapActivities.js`). Adresų paieškos (geokodavimo) nėra – tam reikėtų išorinės paslaugos.
+  rodomos pavyzdinės (`src/data/sampleMapActivities.js`). Įrašius adresą, taškas pats padedamas adreso vietoje: `findAddress` faile `placePicker.js` kviečia `/api/organizacija/adresas.php`, o šis – OpenStreetMap paiešką Nominatim (vienintelė išorinė paslauga, kviečia tik serveris, siunčiamas tik veiklos adresas; 60 paieškų per valandą vienam vartotojui).
 - Nekeisk karkaso (pvz., nepereik į Next.js ar React).
 
 ## Duomenų bazė ir prisijungimai (planas): Hostinger MySQL + PHP
