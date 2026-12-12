@@ -53,10 +53,7 @@ jobs:
           server: ${{ secrets.HOSTINGER_FTP_SERVER }}
           username: ${{ secrets.HOSTINGER_FTP_USERNAME }}
           password: ${{ secrets.HOSTINGER_FTP_PASSWORD }}
-          # FTPS: ryšys šifruojamas, todėl FTP slaptažodis ir failai nekeliauja atviru tekstu.
-          # security: loose – serveris nurodytas IP adresu, o sertifikatas išduotas vardui, todėl
-          # sertifikato vardo netikriname (šifravimas vis tiek veikia).
-          protocol: ftps
-          security: loose
+          # FTPS bandėme (PR #117), bet Hostinger serveris per FTPS neatsakė (Timeout), todėl kol kas
+          # paprastas FTP. Saugiau: hPanel -> FTP paskyros sukurti atskirą paskyrą tik šiam įkėlimui.
           local-dir: ./dist/
           server-dir: ${{ vars.HOSTINGER_FTP_DIR || './' }}
