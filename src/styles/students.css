@@ -293,6 +293,11 @@
   }
 }
 
+/* Sritys: kitas fonas nei viršus, kad skiltys nesusilietų. */
+.sd-areas-section {
+  background: var(--color-dusk);
+}
+
 /* Dažni klausimai: kitas fonas nei skiltis „Tėvams“ virš jų, kad skiltys nesusilietų. */
 .sd-faq {
   background: var(--color-dusk);
