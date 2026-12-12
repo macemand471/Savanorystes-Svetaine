@@ -332,3 +332,35 @@
     animation: none;
   }
 }
+
+/* Citata puslapio apačioje. Pastatų siluetas yra apačios (footer) spalvos,
+   todėl atrodo, kad miestas „stovi“ ant puslapio apačios. */
+.sd-quote {
+  background: var(--color-forest);
+  padding-top: var(--section-space);
+  overflow: hidden;
+}
+
+.sd-quote-text {
+  margin: 0 auto 48px;
+  max-width: 950px;
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: var(--font-display-weight);
+  font-style: italic;
+  font-size: clamp(30px, 5vw, 58px);
+  line-height: 1.1;
+  color: var(--color-on-dark);
+}
+
+.sd-skyline {
+  display: block;
+  width: 100%;
+  height: clamp(60px, 9vw, 120px);
+  fill: var(--color-cream);
+}
+
+/* Be linijos tarp silueto ir apačios, kad jie susilietų. */
+main:has(> .sd-quote:last-child) + .h-footer {
+  border-top: 0;
+}

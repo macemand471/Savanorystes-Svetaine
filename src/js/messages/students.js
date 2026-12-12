@@ -71,7 +71,7 @@ export default {
       'Organizacija, kurios veikloje dalyvavai. Jei veiklą organizavo mokykla, valandas patvirtina mokytojas.',
     'students.faq5.q': 'Ar galiu eiti kartu su draugu?',
     'students.faq5.a': 'Taip. Kiekvienas užsirašykite atskirai, kol veikloje dar yra laisvų vietų.',
-    'students.ctaTitle': 'Pasiruošęs pradėti?',
+    'students.quote': '„Miestas gražėja, kai jį tvarko jo žmonės.“',
   },
   en: {
     'students.pageTitle': 'For students – Voluntis',
@@ -144,6 +144,6 @@ export default {
       'The organisation whose activity you joined. If your school ran it, your teacher confirms the hours.',
     'students.faq5.q': 'Can I go with a friend?',
     'students.faq5.a': 'Yes. Each of you signs up separately while there are free places.',
-    'students.ctaTitle': 'Ready to start?',
+    'students.quote': '“A city gets better when its own people take care of it.”',
   },
 };

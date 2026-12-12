@@ -224,9 +224,13 @@ function render(language) {
 setupPage({ page: 'mokiniams', render });
 // Animacijos kartojasi, kai grįžti slinkdamas (kaip pagrindiniame puslapyje).
 setupPageMotion({ repeat: true });
-setupReveal([{ selector: '.sd-areas > li, .sd-why > li', stagger: true }], document, {
-  repeat: true,
-});
+setupReveal(
+  [{ selector: '.sd-areas > li, .sd-why > li', stagger: true }, { selector: '.sd-quote-text' }],
+  document,
+  {
+    repeat: true,
+  },
+);
 
 getCurrentUser().then((user) => {
   isStudent = user?.role === 'student';
