@@ -1,5 +1,6 @@
 // Detalaus Vilniaus žemėlapio stilius (MapLibre). Duomenys – plytelės iš OpenStreetMap
-// (OpenMapTiles schema), kurias sukuria scripts/zemelapis.sh ir kurios laikomos mūsų serveryje
+// (Protomaps schema: earth, landuse, natural, water, roads, buildings, places, pois),
+// kurias sukuria scripts/zemelapis.sh ir kurios laikomos mūsų serveryje
 // /zemelapis/plyteles/{z}/{x}/{y}.pbf. Šriftai pavadinimams – /zemelapis/fonts/ (Noto Sans, OFL licencija).
 // Spalvos – kaip pagrindinio puslapio 3D makete: tamsiai žalias miestas, kreminiai pastatai.
 
@@ -34,24 +35,23 @@ const NAME = ['coalesce', ['get', 'name:lt'], ['get', 'name']];
 /** Plotis pagal priartinimą: z – priartinimo lygiai, w – pločiai pikseliais. */
 const byZoom = (...pairs) => ['interpolate', ['exponential', 1.6], ['zoom'], ...pairs];
 
-/** Gatvių klasės (OpenMapTiles „transportation“ sluoksnis). */
-const MAJOR = ['motorway', 'trunk', 'primary'];
-const MEDIUM_ROADS = ['secondary', 'tertiary'];
-const MINOR = ['minor', 'service', 'track'];
+/** Gatvių rūšys (Protomaps „roads“ sluoksnio „kind“). */
+const MAJOR = ['highway', 'major_road'];
 
-function roadLayer(id, classes, color, width, minzoom = 0) {
+function roadLayer(id, kinds, color, width, minzoom = 0) {
   return {
     id,
     type: 'line',
     source: 'osm',
-    'source-layer': 'transportation',
+    'source-layer': 'roads',
     minzoom,
-    filter: ['match', ['get', 'class'], classes, true, false],
+    filter: ['match', ['get', 'kind'], kinds, true, false],
     layout: { 'line-cap': 'round', 'line-join': 'round' },
     paint: { 'line-color': color, 'line-width': width },
   };
 }
 
+/** Užrašų sluoksnis. Pavadinimai – iš OSM, todėl lietuviški. */
 function label(id, sourceLayer, paint, layout, extra = {}) {
   return {
     id,
@@ -61,6 +61,18 @@ function label(id, sourceLayer, paint, layout, extra = {}) {
     layout: { 'text-field': NAME, 'text-font': REGULAR, 'text-max-width': 8, ...layout },
     paint: { 'text-halo-color': C.labelHalo, 'text-halo-width': 1.6, ...paint },
     ...extra,
+  };
+}
+
+/** Plotų sluoksnis pagal „kind“ (pvz. parkai, miškai). */
+function areaLayer(id, sourceLayer, kinds, color, opacity = 1) {
+  return {
+    id,
+    type: 'fill',
+    source: 'osm',
+    'source-layer': sourceLayer,
+    filter: ['match', ['get', 'kind'], kinds, true, false],
+    paint: { 'fill-color': color, 'fill-opacity': opacity },
   };
 }
 
@@ -83,91 +95,86 @@ export function detailedStyle(origin, bounds) {
     },
     layers: [
       { id: 'land', type: 'background', paint: { 'background-color': C.land } },
-      {
-        id: 'landuse',
-        type: 'fill',
-        source: 'osm',
-        'source-layer': 'landuse',
-        filter: [
-          'match',
-          ['get', 'class'],
-          ['residential', 'suburb', 'neighbourhood'],
-          true,
-          false,
-        ],
-        paint: { 'fill-color': C.landuse },
-      },
-      {
-        id: 'landcover',
-        type: 'fill',
-        source: 'osm',
-        'source-layer': 'landcover',
-        paint: {
-          'fill-color': ['match', ['get', 'class'], 'wood', C.wood, C.green],
-          'fill-opacity': 0.9,
-        },
-      },
-      {
-        id: 'park',
-        type: 'fill',
-        source: 'osm',
-        'source-layer': 'park',
-        paint: { 'fill-color': C.park, 'fill-opacity': 0.8 },
-      },
+      areaLayer('residential', 'landuse', ['residential', 'neighbourhood'], C.landuse),
+      areaLayer(
+        'grass',
+        'landuse',
+        ['grass', 'meadow', 'farmland', 'allotments', 'cemetery'],
+        C.green,
+        0.9,
+      ),
+      areaLayer('wood', 'landuse', ['forest', 'wood', 'nature_reserve'], C.wood),
+      areaLayer('natural', 'natural', ['wood', 'scrub', 'grassland', 'wetland', 'heath'], C.wood),
+      areaLayer(
+        'parks',
+        'landuse',
+        ['park', 'garden', 'playground', 'recreation_ground', 'golf_course'],
+        C.park,
+        0.9,
+      ),
       {
         id: 'water',
         type: 'fill',
         source: 'osm',
         'source-layer': 'water',
+        filter: ['==', ['geometry-type'], 'Polygon'],
         paint: { 'fill-color': C.water },
       },
       {
-        id: 'waterway',
+        id: 'water-lines',
         type: 'line',
         source: 'osm',
-        'source-layer': 'waterway',
+        'source-layer': 'water',
+        filter: ['==', ['geometry-type'], 'LineString'],
         paint: { 'line-color': C.waterLine, 'line-width': byZoom(10, 0.5, 16, 3) },
       },
-      roadLayer('roads-minor', MINOR, C.roadMinor, byZoom(12, 0.4, 14, 1.5, 18, 14), 12),
       {
         id: 'paths',
         type: 'line',
         source: 'osm',
-        'source-layer': 'transportation',
+        'source-layer': 'roads',
         minzoom: 14,
-        filter: ['==', ['get', 'class'], 'path'],
+        filter: ['==', ['get', 'kind'], 'path'],
         paint: { 'line-color': C.roadMinor, 'line-width': 1, 'line-dasharray': [2, 2] },
       },
+      roadLayer(
+        'roads-minor',
+        ['minor_road', 'other'],
+        C.roadMinor,
+        byZoom(12, 0.4, 14, 1.5, 18, 14),
+        12,
+      ),
       {
         id: 'rail',
         type: 'line',
         source: 'osm',
-        'source-layer': 'transportation',
-        filter: ['==', ['get', 'class'], 'rail'],
+        'source-layer': 'roads',
+        filter: ['==', ['get', 'kind'], 'rail'],
         paint: { 'line-color': C.rail, 'line-width': byZoom(10, 0.6, 16, 2.5) },
       },
-      roadLayer('roads-medium', MEDIUM_ROADS, C.roadMajor, byZoom(10, 0.6, 14, 3, 18, 22)),
+      roadLayer('roads-medium', ['medium_road'], C.roadMajor, byZoom(10, 0.6, 14, 3, 18, 22)),
       roadLayer('roads-major', MAJOR, C.roadMajor, byZoom(10, 1.2, 14, 5, 18, 30)),
       roadLayer('roads-major-top', MAJOR, C.roadTop, byZoom(10, 0.4, 14, 1.2, 18, 4)),
       {
         id: 'buildings',
         type: 'fill-extrusion',
         source: 'osm',
-        'source-layer': 'building',
+        'source-layer': 'buildings',
         minzoom: 12.5,
         paint: {
           // Aukštesni pastatai šviesesni – taip lengviau suprasti miesto formą.
           'fill-extrusion-color': [
             'interpolate',
             ['linear'],
-            ['get', 'render_height'],
+            ['coalesce', ['get', 'height'], 8],
             4,
             C.buildingLow,
             45,
             C.buildingHigh,
           ],
-          'fill-extrusion-height': ['get', 'render_height'],
-          'fill-extrusion-base': ['get', 'render_min_height'],
+          // Jei aukštis nežinomas – maždaug 3 aukštai.
+          'fill-extrusion-height': ['coalesce', ['get', 'height'], 9],
+          'fill-extrusion-base': ['coalesce', ['get', 'min_height'], 0],
           // Pastatai švelniai „išauga“, kai priartini – be staigaus šuolio.
           'fill-extrusion-opacity': ['interpolate', ['linear'], ['zoom'], 12.5, 0, 13.5, 0.92],
           'fill-extrusion-vertical-gradient': true,
@@ -175,32 +182,41 @@ export function detailedStyle(origin, bounds) {
       },
       label(
         'water-names',
-        'water_name',
+        'water',
         { 'text-color': C.waterLabel },
-        { 'text-font': ['Noto Sans Regular'], 'text-size': 13, 'symbol-placement': 'line' },
-        { minzoom: 12 },
+        { 'text-size': 13, 'symbol-placement': 'line' },
+        { minzoom: 12, filter: ['all', ['has', 'name'], ['==', ['geometry-type'], 'LineString']] },
       ),
       label(
         'street-names',
-        'transportation_name',
+        'roads',
         { 'text-color': C.labelMuted },
         {
           'symbol-placement': 'line',
           'text-size': byZoom(13, 10, 17, 14),
           'text-rotation-alignment': 'map',
         },
-        { minzoom: 13.5 },
+        { minzoom: 13.5, filter: ['has', 'name'] },
       ),
       label(
         'park-names',
-        'park',
+        'pois',
         { 'text-color': C.roadTop },
         { 'text-size': 13, 'text-font': MEDIUM },
-        { minzoom: 12, filter: ['has', 'name'] },
+        {
+          minzoom: 12,
+          filter: [
+            'match',
+            ['get', 'kind'],
+            ['park', 'forest', 'nature_reserve', 'garden'],
+            true,
+            false,
+          ],
+        },
       ),
       label(
         'places',
-        'place',
+        'places',
         { 'text-color': C.label },
         {
           'text-font': MEDIUM,
@@ -211,8 +227,8 @@ export function detailedStyle(origin, bounds) {
         {
           filter: [
             'match',
-            ['get', 'class'],
-            ['suburb', 'quarter', 'neighbourhood', 'town', 'village'],
+            ['get', 'kind'],
+            ['neighbourhood', 'macrohood', 'locality'],
             true,
             false,
           ],

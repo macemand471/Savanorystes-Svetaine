@@ -76,15 +76,15 @@ jobs:
         id: map-cache
         with:
           path: public/zemelapis/plyteles
-          key: zemelapis-${{ steps.month.outputs.month }}-${{ hashFiles('scripts/zemelapis.sh') }}
-      - uses: actions/setup-java@v4
+          key: zemelapis-${{ steps.month.outputs.month }}-${{ hashFiles('scripts/zemelapis.sh', 'scripts/pmtiles-i-aplanka.mjs') }}
+      - name: Įdiegti pmtiles programą (žemėlapio iškirpimui)
         if: steps.map-cache.outputs.cache-hit != 'true'
-        with:
-          distribution: temurin
-          java-version: '25'
-      - name: Įdiegti osmium (OSM failų keitimui)
-        if: steps.map-cache.outputs.cache-hit != 'true'
-        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends osmium-tool
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo protomaps/go-pmtiles --pattern '*Linux_x86_64.tar.gz' --output pmtiles.tar.gz
+          tar -xzf pmtiles.tar.gz pmtiles
+          sudo mv pmtiles /usr/local/bin/
       - name: Sukurti Vilniaus žemėlapį
         if: steps.map-cache.outputs.cache-hit != 'true'
         run: bash scripts/zemelapis.sh
