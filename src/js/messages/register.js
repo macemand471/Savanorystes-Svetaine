@@ -52,6 +52,9 @@ export default {
     'register.errorCodeTaken': 'Su šiuo kodu jau užsiregistruota.',
     'register.studentsClosed': 'Mokinių registracija dar neatidaryta.',
     'register.place.student': 'Mokykla',
+    'register.schoolHint':
+      'Pradėk rašyti ir pasirink savo mokyklą iš sąrašo. Jei jos nerandi, įrašyk pavadinimą pats.',
+    'register.schoolMatches': 'Rasta mokyklų: {n}. Pasirink rodyklėmis.',
     'register.grade': 'Klasė',
     'register.gradeChoose': 'Pasirink klasę',
     'register.gradeN': '{n} klasė',
@@ -121,6 +124,9 @@ export default {
     'register.errorCodeTaken': 'Someone has already signed up with this code.',
     'register.studentsClosed': 'Student sign-up is not open yet.',
     'register.place.student': 'School',
+    'register.schoolHint':
+      'Start typing and pick your school from the list. If it is not there, type its name yourself.',
+    'register.schoolMatches': 'Schools found: {n}. Use the arrow keys to choose.',
     'register.grade': 'Grade',
     'register.gradeChoose': 'Choose your grade',
     'register.gradeN': 'Grade {n}',

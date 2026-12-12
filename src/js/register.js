@@ -7,6 +7,7 @@ import { homeFor, postJson } from './auth.js';
 import { getLang, t } from './i18n.js';
 import { el, icon, setupPage, showFormErrors } from './layout.js';
 import { setupPasswordField, shake } from './password-field.js';
+import { setupSchoolPicker } from './school-picker.js';
 import {
   REGISTER_ROLES,
   STUDENT_GRADES,
@@ -82,6 +83,8 @@ function updateRoleFields(lang) {
   const needed = roleFields(selectedRole);
   const extra = document.querySelector('[data-role-extra]');
   extra.hidden = needed.length === 0;
+  // Patarimas apie mokyklų sąrašą rodomas tik mokiniui.
+  document.querySelector('[data-school-hint]').hidden = selectedRole !== 'student';
   for (const name of ['placeName', 'code']) {
     const on = needed.includes(name);
     extra.querySelector(`[data-field="${name}"]`).hidden = !on;
@@ -174,6 +177,32 @@ function setupStudentFields() {
       form.querySelector('[data-error="birthday"]').textContent = '';
     });
   }
+}
+
+// ---------- Mokyklos pasiūlymai ----------
+
+// Registruotų (komandos patvirtintų) mokyklų pavadinimai. Kol neatsiųsti – tuščias sąrašas,
+// tada mokinys tiesiog įrašo pavadinimą pats.
+let schoolNames = [];
+
+async function loadSchools() {
+  try {
+    const response = await fetch('/api/mokyklos.php');
+    const data = await response.json();
+    if (Array.isArray(data.schools)) schoolNames = data.schools;
+  } catch {
+    // Sąrašas nepasiekiamas – laukas veikia kaip paprastas teksto laukas.
+  }
+}
+
+/** Mokiniui rašant mokyklos pavadinimą rodome tinkamas mokyklas iš sąrašo. */
+function setupSchoolField() {
+  setupSchoolPicker(form.elements.placeName, {
+    getNames: () => schoolNames,
+    isActive: () => selectedRole === 'student',
+    announce: (count) => t('register.schoolMatches', getLang()).replace('{n}', String(count)),
+  });
+  loadSchools();
 }
 
 // ---------- Siuntimas ----------
@@ -312,5 +341,6 @@ function render(lang) {
 setupPage({ page: 'registracija', render });
 setupPasswordField(form);
 setupStudentFields();
+setupSchoolField();
 setupForm();
 showTestNote();
