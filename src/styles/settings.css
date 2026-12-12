@@ -18,6 +18,7 @@ html:root {
 
   --color-cream: #13170d; /* puslapio fonas */
   --color-butter: #222a18;
+  --color-dusk: #1b2113; /* tarp puslapio fono ir butter: skiltims atskirti */
   --color-forest: #2a331d; /* tamsios kortelės ir apačia – šiek tiek šviesesnės už foną */
   --color-moss: #333e24;
   --color-mint: #2e3822;
