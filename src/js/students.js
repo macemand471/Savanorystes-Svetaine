@@ -149,8 +149,13 @@ function renderAreas(language) {
     const li = el('li');
     const link = el('a', `sd-area sd-area-${key}`);
     link.href = `/veiklos?category=${key}`;
+    // Ikona spalvotame apskritime (kaip veiklų filtre) ir pavadinimas
+    const circle = el('span', 'sd-area-circle');
+    circle.append(icon(`area-${key}`, 'sd-area-icon'));
+    const head = el('span', 'sd-area-head');
+    head.append(circle, el('span', 'sd-area-tag', name[language] ?? name.lt));
     link.append(
-      el('span', 'sd-area-tag', name[language] ?? name.lt),
+      head,
       el('span', 'sd-area-text', t(`students.area.${key}`, language)),
       icon('chevron', 'h-icon sd-area-arrow'),
     );
