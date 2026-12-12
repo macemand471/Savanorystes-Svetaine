@@ -4,7 +4,7 @@
 # Plytelių daug, todėl jų nelaikome Git'e: jas sukuria GitHub Actions prieš įkeliant svetainę
 # (deploy-hostinger.yml), o mokinio žemėlapis jas skaito iš voluntis.lt (be išorinių serverių).
 #
-# Reikia Java 21. Lokaliai: bash scripts/zemelapis.sh (parsisiunčia ~1,5 GB, užtrunka kelias minutes).
+# Reikia Java 25 (tokios reikia naujausiam Planetiler). Lokaliai: bash scripts/zemelapis.sh (parsisiunčia ~1,5 GB, užtrunka kelias minutes).
 # Be jų žemėlapis vis tiek veikia, tik paprastesnis (iš vilnius-3d.json).
 set -euo pipefail
 

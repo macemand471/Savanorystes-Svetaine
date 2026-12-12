@@ -37,7 +37,7 @@ jobs:
         if: steps.map-cache.outputs.cache-hit != 'true'
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '25'
       - name: Sukurti Vilniaus žemėlapį
         if: steps.map-cache.outputs.cache-hit != 'true'
         # Jei nepavyktų (pvz. neveikia OSM serveris), svetainė vis tiek įkeliama – žemėlapis tada paprastesnis.

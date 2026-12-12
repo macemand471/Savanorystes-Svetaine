@@ -7,6 +7,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 // o čia pasakome, kur jį rasti (kitaip naršyklė jo neranda).
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { DATA_URL, VILNIUS_BOUNDS, cityGeoJSON } from './cityData.js';
+import { detailedStyle, hasDetailedTiles } from './detailedMapStyle.js';
 
 // Pradinis vaizdas: visas miestas, pasuktas kampu.
 export const CITY_VIEW = { center: [25.262, 54.695], zoom: 11.3, pitch: 50, bearing: -12 };
@@ -24,7 +25,10 @@ const COLORS = {
   buildingHigh: '#f4f2e6',
 };
 
-/** Žemėlapio stilius iš mūsų duomenų. Be tekstų sluoksnių, todėl šriftų iš interneto nereikia. */
+/**
+ * Paprastesnis stilius iš vilnius-3d.json – naudojamas, kai serveryje dar nėra detalaus žemėlapio
+ * plytelių (pvz. lokaliai be scripts/zemelapis.sh). Be tekstų sluoksnių.
+ */
 function cityStyle(layers) {
   const source = (data) => ({ type: 'geojson', data });
   const zoomWidth = (low, high) => ['interpolate', ['linear'], ['zoom'], 10, low, 16, high];
@@ -128,6 +132,19 @@ function loadLayers() {
   return layersPromise;
 }
 
+const OSM_CREDIT =
+  '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>';
+
+/** Detalus stilius, jei serveryje yra plytelės, kitaip – paprastesnis iš vilnius-3d.json. */
+async function chooseStyle() {
+  const origin = globalThis.location.origin;
+  if (await hasDetailedTiles(origin)) {
+    const b = VILNIUS_BOUNDS;
+    return detailedStyle(origin, [b.minLng, b.minLat, b.maxLng, b.maxLat]);
+  }
+  return cityStyle(await loadLayers());
+}
+
 /** Ar naršyklė gali piešti 3D (WebGL 2). Jei ne – rodome pranešimą vietoj žemėlapio. */
 export function supportsWebGL() {
   try {
@@ -145,10 +162,9 @@ export function supportsWebGL() {
 export async function createCityMap(container, options = {}) {
   if (!supportsWebGL()) throw new Error('webgl');
   setWorkerUrl(workerUrl);
-  const layers = await loadLayers();
   const map = new MapLibre({
     container,
-    style: cityStyle(layers),
+    style: await chooseStyle(),
     ...CITY_VIEW,
     minZoom: 10,
     maxZoom: 18,
@@ -157,11 +173,8 @@ export async function createCityMap(container, options = {}) {
       [VILNIUS_BOUNDS.minLng - 0.1, VILNIUS_BOUNDS.minLat - 0.05],
       [VILNIUS_BOUNDS.maxLng + 0.1, VILNIUS_BOUNDS.maxLat + 0.05],
     ],
-    attributionControl: {
-      compact: true,
-      customAttribution:
-        '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>',
-    },
+    attributionControl: { compact: true, customAttribution: OSM_CREDIT },
+    fadeDuration: 200, // pavadinimai atsiranda švelniai
     canvasContextAttributes: { antialias: true },
     ...options,
   });

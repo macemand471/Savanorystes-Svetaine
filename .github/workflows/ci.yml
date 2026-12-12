@@ -81,7 +81,7 @@ jobs:
         if: steps.map-cache.outputs.cache-hit != 'true'
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '25'
       - name: Sukurti Vilniaus žemėlapį
         if: steps.map-cache.outputs.cache-hit != 'true'
         run: bash scripts/zemelapis.sh
