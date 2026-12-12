@@ -1,5 +1,6 @@
-// Mokinio 3D žemėlapio logika be naršyklės: kur padėti veiklos smeigtuką ir kaip sujungti
-// arti esančius smeigtukus į vieną burbulą su skaičiumi. Atskirai, kad būtų lengva testuoti.
+// Mokinio 3D žemėlapio logika be naršyklės: kur padėti veiklos smeigtuką, kaip veiklas paversti
+// žemėlapio taškais ir kokiomis spalvomis nudažyti burbulo žiedą. Atskirai, kad būtų lengva testuoti.
+import { categories } from '../data/catalog.js';
 import { DISTRICT_CENTERS, isInVilnius } from './cityData.js';
 
 /** Iš teksto (pvz. ID) – pastovus skaičius nuo 0 iki 1. Ta pati veikla visada gauna tą patį poslinkį. */
@@ -29,24 +30,31 @@ export function activityPosition(item) {
 export const hasExactPlace = (item) =>
   item.lat != null && item.lng != null && isInVilnius(Number(item.lat), Number(item.lng));
 
+/** Veiklos -> GeoJSON taškai žemėlapiui. `entries` – [{ item, position }], position – [ilguma, platuma]. */
+export function activityFeatures(entries) {
+  return entries.map(({ item, position }) => ({
+    type: 'Feature',
+    properties: { id: String(item.id), category: item.category },
+    geometry: { type: 'Point', coordinates: position },
+  }));
+}
+
 /**
- * Sujungia arti ekrane esančius taškus. `points` – [{ item, x, y }] (x, y – pikseliai ekrane).
- * Grąžina grupes [{ items, x, y }]: x, y – grupės vidurys. Kuo mažiau priartinta, tuo daugiau jungiama.
+ * Burbulo žiedo spalvos: kiekviena sritis užima tiek žiedo, kiek jos veiklų burbule.
+ * `counts` – { social: 2, sport: 1, ... }. Grąžina CSS conic-gradient.
  */
-export function clusterPoints(points, radius = 44) {
-  const groups = [];
-  for (const point of points) {
-    const near = groups.find((g) => Math.hypot(g.x - point.x, g.y - point.y) < radius);
-    if (near) {
-      near.items.push(point.item);
-      const n = near.items.length;
-      near.x += (point.x - near.x) / n;
-      near.y += (point.y - near.y) / n;
-    } else {
-      groups.push({ items: [point.item], x: point.x, y: point.y });
-    }
-  }
-  return groups;
+export function categoryMix(counts) {
+  const keys = Object.keys(categories).filter((key) => counts[key] > 0);
+  const total = keys.reduce((sum, key) => sum + counts[key], 0);
+  if (!total) return 'var(--color-accent)';
+  let start = 0;
+  const parts = keys.map((key) => {
+    const end = start + (counts[key] / total) * 100;
+    const part = `var(--area-${key}) ${start.toFixed(1)}% ${end.toFixed(1)}%`;
+    start = end;
+    return part;
+  });
+  return `conic-gradient(${parts.join(', ')})`;
 }
 
 /** ISO data po `days` dienų nuo `today` („2026-12-12“ + 3 -> „2026-12-15“). */
