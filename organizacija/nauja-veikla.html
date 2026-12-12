@@ -108,6 +108,30 @@
                   <span class="h-error" id="klaida-address" data-error="address"></span>
                 </label>
               </div>
+              <!-- Vieta žemėlapyje: mokiniai matys smeigtuką mokinio 3D žemėlapyje (src/js/placePicker.js) -->
+              <div class="nv-place" role="group" aria-labelledby="nv-vieta" data-place>
+                <p class="nv-place-label" id="nv-vieta" data-i18n="nv.placeLabel"></p>
+                <p class="p-hint" data-i18n="nv.placeHint"></p>
+                <div class="nv-place-map" data-place-map></div>
+                <p class="nv-place-status" data-place-status aria-live="polite"></p>
+                <div class="nv-place-actions">
+                  <button
+                    class="h-btn h-btn-soft h-btn-small"
+                    type="button"
+                    data-place-center
+                    data-i18n="nv.placeCenter"
+                  ></button>
+                  <button
+                    class="h-btn h-btn-soft h-btn-small"
+                    type="button"
+                    data-place-clear
+                    data-i18n="nv.placeClear"
+                    hidden
+                  ></button>
+                </div>
+                <input type="hidden" name="lat" />
+                <input type="hidden" name="lng" />
+              </div>
               <div class="p-form-row">
                 <label class="h-field">
                   <span data-i18n="orgs.fieldDate"></span>

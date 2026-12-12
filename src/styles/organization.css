@@ -1047,3 +1047,59 @@
     transition: none;
   }
 }
+
+/* ---------- Veiklos vieta žemėlapyje (src/js/placePicker.js) ---------- */
+
+.nv-place {
+  display: grid;
+  gap: 8px;
+}
+
+.nv-place-label {
+  margin: 0;
+  font-weight: 700;
+}
+
+.nv-place .p-hint {
+  margin: 0;
+}
+
+/* .nv-place .nv-place-map – stipriau už MapLibre „.maplibregl-map“ */
+.nv-place .nv-place-map {
+  height: 300px;
+  border: 1.5px solid var(--color-input-border);
+  border-radius: 16px;
+  overflow: hidden;
+  background: #1b2310; /* toks pat kaip žemėlapio fonas (cityMap.js) */
+  cursor: crosshair;
+}
+
+.nv-place .nv-place-map[hidden] {
+  display: none;
+}
+
+.nv-place-map .maplibregl-canvas-container.maplibregl-interactive {
+  cursor: crosshair;
+}
+
+.nv-place-status {
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-muted);
+}
+
+.nv-place-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.nv-place-actions [hidden] {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .nv-place .nv-place-map {
+    height: 340px;
+  }
+}

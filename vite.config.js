@@ -40,6 +40,8 @@ export default defineConfig({
       ),
     },
   },
+  // Žemėlapio (MapLibre) darbininkas – ES modulis.
+  worker: { format: 'es' },
   // Lokaliai /api/... užklausas perduodame PHP serveriui (npm run api).
   server: {
     proxy: { '/api': 'http://localhost:8000' },
