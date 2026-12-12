@@ -6,6 +6,8 @@ import {
   missingMigrations,
   placeStatus,
   rejectionReasonError,
+  withoutPlace,
+  withoutQuestion,
   withoutUser,
 } from '../src/js/admin.js';
 import { areaRedirect, areaSwitchLink, showAdminLink } from '../src/js/layout.js';
@@ -43,6 +45,24 @@ describe('administratoriaus skydelis', () => {
     expect(after.users.map((u) => u.id)).toEqual([8]);
     expect(after.roles).toEqual({ organization: 0, teacher: 1 });
     expect(after.organizations).toEqual([{ id: 2, email: 'kita@org.lt' }]);
+  });
+
+  it('ištrinta atmesta mokykla dingsta kartu su paskyra, klausimas – iš klausimų', () => {
+    const overview = {
+      users: [
+        { id: 5, email: 'mokykla@pvz.lt', role: 'school' },
+        { id: 6, email: 'ona@mokykla.lt', role: 'teacher' },
+      ],
+      roles: { school: 1, teacher: 1 },
+      organizations: [],
+      schools: [{ id: 3, email: 'mokykla@pvz.lt', rejectedAt: '2026-12-12' }],
+      questions: [{ id: 1 }, { id: 2 }],
+    };
+    const after = withoutPlace(overview, 'school', overview.schools[0]);
+    expect(after.schools).toEqual([]);
+    expect(after.users.map((u) => u.id)).toEqual([6]);
+    expect(after.roles).toEqual({ school: 0, teacher: 1 });
+    expect(withoutQuestion(overview, { id: 1 }).questions).toEqual([{ id: 2 }]);
   });
 
   it('meniu paryškina tą dalį, kuri jau pakilo po viršaus juosta', () => {

@@ -89,6 +89,8 @@ export default {
     'adm.deleteAsk': 'Ištrinti {name} paskyrą? To atšaukti negalėsite.',
     'adm.deleteAskPlace':
       'Ištrinti {name} paskyrą kartu su jos organizacija ar mokykla? To atšaukti negalėsite.',
+    'adm.deleteAskRejected': 'Ištrinti atmestą „{name}“ kartu su paskyra? To atšaukti negalėsite.',
+    'adm.deleteAskQuestion': 'Ištrinti {email} klausimą? To atšaukti negalėsite.',
     'adm.deleteYes': 'Taip, ištrinti',
     'adm.cancel': 'Atšaukti',
   },
@@ -180,6 +182,9 @@ export default {
     'adm.deleteAsk': 'Delete the account of {name}? You cannot undo this.',
     'adm.deleteAskPlace':
       'Delete the account of {name} together with its organisation or school? You cannot undo this.',
+    'adm.deleteAskRejected':
+      'Delete the rejected “{name}” together with its account? You cannot undo this.',
+    'adm.deleteAskQuestion': 'Delete the question from {email}? You cannot undo this.',
     'adm.deleteYes': 'Yes, delete',
     'adm.cancel': 'Cancel',
   },

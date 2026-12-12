@@ -196,6 +196,19 @@ out=$(api admin/klausimas.php "{\"id\":$q_id,\"answered\":true}" "$JAR3")
 out=$(api admin/klausimas.php '{"id":999999,"answered":true}' "$JAR3")
 [ "$(status "$out")" = 404 ] || fail "nežinomas klausimas: $out"
 
+echo "14b. admin trina klausimą; trinti galima tik atmestą organizaciją"
+out=$(api admin/trinti-klausima.php "{\"id\":$q_id}")
+[ "$(status "$out")" = 403 ] || fail "mokytojas ištrynė klausimą: $out"
+out=$(api admin/trinti-klausima.php "{\"id\":$q_id}" "$JAR3")
+[ "$(status "$out")" = 200 ] || fail "klausimo trynimas: $out"
+[ "$(sql "SELECT COUNT(*) FROM questions WHERE id = $q_id;")" = 0 ] || fail "klausimas neištrintas"
+out=$(api admin/trinti-klausima.php "{\"id\":$q_id}" "$JAR3")
+[ "$(status "$out")" = 404 ] || fail "antras klausimo trynimas: $out"
+out=$(api admin/trinti-atmesta.php "{\"type\":\"organization\",\"id\":$org_id}" "$JAR3")
+[ "$(status "$out")" = 409 ] || fail "ištrinta neatmesta organizacija: $out"
+out=$(api admin/trinti-atmesta.php "{\"type\":\"users\",\"id\":$org_id}" "$JAR3")
+[ "$(status "$out")" = 422 ] || fail "netinkamas tipas: $out"
+
 echo "15. admin trina vartotoją: mokytojas negali (403), savęs negalima (422), kitą – galima"
 admin_id=$(sql "SELECT id FROM users WHERE email = '$ADMIN_EMAIL';")
 org_user_id=$(sql "SELECT id FROM users WHERE email = '$ORG_EMAIL';")
@@ -209,6 +222,19 @@ out=$(api admin/trinti-vartotoja.php "{\"id\":$org_user_id}" "$JAR3")
 [ "$(sql "SELECT COUNT(*) FROM organizations WHERE id = $org_id;")" = 0 ] || fail "organizacija liko be paskyros"
 out=$(api admin/trinti-vartotoja.php "{\"id\":$org_user_id}" "$JAR3")
 [ "$(status "$out")" = 404 ] || fail "antras trynimas: $out"
+# Atmesta organizacija ištrinama kartu su paskyra.
+sql "INSERT INTO users (email, password_hash, role, first_name, last_name)
+     VALUES ('$ORG_EMAIL', '$hash', 'organization', 'Olga', 'Org');
+     INSERT INTO organizations (user_id, name, legal_code, rejected_at, rejection_reason)
+     SELECT id, 'Atmesta organizacija', '999999998', NOW(), 'Bandymas' FROM users WHERE email = '$ORG_EMAIL';"
+org_id=$(sql "SELECT o.id FROM organizations o JOIN users u ON u.id = o.user_id WHERE u.email = '$ORG_EMAIL';")
+out=$(api admin/trinti-atmesta.php "{\"type\":\"organization\",\"id\":$org_id}")
+[ "$(status "$out")" = 403 ] || fail "mokytojas ištrynė atmestą organizaciją: $out"
+out=$(api admin/trinti-atmesta.php "{\"type\":\"organization\",\"id\":$org_id}" "$JAR3")
+[ "$(status "$out")" = 200 ] || fail "atmestos organizacijos trynimas: $out"
+[ "$(sql "SELECT COUNT(*) FROM users WHERE email = '$ORG_EMAIL';")" = 0 ] || fail "atmestos organizacijos paskyra liko"
+out=$(api admin/trinti-atmesta.php "{\"type\":\"organization\",\"id\":$org_id}" "$JAR3")
+[ "$(status "$out")" = 404 ] || fail "antras atmestos trynimas: $out"
 rm -f "$JAR3"
 
 echo "16. veiklos: organizacija kuria savo veiklas, viešai matomos tik patvirtintos organizacijos"
