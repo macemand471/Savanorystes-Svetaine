@@ -130,6 +130,26 @@ export default {
     'sch.onlyOurStudents': 'Šias veiklas mato tik jūsų mokyklos klasių mokiniai.',
     'sch.notApproved':
       'Jūsų mokyklą dar tikrina Voluntis komanda. Kai ją patvirtinsime, galėsite kurti klases ir veiklas.',
+    // Skiltis „Jūsų mokytojai“ (src/js/schoolTeachers.js).
+    'sch.teachersTitle': 'Jūsų mokytojai',
+    'sch.teachersText':
+      'Mokytojai, kurie registruodamiesi nurodė jūsų mokyklą. Kai mokytoją patvirtinsite, matysite jo klases ir mokinių valandas.',
+    'sch.teachersWaiting': 'Laukia jūsų patvirtinimo',
+    'sch.teacherWaits': 'Nurodė jūsų mokyklą',
+    'sch.teacherConfirm': 'Patvirtinti',
+    'sch.teacherConfirmed': 'Mokytojas patvirtintas',
+    'sch.teacherRemove': 'Nebematyti šio mokytojo klasių',
+    'sch.teacherRemoved': 'Mokytojas pašalintas iš sąrašo',
+    'sch.teacherSummary': 'Klasės: {classes} · mokiniai: {students} · įvykdė normą: {done}',
+    'sch.teacherNoClasses': 'Šis mokytojas dar nesukūrė klasių.',
+    'sch.classEmpty': 'Šioje klasėje dar nėra mokinių.',
+    'sch.norm': 'norma',
+    'sch.teachersLoading': 'Įkeliama…',
+    'sch.teachersEmpty':
+      'Kol kas nė vienas mokytojas nenurodė jūsų mokyklos. Mokytojas turi registruodamasis įrašyti tokį patį mokyklos pavadinimą.',
+    'sch.teachersNeedsMigration': 'Ši skiltis dar ruošiama. Ji atsiras netrukus.',
+    'sch.teachersError': 'Nepavyko įkelti mokytojų. Pabandykite vėliau.',
+    'tch.schoolSees': 'mokykla mato jūsų klases',
   },
   en: {
     'tch.pageTitle': 'Teacher space – Voluntis',
@@ -259,5 +279,24 @@ export default {
     'sch.onlyOurStudents': 'Only students in your school’s classes can see these activities.',
     'sch.notApproved':
       'The Voluntis team is still checking your school. Once it is approved, you can create classes and activities.',
+    'sch.teachersTitle': 'Your teachers',
+    'sch.teachersText':
+      'Teachers who named your school when they signed up. Once you confirm a teacher, you will see their classes and students’ hours.',
+    'sch.teachersWaiting': 'Waiting for your confirmation',
+    'sch.teacherWaits': 'Named your school',
+    'sch.teacherConfirm': 'Confirm',
+    'sch.teacherConfirmed': 'Teacher confirmed',
+    'sch.teacherRemove': 'Stop seeing this teacher’s classes',
+    'sch.teacherRemoved': 'Teacher removed from the list',
+    'sch.teacherSummary': 'Classes: {classes} · students: {students} · reached the goal: {done}',
+    'sch.teacherNoClasses': 'This teacher has not created any classes yet.',
+    'sch.classEmpty': 'There are no students in this class yet.',
+    'sch.norm': 'goal',
+    'sch.teachersLoading': 'Loading…',
+    'sch.teachersEmpty':
+      'No teacher has named your school yet. A teacher has to enter the same school name when signing up.',
+    'sch.teachersNeedsMigration': 'This section is still being prepared. It will appear soon.',
+    'sch.teachersError': 'Could not load teachers. Please try again later.',
+    'tch.schoolSees': 'your school can see your classes',
   },
 };

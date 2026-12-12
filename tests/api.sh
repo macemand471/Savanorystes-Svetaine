@@ -2,7 +2,7 @@
 # PHP API patikra: paleisk `npm run api` (ar php -S) ir duomenų bazę su migracijomis, tada:
 #   bash tests/api.sh            (numatytas adresas http://localhost:8000)
 # Tikrina /api/busena.php, CSRF apsaugą, registraciją bandomajame režime, klausimų siuntimą,
-# prisijungimą, atsijungimą, slaptažodžio atkūrimą, administratoriaus API ir mokyklos erdvę.
+# prisijungimą, atsijungimą, slaptažodžio atkūrimą, administratoriaus API, mokyklos erdvę ir jos mokytojus.
 # Prisijungimo testams reikia tiesioginės prieigos prie bazės (MYSQL – komanda, kuri skaito SQL iš stdin):
 #   MYSQL="docker exec -i db mariadb -uvoluntis -pvietinis voluntis" bash tests/api.sh
 set -euo pipefail
@@ -594,7 +594,48 @@ out=$(api mokytojas/mokyklos-veikla.php "{\"action\":\"create\",\"title\":\"Moky
 curl -sf -b "$JMS" "$BASE/mokinys/mokyklos-veiklos.php" | grep -q 'Mokyklos talka' || fail "mokyklos mokinys nemato veiklos"
 curl -sf -b "$JMX" "$BASE/mokinys/mokyklos-veiklos.php" | grep -q 'Mokyklos talka' && fail "svetimas mokinys mato mokyklos veiklą"
 curl -sf "$BASE/veiklos.php" | grep -q 'Mokyklos talka' && fail "mokyklos veikla matoma viešai"
-sql "DELETE FROM users WHERE email IN ('$SCH', '$SCH_T', '$SCH_S', '$SCH_X');"
-rm -f "$JM" "$JMT" "$JMS" "$JMX"
+
+echo "23. mokyklos mokytojai: mokykla patvirtina mokytoją ir tik tada mato jo klases"
+# Ona Mokytoja (SCH_T) nurodė šią mokyklą, Rokas Svetimas – mokytojas kitoje mokykloje.
+SCH_T2='kitos-mokyklos-mokytojas@pvz.lt'
+JMT2="$(mktemp)"
+sql "DELETE FROM users WHERE email = '$SCH_T2';
+     INSERT INTO users (email, password_hash, role, first_name, last_name)
+       VALUES ('$SCH_T2', '$hash', 'teacher', 'Jonas', 'Kitas');
+     INSERT INTO teachers (user_id, school_name)
+       SELECT id, ' bandymų PROGIMNAZIJA ' FROM users WHERE email = '$SCH_T'
+       UNION ALL SELECT id, 'Kita gimnazija' FROM users WHERE email = '$SCH_T2';"
+api prisijungti.php "{\"email\":\"$SCH_T2\",\"password\":\"mokykla-slaptazodis\"}" "$JMT2" >/dev/null
+sch_teacher=$(sql "SELECT id FROM users WHERE email = '$SCH_T';")
+other_teacher=$(sql "SELECT id FROM users WHERE email = '$SCH_T2';")
+# Mokytojas susikuria klasę, į ją priimamas mokinys su patvirtintomis mokyklos veiklos valandomis.
+out=$(api mokytojas/klase.php '{"action":"create","name":"6c"}' "$JMT")
+t_class=$(sed -nE 's/.*"id":([0-9]+).*/\1/p' <<<"$out" | head -n1)
+sql "UPDATE students SET class_id = $t_class WHERE user_id = (SELECT id FROM users WHERE email = '$SCH_X');"
+out=$(curl -sf -b "$JM" "$BASE/mokykla/mokytojai.php")
+grep -q '"id":'"$sch_teacher"',"name":"Ona Mokytoja","status":"waiting","classes":\[\]' <<<"$out" ||
+  fail "mokykla nemato laukiančio mokytojo: $out"
+grep -q 'Svetimas' <<<"$out" && fail "mokykla mato nepatvirtinto mokytojo mokinius: $out"
+grep -q 'Jonas' <<<"$out" && fail "mokykla mato kitos mokyklos mokytoją: $out"
+code=$(curl -s -o /dev/null -w '%{http_code}' -b "$JMT" "$BASE/mokykla/mokytojai.php")
+[ "$code" = 403 ] || fail "mokytojas atidarė mokyklos mokytojų sąrašą: $code"
+out=$(api mokykla/mokytojas.php "{\"action\":\"confirm\",\"teacherId\":$other_teacher}" "$JM")
+[ "$(status "$out")" = 404 ] || fail "mokykla patvirtino kitos mokyklos mokytoją: $out"
+out=$(api mokykla/mokytojas.php "{\"action\":\"confirm\",\"teacherId\":$sch_teacher}" "$JMT")
+[ "$(status "$out")" = 403 ] || fail "mokytojas pats save patvirtino: $out"
+out=$(api mokykla/mokytojas.php "{\"action\":\"confirm\",\"teacherId\":$sch_teacher}" "$JM")
+[ "$(status "$out")" = 200 ] || fail "mokykla nepatvirtino mokytojo: $out"
+out=$(curl -sf -b "$JM" "$BASE/mokykla/mokytojai.php")
+grep -q '"status":"confirmed","classes":\[{"id":'"$t_class"',"name":"6c"' <<<"$out" ||
+  fail "mokykla nemato patvirtinto mokytojo klasės: $out"
+grep -q '"name":"Rokas Svetimas","grade":8,"hours":0' <<<"$out" || fail "nėra mokinio valandų: $out"
+grep -q 'birthYear\|joinCode' <<<"$out" && fail "mokyklai rodoma per daug duomenų: $out"
+curl -sf -b "$JMT" "$BASE/vartotojas.php" | grep -q '"schoolConfirmed":true' || fail "mokytojas nemato, kad mokykla patvirtino"
+# Atšaukus mokykla nebemato klasių ir mokytojas nebeatsiranda laukiančiųjų sąraše.
+out=$(api mokykla/mokytojas.php "{\"action\":\"reject\",\"teacherId\":$sch_teacher}" "$JM")
+[ "$(status "$out")" = 200 ] || fail "mokykla neatšaukė mokytojo: $out"
+curl -sf -b "$JM" "$BASE/mokykla/mokytojai.php" | grep -q '"teachers":\[\]' || fail "atmestas mokytojas vis dar matomas"
+sql "DELETE FROM users WHERE email IN ('$SCH', '$SCH_T', '$SCH_T2', '$SCH_S', '$SCH_X');"
+rm -f "$JM" "$JMT" "$JMT2" "$JMS" "$JMX"
 
 echo "Viskas gerai."

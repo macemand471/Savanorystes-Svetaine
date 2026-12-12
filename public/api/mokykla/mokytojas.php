@@ -1,0 +1,30 @@
+<?php
+// POST /api/mokykla/mokytojas.php – mokykla patvirtina arba atmeta mokytoją. Užklausa:
+//   { action: 'confirm', teacherId: 7 }  patvirtinti: mokykla matys mokytojo klases
+//   { action: 'reject',  teacherId: 7 }  atmesti laukiantį arba nebematyti patvirtinto mokytojo klasių
+// Atsakymas: { ok: true } arba 404, jei tokio mokytojo šiai mokyklai nėra (pvz., įrašė kitą mokyklą).
+declare(strict_types=1);
+
+require __DIR__ . '/../_lib/school_teachers.php';
+
+require_method('POST');
+require_csrf();
+
+try {
+    $user = require_role('school');
+    require_school_teachers_table();
+    $school = require_approved_school($user);
+    $input = read_json_body();
+    $action = $input['action'] ?? '';
+    $teacherId = $input['teacherId'] ?? null;
+    if (!in_array($action, ['confirm', 'reject'], true) || !is_int($teacherId)) {
+        json_response(['ok' => false], 422);
+    }
+    if (!decide_school_teacher($school, $teacherId, $action)) {
+        json_response(['ok' => false], 404);
+    }
+    json_response(['ok' => true]);
+} catch (Throwable $error) {
+    error_log('mokykla/mokytojas.php: ' . $error->getCode());
+    json_response(['ok' => false], 500);
+}
