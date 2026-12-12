@@ -9,6 +9,7 @@ import '../styles/teacher.css';
 import { t } from './i18n.js';
 import { el, setupPage } from './layout.js';
 import { GUIDE_STEPS } from './messages/teacherGuide.js';
+import { setupScrollProgress } from './scroll-progress.js';
 
 /**
  * Sudeda sunumeruotas korteles į sąrašą.
@@ -42,3 +43,5 @@ function render(language) {
 }
 
 setupPage({ page: 'apie', render });
+// Slinkimo juosta kairėje, kaip pagrindiniame puslapyje (matoma tik plačiame ekrane).
+setupScrollProgress(document.querySelector('[data-site-header]'));

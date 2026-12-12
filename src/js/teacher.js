@@ -60,6 +60,7 @@ import {
 } from './teacherClasses.js';
 import { postJson } from './auth.js';
 import { qrSvg } from './qr.js';
+import { setupScrollProgress } from './scroll-progress.js';
 
 const TABS = ['students', 'requests', 'pending', 'announcements', 'export'];
 
@@ -1017,6 +1018,8 @@ setupActivityDialog({
   onCreated: (activity) => showCreated(activity),
 });
 setupPage({ page: 'klases', render });
+// Slinkimo juosta kairėje, kaip pagrindiniame puslapyje (matoma tik plačiame ekrane).
+setupScrollProgress(document.querySelector('[data-site-header]'));
 // Tikros klasės iš duomenų bazės. Jei migracija dar nepaleista – lieka pavyzdinės.
 fetchTeacherClasses().then(async (result) => {
   if (!result.ready) return;
