@@ -9,6 +9,7 @@ import { t } from './i18n.js';
 import { el, getCurrentUser, setupPage } from './layout.js';
 import { formatDate } from './filter.js';
 import { progressPercent } from './progress.js';
+import { countUp, prefersReducedMotion, setupPageMotion, setupReveal } from './motion.js';
 
 /** Valandų suma pagal būseną: { confirmed, pending }. Atmestos neskaičiuojamos. */
 export function studentHours(activities) {
@@ -100,4 +101,21 @@ setupPage({ page: 'profilis', render });
 getCurrentUser().then((current) => {
   user = current;
   renderName(user);
+  startMotion();
 });
+
+/**
+ * Tos pačios animacijos kaip kituose puslapiuose. Paleidžiame tik dabar, nes iki
+ * prisijungimo patikrinimo turinys paslėptas ir animacijos nebūtų matomos.
+ */
+function startMotion() {
+  if (prefersReducedMotion()) return;
+  // Tamsi kortelė: skaičiai suskaičiuoja nuo nulio, juosta prisipildo.
+  setupPageMotion();
+  countUp(document.querySelector('[data-hours-confirmed]'), { delay: 450 });
+  // „Mano veiklos“: antraštė ir eilutės iškyla viena po kitos.
+  setupReveal([
+    { selector: '.s-list-section .p-panel-head' },
+    { selector: '.s-row', stagger: true },
+  ]);
+}
