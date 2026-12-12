@@ -5,26 +5,48 @@ export default {
     'orgs.eyebrow': 'Organizacijoms',
     'orgs.title': 'Mokiniai, kurie nori padėti',
     'orgs.lead':
-      'Skelbkite veiklas 5–12 klasių Vilniaus mokiniams, o po veiklos vienu paspaudimu patvirtinkite jų valandas.',
+      'Žemiau – visas kelias žingsnis po žingsnio: kaip užsiregistruoti, įkelti veiklą ir po jos patvirtinti mokinių valandas.',
+    'orgs.phase1.title': 'Pradžia',
+    'orgs.phase1.text': 'Paskyra ir patikrinimas. Tai darote vieną kartą.',
+    'orgs.phase2.title': 'Veiklos',
+    'orgs.phase2.text': 'Veiklą įkelsite per kelias minutes. Mokiniai ją ras sąraše ir žemėlapyje.',
+    'orgs.phase3.title': 'Valandos',
+    'orgs.phase3.text': 'Po veiklos pažymite, kas dalyvavo. Valandos mokiniui įskaitomos iš karto.',
+    'orgs.guide1.title': 'Užregistruokite organizaciją',
+    'orgs.guide1.text':
+      'Paspauskite „Registruotis“ (telefone – „Meniu“, tada „Registruotis“). Pasirinkite „Organizacija“ ir įrašykite pavadinimą bei juridinio asmens kodą.',
+    'orgs.guide2.title': 'Palaukite patvirtinimo',
+    'orgs.guide2.text':
+      'Mūsų komanda patikrina, ar organizacija tikrai veikia. Kai patvirtinsime, gausite laišką.',
+    'orgs.guide3.title': 'Prisijunkite',
+    'orgs.guide3.text':
+      'Paspauskite „Prisijungti“ ir įveskite el. paštą bei slaptažodį. Iš karto pateksite į savo skydelį.',
+    'orgs.guide4.title': 'Įkelkite veiklą',
+    'orgs.guide4.text':
+      'Skydelyje paspauskite „Įkelti naują veiklą“. Trys trumpi žingsniai, apie 3 minutes.',
+    'orgs.guide5.title': 'Pažymėkite vietą',
+    'orgs.guide5.text':
+      'Pasirinkite rajoną ir paspauskite žemėlapyje ten, kur vyks veikla. Mokiniai matys smeigtuką toje vietoje.',
+    'orgs.guide6.title': 'Paskelbkite',
+    'orgs.guide6.text':
+      'Paspauskite „Paskelbti veiklą“. Jei dar ruošiatės, spauskite „Išsaugoti juodraštį“: jo mokiniai nemato.',
+    'orgs.guide7.title': 'Pakeiskite, jei reikia',
+    'orgs.guide7.text':
+      'Skiltyje „Jūsų veiklos“ paspauskite „Redaguoti“ arba „Atšaukti veiklą“. Pakeitimus mokiniai mato iš karto.',
+    'orgs.guide8.title': 'Veikla įvyksta',
+    'orgs.guide8.text':
+      'Po veiklos ji atsiranda skydelio skiltyje „Laukia patvirtinimo“ kartu su užsiregistravusiais mokiniais.',
+    'orgs.guide9.title': 'Patvirtinkite valandas',
+    'orgs.guide9.text':
+      'Paspauskite „Tvirtinti valandas“ ir prie kiekvieno mokinio „Patvirtinti“ arba „Atmesti“. Jei dalyvavo visi – „Patvirtinti visus“.',
+    'orgs.guide10.title': 'Mokinys gauna valandas',
+    'orgs.guide10.text':
+      'Patvirtintas valandas iš karto mato mokinys ir jo mokytojas. Nieko siųsti nereikia.',
+    'orgs.notTitle': 'Ko jums daryti nereikia',
+    'orgs.not1': 'Ieškoti mokinių patiems. Jie randa jūsų veiklas pagal savo rajoną.',
+    'orgs.not2': 'Rašyti popierinių pažymų ar siųsti laiškų mokykloms.',
+    'orgs.not3': 'Skaičiuoti valandų. Užtenka paspausti „Patvirtinti“.',
     'orgs.register': 'Registruoti organizaciją',
-    'orgs.how': 'Kaip tai veikia',
-    'orgs.stamp': 'PATIKRINTA ORGANIZACIJA · VOLUNTIS · ',
-    'orgs.stampLabel': 'Ženklas „Patikrinta organizacija“',
-    'orgs.howTitle': 'Kaip tai veikia',
-    'orgs.step1.title': 'Užsiregistruokite',
-    'orgs.step1.text': 'Užpildykite trumpą formą apie savo organizaciją.',
-    'orgs.step2.title': 'Mes patikriname',
-    'orgs.step2.text': 'Komanda patikrina duomenis ir patvirtina organizaciją.',
-    'orgs.step3.title': 'Skelbkite veiklas',
-    'orgs.step3.text':
-      'Nurodykite rajoną, datą, vietas ir valandas. Mokiniai veiklas ras žemėlapyje.',
-    'orgs.step4.title': 'Patvirtinkite valandas',
-    'orgs.step4.text':
-      'Po veiklos pažymėkite, kas dalyvavo. Valandas iš karto pamatys mokinio mokytojas.',
-    'orgs.newEyebrow': 'Nauja veikla',
-    'orgs.newTitle': 'Paskelbkite veiklą',
-    'orgs.newText':
-      'Taip atrodo veiklos forma. Užpildykite ją ir pamatysite, kaip veikla atrodys mokiniams.',
     'orgs.fieldTitle': 'Veiklos pavadinimas',
     'orgs.fieldCategory': 'Sritis',
     'orgs.pickCategory': 'Pasirinkite sritį',
@@ -40,11 +62,6 @@ export default {
     'orgs.fieldDescription': 'Aprašymas',
     'orgs.saveDraft': 'Išsaugoti juodraštį',
     'orgs.publish': 'Paskelbti veiklą',
-    'orgs.draftSaved': 'Juodraštis išsaugotas šioje naršyklėje.',
-    'orgs.draftRestored': 'Atkūrėme jūsų išsaugotą juodraštį.',
-    'orgs.preview': 'Taip veiklą matys mokiniai. Kol nėra prisijungimų, ji niekur neskelbiama.',
-    'orgs.edit': 'Redaguoti',
-    'orgs.yourOrg': 'Jūsų organizacija',
     'orgs.errorTitle': 'Įrašykite pavadinimą (bent 5 simboliai).',
     'orgs.errorCategory': 'Pasirinkite sritį.',
     'orgs.errorDistrict': 'Pasirinkite rajoną.',
@@ -54,18 +71,12 @@ export default {
     'orgs.errorSpots': 'Įrašykite vietų skaičių nuo 1 iki 500.',
     'orgs.errorHours': 'Įrašykite valandas nuo 0,5 iki 24 (kas pusę valandos).',
     'orgs.errorDescription': 'Aprašykite veiklą plačiau (bent 20 simbolių).',
-    'orgs.confirmEyebrow': 'Valandų patvirtinimas',
-    'orgs.confirmTitle': 'Patvirtinkite valandas',
-    'orgs.confirmText':
-      'Po veiklos pažymėkite, kas tikrai dalyvavo. Patvirtintas valandas iš karto pamatys mokinio mokytojas.',
-    'orgs.waiting': 'laukia',
     'orgs.confirmAll': 'Patvirtinti visus',
     'orgs.confirm': 'Patvirtinti',
     'orgs.reject': 'Atmesti',
     'orgs.undo': 'Atšaukti',
     'orgs.confirmed': 'Patvirtinta',
     'orgs.rejected': 'Atmesta',
-    'orgs.allDone': 'Visi dalyviai peržiūrėti. Ačiū!',
     'orgs.hoursUnit': 'val.',
     'orgs.faqEyebrow': 'Dažni klausimai',
     'orgs.faqTitle': 'Organizacijų klausimai',
@@ -79,20 +90,9 @@ export default {
     'orgs.faq3.a':
       '5–12 klasių Vilniaus mokiniai. Aprašyme parašykite, jei veikla tinka tik vyresniems.',
     'orgs.faq4.q': 'Ką daryti, jei mokinys neatėjo?',
-    'orgs.faq4.a': 'Paspauskite „Atmesti“. Tada valandos jam neįskaitomos.',
-    'orgs.regEyebrow': 'Registracija',
+    'orgs.faq4.a':
+      'Tvirtindami valandas, prie jo vardo paspauskite „Atmesti“. Tada valandos jam neįskaitomos.',
     'orgs.regTitle': 'Tapkite Voluntis partneriu',
-    'orgs.regText':
-      'Užsiregistruokite per minutę. Mūsų komanda patikrins duomenis ir patvirtins jūsų organizaciją.',
-    'orgs.orgName': 'Organizacijos pavadinimas',
-    'orgs.orgCode': 'Juridinio asmens kodas',
-    'orgs.orgCodeHint': '9 skaitmenys',
-    'orgs.person': 'Kontaktinis asmuo',
-    'orgs.email': 'El. paštas',
-    'orgs.phone': 'Telefonas',
-    'orgs.submit': 'Pateikti paraišką',
-    'orgs.submitted':
-      'Ačiū! Paraiškų siuntimas dar kuriamas, todėl ši paraiška kol kas niekur neišsiųsta.',
     'orgs.errorOrgName': 'Įrašykite organizacijos pavadinimą.',
     'orgs.errorOrgCode': 'Juridinio asmens kodą sudaro 9 skaitmenys.',
     'orgs.errorPerson': 'Įrašykite kontaktinio asmens vardą.',
@@ -103,26 +103,50 @@ export default {
     'orgs.eyebrow': 'For organisations',
     'orgs.title': 'Students who want to help',
     'orgs.lead':
-      'Post activities for Vilnius students in grades 5–12 and confirm their hours in one click afterwards.',
+      'Below is the whole path step by step: how to sign up, post an activity and confirm students’ hours afterwards.',
+    'orgs.phase1.title': 'Getting started',
+    'orgs.phase1.text': 'Account and verification. You do this once.',
+    'orgs.phase2.title': 'Activities',
+    'orgs.phase2.text':
+      'Posting an activity takes a few minutes. Students find it in the list and on the map.',
+    'orgs.phase3.title': 'Hours',
+    'orgs.phase3.text':
+      'After the activity, mark who took part. The student gets the hours straight away.',
+    'orgs.guide1.title': 'Register your organisation',
+    'orgs.guide1.text':
+      'Press “Sign up” (on a phone – “Menu”, then “Sign up”). Choose “Organisation” and enter its name and company code.',
+    'orgs.guide2.title': 'Wait for approval',
+    'orgs.guide2.text':
+      'Our team checks that the organisation really exists. Once approved, you will get an email.',
+    'orgs.guide3.title': 'Log in',
+    'orgs.guide3.text':
+      'Press “Log in” and enter your email and password. You go straight to your dashboard.',
+    'orgs.guide4.title': 'Add an activity',
+    'orgs.guide4.text':
+      'On the dashboard, press “Post a new activity”. Three short steps, about 3 minutes.',
+    'orgs.guide5.title': 'Mark the place',
+    'orgs.guide5.text':
+      'Choose the district and click on the map where the activity happens. Students see a pin right there.',
+    'orgs.guide6.title': 'Publish',
+    'orgs.guide6.text':
+      'Press “Publish activity”. If you are still preparing, press “Save draft”: students cannot see drafts.',
+    'orgs.guide7.title': 'Change it if needed',
+    'orgs.guide7.text':
+      'In “Your activities”, press “Edit” or “Cancel activity”. Students see changes straight away.',
+    'orgs.guide8.title': 'The activity takes place',
+    'orgs.guide8.text':
+      'Afterwards it appears in the dashboard under “Waiting for confirmation”, together with the registered students.',
+    'orgs.guide9.title': 'Confirm the hours',
+    'orgs.guide9.text':
+      'Press “Confirm hours” and choose “Confirm” or “Reject” for each student. If everyone came – “Confirm all”.',
+    'orgs.guide10.title': 'The student gets the hours',
+    'orgs.guide10.text':
+      'The student and their teacher see confirmed hours straight away. You don’t need to send anything.',
+    'orgs.notTitle': 'What you don’t need to do',
+    'orgs.not1': 'Look for students yourselves. They find your activities by their district.',
+    'orgs.not2': 'Write paper slips or email schools.',
+    'orgs.not3': 'Count hours. Pressing “Confirm” is enough.',
     'orgs.register': 'Register your organisation',
-    'orgs.how': 'How it works',
-    'orgs.stamp': 'VERIFIED ORGANISATION · VOLUNTIS · ',
-    'orgs.stampLabel': '“Verified organisation” badge',
-    'orgs.howTitle': 'How it works',
-    'orgs.step1.title': 'Register',
-    'orgs.step1.text': 'Fill in a short form about your organisation.',
-    'orgs.step2.title': 'We check',
-    'orgs.step2.text': 'Our team checks your details and approves the organisation.',
-    'orgs.step3.title': 'Post activities',
-    'orgs.step3.text':
-      'Set the district, date, places and hours. Students will find them on the map.',
-    'orgs.step4.title': 'Confirm hours',
-    'orgs.step4.text':
-      'After the activity, mark who took part. The student’s teacher sees the hours straight away.',
-    'orgs.newEyebrow': 'New activity',
-    'orgs.newTitle': 'Post an activity',
-    'orgs.newText':
-      'This is the activity form. Fill it in to see how the activity will look to students.',
     'orgs.fieldTitle': 'Activity name',
     'orgs.fieldCategory': 'Area',
     'orgs.pickCategory': 'Choose an area',
@@ -138,12 +162,6 @@ export default {
     'orgs.fieldDescription': 'Description',
     'orgs.saveDraft': 'Save draft',
     'orgs.publish': 'Publish activity',
-    'orgs.draftSaved': 'Draft saved in this browser.',
-    'orgs.draftRestored': 'We restored your saved draft.',
-    'orgs.preview':
-      'This is how students will see the activity. Until logins exist, it is not published anywhere.',
-    'orgs.edit': 'Edit',
-    'orgs.yourOrg': 'Your organisation',
     'orgs.errorTitle': 'Please enter a name (at least 5 characters).',
     'orgs.errorCategory': 'Please choose an area.',
     'orgs.errorDistrict': 'Please choose a district.',
@@ -154,18 +172,12 @@ export default {
     'orgs.errorHours': 'Please enter 0.5 to 24 hours (in half hours).',
     'orgs.errorDescription':
       'Please describe the activity in more detail (at least 20 characters).',
-    'orgs.confirmEyebrow': 'Confirming hours',
-    'orgs.confirmTitle': 'Confirm the hours',
-    'orgs.confirmText':
-      'After the activity, mark who really took part. The student’s teacher sees confirmed hours straight away.',
-    'orgs.waiting': 'waiting',
     'orgs.confirmAll': 'Confirm all',
     'orgs.confirm': 'Confirm',
     'orgs.reject': 'Reject',
     'orgs.undo': 'Undo',
     'orgs.confirmed': 'Confirmed',
     'orgs.rejected': 'Rejected',
-    'orgs.allDone': 'Everyone has been reviewed. Thank you!',
     'orgs.hoursUnit': 'h',
     'orgs.faqEyebrow': 'FAQ',
     'orgs.faqTitle': 'Organisations’ questions',
@@ -179,20 +191,9 @@ export default {
     'orgs.faq3.a':
       'Vilnius students in grades 5–12. Mention in the description if the activity is only for older students.',
     'orgs.faq4.q': 'What if a student did not come?',
-    'orgs.faq4.a': 'Click “Reject”. The hours will not be counted for them.',
-    'orgs.regEyebrow': 'Registration',
+    'orgs.faq4.a':
+      'When confirming hours, press “Reject” next to their name. The hours will not be counted for them.',
     'orgs.regTitle': 'Become a Voluntis partner',
-    'orgs.regText':
-      'Sign up in a minute. Our team will check your details and approve your organisation.',
-    'orgs.orgName': 'Organisation name',
-    'orgs.orgCode': 'Company code',
-    'orgs.orgCodeHint': '9 digits',
-    'orgs.person': 'Contact person',
-    'orgs.email': 'Email',
-    'orgs.phone': 'Phone',
-    'orgs.submit': 'Submit application',
-    'orgs.submitted':
-      'Thank you! Sending applications is still being built, so this application has not been sent anywhere yet.',
     'orgs.errorOrgName': 'Please enter the organisation name.',
     'orgs.errorOrgCode': 'A company code has 9 digits.',
     'orgs.errorPerson': 'Please enter the contact person’s name.',

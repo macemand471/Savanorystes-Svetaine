@@ -3,12 +3,13 @@
 // Taip pat „Sukurti klasę“ mygtukas ir DUK.
 import '../styles/base.css';
 import '../styles/pages.css';
-import '../styles/teachers.css';
+import '../styles/guide.css';
 import { t } from './i18n.js';
 import { createClassHref, logOut } from './auth.js';
-import { el, getCurrentUser, openDialog, setupDialog, setupFaq, setupPage } from './layout.js';
+import { getCurrentUser, openDialog, setupDialog, setupFaq, setupPage } from './layout.js';
 import { setupAsk } from './ask.js';
-import { setupPageMotion, setupReveal } from './motion.js';
+import { setupPageMotion } from './motion.js';
+import { renderGuide, setupGuideReveal } from './guide.js';
 import { setupScrollProgress } from './scroll-progress.js';
 
 /**
@@ -22,16 +23,7 @@ export const GUIDE_PHASES = [
   { id: 'valandos', steps: 4 },
 ];
 
-/** Pirmo etapo žingsnio numeris (žingsniai numeruojami ištisai per visus etapus). */
-function firstStepNumber(phaseIndex) {
-  let number = 1;
-  for (let i = 0; i < phaseIndex; i++) number += GUIDE_PHASES[i].steps;
-  return number;
-}
-
 // ---------- Žingsniai ----------
-
-const SVG_NS = 'http://www.w3.org/2000/svg';
 
 /**
  * Kiekvieno žingsnio ikona (SVG linijos, 24×24). Raktas – žingsnio numeris.
@@ -74,44 +66,6 @@ const STEP_ICONS = {
   11: ['M12 4v11M7 10l5 5 5-5', 'M4 19h16'],
 };
 
-function stepIcon(number) {
-  const svg = document.createElementNS(SVG_NS, 'svg');
-  svg.setAttribute('viewBox', '0 0 24 24');
-  svg.setAttribute('class', 'tg-icon');
-  svg.setAttribute('aria-hidden', 'true');
-  for (const d of STEP_ICONS[number] ?? []) {
-    const path = document.createElementNS(SVG_NS, 'path');
-    path.setAttribute('d', d);
-    svg.append(path);
-  }
-  return svg;
-}
-
-/** Viena žingsnio kortelė: ikona, numeris kampe, pavadinimas ir trumpas tekstas. */
-function renderStep(number, language) {
-  // Kortelių spalvos kartojasi kas 4 žingsnius (kaip puslapyje „Mokiniams“).
-  // Numerių kortelėse nerodome: eilės tvarką ekrano skaitytuvams pasako <ol>.
-  const li = el('li', `tg-step tg-c${((number - 1) % 4) + 1}`);
-  const head = el('div', 'tg-step-head');
-  head.append(
-    stepIcon(number),
-    el('h3', 'tg-step-title', t(`teachers.guide${number}.title`, language)),
-  );
-  li.append(head, el('p', 'tg-step-text', t(`teachers.guide${number}.text`, language)));
-  return li;
-}
-
-function renderGuide(language) {
-  GUIDE_PHASES.forEach((phase, index) => {
-    const list = document.querySelector(`[data-guide-phase="${index + 1}"]`);
-    const first = firstStepNumber(index);
-    list.start = first; // ekrano skaitytuvas skaitys teisingą numerį
-    const items = [];
-    for (let i = 0; i < phase.steps; i++) items.push(renderStep(first + i, language));
-    list.replaceChildren(...items);
-  });
-}
-
 // ---------- „Sukurti klasę“ ----------
 
 // Klasę kuria tik prisijungęs mokytojas savo erdvėje (žr. createClassHref faile auth.js).
@@ -148,7 +102,7 @@ const renderFaq = setupFaq(document.querySelector('[data-faq]'), 'teachers.faq',
 
 function render(language) {
   document.title = t('teachers.pageTitle', language);
-  renderGuide(language);
+  renderGuide({ phases: GUIDE_PHASES, keyPrefix: 'teachers.guide', icons: STEP_ICONS, language });
   renderFaq(language);
 }
 
@@ -157,8 +111,5 @@ setupPage({ page: 'mokytojams', render });
 // Slinkimo juosta kairėje, kaip pagrindiniame puslapyje (matoma tik plačiame ekrane).
 setupScrollProgress(document.querySelector('[data-site-header]'));
 setupPageMotion();
-// Žingsniai atsiranda slenkant, kiekvieno etapo – iš eilės (skaičiuojame atskirai kiekvienam etapui).
-setupReveal([{ selector: '.tg-phase-head' }, { selector: '.tg-not' }]);
-document.querySelectorAll('.tg-steps').forEach((list) => {
-  setupReveal([{ selector: ':scope > li', stagger: true }], list);
-});
+// Žingsniai atsiranda slenkant, kiekvieno etapo – iš eilės.
+setupGuideReveal();

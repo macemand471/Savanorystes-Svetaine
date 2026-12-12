@@ -1,218 +1,57 @@
-// Organizacijų puslapis: žingsniai, naujos veiklos forma su juodraščiu ir peržiūra,
-// valandų patvirtinimas ir dažni klausimai. Registracija – atskirame puslapyje /registracija.
+// Organizacijų puslapis: nuosekli instrukcija, kaip organizacijai naudotis Voluntis.
+// Trys etapai (Pradžia, Veiklos, Valandos) su žingsnių kortelėmis ir ikonomis,
+// „Ko jums daryti nereikia“ ir dažni klausimai. Registracija – puslapyje /registracija.
 import '../styles/base.css';
 import '../styles/pages.css';
-import '../styles/tickets.css';
-import '../styles/organizations.css';
-import { categories, districts } from '../data/catalog.js';
-import { orgPending } from '../data/orgPending.js';
+import '../styles/guide.css';
 import { t } from './i18n.js';
-import { el, flashStatus, setupFaq, setupPage, showFormErrors, todayIso } from './layout.js';
+import { setupFaq, setupPage } from './layout.js';
 import { setupAsk } from './ask.js';
 import { setupPageMotion } from './motion.js';
-import { catalogOptions, formatDate } from './filter.js';
-import { createTicket } from './ticket.js';
-import { parseNumber, validateActivity } from './validate.js';
+import { renderGuide, setupGuideReveal } from './guide.js';
+import { setupScrollProgress } from './scroll-progress.js';
 
-const STEPS = 4;
-const DRAFT_KEY = 'voluntis-activity-draft';
-const ACTIVITY_FIELDS = [
-  'title',
-  'category',
-  'district',
-  'address',
-  'date',
-  'time',
-  'spots',
-  'hours',
-  'description',
+/**
+ * Instrukcijos etapai: sekcijos id faile organizacijoms.html ir kiek jame žingsnių.
+ * Žingsnio tekstai – messages/orgs.js: 'orgs.guide{N}.title' ir '.text'
+ * (N – žingsnio numeris, skaičiuojamas ištisai per visus etapus).
+ */
+export const ORG_GUIDE_PHASES = [
+  { id: 'pradzia', steps: 3 },
+  { id: 'veiklos', steps: 4 },
+  { id: 'valandos', steps: 3 },
 ];
 
-// Kiekvieno dalyvio būsena: 'pending', 'confirmed' arba 'rejected'.
-const decisions = new Map(orgPending.students.map((s) => [s.id, 'pending']));
-
-const lang = () => document.documentElement.lang;
-
-// ---------- Ženklas ir žingsniai ----------
-
-function renderStamp(language) {
-  // textLength HTML'e ištempia tekstą per visą apskritimą.
-  document.querySelector('[data-stamp-text]').textContent = t('orgs.stamp', language);
-}
-
-function renderSteps(language) {
-  const items = [];
-  for (let i = 1; i <= STEPS; i++) {
-    const li = el('li', 'o-step');
-    const num = el('span', 'o-step-num', String(i).padStart(2, '0'));
-    num.setAttribute('aria-hidden', 'true');
-    li.append(
-      num,
-      el('h3', '', t(`orgs.step${i}.title`, language)),
-      el('p', '', t(`orgs.step${i}.text`, language)),
-    );
-    items.push(li);
-  }
-  document.querySelector('[data-steps]').replaceChildren(...items);
-}
-
-// ---------- Nauja veikla ----------
-
-function fillSelect(select, catalog, placeholderKey, language) {
-  const value = select.value;
-  const first = select.options[0];
-  first.textContent = t(placeholderKey, language);
-  select.replaceChildren(
-    first,
-    ...catalogOptions(catalog, language).map(([key, name]) => new Option(name, key)),
-  );
-  select.value = value;
-}
-
-function activityValues(form) {
-  return Object.fromEntries(new FormData(form));
-}
-
-function saveDraft() {
-  const form = document.querySelector('[data-activity]');
-  localStorage.setItem(DRAFT_KEY, JSON.stringify(activityValues(form)));
-  flashStatus(document.querySelector('[data-activity-status]'), t('orgs.draftSaved', lang()));
-}
-
-/** Jei naršyklėje yra išsaugotas juodraštis, užpildome juo formą. */
-function restoreDraft() {
-  let draft;
-  try {
-    draft = JSON.parse(localStorage.getItem(DRAFT_KEY) ?? 'null');
-  } catch {
-    draft = null; // sugadintas įrašas – tiesiog jo nenaudojame
-  }
-  if (!draft || typeof draft !== 'object') return;
-  const form = document.querySelector('[data-activity]');
-  for (const field of ACTIVITY_FIELDS) {
-    if (typeof draft[field] === 'string') form.elements[field].value = draft[field];
-  }
-  flashStatus(
-    document.querySelector('[data-activity-status]'),
-    t('orgs.draftRestored', lang()),
-    6000,
-  );
-}
-
-/** Parodo, kaip veikla atrodys mokiniams (tas pats bilietas kaip veiklų puslapyje). */
-function showPreview(values) {
-  const language = lang();
-  const item = {
-    id: 0,
-    title: { lt: values.title.trim(), en: values.title.trim() },
-    category: values.category,
-    district: values.district,
-    address: values.address.trim(),
-    date: values.date,
-    time: values.time,
-    spots: Number(values.spots),
-    hours: parseNumber(values.hours),
-    organization: t('orgs.yourOrg', language),
-    verified: true,
-  };
-  document.querySelector('[data-preview-ticket]').replaceChildren(createTicket(item, language));
-  document.querySelector('[data-activity]').hidden = true;
-  const preview = document.querySelector('[data-preview]');
-  preview.hidden = false;
-  preview.focus();
-}
-
-function setupActivityForm() {
-  const form = document.querySelector('[data-activity]');
-  const date = form.elements.date;
-  date.min = todayIso();
-
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const values = activityValues(form);
-    const errors = validateActivity(values, todayIso());
-    const first = showFormErrors(form, ACTIVITY_FIELDS, errors, lang());
-    if (first) {
-      form.elements[first].focus();
-      return;
-    }
-    showPreview(values);
-  });
-  document.querySelector('[data-save-draft]').addEventListener('click', saveDraft);
-  document.querySelector('[data-edit]').addEventListener('click', () => {
-    document.querySelector('[data-preview]').hidden = true;
-    form.hidden = false;
-    form.elements.title.focus();
-  });
-  restoreDraft();
-}
-
-// ---------- Valandų patvirtinimas ----------
-
-function pendingCount() {
-  return [...decisions.values()].filter((state) => state === 'pending').length;
-}
-
-function setDecision(id, state) {
-  decisions.set(id, state);
-  renderPeople(lang());
-}
-
-function renderPeople(language) {
-  document.querySelector('[data-confirm-title]').textContent = orgPending.activity[language];
-  document.querySelector('[data-confirm-meta]').textContent =
-    `${formatDate(orgPending.date, language)} · ${orgPending.address}`;
-
-  const waiting = pendingCount();
-  document.querySelector('[data-waiting]').textContent =
-    waiting > 0 ? `${waiting} ${t('orgs.waiting', language)}` : t('orgs.allDone', language);
-  document.querySelector('[data-confirm-all]').disabled = waiting === 0;
-
-  const list = document.querySelector('[data-people]');
-  list.replaceChildren(
-    ...orgPending.students.map((student) => {
-      const state = decisions.get(student.id);
-      const row = el('li', `o-person is-${state}`);
-      const who = el('div', 'o-person-who');
-      who.append(el('strong', '', student.name), el('span', '', student.school));
-      const hours = el(
-        'span',
-        'o-person-hours',
-        `${student.hours} ${t('orgs.hoursUnit', language).toLocaleUpperCase()}`,
-      );
-      const actions = el('div', 'o-person-actions');
-
-      if (state === 'pending') {
-        const yes = el('button', 'h-btn h-btn-green h-btn-small', t('orgs.confirm', language));
-        yes.type = 'button';
-        yes.setAttribute('aria-label', `${t('orgs.confirm', language)}: ${student.name}`);
-        yes.addEventListener('click', () => setDecision(student.id, 'confirmed'));
-        const no = el('button', 'h-btn h-btn-line h-btn-small', t('orgs.reject', language));
-        no.type = 'button';
-        no.setAttribute('aria-label', `${t('orgs.reject', language)}: ${student.name}`);
-        no.addEventListener('click', () => setDecision(student.id, 'rejected'));
-        actions.append(yes, no);
-      } else {
-        const undo = el('button', 'o-undo', t('orgs.undo', language));
-        undo.type = 'button';
-        undo.setAttribute('aria-label', `${t('orgs.undo', language)}: ${student.name}`);
-        undo.addEventListener('click', () => setDecision(student.id, 'pending'));
-        actions.append(el('span', `p-badge p-badge-${state}`, t(`orgs.${state}`, language)), undo);
-      }
-      row.append(who, hours, actions);
-      return row;
-    }),
-  );
-}
-
-function setupConfirmAll() {
-  document.querySelector('[data-confirm-all]').addEventListener('click', () => {
-    for (const [id, state] of decisions) if (state === 'pending') decisions.set(id, 'confirmed');
-    renderPeople(lang());
-  });
-}
-
-// ---------- Viskas kartu ----------
+/** Kiekvieno žingsnio ikona (SVG linijos, 24×24). Raktas – žingsnio numeris. */
+const STEP_ICONS = {
+  // 1. Registracija: pastatas
+  1: ['M5 21V5l7-2.5L19 5v16', 'M3 21h18', 'M9 8h2M13 8h2M9 12h2M13 12h2', 'M10.5 21v-4h3v4'],
+  // 2. Patikrinimas: skydas su varnele
+  2: ['M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z', 'M8.5 12l2.5 2.5 4.5-5'],
+  // 3. Prisijungti: rodyklė į duris
+  3: ['M14 4h5v16h-5', 'M3 12h11M10 8l4 4-4 4'],
+  // 4. Nauja veikla: kvadratas su pliusu
+  4: ['M4 4h16v16H4z', 'M12 8v8M8 12h8'],
+  // 5. Vieta žemėlapyje: smeigtukas
+  5: [
+    'M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z',
+    'M12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
+  ],
+  // 6. Paskelbti: popierinis lėktuvėlis
+  6: ['M21 3L3 10.5l7 2.5 2.5 7z', 'M21 3L10 13'],
+  // 7. Redaguoti: pieštukas
+  7: ['M4 20h4L19 9l-4-4L4 16z', 'M14 6l4 4'],
+  // 8. Veikla įvyksta: kalendorius
+  8: ['M4 6h16v14H4z', 'M4 10h16M8 3v4M16 3v4'],
+  // 9. Patvirtinti valandas: sąrašas su varnelėmis
+  9: ['M10 6h10M10 12h10M10 18h10', 'M4 6l1.2 1.2L7.5 5M4 12l1.2 1.2L7.5 11M4 18l1.2 1.2L7.5 17'],
+  // 10. Mokinys gauna valandas: žmogus su varnele
+  10: [
+    'M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+    'M3 21c0-3.9 3.1-7 7-7 1.6 0 3 .5 4.2 1.4',
+    'M16 18l2 2 4-4',
+  ],
+};
 
 const renderFaq = setupFaq(document.querySelector('[data-faq]'), 'orgs.faq', 4, {
   ask: { labelKey: 'ask.title', onClick: setupAsk({ formal: true }) },
@@ -220,16 +59,13 @@ const renderFaq = setupFaq(document.querySelector('[data-faq]'), 'orgs.faq', 4, 
 
 function render(language) {
   document.title = t('orgs.pageTitle', language);
-  const form = document.querySelector('[data-activity]');
-  fillSelect(form.elements.category, categories, 'orgs.pickCategory', language);
-  fillSelect(form.elements.district, districts, 'orgs.pickDistrict', language);
-  renderStamp(language);
-  renderSteps(language);
-  renderPeople(language);
+  renderGuide({ phases: ORG_GUIDE_PHASES, keyPrefix: 'orgs.guide', icons: STEP_ICONS, language });
   renderFaq(language);
 }
 
 setupPage({ page: 'organizacijoms', render });
+// Slinkimo juosta kairėje, kaip pagrindiniame puslapyje (matoma tik plačiame ekrane).
+setupScrollProgress(document.querySelector('[data-site-header]'));
 setupPageMotion();
-setupActivityForm();
-setupConfirmAll();
+// Žingsniai atsiranda slenkant, kiekvieno etapo – iš eilės.
+setupGuideReveal();
