@@ -2,6 +2,7 @@
 import home from './messages/home.js';
 import schools from './messages/schools.js';
 import teachers from './messages/teachers.js';
+import students from './messages/students.js';
 import orgs from './messages/orgs.js';
 import activities from './messages/activities.js';
 import register from './messages/register.js';
@@ -22,6 +23,7 @@ export const messages = {
   lt: {
     'nav.home': 'Pradžia',
     'nav.opportunities': 'Veiklos',
+    'nav.students': 'Mokiniams',
     'nav.teachers': 'Mokytojams',
     'nav.organizations': 'Organizacijoms',
     'nav.privacy': 'Privatumas',
@@ -146,6 +148,7 @@ export const messages = {
   en: {
     'nav.home': 'Home',
     'nav.opportunities': 'Activities',
+    'nav.students': 'Students',
     'nav.teachers': 'Teachers',
     'nav.organizations': 'Organisations',
     'nav.privacy': 'Privacy',
@@ -273,6 +276,7 @@ for (const part of [
   home,
   schools,
   teachers,
+  students,
   orgs,
   activities,
   register,

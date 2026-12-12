@@ -19,7 +19,7 @@ kur logika nėra akivaizdi. Kai baigi užduotį, trumpai lietuviškai paaiškink
 ## Dabartinė būsena
 
 - Saugykloje yra statinė Vite svetainė (HTML, CSS, JavaScript) su pavyzdiniais duomenimis:
-  pradžia, veiklos su filtrais, mokykloms, mokytojams, organizacijoms, privatumas. LT/EN vertimai
+  pradžia, veiklos su filtrais, mokiniams (`/mokiniams`: kaip tai veikia, sritys, tėvams, DUK), mokykloms, mokytojams, organizacijoms, privatumas. LT/EN vertimai
   `src/js/i18n.js` ir `src/js/messages/` (kiekvieno puslapio tekstai atskirame faile).
 - Duomenų bazė veikia Hostinger. Yra registracija (`/registracija`, `public/api/registracija.php`) bandomajame
   režime: duomenys patikrinami, bet atšaukiami (rollback). Režimas – `test_mode` faile `config.php` (numatyta `true`).
@@ -82,7 +82,7 @@ kur logika nėra akivaizdi. Kai baigi užduotį, trumpai lietuviškai paaiškink
   Duomenys tikri, iš `public/api/admin/` (kiekvienas failas `require_role('admin')`). Admin paskyra kuriama
   rankomis (`database/admin-paskyra.sql`). Pridėjus migraciją, įrašyk ją į `EXPECTED_MIGRATIONS` faile `src/js/admin.js`.
 - Viršus (`src/js/layout.js`): visuose puslapiuose meniu – šoninis skydelis po mygtuku „Meniu“ dešinėje
-  (viešuose: „Veiklos“, „Mokykloms“, „Mokytojams“, „Organizacijoms“), į pradžią veda logotipas. Skydelio apačioje –
+  (viešuose: „Veiklos“, „Mokiniams“, „Mokykloms“, „Mokytojams“, „Organizacijoms“), į pradžią veda logotipas. Skydelio apačioje –
   „Nustatymai“: kalba (LT/EN) ir patarimų jungiklis (`src/js/settings.js`); krumpliaračio mygtuko viršuje nėra.
   Svetainė turi tik tamsią temą (`src/styles/settings.css`). Erdvėse (mokinio, mokytojo...) erdvės punktai
   kompiuteryje dar matomi ir viršuje (`.h-area-links`).

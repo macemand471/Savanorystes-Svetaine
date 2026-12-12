@@ -88,6 +88,7 @@ describe('viršus', () => {
     const links = [...header.querySelectorAll('.h-nav a:not(.h-nav-mobile)')];
     expect(links.map((a) => a.getAttribute('href'))).toEqual([
       '/veiklos',
+      '/mokiniams',
       '/mokykloms',
       '/mokytojams',
       '/organizacijoms',

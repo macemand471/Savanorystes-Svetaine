@@ -42,7 +42,17 @@ html:root {
 
 /* Ant geltono fono tekstas visada tamsus. Užuot keitę kiekvieną taisyklę,
    šiems elementams tiesiog grąžiname tamsią --color-text reikšmę. */
-html:root :is(.h-btn-yellow, .p-cta, .p-count, .r-step-num, .v-stub, .t-step-num) {
+html:root
+  :is(
+    .h-btn-yellow,
+    .p-cta,
+    .p-count,
+    .r-step-num,
+    .v-stub,
+    .t-step-num,
+    .sd-step-num,
+    .sd-area-tag
+  ) {
   --color-text: #1c2321;
 }
 

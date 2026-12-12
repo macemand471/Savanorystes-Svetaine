@@ -15,6 +15,7 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
  * o į pradžią (žemėlapį) veda logotipas. `page` – puslapio vardas, pagal kurį paryškiname aktyvų punktą. */
 const NAV_LINKS = [
   { href: '/veiklos', key: 'nav.opportunities', page: 'veiklos' },
+  { href: '/mokiniams', key: 'nav.students', page: 'mokiniams' },
   { href: '/mokykloms', key: 'nav.schools', page: 'mokykloms' },
   { href: '/mokytojams', key: 'nav.teachers', page: 'mokytojams' },
   { href: '/organizacijoms', key: 'nav.organizations', page: 'organizacijoms' },

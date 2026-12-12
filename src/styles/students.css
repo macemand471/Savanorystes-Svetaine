@@ -1,0 +1,209 @@
+/* Puslapio „Mokiniams“ stilius: žingsniai, sritys, „Kodėl verta“ ir „Tėvams“. */
+
+/* ---------- Žingsniai su spalvotais skaičiais ---------- */
+.sd-step {
+  background: var(--color-white);
+  border-radius: 24px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sd-step-num {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-weight: var(--font-display-weight);
+  font-size: 30px;
+  color: var(--color-text);
+  background: var(--area-animals);
+}
+
+.sd-step-2 .sd-step-num {
+  background: var(--area-social);
+}
+
+.sd-step-3 .sd-step-num {
+  background: var(--area-environment);
+}
+
+.sd-step-4 .sd-step-num {
+  background: var(--area-education);
+}
+
+/* ---------- Sritys: kortelės-nuorodos ---------- */
+.sd-areas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+@media (min-width: 640px) {
+  .sd-areas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1000px) {
+  .sd-areas {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+.sd-area {
+  position: relative;
+  height: 100%;
+  min-height: 140px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 22px 56px 22px 22px;
+  border-radius: 24px;
+  border: 1.5px solid var(--color-line-dark);
+  background: var(--color-white);
+  color: var(--color-text);
+  text-decoration: none;
+  transition:
+    border-color 0.2s,
+    transform 0.2s;
+}
+
+.sd-area:hover {
+  border-color: var(--color-primary);
+  transform: translateY(-2px);
+}
+
+.sd-area:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+/* Srities pavadinimas – spalvota „etiketė“ (tos pačios spalvos kaip žemėlapyje ir bilietuose). */
+.sd-area-tag {
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-weight: 800;
+  color: var(--color-text);
+  background: var(--area-social);
+}
+
+.sd-area-animals .sd-area-tag {
+  background: var(--area-animals);
+}
+
+.sd-area-education .sd-area-tag {
+  background: var(--area-education);
+}
+
+.sd-area-environment .sd-area-tag {
+  background: var(--area-environment);
+}
+
+.sd-area-culture .sd-area-tag {
+  background: var(--area-culture);
+}
+
+.sd-area-sport .sd-area-tag {
+  background: var(--area-sport);
+}
+
+.sd-area-text {
+  color: var(--color-muted);
+}
+
+/* Rodyklė dešinėje (chevron pasuktas į šoną) */
+.sd-area-arrow {
+  position: absolute;
+  right: 20px;
+  top: 22px;
+  width: 24px;
+  height: 24px;
+  transform: rotate(-90deg);
+  transition: transform 0.2s;
+}
+
+.sd-area:hover .sd-area-arrow {
+  transform: rotate(-90deg) translateY(4px);
+}
+
+/* ---------- Kodėl verta ---------- */
+.sd-why {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+}
+
+@media (min-width: 860px) {
+  .sd-why {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+}
+
+.sd-why-item {
+  border-top: 1px solid var(--color-line-dark);
+  padding-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sd-why-item h3 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.sd-why-item p {
+  margin: 0;
+  color: var(--color-on-dark-muted);
+}
+
+.sd-why-icon {
+  width: 40px;
+  height: 40px;
+  color: var(--color-accent);
+}
+
+/* ---------- Tėvams: sąrašas su varnelėmis ---------- */
+.sd-checks {
+  list-style: none;
+  margin: 0;
+  display: grid;
+  gap: 18px;
+}
+
+.sd-checks li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.sd-check {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin-top: 1px;
+  color: var(--color-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sd-area,
+  .sd-area-arrow {
+    transition: none;
+  }
+
+  .sd-area:hover {
+    transform: none;
+  }
+}

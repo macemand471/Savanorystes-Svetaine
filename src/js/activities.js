@@ -23,6 +23,7 @@ import {
   countActiveFilters,
   filterActivities,
   formatDate,
+  readCategoryParam,
   readSearchParams,
   searchUrl,
   sortActivities,
@@ -478,6 +479,7 @@ function setupNotify() {
 
 // Paieška iš pagrindinio puslapio atkeliauja adrese, pvz. veiklos?query=šunys&district=antakalnis.
 Object.assign(state, readSearchParams(location.search, districts));
+state.categories = readCategoryParam(location.search, categories);
 setupEvents();
 setupNotify();
 setupPage({ page: 'veiklos', render: renderAll });
