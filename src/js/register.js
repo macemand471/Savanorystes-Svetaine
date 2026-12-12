@@ -291,6 +291,9 @@ function setupForm() {
       } else if (status === 422 && data.errors) {
         shake(form);
         focusField(showErrors(data.errors, lang));
+      } else if (status === 429) {
+        // Iš šio interneto ryšio per valandą jau per daug registracijų.
+        failed.textContent = t('register.errorTooMany', lang);
       } else {
         failed.textContent = t('register.failed', lang);
       }

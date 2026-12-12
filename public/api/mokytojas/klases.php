@@ -2,6 +2,7 @@
 // GET /api/mokytojas/klases.php – prisijungusio mokytojo klasės su mokiniais ir jų valandomis.
 // Atsakymas: { ok: true, classes: [{ id, name, joinCode, requiredHours, description,
 //   students: [{ id, name, grade, birthYear, consent, confirmed: [...] }] }] }
+// Nepatvirtintam mokytojui – 403 { error: 'tch.notApproved' }.
 // Kol nepaleista migracija 010 – 409 { error: 'classes.needsMigration' } (svetainė tada rodo pavyzdines klases).
 declare(strict_types=1);
 
@@ -14,6 +15,10 @@ try {
     // Administratorius gali atidaryti erdvę – jam klasių sąrašas tiesiog tuščias.
     $user = require_role('teacher', 'school', 'admin');
     require_classes_table();
+    // Nepatvirtintas mokytojas mokinių nemato (svetainė tada rodo pavyzdines klases ir pranešimą).
+    if ($user['role'] === 'teacher' && !teacher_approved((int) $user['id'])) {
+        json_response(['ok' => false, 'error' => 'tch.notApproved'], 403);
+    }
     json_response(['ok' => true, 'classes' => teacher_classes((int) $user['id'])]);
 } catch (Throwable $error) {
     error_log('mokytojas/klases.php: ' . $error->getCode());

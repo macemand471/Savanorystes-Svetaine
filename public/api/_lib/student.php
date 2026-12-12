@@ -8,9 +8,11 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/mail.php';
+require_once __DIR__ . '/rate_limit.php';
 
 const PARENT_CONSENT_DAYS = 14;        // tiek galioja nuoroda; po to nepatvirtinta paskyra ištrinama
 const PARENT_MAIL_WAIT_MINUTES = 10;   // laišką tėvams iš naujo galima siųsti ne dažniau
+const PARENT_MAILS_PER_DAY = 3;        // vienu tėvų adresu – ne daugiau laiškų per parą (iš visų paskyrų)
 
 /** Ar serveryje jau paleistos mokinių migracijos (008 ir 009). Be jų mokinių paskyrų nekuriame. */
 function students_ready(): bool
@@ -67,6 +69,21 @@ function require_student_with_consent(): array
 }
 
 /**
+ * Ar šiuo adresu tėvams per parą jau išsiųsta per daug laiškų. Saugo nuo to, kad kas nors,
+ * kurdamas daug paskyrų, Voluntis vardu siuntinėtų laiškus svetimam žmogui.
+ */
+function parent_mail_limited(string $parentEmail): bool
+{
+    return rate_limited(parent_mail_bucket($parentEmail), PARENT_MAILS_PER_DAY, 24 * 3600);
+}
+
+/** Krepšelis pagal tėvų el. paštą. Saugome tik maišą, ne patį adresą. */
+function parent_mail_bucket(string $parentEmail): string
+{
+    return 'parent:' . hash('sha256', mb_strtolower($parentEmail));
+}
+
+/**
  * Sukuria naują tėvų nuorodą ir išsiunčia laišką. Senoji nuoroda nebegalioja.
  * Grąžina, ar laišką pavyko išsiųsti.
  */
@@ -80,6 +97,7 @@ function send_parent_consent(PDO $pdo, int $userId, string $childName, string $p
     )->execute([$parentEmail, hash('sha256', $token), $userId]);
 
     $link = site_url() . '/tevu-sutikimas?token=' . $token;
+    rate_limit_record(parent_mail_bucket($parentEmail));
     return send_mail($parentEmail, parent_mail_subject($lang), parent_mail_body($lang, $childName, $link));
 }
 

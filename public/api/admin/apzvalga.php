@@ -60,6 +60,27 @@ try {
          ORDER BY created_at DESC LIMIT ' . ADMIN_LIST_LIMIT
     )->fetchAll());
 
+    // Mokytojai (migracija 016): mokytoju užsiregistruoti gali bet kas, todėl klasėmis naudotis gali tik
+    // patvirtintas mokytojas – jį patvirtina mokykla („Jūsų mokytojai“) arba komanda čia.
+    $teachers = null;
+    if (has_migration('016_saugumas')) {
+        $teachers = array_map(static fn ($r) => [
+            'id' => (int) $r['user_id'],
+            'name' => $r['first_name'] . ' ' . $r['last_name'],
+            'school' => $r['school_name'],
+            'email' => $r['email'],
+            'createdAt' => $r['created_at'],
+            'approvedAt' => $r['approved_at'],
+            'schoolConfirmed' => $r['school_status'] === 'confirmed',
+        ], $pdo->query(
+            "SELECT t.user_id, t.school_name, t.approved_at, t.school_status,
+                    u.first_name, u.last_name, u.email, u.created_at
+             FROM teachers t JOIN users u ON u.id = t.user_id
+             ORDER BY t.approved_at IS NOT NULL OR t.school_status <=> 'confirmed', u.created_at DESC
+             LIMIT " . ADMIN_LIST_LIMIT
+        )->fetchAll());
+    }
+
     $questions = array_map(static fn ($r) => [
         'id' => (int) $r['id'],
         'email' => $r['email'],
@@ -85,6 +106,7 @@ try {
         'roles' => $roles,
         'organizations' => $places('organizations'),
         'schools' => $places('schools'),
+        'teachers' => $teachers, // null – migracija 016 dar nepaleista
         'users' => $users,
         'questions' => $questions,
     ]);

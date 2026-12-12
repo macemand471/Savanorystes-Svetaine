@@ -6,12 +6,14 @@ declare(strict_types=1);
 
 require __DIR__ . '/_lib/db.php';
 require __DIR__ . '/_lib/session.php';
+require __DIR__ . '/_lib/rate_limit.php';
 require __DIR__ . '/_lib/validate.php';
 
 const QUESTION_MIN = 10;
 const QUESTION_MAX = 2000;
 const QUESTIONS_PER_WINDOW = 3; // tiek klausimų per QUESTION_WINDOW sekundžių vienai sesijai
 const QUESTION_WINDOW = 600;
+const QUESTIONS_PER_IP_HOUR = 10; // ir iš vieno IP per valandą (sesiją galima apeiti, IP – sunkiau)
 
 require_method('POST');
 require_csrf();
@@ -39,7 +41,7 @@ $recent = array_filter(
     $_SESSION['questions'] ?? [],
     static fn ($time) => is_int($time) && $time > $now - QUESTION_WINDOW
 );
-if (count($recent) >= QUESTIONS_PER_WINDOW) {
+if (count($recent) >= QUESTIONS_PER_WINDOW || rate_limited(ip_bucket('question'), QUESTIONS_PER_IP_HOUR, 3600)) {
     json_response(['ok' => false], 429);
 }
 
@@ -53,4 +55,5 @@ try {
 
 $recent[] = $now;
 $_SESSION['questions'] = array_values($recent);
+rate_limit_record(ip_bucket('question'));
 json_response(['ok' => true]);

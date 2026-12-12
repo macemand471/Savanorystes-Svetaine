@@ -28,6 +28,7 @@ export const EXPECTED_MIGRATIONS = [
   '013_veiklu_vieta',
   '014_klasiu_skelbimai',
   '015_mokytoju_mokyklos',
+  '016_saugumas',
 ];
 
 /** Atmetimo priežasties ilgis (toks pat kaip serveryje, public/api/admin/atmesti.php). */
@@ -71,6 +72,7 @@ export function withoutUser(overview, user) {
     roles: { ...overview.roles, [user.role]: Math.max(0, (overview.roles[user.role] ?? 0) - 1) },
     organizations: others(overview.organizations),
     schools: others(overview.schools),
+    teachers: overview.teachers ? others(overview.teachers) : overview.teachers,
   };
 }
 
@@ -88,9 +90,12 @@ export function pickActiveSection(sections, offset) {
   return active;
 }
 
-/** Organizacijos ar mokyklos būsena: 'approved' (patvirtinta), 'rejected' (atmesta) arba 'waiting'. */
+/**
+ * Organizacijos, mokyklos ar mokytojo būsena: 'approved' (patvirtinta), 'rejected' (atmesta) arba 'waiting'.
+ * Mokytoją gali patvirtinti ir jo mokykla (schoolConfirmed).
+ */
 export function placeStatus(place) {
-  if (place.approvedAt) return 'approved';
+  if (place.approvedAt || place.schoolConfirmed) return 'approved';
   if (place.rejectedAt) return 'rejected';
   return 'waiting';
 }
@@ -111,7 +116,7 @@ export function adminSummary(data) {
   const waiting = (list) => list.filter((item) => placeStatus(item) === 'waiting').length;
   return {
     users: Object.values(data.roles).reduce((total, n) => total + n, 0),
-    waiting: waiting(data.organizations) + waiting(data.schools),
+    waiting: waiting(data.organizations) + waiting(data.schools) + waiting(data.teachers ?? []),
     questions: data.questions.filter((q) => !q.answeredAt).length,
   };
 }
@@ -213,11 +218,15 @@ function placeRow(type, place, language) {
   const row = el('li', 'g-row adm-row');
   const main = el('div', 'g-row-main');
   main.append(el('p', 'g-row-title', place.name));
-  const meta = [
-    t('adm.code', language).replace('{code}', place.code),
-    t('adm.contact', language).replace('{name}', place.contact),
-    t('adm.registered', language).replace('{date}', dateText(place.createdAt, language)),
-  ];
+  // Mokytojas neturi įmonės kodo – vietoj jo rodome mokyklą, kurią jis nurodė.
+  const meta =
+    type === 'teacher'
+      ? [t('adm.teacherSchool', language).replace('{school}', place.school)]
+      : [
+          t('adm.code', language).replace('{code}', place.code),
+          t('adm.contact', language).replace('{name}', place.contact),
+        ];
+  meta.push(t('adm.registered', language).replace('{date}', dateText(place.createdAt, language)));
   main.append(el('p', 'p-small', meta.join(' · ')));
   const mail = el('a', 'adm-mail', place.email);
   mail.href = `mailto:${place.email}`;
@@ -260,10 +269,17 @@ function placeRow(type, place, language) {
   );
 
   const actions = el('div', 'adm-actions');
-  actions.append(badge, approve);
+  // Mokytoją, kurį jau patvirtino jo mokykla, komandai tvirtinti nereikia (mygtuko nerodome).
+  if (place.schoolConfirmed && !place.approvedAt) {
+    badge.textContent = t('adm.schoolConfirmed', language);
+    actions.append(badge);
+  } else {
+    actions.append(badge, approve);
+  }
   const key = `${type}:${place.id}`;
-  // Atmesti galima tik paleidus migraciją 005 (serveris praneša canReject).
-  if (data.system.canReject && status !== 'rejected' && rejectKey !== key) {
+  // Atmesti galima tik paleidus migraciją 005 (serveris praneša canReject). Mokytojų neatmetame:
+  // nepatvirtintas mokytojas tiesiog negali naudotis klasėmis.
+  if (type !== 'teacher' && data.system.canReject && status !== 'rejected' && rejectKey !== key) {
     const reject = placeButton('h-btn-line', 'adm.reject', place, language);
     reject.addEventListener('click', () => {
       rejectKey = key;
@@ -343,8 +359,16 @@ function rejectForm(type, place, language) {
 }
 
 function renderPlaces(language) {
-  const lists = { organization: data?.organizations, school: data?.schools };
-  const empty = { organization: 'adm.emptyOrg', school: 'adm.emptySchool' };
+  const lists = {
+    organization: data?.organizations,
+    school: data?.schools,
+    teacher: data?.teachers,
+  };
+  const empty = {
+    organization: 'adm.emptyOrg',
+    school: 'adm.emptySchool',
+    teacher: 'adm.emptyTeacher',
+  };
   for (const [type, places] of Object.entries(lists)) {
     const list = document.querySelector(`[data-places="${type}"]`);
     if (!places) {

@@ -15,6 +15,9 @@ JAR="$(mktemp)"
 trap 'rm -f "$JAR"' EXIT
 fail() { echo "KLAIDA: $1" >&2; exit 1; }
 
+# Ankstesnių paleidimų ribojimai (migracija 016) netrukdo: visi bandymai ateina iš to paties IP.
+sql "DELETE FROM rate_limits;" 2>/dev/null || true
+
 echo "1. /api/busena.php"
 curl -sf "$BASE/busena.php" | grep -q '"ok":true' || fail "duomenų bazė nepasiekiama"
 
@@ -34,6 +37,9 @@ echo "3. netinkami duomenys -> 422 su klaidomis"
 out=$(post '{"role":"organization","email":"ne-pastas","password":"123","agree":false}')
 [ "$(tail -n1 <<<"$out")" = 422 ] || fail "tikėtasi 422: $out"
 grep -q '"code":"register.errorCode"' <<<"$out" || fail "nėra kodo klaidos: $out"
+echo "3b. vardas su nuoroda ar skaičiais atmetamas (kad jo nebūtų galima įrašyti į tėvų laišką)"
+out=$(post '{"role":"teacher","firstName":"www evil lt 123","lastName":"Testauskas","email":"testas@pvz.lt","password":"slaptazodis1","placeName":"Gimnazija","agree":true}')
+grep -q '"firstName":"register.errorFirstName"' <<<"$out" || fail "priimtas vardas su skaičiais: $out"
 
 # Gimimo metai: vyresnis nei 14 m. ir jaunesnis (12 m.) mokinys.
 OLDER=$(( $(date +%Y) - 16 ))
@@ -395,6 +401,8 @@ sql "DELETE FROM users WHERE email IN ('$MOK1', '$MOK2', '$MOKINYS');
        ('$MOK1', '$hash', 'teacher', 'Rūta', 'Mokytoja'),
        ('$MOK2', '$hash', 'teacher', 'Petras', 'Kitas'),
        ('$MOKINYS', '$hash', 'student', 'Lukas', 'Klasiokas');
+     INSERT INTO teachers (user_id, school_name, approved_at)
+     SELECT id, 'Bandymų gimnazija', NOW() FROM users WHERE email IN ('$MOK1', '$MOK2');
      INSERT INTO students (user_id, school_name, grade, birth_year, consent_by, consent_at)
      SELECT id, 'Bandymų gimnazija', 7, 2013, 'self', NOW() FROM users WHERE email = '$MOKINYS';"
 for pair in "$MOK1:$JAR11" "$MOK2:$JAR12" "$MOKINYS:$JAR13"; do
@@ -520,6 +528,8 @@ sql "DELETE FROM users WHERE email IN ('$T1', '$T2', '$S1', '$S2');
      INSERT INTO users (email, password_hash, role, first_name, last_name) VALUES
        ('$T1', '$hash', 'teacher', 'Asta', 'Mokytoja'), ('$T2', '$hash', 'teacher', 'Jonas', 'Kitas'),
        ('$S1', '$hash', 'student', 'Ema', 'Mokinė'), ('$S2', '$hash', 'student', 'Tomas', 'Svetimas');
+     INSERT INTO teachers (user_id, school_name, approved_at)
+       SELECT id, 'Gimnazija', NOW() FROM users WHERE email IN ('$T1', '$T2');
      INSERT INTO classes (teacher_id, name, join_code)
        SELECT id, IF(email = '$T1', '6a', '6b'), IF(email = '$T1', 'MVAAA2', 'MVBBB2')
        FROM users WHERE email IN ('$T1', '$T2');
@@ -621,9 +631,9 @@ JMT2="$(mktemp)"
 sql "DELETE FROM users WHERE email = '$SCH_T2';
      INSERT INTO users (email, password_hash, role, first_name, last_name)
        VALUES ('$SCH_T2', '$hash', 'teacher', 'Jonas', 'Kitas');
-     INSERT INTO teachers (user_id, school_name)
-       SELECT id, ' bandymų PROGIMNAZIJA ' FROM users WHERE email = '$SCH_T'
-       UNION ALL SELECT id, 'Kita gimnazija' FROM users WHERE email = '$SCH_T2';"
+     INSERT INTO teachers (user_id, school_name, approved_at)
+       SELECT id, ' bandymų PROGIMNAZIJA ' , NOW() FROM users WHERE email = '$SCH_T'
+       UNION ALL SELECT id, 'Kita gimnazija', NULL FROM users WHERE email = '$SCH_T2';"
 api prisijungti.php "{\"email\":\"$SCH_T2\",\"password\":\"mokykla-slaptazodis\"}" "$JMT2" >/dev/null
 sch_teacher=$(sql "SELECT id FROM users WHERE email = '$SCH_T';")
 other_teacher=$(sql "SELECT id FROM users WHERE email = '$SCH_T2';")
@@ -654,7 +664,45 @@ curl -sf -b "$JMT" "$BASE/vartotojas.php" | grep -q '"schoolConfirmed":true' || 
 out=$(api mokykla/mokytojas.php "{\"action\":\"reject\",\"teacherId\":$sch_teacher}" "$JM")
 [ "$(status "$out")" = 200 ] || fail "mokykla neatšaukė mokytojo: $out"
 curl -sf -b "$JM" "$BASE/mokykla/mokytojai.php" | grep -q '"teachers":\[\]' || fail "atmestas mokytojas vis dar matomas"
-sql "DELETE FROM users WHERE email IN ('$SCH', '$SCH_T', '$SCH_T2', '$SCH_S', '$SCH_X');"
-rm -f "$JM" "$JMT" "$JMT2" "$JMS" "$JMX"
+
+echo "24. nepatvirtintas mokytojas nekuria klasių ir nemato mokinių; mokinys negali prisijungti prie jo klasės"
+# Jonas Kitas (SCH_T2) – mokytojas, kurio nepatvirtino nei mokykla, nei komanda.
+curl -sf -b "$JMT2" "$BASE/vartotojas.php" | grep -q '"teacherApproved":false' || fail "mokytojas nemato, kad nepatvirtintas"
+out=$(api mokytojas/klase.php '{"action":"create","name":"5a"}' "$JMT2")
+[ "$(status "$out")" = 403 ] && grep -q '"error":"tch.notApproved"' <<<"$out" || fail "nepatvirtintas mokytojas sukūrė klasę: $out"
+code=$(curl -s -o /dev/null -w '%{http_code}' -b "$JMT2" "$BASE/mokytojas/klases.php")
+[ "$code" = 403 ] || fail "nepatvirtintas mokytojas mato klases: $code"
+# Klasė, sukurta anksčiau (pvz., prieš šį pataisymą), mokiniui „neegzistuoja“.
+sql "INSERT INTO classes (teacher_id, name, join_code) SELECT id, '5a', 'NPAAA2' FROM users WHERE email = '$SCH_T2';"
+out=$(api mokinys/klase.php '{"code":"NPAAA2"}' "$JMS")
+grep -q '"code":"join.error.notFound"' <<<"$out" || fail "mokinys prisijungė prie nepatvirtinto mokytojo klasės: $out"
+# Komanda (admin) patvirtina mokytoją – tada jis gali dirbti, o mokinys prisijungti.
+sql "DELETE FROM users WHERE email = 'admin-mokytoju@pvz.lt';
+     INSERT INTO users (email, password_hash, role, first_name, last_name)
+       VALUES ('admin-mokytoju@pvz.lt', '$hash', 'admin', 'Adminas', 'Testas');"
+JA="$(mktemp)"
+api prisijungti.php '{"email":"admin-mokytoju@pvz.lt","password":"mokykla-slaptazodis"}' "$JA" >/dev/null
+curl -sf -b "$JA" "$BASE/admin/apzvalga.php" | grep -q '"name":"Jonas Kitas","school":"Kita gimnazija"' || fail "admin nemato mokytojų"
+out=$(api admin/patvirtinti.php "{\"type\":\"teacher\",\"id\":$other_teacher,\"approve\":true}" "$JMT2")
+[ "$(status "$out")" = 403 ] || fail "mokytojas pats save patvirtino: $out"
+out=$(api admin/patvirtinti.php "{\"type\":\"teacher\",\"id\":$other_teacher,\"approve\":true}" "$JA")
+[ "$(status "$out")" = 200 ] || fail "admin nepatvirtino mokytojo: $out"
+out=$(api mokytojas/klase.php '{"action":"create","name":"5b"}' "$JMT2")
+[ "$(status "$out")" = 200 ] || fail "patvirtintas mokytojas nesukūrė klasės: $out"
+out=$(api mokinys/klase.php '{"code":"NPAAA2"}' "$JMS")
+[ "$(status "$out")" = 200 ] || fail "mokinys neprisijungė prie patvirtinto mokytojo klasės: $out"
+
+echo "25. bandymų ribojimas duomenų bazėje: klasės kodų spėliojimas neapeinamas nauja sesija"
+sql "DELETE FROM rate_limits;"
+for i in $(seq 1 10); do api mokinys/klase.php '{"code":"ZZZZZZ"}' "$JMX" >/dev/null; done
+# Nauja sesija (prisijungiama iš naujo) – ribojimas vis tiek galioja, nes jis susietas su mokiniu.
+JMX2="$(mktemp)"
+api prisijungti.php "{\"email\":\"$SCH_X\",\"password\":\"mokykla-slaptazodis\"}" "$JMX2" >/dev/null
+out=$(api mokinys/klase.php '{"code":"ZZZZZZ"}' "$JMX2")
+[ "$(status "$out")" = 429 ] || fail "spėliojimo ribojimas apeinamas nauja sesija: $out"
+sql "DELETE FROM rate_limits;"
+
+sql "DELETE FROM users WHERE email IN ('$SCH', '$SCH_T', '$SCH_T2', '$SCH_S', '$SCH_X', 'admin-mokytoju@pvz.lt');"
+rm -f "$JM" "$JMT" "$JMT2" "$JMS" "$JMX" "$JMX2" "$JA"
 
 echo "Viskas gerai."

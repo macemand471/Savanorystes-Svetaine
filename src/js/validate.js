@@ -10,6 +10,11 @@ export function isEmail(value = '') {
 
 const text = (value) => String(value ?? '').trim();
 
+// Vardas ir pavardė: tik raidės, tarpai, brūkšnelis ir apostrofas (pvz., „Ona-Marija“, „O'Neil“).
+// Taip į tėvų laišką negalima įrašyti nuorodos ar kito teksto. Ta pati taisyklė – validate.php (NAME_PATTERN).
+const NAME_PATTERN = /^\p{L}[\p{L}\p{M} '’-]*$/u;
+const validName = (name) => name.length >= 2 && name.length <= 60 && NAME_PATTERN.test(name);
+
 /** Mokytojo pakvietimas (mokyklų puslapis). `taken` – jau pakviestų el. paštai. */
 export function validateInvite({ email = '', classId = '' } = {}, taken = []) {
   const errors = {};
@@ -185,8 +190,8 @@ export function validateRegistration(values = {}, currentYear = new Date().getFu
 
   const first = text(values.firstName);
   const last = text(values.lastName);
-  if (first.length < 2 || first.length > 60) errors.firstName = 'register.errorFirstName';
-  if (last.length < 2 || last.length > 60) errors.lastName = 'register.errorLastName';
+  if (!validName(first)) errors.firstName = 'register.errorFirstName';
+  if (!validName(last)) errors.lastName = 'register.errorLastName';
   if (!isEmail(values.email)) errors.email = 'form.errorEmail';
 
   // Slaptažodžio netrimuojame. Ilgis baitais (UTF-8), nes taip skaičiuoja serveris.

@@ -10,9 +10,12 @@
 declare(strict_types=1);
 
 require __DIR__ . '/../_lib/classes.php';
+require __DIR__ . '/../_lib/rate_limit.php';
 
-// Kodų spėliojimo ribojimas: ne daugiau kaip 10 neteisingų kodų per 15 minučių vienai sesijai.
+// Kodų spėliojimo ribojimas: ne daugiau kaip 10 neteisingų kodų per 15 minučių vienam mokiniui
+// (duomenų bazėje, migracija 016) ir 30 – iš vieno IP. Be migracijos 016 – kaip anksčiau, sesijoje.
 const JOIN_MAX_FAILS = 10;
+const JOIN_MAX_FAILS_IP = 30;
 const JOIN_WINDOW_SECONDS = 15 * 60;
 
 try {
@@ -28,7 +31,7 @@ try {
     require_method('POST');
     require_csrf();
 
-    if (join_blocked()) {
+    if (join_blocked($studentId)) {
         json_response(['ok' => false, 'errors' => ['code' => 'join.error.tooMany']], 429);
     }
     $code = normalize_class_code(read_json_body()['code'] ?? '');
@@ -38,15 +41,19 @@ try {
     if (!valid_class_code($code)) {
         json_response(['ok' => false, 'errors' => ['code' => 'join.error.format']], 422);
     }
-    $stmt = db()->prepare('SELECT id FROM classes WHERE join_code = ?');
+    // Klasė ir jos savininkas. Nepatvirtinto mokytojo (ar mokyklos) klasės mokiniui „nėra“:
+    // taip nepažįstamas žmogus, užsiregistravęs mokytoju, negali surinkti vaikų į savo klasę.
+    $stmt = db()->prepare(
+        'SELECT c.id, c.teacher_id, u.role FROM classes c JOIN users u ON u.id = c.teacher_id WHERE c.join_code = ?'
+    );
     $stmt->execute([$code]);
-    $classId = $stmt->fetchColumn();
-    if ($classId === false) {
-        record_failed_join();
+    $class = $stmt->fetch();
+    if ($class === false || !class_owner_approved((int) $class['teacher_id'], $class['role'])) {
+        record_failed_join($studentId);
         json_response(['ok' => false, 'errors' => ['code' => 'join.error.notFound']], 422);
     }
 
-    $classId = (int) $classId;
+    $classId = (int) $class['id'];
     $current = student_class($studentId);
     if ($current !== null && $current['id'] === $classId) {
         // Jau šioje klasėje: nieko nekeičiame, tik atšaukiame kitą laukiantį prašymą.
@@ -78,16 +85,25 @@ function my_class_state(int $studentId): array
     return ['class' => student_class($studentId), 'request' => student_class_request($studentId)];
 }
 
-/** Ar per daug neteisingų kodų šioje sesijoje. Seni bandymai po 15 min. pamirštami. */
-function join_blocked(): bool
+/** Ar per daug neteisingų kodų: šiam mokiniui, iš šio IP arba (be migracijos 016) šioje sesijoje. */
+function join_blocked(int $studentId): bool
 {
+    if (rate_limits_ready()) {
+        return rate_limited('join:user:' . $studentId, JOIN_MAX_FAILS, JOIN_WINDOW_SECONDS)
+            || rate_limited(ip_bucket('join'), JOIN_MAX_FAILS_IP, JOIN_WINDOW_SECONDS);
+    }
     $since = time() - JOIN_WINDOW_SECONDS;
     $fails = array_filter($_SESSION['join_fails'] ?? [], fn ($time) => is_int($time) && $time > $since);
     $_SESSION['join_fails'] = array_values($fails);
     return count($fails) >= JOIN_MAX_FAILS;
 }
 
-function record_failed_join(): void
+function record_failed_join(int $studentId): void
 {
+    if (rate_limits_ready()) {
+        rate_limit_record('join:user:' . $studentId);
+        rate_limit_record(ip_bucket('join'));
+        return;
+    }
     $_SESSION['join_fails'][] = time();
 }

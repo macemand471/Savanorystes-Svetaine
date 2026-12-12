@@ -6,12 +6,14 @@ declare(strict_types=1);
 
 require __DIR__ . '/_lib/auth.php';
 require __DIR__ . '/_lib/mail.php';
+require __DIR__ . '/_lib/rate_limit.php';
 require __DIR__ . '/_lib/validate.php';
 
 const RESET_VALID_MINUTES = 60;
 const RESETS_PER_USER_HOUR = 3;  // daugiau laiškų tam pačiam žmogui per valandą nesiunčiame
 const RESETS_PER_SESSION = 3;    // ir ne daugiau kaip 3 prašymai per 10 min. iš vienos sesijos
 const RESET_SESSION_WINDOW = 600;
+const RESETS_PER_IP_HOUR = 20;   // ir ne daugiau kaip 20 per valandą iš vieno IP (sesiją galima apeiti)
 
 require_method('POST');
 require_csrf();
@@ -28,11 +30,12 @@ $recent = array_filter(
     $_SESSION['resets'] ?? [],
     static fn ($time) => is_int($time) && $time > $now - RESET_SESSION_WINDOW
 );
-if (count($recent) >= RESETS_PER_SESSION) {
+if (count($recent) >= RESETS_PER_SESSION || rate_limited(ip_bucket('reset'), RESETS_PER_IP_HOUR, 3600)) {
     json_response(['ok' => false, 'error' => 'reset.errorTooMany'], 429);
 }
 $recent[] = $now;
 $_SESSION['resets'] = array_values($recent);
+rate_limit_record(ip_bucket('reset'));
 
 try {
     $pdo = db();

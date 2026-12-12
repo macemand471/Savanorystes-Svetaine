@@ -89,7 +89,8 @@ export async function postAnnouncement(classId, text, send = postJson) {
     const { data } = await send(TEACHER_API, { action: 'create', classId, text: text.trim() });
     if (data.ok) return { announcement: data.announcement };
     if (data.errors) return { errors: data.errors };
-    return { errors: { text: data.error === 'sch.notApproved' ? data.error : 'tch.saveFailed' } };
+    const known = ['sch.notApproved', 'tch.notApproved'];
+    return { errors: { text: known.includes(data.error) ? data.error : 'tch.saveFailed' } };
   } catch {
     return { errors: { text: 'tch.saveFailed' } };
   }

@@ -35,7 +35,7 @@ function saveResult(data) {
   if (data.ok && data.activity) return { activity: data.activity };
   if (data.errors) return { errors: data.errors };
   // Žinomos klaidos rodomos savo tekstu: dar nepaleista migracija arba mokyklos dar nepatvirtino komanda.
-  const known = ['tch.needsMigration', 'sch.notApproved'];
+  const known = ['tch.needsMigration', 'sch.notApproved', 'tch.notApproved'];
   return { error: known.includes(data.error) ? data.error : 'tch.saveFailed' };
 }
 
@@ -352,15 +352,17 @@ export function setupActivityDialog({ getClasses, getLanguage, onCreated, onEdit
 }
 
 /**
- * Ar mokyklos erdvėje rodyti „Jūsų mokyklą dar tikrina komanda“: tik mokyklai, kurios dar nepatvirtino.
- * Mokytojui ir administratoriui – ne.
+ * Ar rodyti „dar tikriname“ pranešimą: mokyklai, kurios dar nepatvirtino komanda, ir mokytojui,
+ * kurio dar nepatvirtino nei mokykla, nei komanda (serveris praneša teacherApproved: false).
+ * Administratoriui – ne.
  */
 export function schoolWaitsApproval(user) {
+  if (user?.role === 'teacher') return user.teacherApproved === false;
   return user?.role === 'school' && user.schoolApproved !== true;
 }
 
 /**
- * Nepatvirtintai mokyklai parodo pranešimą ([data-not-approved]) ir išjungia mygtukus „Nauja klasė“
+ * Nepatvirtintai mokyklai ar mokytojui parodo pranešimą ([data-not-approved]) ir išjungia mygtukus „Nauja klasė“
  * bei „Sukurti mokyklos veiklą“. Tai tik sąsaja: serveris vis tiek neleidžia (require_class_owner).
  */
 export function showSchoolApproval(user) {

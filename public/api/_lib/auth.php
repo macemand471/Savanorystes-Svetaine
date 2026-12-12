@@ -74,9 +74,45 @@ function school_approved(int $userId): bool
 }
 
 /**
+ * Ar mokytojas patvirtintas: jį patvirtino jo mokykla (migracija 015) arba komanda (migracija 016).
+ * Mokytoju užsiregistruoti gali bet kas, todėl nepatvirtintas mokytojas mokinių duomenų nemato,
+ * klasių nekuria ir skelbimų vaikams nerašo.
+ */
+function teacher_approved(int $userId): bool
+{
+    $checks = [];
+    if (has_migration('015_mokytoju_mokyklos')) {
+        $checks[] = "school_status = 'confirmed'";
+    }
+    if (has_migration('016_saugumas')) {
+        $checks[] = 'approved_at IS NOT NULL';
+    }
+    if ($checks === []) {
+        return false; // dar nėra kaip patvirtinti
+    }
+    // $checks – tik mūsų pačių tekstas, ne vartotojo įvestis.
+    $stmt = db()->prepare('SELECT ' . implode(' OR ', $checks) . ' FROM teachers WHERE user_id = ?');
+    $stmt->execute([$userId]);
+    return (bool) $stmt->fetchColumn();
+}
+
+/**
+ * Ar klasės savininkas (mokytojas ar mokykla) patvirtintas. Pagal tai mokinys gali prisijungti
+ * prie klasės, o savininkas – tvarkyti klases.
+ */
+function class_owner_approved(int $userId, string $role): bool
+{
+    if ($role === 'teacher') {
+        return teacher_approved($userId);
+    }
+    return $role === 'school' && school_approved($userId);
+}
+
+/**
  * Klasių ir mokyklos veiklų savininkas: mokytojas arba mokykla (mokyklos atstovas).
  * Mokykla klases ir veiklas kurti ar keisti gali tik tada, kai ją patvirtino komanda
  * (kaip ir organizacija valandas). Kitaip – 403 { error: 'sch.notApproved' }.
+ * Mokytojas – tik tada, kai jį patvirtino mokykla arba komanda. Kitaip – 403 { error: 'tch.notApproved' }.
  * Visi duomenys toliau filtruojami pagal classes.teacher_id = šio vartotojo ID, todėl mokykla
  * mato tik savo klases, o mokytojas – tik savo.
  */
@@ -85,6 +121,9 @@ function require_class_owner(): array
     $user = require_role('teacher', 'school');
     if ($user['role'] === 'school' && !school_approved((int) $user['id'])) {
         json_response(['ok' => false, 'error' => 'sch.notApproved'], 403);
+    }
+    if ($user['role'] === 'teacher' && !teacher_approved((int) $user['id'])) {
+        json_response(['ok' => false, 'error' => 'tch.notApproved'], 403);
     }
     return $user;
 }
@@ -169,6 +208,8 @@ function account_details(array $user): array
         return [
             'schoolName' => $teacher ? $teacher['school_name'] : null,
             'schoolConfirmed' => $teacher !== false && $teacher['school_status'] === 'confirmed',
+            // Ar mokytojas jau gali naudotis klasėmis (patvirtino mokykla arba komanda).
+            'teacherApproved' => teacher_approved((int) $user['id']),
         ];
     }
     if ($user['role'] === 'school') {

@@ -42,8 +42,8 @@ export default {
       'Registracija veikia. Tai bandomasis režimas, todėl duomenys neišsaugoti ir paskyra nesukurta.',
     'register.failed': 'Kažkas nepavyko. Pabandyk dar kartą po minutės.',
     'register.errorRole': 'Pasirink, kas esi.',
-    'register.errorFirstName': 'Įrašyk vardą (bent 2 raidės).',
-    'register.errorLastName': 'Įrašyk pavardę (bent 2 raidės).',
+    'register.errorFirstName': 'Įrašyk vardą (bent 2 raidės, be skaičių ir nuorodų).',
+    'register.errorLastName': 'Įrašyk pavardę (bent 2 raidės, be skaičių ir nuorodų).',
     'register.errorPassword': 'Slaptažodis turi būti bent 8 simbolių ir ne per ilgas.',
     'register.errorPlaceName': 'Įrašyk pavadinimą.',
     'register.errorCode': 'Kodas – 9 skaitmenys.',
@@ -69,6 +69,8 @@ export default {
       'Jaunesniems nei 14 metų reikia tėvų sutikimo. Jiems nusiųsime laišką su mygtuku „Sutinku“.',
     'register.errorGrade': 'Pasirink savo klasę.',
     'register.errorParentSame': 'Įrašyk tėvų el. paštą, ne savo.',
+    'register.errorParentLimit': 'Šiuo adresu šiandien jau išsiųsta daug laiškų. Pabandyk rytoj.',
+    'register.errorTooMany': 'Iš šio interneto ryšio jau daug registracijų. Pabandyk po valandos.',
   },
   en: {
     'nav.register': 'Sign up',
@@ -112,8 +114,8 @@ export default {
       'Sign-up works. This is test mode, so nothing was saved and no account was created.',
     'register.failed': 'Something went wrong. Please try again in a minute.',
     'register.errorRole': 'Choose who you are.',
-    'register.errorFirstName': 'Enter your first name (at least 2 letters).',
-    'register.errorLastName': 'Enter your last name (at least 2 letters).',
+    'register.errorFirstName': 'Enter your first name (at least 2 letters, no numbers or links).',
+    'register.errorLastName': 'Enter your last name (at least 2 letters, no numbers or links).',
     'register.errorPassword': 'The password must be at least 8 characters and not too long.',
     'register.errorPlaceName': 'Enter the name.',
     'register.errorCode': 'The code is 9 digits.',
@@ -139,5 +141,9 @@ export default {
       'If you are under 14, a parent has to agree. We will send them an email with an “I agree” button.',
     'register.errorGrade': 'Choose your grade.',
     'register.errorParentSame': "Enter your parent's email, not your own.",
+    'register.errorParentLimit':
+      'Many emails were already sent to this address today. Try again tomorrow.',
+    'register.errorTooMany':
+      'Too many sign-ups from this internet connection. Try again in an hour.',
   },
 };

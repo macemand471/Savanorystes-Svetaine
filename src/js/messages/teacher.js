@@ -128,6 +128,9 @@ export default {
     'sch.listText':
       'Veiklos jūsų mokyklos mokiniams. Jas mato tik pasirinktų jūsų klasių mokiniai, kiti Voluntis vartotojai – ne.',
     'sch.onlyOurStudents': 'Šias veiklas mato tik jūsų mokyklos klasių mokiniai.',
+    // Mokytojas, kurio dar nepatvirtino mokykla ar komanda (require_class_owner serveryje).
+    'tch.notApproved':
+      'Jūsų paskyrą dar turi patvirtinti jūsų mokykla Voluntis sistemoje arba Voluntis komanda. Iki tol matote pavyzdines klases, o kurti klasių ir matyti mokinių negalite.',
     'sch.notApproved':
       'Jūsų mokyklą dar tikrina Voluntis komanda. Kai ją patvirtinsime, galėsite kurti klases ir veiklas.',
     // Skiltis „Jūsų mokytojai“ (src/js/schoolTeachers.js).
@@ -277,6 +280,8 @@ export default {
     'sch.listText':
       'Activities for your school’s students. Only students in the classes you choose can see them, nobody else on Voluntis.',
     'sch.onlyOurStudents': 'Only students in your school’s classes can see these activities.',
+    'tch.notApproved':
+      'Your account still needs to be approved by your school on Voluntis or by the Voluntis team. Until then you see sample classes and cannot create classes or see students.',
     'sch.notApproved':
       'The Voluntis team is still checking your school. Once it is approved, you can create classes and activities.',
     'sch.teachersTitle': 'Your teachers',
