@@ -10,9 +10,11 @@ export function prefersReducedMotion() {
  * Elementai švelniai atsiranda (iškyla), kai pasiekia ekraną.
  * `groups` – sąrašas { selector, stagger }: stagger=true reiškia, kad kiekvienas rastas
  * elementas atsiranda šiek tiek vėliau už ankstesnį (pvz. sąrašo punktai).
+ * `repeat: true` – kai elementas visai išeina iš ekrano, jis vėl paslepiamas, todėl
+ * grįžus atgal iškyla iš naujo (kaip pagrindiniame puslapyje).
  * Be JavaScript ar su „mažiau judesio“ viskas tiesiog matoma iš karto.
  */
-export function setupReveal(groups, root = document) {
+export function setupReveal(groups, root = document, { repeat = false } = {}) {
   if (prefersReducedMotion() || !('IntersectionObserver' in globalThis)) return;
 
   const observer = new IntersectionObserver(
@@ -26,14 +28,34 @@ export function setupReveal(groups, root = document) {
     { rootMargin: '0px 0px -10% 0px', threshold: 0.12 },
   );
 
+  // Antras stebėtojas (be paraštės) sužino, kada elementas visai dingo iš ekrano.
+  const exitObserver = repeat ? onLeaveScreen((node) => resetReveal(node, observer)) : null;
+
   for (const { selector, stagger = false } of groups) {
     root.querySelectorAll(selector).forEach((node, index) => {
       node.classList.add('reveal');
       if (stagger) node.style.setProperty('--reveal-i', String(index));
       observer.observe(node);
+      exitObserver?.observe(node);
     });
   }
   return observer;
+}
+
+/** Paslepia elementą ir vėl laukia, kol jis pasirodys ekrane. */
+function resetReveal(node, observer) {
+  if (!node.classList.contains('is-visible')) return;
+  node.classList.remove('is-visible');
+  observer.observe(node);
+}
+
+/** Stebėtojas, kuris iškviečia `callback(node)`, kai elementas visai išeina iš ekrano. */
+export function onLeaveScreen(callback) {
+  return new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) callback(entry.target);
+    }
+  });
 }
 
 /** Iš naujo paleidžia CSS animaciją, pridėdama klasę (pvz. 'is-flash'). */
