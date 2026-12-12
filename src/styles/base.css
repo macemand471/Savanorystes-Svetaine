@@ -1122,6 +1122,37 @@ html.h-menu-locked .h-header.h-header {
   display: none;
 }
 
+/* Klausimai „eilutėmis“ (klasė h-faq-lines skiltyje): paspaudus klausimą,
+   numeris, klausimas ir atsakymas iškyla po vieną. */
+.h-faq-lines .h-faq-a {
+  animation: none;
+}
+
+.h-faq-lines .h-faq-a > * {
+  animation: h-faq-line 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.h-faq-lines .h-faq-a > :nth-child(2) {
+  animation-delay: 0.07s;
+}
+
+.h-faq-lines .h-faq-a > :nth-child(n + 3) {
+  animation-delay: 0.14s;
+}
+
+@keyframes h-faq-line {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .h-faq-lines .h-faq-a > * {
+    animation: none;
+  }
+}
+
 .h-faq-a p {
   margin: 0 0 12px;
   max-width: 560px;
