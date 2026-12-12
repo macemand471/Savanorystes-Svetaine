@@ -68,7 +68,7 @@
       </section>
 
       <!-- 2. Klasės: pasirinkta klasė, jos mokiniai, tvirtinimas ir eksportas -->
-      <section class="h-wrap g-section g-last" id="klases" tabindex="-1">
+      <section class="h-wrap g-section" id="klases" tabindex="-1">
         <div class="p-panel">
           <div class="p-panel-head">
             <div>
@@ -223,6 +223,28 @@
               <p class="p-status" role="status" data-class-status></p>
             </div>
           </div>
+        </div>
+      </section>
+      <!-- 3. Mokytojai: mokytojai, įrašę šios mokyklos pavadinimą. Mokykla juos patvirtina ir tada
+           mato jų klases (tik peržiūrai). Piešia src/js/schoolTeachers.js. -->
+      <section class="h-wrap g-section g-last" id="mokytojai" tabindex="-1">
+        <div class="p-panel">
+          <div class="p-panel-head">
+            <div>
+              <h2 class="p-panel-title" tabindex="-1" data-i18n="sch.teachersTitle"></h2>
+              <p class="p-small" data-i18n="sch.teachersText"></p>
+            </div>
+          </div>
+          <p class="p-status" role="status" data-teachers-status></p>
+          <p class="p-small" data-teachers-message></p>
+          <h3
+            class="sc-subtitle"
+            data-i18n="sch.teachersWaiting"
+            data-teachers-waiting-title
+            hidden
+          ></h3>
+          <ul class="t-pending" data-teachers-waiting hidden></ul>
+          <div class="sc-teachers" data-teachers-list></div>
         </div>
       </section>
     </main>

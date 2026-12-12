@@ -75,7 +75,10 @@ kur logika nėra akivaizdi. Kai baigi užduotį, trumpai lietuviškai paaiškink
   kuria veiklas, kurias mato tik jos klasių mokiniai, ir tvirtina jų valandas. Klasės savininkas – `classes.teacher_id`
   (mokytojo arba mokyklos paskyra). Kurti ir keisti gali tik komandos patvirtinta mokykla (`require_class_owner()`
   faile `_lib/auth.php`), kol nepatvirtinta – rodomas pranešimas. Mokinys savo klasėje mato mokyklos pavadinimą.
-  Mokytojų klasių mokykla kol kas nemato (mokytojai su mokykla susieti tik pavadinimu tekstu).
+  Skiltyje „Jūsų mokytojai“ (`src/js/schoolTeachers.js`, migracija `015_mokytoju_mokyklos.sql`) mokykla mato mokytojus,
+  registruodamiesi įrašiusius tokį patį mokyklos pavadinimą, ir juos patvirtina arba atmeta (`teachers.school_id`,
+  `school_status`; API `public/api/mokykla/`). Tik patvirtintų mokytojų klases ji mato, ir tik peržiūrai: mokinio vardas,
+  klasė ir patvirtintų valandų suma (be gimimo metų, sutikimo ir klasės kodo). Mokytojas savo erdvėje mato, kad mokykla mato jo klases.
 - Administratoriaus erdvė (`admin/`): `/admin` (organizacijų ir mokyklų patvirtinimas, vartotojai su paieška,
   klausimai, sistemos būsena ir trūkstamos migracijos, nuorodos į visas erdves). Puslapis pažymėtas
   `<body data-area="admin">`, jį mato tik rolė `admin`; administratorius gali atidaryti ir visas kitas erdves.
