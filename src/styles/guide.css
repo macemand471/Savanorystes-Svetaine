@@ -140,7 +140,6 @@
   align-items: flex-start;
   gap: 12px;
   line-height: 1.5;
-  transition: transform 0.25s ease;
 }
 
 .tg-not-list svg {
@@ -152,47 +151,10 @@
   stroke-width: 2.5;
   stroke-linecap: round;
   stroke-linejoin: round;
-  /* Varnelė „nusipiešia“ iš naujo užvedus pelę. */
-  stroke-dasharray: 24;
-  stroke-dashoffset: 0;
-  transition: stroke-dashoffset 0.5s ease;
-}
-
-.tg-not-list li:hover {
-  transform: translateX(6px);
-}
-
-.tg-not-list li:hover svg {
-  animation: tg-draw 0.6s ease;
-}
-
-@keyframes tg-draw {
-  from {
-    stroke-dashoffset: 24;
-  }
-
-  to {
-    stroke-dashoffset: 0;
-  }
 }
 
 @media (min-width: 720px) {
   .tg-not-list {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-/* Su „mažiau judesio“ paliekame tik spalvų pokyčius, be judėjimo. */
-@media (prefers-reduced-motion: reduce) {
-  .tg-not-list li {
-    transition: none;
-  }
-
-  .tg-not-list li:hover {
-    transform: none;
-  }
-
-  .tg-not-list li:hover svg {
-    animation: none;
   }
 }
