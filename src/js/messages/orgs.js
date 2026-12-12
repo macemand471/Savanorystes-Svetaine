@@ -92,7 +92,6 @@ export default {
     'orgs.faq4.q': 'Ką daryti, jei mokinys neatėjo?',
     'orgs.faq4.a':
       'Tvirtindami valandas, prie jo vardo paspauskite „Atmesti“. Tada valandos jam neįskaitomos.',
-    'orgs.regTitle': 'Tapkite Voluntis partneriu',
     'orgs.errorOrgName': 'Įrašykite organizacijos pavadinimą.',
     'orgs.errorOrgCode': 'Juridinio asmens kodą sudaro 9 skaitmenys.',
     'orgs.errorPerson': 'Įrašykite kontaktinio asmens vardą.',
@@ -193,7 +192,6 @@ export default {
     'orgs.faq4.q': 'What if a student did not come?',
     'orgs.faq4.a':
       'When confirming hours, press “Reject” next to their name. The hours will not be counted for them.',
-    'orgs.regTitle': 'Become a Voluntis partner',
     'orgs.errorOrgName': 'Please enter the organisation name.',
     'orgs.errorOrgCode': 'A company code has 9 digits.',
     'orgs.errorPerson': 'Please enter the contact person’s name.',
