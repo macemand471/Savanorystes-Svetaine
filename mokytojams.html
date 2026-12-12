@@ -18,7 +18,7 @@
 
     <main id="turinys">
       <!-- 1. Viršus: kam skirta ir mygtukas „Sukurti klasę“ -->
-      <section class="h-wrap p-hero tg-hero">
+      <section class="h-wrap p-hero tg-hero" id="virsus" tabindex="-1">
         <div class="p-hero-text">
           <p class="h-eyebrow" data-i18n="teachers.eyebrow"></p>
           <h1 class="h-display" data-i18n="teachers.title"></h1>
@@ -113,18 +113,13 @@
         </div>
       </section>
 
-      <!-- 7. Kvietimas -->
-      <section class="p-cta">
-        <div class="h-wrap p-cta-inner">
-          <h2 class="h-display" data-i18n="teachers.ctaTitle"></h2>
-          <a
-            class="h-btn h-btn-dark"
-            href="/prisijungti?next=%2Fmokytojas"
-            data-create-class
-            data-i18n="teachers.create"
-          ></a>
-        </div>
-      </section>
+      <!-- 7. Nuoroda atgal į viršų, kur yra mygtukas „Sukurti klasę“ -->
+      <p class="h-wrap tg-back">
+        <a class="tg-back-link" href="#virsus">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" /></svg>
+          <span data-i18n="teachers.backToCreate"></span>
+        </a>
+      </p>
     </main>
 
     <footer data-site-footer></footer>

@@ -385,6 +385,40 @@
   transform: translateX(8px) rotate(-6deg);
 }
 
+/* ---------- Nuoroda atgal į viršų (vietoj didelio geltono bloko) ---------- */
+.tg-back {
+  margin: 0;
+  padding-block: 32px var(--section-space);
+  text-align: center;
+}
+
+.tg-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.tg-back-link svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#virsus {
+  scroll-margin-top: var(--header-space);
+}
+
+#virsus:focus {
+  outline: none;
+}
+
 /* ---------- Ko daryti nereikia ---------- */
 .tg-not-wrap {
   padding-block: var(--section-space) 0;
