@@ -292,3 +292,8 @@
     transform: none;
   }
 }
+
+/* Dažni klausimai: kitas fonas nei skiltis „Tėvams“ virš jų, kad skiltys nesusilietų. */
+.sd-faq {
+  background: var(--color-dusk);
+}
