@@ -762,9 +762,10 @@ html {
   }
 }
 
-/* ---------- Meniu: šoninis skydelis iš dešinės ---------- */
-/* Paspaudus „Meniu“, skydelis išslenka iš dešinės, fonas už jo patamsėja ir susilieja.
-   Klasės: .h-drawer (skydelis), .h-drawer-backdrop (fonas), uždeda layout.js (setupMenu). */
+/* ---------- Meniu: skydelis viršuje dešinėje ---------- */
+/* Paspaudus „Meniu“, skydelis išsiplečia ratu iš paties mygtuko. Puslapis už jo nepatamsėja.
+   Rato centrą (--menu-x, --menu-y) nustato layout.js (setupMenu) pagal mygtuko vietą.
+   Klasės: .h-drawer (skydelis), .h-drawer-backdrop (nematomas sluoksnis, paspaudus jį meniu užsidaro). */
 @media (min-width: 1180px) {
   .h-logo {
     font-size: 40px;
@@ -782,13 +783,14 @@ html {
   z-index: 50;
   top: 0;
   right: 0;
-  bottom: 0;
   width: min(380px, 88vw);
+  max-height: 100vh;
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
   gap: 0;
   padding: 0 28px 28px;
+  border-bottom-left-radius: 24px;
   overflow-y: auto;
   background: var(--color-cream);
   box-shadow: -24px 0 48px -24px rgb(16 41 29 / 45%);
@@ -797,20 +799,19 @@ html {
   font-size: 22px;
   letter-spacing: -0.01em;
   text-transform: none;
-  /* Uždarytas skydelis stovi savo vietoje, bet yra „nukirptas“ iš kairės (clip-path).
-     Ne transform: translateX(100%) – toks skydelis išlįstų už ekrano ir puslapį būtų galima
-     paslinkti į šoną (ypač kai viršus turi backdrop-filter, žr. home.css). */
-  clip-path: inset(0 0 0 100%);
+  /* Uždarytas skydelis stovi savo vietoje, bet „nukirptas“ iki taško (rato spindulys 0).
+     Atidarant ratas išsiplečia iš mygtuko „Meniu“ ir uždengia visą skydelį. */
+  clip-path: circle(0 at var(--menu-x, 100%) var(--menu-y, 0));
   visibility: hidden;
   transition:
-    clip-path 0.32s cubic-bezier(0.2, 0.8, 0.2, 1),
-    visibility 0s linear 0.32s;
+    clip-path 0.55s cubic-bezier(0.6, 0, 0.2, 1),
+    visibility 0s linear 0.55s;
 }
 
 .h-header--menu .h-nav.h-drawer.is-open {
-  clip-path: inset(0);
+  clip-path: circle(150% at var(--menu-x, 100%) var(--menu-y, 0));
   visibility: visible;
-  transition: clip-path 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: clip-path 0.7s cubic-bezier(0.6, 0, 0.2, 1);
 }
 
 .h-drawer-top {
@@ -930,11 +931,12 @@ html {
   transition: none;
 }
 
-/* Atidarant meniu punktai įslysta iš kairės po vieną (--i – eilės numeris, layout.js).
+/* Atidarant meniu punktai įslysta iš kairės po vieną (--i – eilės numeris, layout.js),
+   kai ratas jau beveik išsiplėtęs. Nuo ketvirto punkto (ir nustatymai) – visi kartu, kad neatsiliktų.
    Žymeklis įslysta kartu su punktu, ant kurio jis stovi. */
 .h-drawer.is-open > :not(.h-drawer-top) {
   animation: h-nav-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  animation-delay: calc(0.08s + var(--i, 0) * 0.07s);
+  animation-delay: calc(0.3s + min(var(--i, 0), 3) * 0.07s);
 }
 
 @keyframes h-nav-in {
@@ -961,19 +963,13 @@ html {
   position: fixed;
   z-index: 45;
   inset: 0;
-  background: rgb(16 22 10 / 45%);
-  backdrop-filter: blur(6px);
-  opacity: 0;
+  /* Permatomas: puslapis lieka ryškus, bet paspaudus šalia skydelio meniu užsidaro */
+  background: transparent;
   visibility: hidden;
-  transition:
-    opacity 0.32s ease,
-    visibility 0s linear 0.32s;
 }
 
 .h-drawer-backdrop.is-open {
-  opacity: 1;
   visibility: visible;
-  transition: opacity 0.32s ease;
 }
 
 /* Kol meniu atidarytas, puslapis po juo neslenka */
