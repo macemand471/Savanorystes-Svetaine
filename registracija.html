@@ -88,8 +88,15 @@
                     name="placeName"
                     autocomplete="organization"
                     maxlength="150"
-                    aria-describedby="klaida-placeName"
+                    aria-describedby="patarimas-placeName klaida-placeName"
                   />
+                  <span
+                    class="p-hint"
+                    id="patarimas-placeName"
+                    data-i18n="register.schoolHint"
+                    data-school-hint
+                    hidden
+                  ></span>
                   <span class="h-error" id="klaida-placeName" data-error="placeName"></span>
                 </label>
                 <label class="h-field" data-field="code">
