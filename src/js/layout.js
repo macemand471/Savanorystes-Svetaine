@@ -6,7 +6,6 @@ import { applyTranslations, getLang, setLang, t } from './i18n.js';
 import { enhanceSelects } from './select.js';
 import '../styles/settings.css';
 import { buildSettings } from './settings.js';
-import { refreshTips, startTips } from './tips.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -340,7 +339,6 @@ function buildHeader(header, activePage) {
 
   const menu = el('button', 'h-menu-btn');
   menu.type = 'button';
-  menu.dataset.menuToggle = ''; // prie jo rodomas paskutinis patarimas (tips.js)
   menu.setAttribute('aria-expanded', 'false');
   menu.setAttribute('aria-controls', 'meniu');
   const menuText = el('span');
@@ -390,9 +388,8 @@ function buildHeader(header, activePage) {
     navItem('button', 'nav.logout', 'user'),
   );
 
-  // Nustatymai (kalba ir patarimai) – meniu skydelio apačioje.
-  // Įjungus patarimus meniu užsidaro, kad debesėlis būtų matomas.
-  const settings = buildSettings(activePage, { onTipsStart: () => closeMenu() });
+  // Nustatymai (kalba) – meniu skydelio apačioje.
+  const settings = buildSettings();
   nav.append(settings);
 
   tools.append(login, register, adminLink, areaSwitch, account, logout, menu);
@@ -400,7 +397,7 @@ function buildHeader(header, activePage) {
   if (area) inner.append(areaLinks(area, activePage));
   inner.append(nav, tools);
   header.replaceChildren(inner);
-  const closeMenu = setupMenu(header, nav, menu);
+  setupMenu(header, nav, menu);
   watchHeaderScroll(header);
   setupLogout(header);
 }
@@ -832,8 +829,7 @@ export function setupPage({ page, render, mapCredit = false }) {
     getCurrentUser().then((user) => showAccount(header, user));
   }
   const area = currentArea();
-  // Patarimų debesėlis rodomas tik tada, kai turinys jau matomas.
-  if (area) guardArea(area).then((shown) => shown && setTimeout(() => startTips(page), 300));
+  if (area) guardArea(area);
   if (footer) buildFooter(footer, { mapCredit });
   setupBackToTop();
 
@@ -841,7 +837,6 @@ export function setupPage({ page, render, mapCredit = false }) {
     const lang = getLang();
     applyTranslations(document, lang);
     render(lang);
-    refreshTips(lang);
   };
   // Kalba pasirenkama meniu skydelio nustatymuose (settings.js).
   document.addEventListener('voluntis:lang', (event) => {

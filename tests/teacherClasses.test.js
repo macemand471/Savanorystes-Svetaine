@@ -7,6 +7,7 @@ import {
   saveClassEdit,
   saveCreatedClass,
   studentFromRequest,
+  waitingText,
 } from '../src/js/teacherClasses.js';
 import { hoursBySource } from '../src/js/progress.js';
 import { validateClassEdit } from '../src/js/validate.js';
@@ -145,5 +146,17 @@ describe('mokinių prašymai prisijungti prie klasės', () => {
     for (const klass of loadAllClasses(memoryStorage())) {
       expect(Array.isArray(klass.requests)).toBe(true);
     }
+  });
+});
+
+describe('laukiančių valandų prašymų tekstas', () => {
+  it('linksnis keičiasi pagal skaičių', () => {
+    expect(waitingText(0, 'lt')).toBe('valandų prašymų laukia jūsų');
+    expect(waitingText(1, 'lt')).toBe('valandų prašymas laukia jūsų');
+    expect(waitingText(4, 'lt')).toBe('valandų prašymai laukia jūsų');
+    expect(waitingText(12, 'lt')).toBe('valandų prašymų laukia jūsų');
+    expect(waitingText(21, 'lt')).toBe('valandų prašymas laukia jūsų');
+    expect(waitingText(1, 'en')).toBe('hour request waiting for you');
+    expect(waitingText(5, 'en')).toBe('hour requests waiting for you');
   });
 });
