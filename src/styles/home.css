@@ -865,22 +865,47 @@
   }
 }
 
-/* Mokinių skilties fonas: akvarelės klasė iš mokytojo vietos.
-   Rodomas blankiai ir viršuje visai išnyksta (mask), kad netrukdytų skaityti
+/* Skilčių fonai: akvarelės piešiniai (mokiniams – klasė iš mokytojo vietos,
+   mokytojams – klasė iš mokinio suolo, mokykloms – koridorius).
+   Rodomi blankiai ir viršuje visai išnyksta (mask), kad netrukdytų skaityti
    antraštės ir teksto. Kontrastas su tekstu lieka ne mažesnis nei 4.5:1. */
-.h-help-students::before {
+:is(.h-help-students, .h-help-teachers, .h-help-schools)::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: url('../images/klase-mokiniams.webp') center / cover no-repeat;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
   opacity: 0.24;
   -webkit-mask-image: linear-gradient(to bottom, transparent 5%, #000 90%);
   mask-image: linear-gradient(to bottom, transparent 5%, #000 90%);
   pointer-events: none;
 }
 
+.h-help-students::before {
+  background-image: url('../images/klase-mokiniams.webp');
+}
+
+.h-help-teachers::before {
+  background-image: url('../images/klase-mokytojams.webp');
+}
+
+.h-help-schools::before {
+  background-image: url('../images/koridorius-mokykloms.webp');
+}
+
+/* Šių skilčių fonas šviesesnis, todėl piešinys dar blankesnis (kad liktų kontrastas) */
+.h-help-teachers::before {
+  opacity: 0.15;
+}
+
+/* Koridoriaus spintelės ryškios, todėl čia dar blankiau */
+.h-help-schools::before {
+  opacity: 0.12;
+}
+
 /* Turinys virš fono */
-.h-help-students > .h-wrap {
+:is(.h-help-students, .h-help-teachers, .h-help-schools) > .h-wrap {
   position: relative;
 }
 
