@@ -4,7 +4,15 @@
   --map-bg: #1b2310; /* toks pat kaip žemėlapio fonas (COLORS.background faile cityMap.js) */
 }
 
+/* Žemėlapis – iškart po viršumi (visas matosi atėjus), o antraštė su paaiškinimu – po juo.
+   HTML'e antraštė lieka pirma (ekrano skaitytuvams ir antraščių tvarkai), tik rodoma žemiau. */
+.page-map main:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+}
+
 .sm-head {
+  order: 2;
   display: grid;
   gap: 12px;
   padding-block: 28px 20px;
@@ -404,6 +412,7 @@
   }
 
   .sm-stage {
+    margin-top: 16px;
     margin-inline: var(--gutter);
     border: 1px solid var(--color-line-dark);
     border-radius: var(--radius-card);
