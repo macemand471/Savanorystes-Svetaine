@@ -90,7 +90,7 @@ kur logika nėra akivaizdi. Kai baigi užduotį, trumpai lietuviškai paaiškink
   rankomis (`database/admin-paskyra.sql`). Pridėjus migraciją, įrašyk ją į `EXPECTED_MIGRATIONS` faile `src/js/admin.js`.
 - Viršus (`src/js/layout.js`): visuose puslapiuose meniu – šoninis skydelis po mygtuku „Meniu“ dešinėje
   (viešuose: „Veiklos“, „Mokiniams“, „Mokykloms“, „Mokytojams“, „Organizacijoms“), į pradžią veda logotipas. Skydelio apačioje –
-  „Nustatymai“: kalba (LT/EN) ir patarimų jungiklis (`src/js/settings.js`); krumpliaračio mygtuko viršuje nėra.
+  „Nustatymai“: kalba (LT/EN) (`src/js/settings.js`). Patarimų debesėlių nebėra (pašalinti, per daug trukdė); krumpliaračio mygtuko viršuje nėra.
   Svetainė turi tik tamsią temą (`src/styles/settings.css`). Erdvėse (mokinio, mokytojo...) erdvės punktai
   kompiuteryje dar matomi ir viršuje (`.h-area-links`).
 - Pagrindinio puslapio viršuje – 3D Vilniaus maketas (`src/js/city3d.js`, WebGL 2, be paketų). Duomenys iš OpenStreetMap

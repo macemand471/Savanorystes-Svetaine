@@ -2,6 +2,7 @@
 // Kol klasių nesaugome duomenų bazėje, naujos klasės laikomos šioje naršyklėje (localStorage),
 // kad neišnyktų perkrovus puslapį ir kad mokinys galėtų prie jų prisijungti su kodu.
 import { sampleTeacher } from '../data/sampleTeacher.js';
+import { countText } from './i18n.js';
 import { hoursBySource } from './progress.js';
 
 const STORAGE_KEY = 'voluntis.teacherClasses';
@@ -123,4 +124,12 @@ export function studentFromRequest(request) {
 /** Nuoroda, kurią atidaro QR kodas: mokinio erdvė su jau įrašytu klasės kodu. */
 export function joinLink(code, origin = globalThis.location?.origin ?? 'https://voluntis.lt') {
   return `${origin}/mokinys?kodas=${encodeURIComponent(code)}`;
+}
+
+/**
+ * Tekstas po laukiančių valandų prašymų skaičiumi, tinkamu linksniu (be paties skaičiaus):
+ * 1 – „valandų prašymas laukia jūsų“, 4 – „prašymai laukia“, 12 – „prašymų laukia“.
+ */
+export function waitingText(n, language) {
+  return countText(n, 'tch.waiting', language).replace(/^\S+ /, '');
 }

@@ -56,6 +56,7 @@ import {
   saveClassEdit,
   saveCreatedClass,
   studentFromRequest,
+  waitingText,
 } from './teacherClasses.js';
 import { postJson } from './auth.js';
 import { qrSvg } from './qr.js';
@@ -118,11 +119,10 @@ function renderHead(language) {
   const meta = [schoolName, `${sampleTeacher.schoolYear} ${t('tch.schoolYear', language)}`];
   if (schoolSeesClasses) meta.push(t('tch.schoolSees', language));
   document.querySelector('[data-teacher-meta]').textContent = meta.join(' · ');
-  const totals = teacherTotals(classes);
-  document.querySelector('[data-waiting-count]').textContent = String(totals.waiting);
-  document.querySelector('[data-stat-classes]').textContent = String(totals.classes);
-  document.querySelector('[data-stat-students]').textContent = String(totals.students);
-  document.querySelector('[data-stat-done]').textContent = String(totals.done);
+  const { waiting } = teacherTotals(classes);
+  document.querySelector('[data-waiting-count]').textContent = String(waiting);
+  // Žodžiai po skaičiumi keičiasi pagal jį: 1 prašymas, 4 prašymai, 12 prašymų.
+  document.querySelector('[data-waiting-text]').textContent = waitingText(waiting, language);
 }
 
 // ---------- Klasių kortelės ----------
@@ -167,7 +167,10 @@ function renderClassCards(language) {
       const bar = el('span', 'p-bar');
       bar.setAttribute('aria-hidden', 'true');
       const fill = el('span');
-      fill.style.width = `${progressPercent(done, klass.students.length)}%`;
+      // Tuščia klasė – tuščia juosta (ne pilna, nors „0 iš 0“ formaliai būtų 100 %).
+      const percent =
+        klass.students.length === 0 ? 0 : progressPercent(done, klass.students.length);
+      fill.style.width = `${percent}%`;
       bar.append(fill);
 
       card.append(
@@ -719,6 +722,8 @@ function setupNewClass() {
     selectedId = klass.id;
     form.reset();
     dialog.close();
+    // Naujoje klasėje pirmiausia rodome mokinius (o ne paskutinę atvertą skiltį, pvz., skelbimus).
+    selectTab('students');
     render(language);
     flashStatus(
       document.querySelector('[data-class-status]'),
