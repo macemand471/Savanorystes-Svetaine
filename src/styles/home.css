@@ -865,6 +865,25 @@
   }
 }
 
+/* Mokinių skilties fonas: akvarelės klasė iš mokytojo vietos.
+   Rodomas blankiai ir viršuje visai išnyksta (mask), kad netrukdytų skaityti
+   antraštės ir teksto. Kontrastas su tekstu lieka ne mažesnis nei 4.5:1. */
+.h-help-students::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('../images/klase-mokiniams.webp') center / cover no-repeat;
+  opacity: 0.24;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 5%, #000 90%);
+  mask-image: linear-gradient(to bottom, transparent 5%, #000 90%);
+  pointer-events: none;
+}
+
+/* Turinys virš fono */
+.h-help-students > .h-wrap {
+  position: relative;
+}
+
 /* Didelė antraštė „Voluntis mokiniams“ ir pan. */
 .h-help-text .h-display {
   font-size: clamp(38px, 8vw, 64px);
