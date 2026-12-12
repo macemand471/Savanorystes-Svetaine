@@ -125,18 +125,25 @@ function renderAreas(language) {
   }
 }
 
-/** Vieno pasirinkimo mygtukai: antras paspaudimas pasirinkimą nuima. */
+/** Vieno pasirinkimo mygtukai: antras paspaudimas pasirinkimą nuima.
+    Mygtukus sukuriame tik vieną kartą (kaip sritis), kitaip neveiktų varnelės animacija. */
 function renderChoiceChips(container, values, key, labelPrefix, language) {
-  container.replaceChildren(
-    ...values.map((value) => {
-      const chip = el('button', 'p-chip', t(`${labelPrefix}.${value}`, language));
-      chip.type = 'button';
-      chip.setAttribute('aria-pressed', String(state[key] === value));
-      chip.dataset.focusKey = `${key}-${value}`;
-      chip.addEventListener('click', () => update({ [key]: state[key] === value ? '' : value }));
-      return chip;
-    }),
-  );
+  if (!container.children.length) {
+    container.replaceChildren(
+      ...values.map((value) => {
+        const chip = el('button', 'p-chip');
+        chip.type = 'button';
+        chip.dataset.value = value;
+        chip.dataset.focusKey = `${key}-${value}`;
+        chip.addEventListener('click', () => update({ [key]: state[key] === value ? '' : value }));
+        return chip;
+      }),
+    );
+  }
+  for (const chip of container.children) {
+    chip.textContent = t(`${labelPrefix}.${chip.dataset.value}`, language);
+    chip.setAttribute('aria-pressed', String(state[key] === chip.dataset.value));
+  }
 }
 
 function renderSearchBar(language) {
