@@ -223,9 +223,19 @@ async function loadEditing() {
 
 // Vieta žemėlapyje. Pasirinkus rajoną, žemėlapis nuskrenda į jį, o įrašius adresą – taškas atsiranda ten.
 const place = setupPlacePicker(form.querySelector('[data-place]'), lang);
-form.elements.address.addEventListener('change', () =>
-  place.findAddress(form.elements.address.value),
-);
+// Adreso ieškome, kai organizacija nustoja rašyti (po trumpos pauzės) arba palieka lauką.
+// Ne po kiekvienos raidės: OpenStreetMap paieška leidžia tik 1 užklausą per sekundę.
+const ADDRESS_PAUSE_MS = 900;
+let addressTimer = null;
+function searchAddressNow() {
+  clearTimeout(addressTimer);
+  place.findAddress(form.elements.address.value);
+}
+form.elements.address.addEventListener('input', () => {
+  clearTimeout(addressTimer);
+  addressTimer = setTimeout(searchAddressNow, ADDRESS_PAUSE_MS);
+});
+form.elements.address.addEventListener('change', searchAddressNow);
 form.elements.district.addEventListener('change', () =>
   place.showDistrict(form.elements.district.value),
 );

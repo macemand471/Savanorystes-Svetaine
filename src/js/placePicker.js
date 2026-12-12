@@ -22,6 +22,7 @@ export function setupPlacePicker(box, getLang) {
   let MarkerClass = null;
   // Adreso paieškos būsena: null, 'searching', 'found', 'notFound' arba 'failed' (rodoma po žemėlapiu).
   let search = null;
+  let lastAddress = ''; // paskutinis ieškotas adresas
   let searchId = 0; // kad pavėlavęs senesnio adreso atsakymas neperrašytų naujesnio
 
   const current = () => {
@@ -72,10 +73,12 @@ export function setupPlacePicker(box, getLang) {
 
   /**
    * Suranda adreso vietą ir ten padeda tašką (žemėlapis nuskrenda į jį).
-   * Kviečiama, kai organizacija baigia rašyti adresą (lauko „change“ įvykis), ne po kiekvienos raidės.
+   * Kviečiama, kai organizacija nustoja rašyti adresą (po pauzės) arba palieka lauką, ne po kiekvienos raidės.
    */
   async function findAddress(address) {
     const text = address.trim();
+    if (text === lastAddress) return; // šio adreso jau ieškojome (pvz., po pauzės ir dar kartą palikus lauką)
+    lastAddress = text;
     const id = ++searchId;
     if (text.length < 3) {
       search = null;
