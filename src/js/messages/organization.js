@@ -79,6 +79,8 @@ export default {
     'nv.placeFound': 'Taškas padėtas pagal adresą. Jei jis ne ten, patempkite jį į tikslią vietą.',
     'nv.placeNotFound':
       'Šio adreso žemėlapyje neradome. Patikrinkite adresą arba paspauskite žemėlapyje patys.',
+    'nv.placeSearchFailed':
+      'Adreso paieška dabar neveikia. Paspauskite žemėlapyje ten, kur vyks veikla.',
     'nv.placeNoMap':
       'Žemėlapio nepavyko parodyti šioje naršyklėje. Veikla bus rodoma rajono viduryje.',
     'nv.errorPlace': 'Vieta žemėlapyje turi būti Vilniuje.',
@@ -220,6 +222,8 @@ export default {
       'The point was placed by the address. If it is wrong, drag it to the exact spot.',
     'nv.placeNotFound':
       'We could not find this address on the map. Check the address or click on the map yourself.',
+    'nv.placeSearchFailed':
+      'Address search is not working right now. Click on the map where the activity will take place.',
     'nv.placeNoMap':
       'The map could not be shown in this browser. The activity will be shown in the middle of its district.',
     'nv.errorPlace': 'The place on the map must be in Vilnius.',
