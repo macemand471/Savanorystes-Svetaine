@@ -32,7 +32,7 @@ RewriteRule ^ /%1 [L,R=301]
   # svetimą <script>, naršyklė jo nevykdytų. blob: – MapLibre žemėlapio darbininkams (workers) ir
   # QR atsisiuntimui; 'unsafe-inline' stiliams – žemėlapis ir animacijos rašo style="...".
   # Pridėdami išorinę paslaugą (šriftą, analitiką...), ją reikės įrašyti čia, kitaip ji neveiks.
-  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://nominatim.openstreetmap.org; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
   # Neskelbiame PHP versijos (X-Powered-By: PHP/8.x) – užpuolikui mažiau informacijos.
   Header always unset X-Powered-By
   Header unset X-Powered-By
