@@ -24,7 +24,13 @@ import {
 import { validateEmailOnly } from './validate.js';
 import { formatDate } from './filter.js';
 import { progressPercent } from './progress.js';
-import { countUp, prefersReducedMotion, setupPageMotion, setupReveal } from './motion.js';
+import {
+  countUp,
+  onLeaveScreen,
+  prefersReducedMotion,
+  setupPageMotion,
+  setupReveal,
+} from './motion.js';
 import { announcementsFor, fetchAnnouncements } from './classAnnouncements.js';
 import {
   checkCode,
@@ -421,15 +427,45 @@ const activitiesLoaded = fetchMyActivities().then((list) => {
 // ir kai valandos įkeltos, kad skaičiai „suskaičiuotų“ iki tikros reikšmės.
 Promise.all([getCurrentUser(), activitiesLoaded]).then(startMotion);
 
-/** Tos pačios animacijos kaip kituose puslapiuose. */
+/** Tos pačios animacijos kaip pagrindiniame puslapyje: pasikartoja, kai grįžti slinkdamas. */
 function startMotion() {
   if (prefersReducedMotion()) return;
   // Tamsi kortelė: skaičiai suskaičiuoja nuo nulio, juosta prisipildo.
   setupPageMotion();
   countUp(document.querySelector('[data-hours-confirmed]'), { delay: 450 });
+  replayHoursCardOnReturn();
   // Skiltys po viršumi ir veiklų eilutės iškyla, kai nuslenki iki jų.
-  setupReveal([
-    { selector: '.s-class-section > .p-panel, .s-list-section > .p-panel' },
-    { selector: '.s-row', stagger: true },
-  ]);
+  setupReveal(
+    [
+      { selector: '.s-class-section > .p-panel, .s-list-section > .p-panel' },
+      { selector: '.s-row', stagger: true },
+    ],
+    document,
+    { repeat: true },
+  );
+}
+
+/**
+ * Kai valandų kortelė visai išeina iš ekrano, o paskui vėl grįžta,
+ * skaičiai vėl suskaičiuoja ir juosta vėl prisipildo.
+ */
+function replayHoursCardOnReturn() {
+  const card = document.querySelector('.s-hours');
+  if (!card) return;
+  let left = false;
+  // Kortelei dingus iš ekrano juostą „ištuštiname“ (to nesimato).
+  onLeaveScreen(() => {
+    left = true;
+    card.classList.add('is-filling');
+  }).observe(card);
+  new IntersectionObserver(
+    ([entry]) => {
+      if (!entry.isIntersecting || !left) return;
+      left = false;
+      setTimeout(() => card.classList.remove('is-filling'), 150);
+      const numbers = card.querySelectorAll('[data-hours-confirmed], .p-stats dd');
+      numbers.forEach((node) => countUp(node, { delay: 150 }));
+    },
+    { threshold: 0.3 },
+  ).observe(card);
 }
