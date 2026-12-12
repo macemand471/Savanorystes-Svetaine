@@ -15,7 +15,6 @@ import {
   showSchoolApproval,
 } from './schoolActivities.js';
 import { fetchTeacherClasses } from './teacherClasses.js';
-import { setupScrollProgress } from './scroll-progress.js';
 
 const lang = () => document.documentElement.lang;
 // Mokytojo klasės (varnelėms lange ir pavadinimams sąraše) ir jo veiklos. Užpildoma iš serverio.
@@ -79,8 +78,6 @@ function render(language) {
 }
 
 setupPage({ page: 'mokyklos-veiklos', render });
-// Slinkimo juosta kairėje, kaip pagrindiniame puslapyje (matoma tik plačiame ekrane).
-setupScrollProgress(document.querySelector('[data-site-header]'));
 getCurrentUser().then(showSchoolApproval);
 Promise.all([fetchTeacherClasses(), fetchSchoolActivities()]).then(([classResult, result]) => {
   classes = classResult.ready ? classResult.classes : [];

@@ -1,4 +1,4 @@
-// Slinkimo eigos juosta kairėje (pagrindiniame puslapyje ir mokytojo erdvėje): plona linija, kuri pildosi slenkant puslapį žemyn.
+// Slinkimo eigos juosta kairėje (pagrindiniame puslapyje ir puslapyje „Mokytojams“): plona linija, kuri pildosi slenkant puslapį žemyn.
 // Užpildo apačioje juda du lapeliai, tokie patys kaip logotipe.
 // Juosta tik dekoratyvi: ekrano skaitytuvai jos nemato (aria-hidden), pelė pro ją „praeina“.
 
