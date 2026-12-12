@@ -88,7 +88,12 @@ kur logika nėra akivaizdi. Kai baigi užduotį, trumpai lietuviškai paaiškink
   kompiuteryje dar matomi ir viršuje (`.h-area-links`).
 - Pagrindinio puslapio viršuje – 3D Vilniaus maketas (`src/js/city3d.js`, WebGL 2, be paketų). Duomenys iš OpenStreetMap
   `public/zemelapis/vilnius-3d.json` (pastatai, miškai, upės, ribos). Kamerą (atstumą) keisti `CAMERA_DISTANCE`.
-  2D rajonų žemėlapis su pasirinkimu liko tik mokinio erdvėje (`/mokinys/zemelapis`).
+  Mokinio žemėlapis `/mokinys/zemelapis` – interaktyvus 3D Vilnius (MapLibre GL, npm `maplibre-gl`; `src/js/cityMap.js`,
+  puslapis `src/js/studentMap.js`) iš to paties `vilnius-3d.json`, be išorinių žemėlapių serverių. Kiekviena veikla –
+  smeigtukas; paspaudus kamera priskrenda ir atsiranda bilietas su „Registruotis“. Vietą organizacija pažymi formoje
+  `/organizacija/nauja-veikla` (`src/js/placePicker.js`, stulpeliai `activities.lat/lng`, migracija `013_veiklu_vieta.sql`);
+  be taško veikla rodoma rajono viduryje (`DISTRICT_CENTERS` faile `src/js/cityData.js`). Kol tikrų veiklų nėra,
+  rodomos pavyzdinės (`src/data/sampleMapActivities.js`). Adresų paieškos (geokodavimo) nėra – tam reikėtų išorinės paslaugos.
 - Nekeisk karkaso (pvz., nepereik į Next.js ar React).
 
 ## Duomenų bazė ir prisijungimai (planas): Hostinger MySQL + PHP

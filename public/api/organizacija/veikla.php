@@ -53,10 +53,28 @@ try {
 function checked_fields(array $input): array
 {
     [$errors, $fields] = validate_activity($input);
+    [$placeError] = validate_activity_place($input);
+    if ($placeError !== null) {
+        $errors['address'] = $placeError;
+    }
     if ($errors) {
         json_response(['ok' => false, 'errors' => $errors], 422);
     }
     return $fields;
+}
+
+/**
+ * Išsaugo veiklos tašką žemėlapyje (jei serveryje jau paleista migracija 013).
+ * Taškas jau patikrintas checked_fields; tuščias – ištrinamas (veikla bus rajono viduryje).
+ */
+function save_place(int $id, array $input): void
+{
+    if (!has_migration('013_veiklu_vieta')) {
+        return;
+    }
+    [, $place] = validate_activity_place($input);
+    db()->prepare('UPDATE activities SET lat = ?, lng = ? WHERE id = ?')
+        ->execute([$place['lat'] ?? null, $place['lng'] ?? null, $id]);
 }
 
 function create_activity(int $organizationId, array $input): int
@@ -69,7 +87,9 @@ function create_activity(int $organizationId, array $input): int
             spots, hours, description, status)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
     )->execute([$organizationId, ...array_values($fields), $status]);
-    return (int) db()->lastInsertId();
+    $id = (int) db()->lastInsertId();
+    save_place($id, $input);
+    return $id;
 }
 
 /** Visi veiksmai su jau esama veikla. ID jau patikrintas (ši organizacija). */
@@ -86,6 +106,7 @@ function change_activity(string $action, int $id, array $input): void
                     status = IF(?, 'published', status)
              WHERE id = ?"
         )->execute([...array_values($fields), $publish ? 1 : 0, $id]);
+        save_place($id, $input);
     } elseif ($action === 'publish') {
         $pdo->prepare("UPDATE activities SET status = 'published' WHERE id = ?")->execute([$id]);
     } elseif ($action === 'cancel') {

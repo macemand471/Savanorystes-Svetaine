@@ -13,6 +13,7 @@ import { catalogOptions } from './filter.js';
 import { createTicket } from './ticket.js';
 import { validateActivity } from './validate.js';
 import { replayClass } from './motion.js';
+import { setupPlacePicker } from './placePicker.js';
 import {
   ACTIVITY_FIELDS,
   activityPayload,
@@ -46,7 +47,8 @@ function renderPreview(language) {
 
 /** Ar visi žingsnio laukai užpildyti (tada žingsnis juostoje gauna varnelę). */
 function stepFilled(fieldset) {
-  return [...fieldset.querySelectorAll('input, select, textarea')].every(
+  // Paslėpti laukai (vieta žemėlapyje) nebūtini, todėl jų netikriname.
+  return [...fieldset.querySelectorAll('input:not([type="hidden"]), select, textarea')].every(
     (field) => field.value.trim() !== '',
   );
 }
@@ -105,6 +107,7 @@ function renderMode(language) {
 
 /** Įrašo veiklos duomenis į formą (redaguojant). */
 function fillForm(item) {
+  if (item.lat != null && item.lng != null) place.setPlace(item.lat, item.lng);
   for (const field of ACTIVITY_FIELDS) {
     const value = item[field];
     if (value === undefined) continue;
@@ -149,6 +152,7 @@ function render(language) {
   renderDone(language);
   renderProgress();
   renderPreview(language);
+  place.render();
 }
 
 let sending = false;
@@ -216,6 +220,12 @@ async function loadEditing() {
   }
   render(lang());
 }
+
+// Vieta žemėlapyje. Pasirinkus rajoną, žemėlapis nuskrenda į jį.
+const place = setupPlacePicker(form.querySelector('[data-place]'), lang);
+form.elements.district.addEventListener('change', () =>
+  place.showDistrict(form.elements.district.value),
+);
 
 setupPage({ page: 'nauja', render });
 getCurrentUser().then((user) => {

@@ -5,42 +5,21 @@
 // Jei naršyklė neturi WebGL 2, rodome trumpą pranešimą – tekstas ir mygtukai veikia ir be žemėlapio.
 import { getLang, t } from './i18n.js';
 import { prefersReducedMotion } from './motion.js';
-
-const DATA_URL = '/zemelapis/vilnius-3d.json';
-
-// Koordinačių pradžia (miesto centras) – tokia pati kaip duomenų faile.
-const LON0 = 25.2877;
-const LAT0 = 54.6857;
-const KX = 111320 * Math.cos((LAT0 * Math.PI) / 180); // metrų viename ilgumos laipsnyje
-const KY = 110540; // metrų viename platumos laipsnyje
-
-/** Platuma ir ilguma -> [x, z] metrais nuo centro (z didėja į pietus). */
-const toXZ = (lat, lon) => [(lon - LON0) * KX, -(lat - LAT0) * KY];
+import { districts } from '../data/catalog.js';
+import {
+  DATA_URL,
+  DISTRICT_CENTERS,
+  fromBase64,
+  readLines,
+  readPolygons,
+  toXZ,
+} from './cityData.js';
 
 // Rajonų (seniūnijų) pavadinimai žemėlapyje. Tikriniai vardai abiem kalbomis vienodi.
-const DISTRICT_LABELS = [
-  ['Senamiestis', 54.6795, 25.2885],
-  ['Naujamiestis', 54.6805, 25.262],
-  ['Žvėrynas', 54.6935, 25.252],
-  ['Šnipiškės', 54.6975, 25.281],
-  ['Antakalnis', 54.701, 25.32],
-  ['Žirmūnai', 54.7135, 25.299],
-  ['Karoliniškės', 54.683, 25.217],
-  ['Viršuliškės', 54.7025, 25.229],
-  ['Šeškinė', 54.7105, 25.247],
-  ['Justiniškės', 54.7165, 25.219],
-  ['Fabijoniškės', 54.729, 25.25],
-  ['Pašilaičiai', 54.734, 25.222],
-  ['Pilaitė', 54.7065, 25.183],
-  ['Lazdynai', 54.67, 25.202],
-  ['Naujininkai', 54.664, 25.281],
-  ['Rasos', 54.668, 25.315],
-  ['Vilkpėdė', 54.668, 25.247],
-  ['Verkiai', 54.735, 25.295],
-  ['Naujoji Vilnia', 54.692, 25.41],
-  ['Grigiškės', 54.675, 25.085],
-  ['Paneriai', 54.643, 25.19],
-].map(([name, lat, lon]) => ({ name, p: toXZ(lat, lon) }));
+const DISTRICT_LABELS = Object.entries(DISTRICT_CENTERS).map(([key, [lat, lon]]) => ({
+  name: districts[key].lt,
+  p: toXZ(lat, lon),
+}));
 
 // ---------- Kameros nustatymai ----------
 // Kuo didesnis CAMERA_DISTANCE, tuo toliau kamera ir tuo daugiau miesto matosi.
@@ -58,29 +37,6 @@ function cssColor(name, fallback) {
   const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   const hex = /^#[0-9a-f]{6}$/i.test(value) ? value : fallback;
   return [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
-}
-
-// ---------- Duomenų išpakavimas ----------
-
-/** base64 eilutė -> tipizuotas masyvas (Int16Array, Uint8Array ir t. t.). */
-function fromBase64(text, Type) {
-  const bin = atob(text);
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  return new Type(bytes.buffer);
-}
-
-/** Linijų rinkinys: v – taškai (x, z poros), n – kiek taškų kiekvienoje linijoje. */
-const readLines = (layer) => ({
-  v: fromBase64(layer.v, Int16Array),
-  n: fromBase64(layer.n, Uint16Array),
-});
-
-/** Daugiakampiai jau suskaidyti į trikampius: v – taškai, i – trikampių indeksai. */
-function readPolygons(layer) {
-  const v = fromBase64(layer.v, Int16Array);
-  const IndexType = v.length / 2 < 65536 ? Uint16Array : Uint32Array;
-  return { v, i: fromBase64(layer.i, IndexType) };
 }
 
 // ---------- Matricos (4×4, stulpeliais, kaip WebGL) ----------

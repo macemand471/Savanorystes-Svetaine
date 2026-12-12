@@ -13,6 +13,8 @@ const ACTIVITY_DISTRICTS = [
     'senamiestis', 'seskine', 'snipiskes', 'verkiai', 'vilkpede', 'virsuliskes', 'zirmunai', 'zverynas',
 ];
 const ACTIVITY_MAX_SPOTS = 500;
+// Vilniaus miesto ribos (su atsarga): taškas žemėlapyje turi būti jose. Tokios pat – src/js/cityData.js.
+const VILNIUS_BOUNDS = ['minLat' => 54.56, 'maxLat' => 54.84, 'minLng' => 24.95, 'maxLng' => 25.50];
 const ACTIVITY_MAX_HOURS = 24;
 
 /** Skaičius iš teksto: priima ir kablelį („2,5“). Netinkamas – null. */
@@ -90,6 +92,27 @@ function validate_activity(array $input): array
     return [$errors, $fields];
 }
 
+/**
+ * Veiklos taškas žemėlapyje (nebūtinas). Grąžina [klaida arba null, ['lat' => ..., 'lng' => ...] arba null].
+ * Abu laukai tušti – taško nėra (žemėlapyje veikla bus rajono viduryje).
+ */
+function validate_activity_place(array $input): array
+{
+    $lat = $input['lat'] ?? null;
+    $lng = $input['lng'] ?? null;
+    if (($lat === null || $lat === '') && ($lng === null || $lng === '')) {
+        return [null, null];
+    }
+    $lat = activity_number($lat);
+    $lng = activity_number($lng);
+    $b = VILNIUS_BOUNDS;
+    if ($lat === null || $lng === null || $lat < $b['minLat'] || $lat > $b['maxLat']
+        || $lng < $b['minLng'] || $lng > $b['maxLng']) {
+        return ['nv.errorPlace', null];
+    }
+    return [null, ['lat' => round($lat, 6), 'lng' => round($lng, 6)]];
+}
+
 /** Duomenų bazės eilutė -> tai, ką gauna svetainė (laukų pavadinimai kaip JavaScript'e). */
 function activity_json(array $row): array
 {
@@ -104,5 +127,8 @@ function activity_json(array $row): array
         'spots' => (int) $row['spots'],
         'hours' => (float) $row['hours'],
         'description' => $row['description'],
+        // Taškas žemėlapyje (migracija 013). Kol jo nėra – null.
+        'lat' => isset($row['lat']) ? (float) $row['lat'] : null,
+        'lng' => isset($row['lng']) ? (float) $row['lng'] : null,
     ];
 }

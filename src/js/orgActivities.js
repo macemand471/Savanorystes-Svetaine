@@ -46,6 +46,9 @@ export function activityPayload(values) {
     spots: Number(values.spots),
     hours: parseNumber(values.hours),
     description: values.description.trim(),
+    // Vieta žemėlapyje nebūtina: tuščia – null (veikla bus rajono viduryje).
+    lat: values.lat ? Number(values.lat) : null,
+    lng: values.lng ? Number(values.lng) : null,
   };
 }
 
