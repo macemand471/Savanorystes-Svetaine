@@ -47,6 +47,7 @@ import {
 } from './progress.js';
 import { parseNumber, validateClassEdit, validateNewClass } from './validate.js';
 import { setupActivityDialog, showSchoolApproval } from './schoolActivities.js';
+import { loadSchoolTeachers, renderSchoolTeachers } from './schoolTeachers.js';
 import {
   fetchTeacherClasses,
   fromServer,
@@ -86,6 +87,8 @@ function saveErrorKey(data) {
 }
 // Mokytojo mokykla iš serverio (/api/vartotojas.php). Kol neatėjo – pavyzdinis „[Mokykla]“.
 let schoolName = sampleTeacher.school;
+// true – mokykla patvirtino šį mokytoją ir mato jo klases (migracija 015). Mokytojui tai parodome viršuje.
+let schoolSeesClasses = false;
 const number = (n, language) => n.toLocaleString(language === 'en' ? 'en-GB' : 'lt-LT');
 const hoursText = (n, language) => `${number(n, language)} ${t('teachers.hoursShort', language)}`;
 const selectedClass = () => classes.find((c) => c.id === selectedId);
@@ -107,8 +110,9 @@ export function teacherTotals(list) {
 // ---------- Viršus ----------
 
 function renderHead(language) {
-  document.querySelector('[data-teacher-meta]').textContent =
-    `${schoolName} · ${sampleTeacher.schoolYear} ${t('tch.schoolYear', language)}`;
+  const meta = [schoolName, `${sampleTeacher.schoolYear} ${t('tch.schoolYear', language)}`];
+  if (schoolSeesClasses) meta.push(t('tch.schoolSees', language));
+  document.querySelector('[data-teacher-meta]').textContent = meta.join(' · ');
   const totals = teacherTotals(classes);
   document.querySelector('[data-waiting-count]').textContent = String(totals.waiting);
   document.querySelector('[data-stat-classes]').textContent = String(totals.classes);
@@ -938,6 +942,8 @@ function render(language) {
   document.title = t(inSchool ? 'sch.pageTitle' : 'tch.pageTitle', language);
   const klass = selectedClass();
   renderHead(language);
+  // Mokyklos erdvėje – dar ir skiltis „Jūsų mokytojai“ (ji nepriklauso nuo pasirinktos klasės).
+  if (inSchool) renderSchoolTeachers(language);
   renderClassCards(language);
   // Dar nėra nė vienos klasės: vietoj klasės suvestinės – kvietimas sukurti pirmą.
   document.querySelector('[data-no-classes]').hidden = Boolean(klass);
@@ -978,9 +984,12 @@ fetchTeacherClasses().then(async (result) => {
   selectedId = classes[0]?.id;
   render(lang());
 });
+// Mokyklos erdvėje – mokytojai, nurodę šią mokyklą, ir patvirtintų mokytojų klasės.
+if (inSchool) loadSchoolTeachers();
 getCurrentUser().then((user) => {
   showSchoolApproval(user);
   if (!user?.schoolName) return;
   schoolName = user.schoolName;
+  schoolSeesClasses = !inSchool && user.schoolConfirmed === true;
   render(lang());
 });

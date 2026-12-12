@@ -140,7 +140,7 @@ function public_user(array $user): array
 /**
  * Papildoma informacija erdvės viršui: organizacijai – pavadinimas, ar ją patvirtino komanda
  * ir, jei atmetė, kodėl;
- * mokytojui – mokyklos pavadinimas; mokyklai – pavadinimas ir ar ją patvirtino komanda.
+ * mokytojui – mokyklos pavadinimas ir ar mokykla jį patvirtino; mokyklai – pavadinimas ir ar ją patvirtino komanda.
  * Kitoms rolėms – nieko.
  */
 function account_details(array $user): array
@@ -161,10 +161,15 @@ function account_details(array $user): array
         ];
     }
     if ($user['role'] === 'teacher') {
-        $stmt = db()->prepare('SELECT school_name FROM teachers WHERE user_id = ?');
+        // Ar mokykla patvirtino mokytoją (migracija 015) – tada ji mato jo klases.
+        $statusColumn = has_migration('015_mokytoju_mokyklos') ? 'school_status' : 'NULL AS school_status';
+        $stmt = db()->prepare("SELECT school_name, $statusColumn FROM teachers WHERE user_id = ?");
         $stmt->execute([$user['id']]);
-        $schoolName = $stmt->fetchColumn();
-        return ['schoolName' => $schoolName === false ? null : $schoolName];
+        $teacher = $stmt->fetch();
+        return [
+            'schoolName' => $teacher ? $teacher['school_name'] : null,
+            'schoolConfirmed' => $teacher !== false && $teacher['school_status'] === 'confirmed',
+        ];
     }
     if ($user['role'] === 'school') {
         $stmt = db()->prepare('SELECT name, approved_at FROM schools WHERE user_id = ?');

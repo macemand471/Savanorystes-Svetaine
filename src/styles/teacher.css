@@ -524,3 +524,59 @@
   flex-basis: auto;
   margin-right: auto;
 }
+
+/* Mokyklos erdvė: skiltis „Jūsų mokytojai“ (src/js/schoolTeachers.js) */
+.sc-subtitle {
+  margin: 20px 0 8px;
+  font-size: 18px;
+}
+
+.sc-teachers {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.sc-teacher {
+  border: 1px solid var(--color-line-light);
+  border-radius: 12px;
+  padding: 0 16px;
+}
+
+/* Visa antraštė paspaudžiama, ne mažesnė nei 44 px aukščio (WCAG) */
+.sc-teacher-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 44px;
+  padding: 12px 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+/* Rodyklė dešinėje: parodo, kad mokytojo klases galima atskleisti */
+.sc-teacher-head::after {
+  content: '';
+  width: 9px;
+  height: 9px;
+  margin-left: auto;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.sc-teacher[open] .sc-teacher-head::after {
+  transform: rotate(-135deg);
+}
+
+.sc-teacher[open] .sc-teacher-head {
+  border-bottom: 1px solid var(--color-line-light);
+  margin-bottom: 12px;
+}
+
+.sc-caption {
+  padding: 8px 0;
+  font-weight: 600;
+  text-align: left;
+}
