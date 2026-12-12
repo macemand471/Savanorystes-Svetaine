@@ -222,8 +222,11 @@ function render(language) {
 }
 
 setupPage({ page: 'mokiniams', render });
-setupPageMotion();
-setupReveal([{ selector: '.sd-areas > li, .sd-why > li', stagger: true }]);
+// Animacijos kartojasi, kai grįžti slinkdamas (kaip pagrindiniame puslapyje).
+setupPageMotion({ repeat: true });
+setupReveal([{ selector: '.sd-areas > li, .sd-why > li', stagger: true }], document, {
+  repeat: true,
+});
 
 getCurrentUser().then((user) => {
   isStudent = user?.role === 'student';

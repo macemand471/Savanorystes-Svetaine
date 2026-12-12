@@ -119,11 +119,35 @@ export function scrambleText(node, { duration = 900, delay = 0 } = {}) {
 }
 
 /**
+ * Kai tamsi kortelė visai išeina iš ekrano, o paskui vėl grįžta,
+ * skaičiai (`numberSelector`) vėl suskaičiuoja ir juosta vėl prisipildo.
+ */
+export function replayCardOnReturn(card, numberSelector) {
+  if (!card || prefersReducedMotion() || !('IntersectionObserver' in globalThis)) return;
+  let left = false;
+  // Kortelei dingus iš ekrano juostą „ištuštiname“ (to nesimato).
+  onLeaveScreen(() => {
+    left = true;
+    card.classList.add('is-filling');
+  }).observe(card);
+  new IntersectionObserver(
+    ([entry]) => {
+      if (!entry.isIntersecting || !left) return;
+      left = false;
+      setTimeout(() => card.classList.remove('is-filling'), 150);
+      card.querySelectorAll(numberSelector).forEach((node) => countUp(node, { delay: 150 }));
+    },
+    { threshold: 0.3 },
+  ).observe(card);
+}
+
+/**
  * Bendros vidinių puslapių animacijos (mokykloms, mokytojams, organizacijoms,
  * veiklos, privatumas). Viršaus įžanga daroma CSS (pages.css), čia – tai,
  * kam reikia JavaScript: atsiradimas slenkant, skaičiai ir juostos.
+ * `repeat: true` – animacijos kartojasi, kai grįžti slinkdamas (kaip pagrindiniame puslapyje).
  */
-export function setupPageMotion() {
+export function setupPageMotion({ repeat = false } = {}) {
   if (prefersReducedMotion()) return;
 
   // Tamsi kortelė viršuje: skaičiai suskaičiuoja, juosta prisipildo, kodas „susisuka“.
@@ -133,15 +157,20 @@ export function setupPageMotion() {
     heroCard.querySelectorAll('.t-code').forEach((code) => scrambleText(code, { delay: 450 }));
     heroCard.classList.add('is-filling');
     setTimeout(() => heroCard.classList.remove('is-filling'), 550);
+    if (repeat) replayCardOnReturn(heroCard, '.p-stats dd');
   }
 
   // Veiklų skaičius („14 veiklų“) suskaičiuoja nuo nulio.
   document.querySelectorAll('.a-total').forEach((total) => countUp(total, { delay: 300 }));
 
-  setupReveal([
-    { selector: '.p-section .p-head, .h-faq-head, .h-faq, .p-cta-inner' },
-    { selector: '.p-section > .h-wrap > .p-panel, .p-split > *, .a-notify > *' },
-    { selector: '.p-steps > li', stagger: true },
-    { selector: '.p-prose > :nth-child(n + 3)' },
-  ]);
+  setupReveal(
+    [
+      { selector: '.p-section .p-head, .h-faq-head, .h-faq, .p-cta-inner' },
+      { selector: '.p-section > .h-wrap > .p-panel, .p-split > *, .a-notify > *' },
+      { selector: '.p-steps > li', stagger: true },
+      { selector: '.p-prose > :nth-child(n + 3)' },
+    ],
+    document,
+    { repeat },
+  );
 }
