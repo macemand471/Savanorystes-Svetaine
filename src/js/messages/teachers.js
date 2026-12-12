@@ -7,7 +7,6 @@ export default {
     'teachers.lead':
       'Žemiau – visas kelias žingsnis po žingsnio: ką ir kur paspausti, kad mokiniai prisijungtų prie jūsų klasės, o jų valandos atsirastų el. dienyne.',
     'teachers.create': 'Sukurti klasę',
-    'teachers.how': 'Kaip pradėti',
     'teachers.codeLabel': 'Klasės kodas',
     'teachers.students.one': 'mokinys',
     'teachers.students.few': 'mokiniai',
@@ -45,8 +44,6 @@ export default {
     'teachers.exportProgress': 'Pažanga',
     'teachers.download': 'Atsisiųsti CSV',
     'teachers.downloaded': 'Failas atsisiųstas.',
-    'teachers.tocEyebrow': 'Instrukcija',
-    'teachers.tocTitle': 'Kaip pradėti naudotis',
     'teachers.phase1.title': 'Pradžia',
     'teachers.phase1.text': 'Paskyra ir klasė. Tai darote vieną kartą.',
     'teachers.phase2.title': 'Mokiniai',
@@ -122,7 +119,6 @@ export default {
     'teachers.lead':
       'Below is the whole path, step by step: what to press and where, so your students join your class and their hours end up in the e-diary.',
     'teachers.create': 'Create a class',
-    'teachers.how': 'How to start',
     'teachers.codeLabel': 'Class code',
     'teachers.students.one': 'student',
     'teachers.students.few': 'students',
@@ -160,8 +156,6 @@ export default {
     'teachers.exportProgress': 'Progress',
     'teachers.download': 'Download CSV',
     'teachers.downloaded': 'File downloaded.',
-    'teachers.tocEyebrow': 'Guide',
-    'teachers.tocTitle': 'How to get started',
     'teachers.phase1.title': 'Start',
     'teachers.phase1.text': 'Your account and class. You do this once.',
     'teachers.phase2.title': 'Students',

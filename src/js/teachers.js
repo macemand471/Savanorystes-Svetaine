@@ -1,5 +1,5 @@
 // Mokytojų puslapis: nuosekli instrukcija, kaip mokytojui naudotis Voluntis.
-// Trys etapai (Pradžia, Mokiniai, Valandos) su sunumeruotais žingsniais.
+// Trys etapai (Pradžia, Mokiniai, Valandos) su sunumeruotais žingsniais ir ikonomis.
 // Taip pat „Sukurti klasę“ mygtukas ir DUK.
 import '../styles/base.css';
 import '../styles/pages.css';
@@ -28,18 +28,76 @@ function firstStepNumber(phaseIndex) {
   return number;
 }
 
-// ---------- Žingsniai ir turinys ----------
+// ---------- Žingsniai ----------
 
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+/**
+ * Kiekvieno žingsnio ikona (SVG linijos, 24×24). Raktas – žingsnio numeris.
+ * Jokių emoji: ikonos piešiamos SVG, kad visur atrodytų vienodai.
+ */
+const STEP_ICONS = {
+  // 1. Paskyra: žmogus su pliusu
+  1: ['M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', 'M3 21c0-3.9 3.1-7 7-7s7 3.1 7 7', 'M19 8v6M16 11h6'],
+  // 2. Prisijungti: rodyklė į duris
+  2: ['M14 4h5v16h-5', 'M3 12h11M10 8l4 4-4 4'],
+  // 3. Klasė: trys žmonės
+  3: [
+    'M12 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+    'M6 20c0-3.3 2.7-6 6-6s6 2.7 6 6',
+    'M5 11a2.5 2.5 0 1 0 0-5M19 11a2.5 2.5 0 1 1 0-5M2 18c0-2 1.2-3.7 3-4.4M22 18c0-2-1.2-3.7-3-4.4',
+  ],
+  // 4. Valandų norma: taikinys
+  4: [
+    'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z',
+    'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+    'M12 12.5a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1z',
+  ],
+  // 5. Kodas klasei: QR kvadratėliai
+  5: ['M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z', 'M14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2'],
+  // 6. Mokinys įveda kodą: telefonas
+  6: ['M7 3h10v18H7z', 'M11 18h2'],
+  // 7. Priimti mokinius: žmogus su varnele
+  7: [
+    'M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+    'M3 21c0-3.9 3.1-7 7-7 1.6 0 3 .5 4.2 1.4',
+    'M16 18l2 2 4-4',
+  ],
+  // 8. Stebėti valandas: stulpeliai
+  8: ['M4 20h16', 'M7 16v-4M12 16V7M17 16v-7'],
+  // 9. Mokyklos veikla: kalendorius
+  9: ['M4 6h16v14H4z', 'M4 10h16M8 3v4M16 3v4'],
+  // 10. Patvirtinti valandas: varnelė apskritime
+  10: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'M8 12.5l2.5 2.5L16 9.5'],
+  // 11. Į el. dienyną: atsisiuntimas
+  11: ['M12 4v11M7 10l5 5 5-5', 'M4 19h16'],
+};
+
+function stepIcon(number) {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('class', 'tg-icon');
+  svg.setAttribute('aria-hidden', 'true');
+  for (const d of STEP_ICONS[number] ?? []) {
+    const path = document.createElementNS(SVG_NS, 'path');
+    path.setAttribute('d', d);
+    svg.append(path);
+  }
+  return svg;
+}
+
+/** Viena žingsnio kortelė: ikona, numeris kampe, pavadinimas ir trumpas tekstas. */
 function renderStep(number, language) {
-  // Kortelių spalvos kartojasi kas 4 žingsnius (žalia, geltona, alyvinė, terakotos).
+  // Kortelių spalvos kartojasi kas 4 žingsnius (kaip puslapyje „Mokiniams“).
   const li = el('li', `tg-step tg-c${((number - 1) % 4) + 1}`);
   const num = el('span', 'tg-num', String(number));
   num.setAttribute('aria-hidden', 'true');
-  const body = el('div', 'tg-body');
-  const title = el('h3', 'tg-step-title');
-  title.append(el('span', 'tg-hl', t(`teachers.guide${number}.title`, language)));
-  body.append(title, el('p', 'tg-step-text', t(`teachers.guide${number}.text`, language)));
-  li.append(num, body);
+  li.append(
+    stepIcon(number),
+    num,
+    el('h3', 'tg-step-title', t(`teachers.guide${number}.title`, language)),
+    el('p', 'tg-step-text', t(`teachers.guide${number}.text`, language)),
+  );
   return li;
 }
 
@@ -52,34 +110,6 @@ function renderGuide(language) {
     for (let i = 0; i < phase.steps; i++) items.push(renderStep(first + i, language));
     list.replaceChildren(...items);
   });
-}
-
-/** Viršutinėje kortelėje – trys etapai su nuorodomis ir žingsnių numeriais. */
-function renderToc(language) {
-  const list = document.querySelector('[data-guide-toc]');
-  list.replaceChildren(
-    ...GUIDE_PHASES.map((phase, index) => {
-      const first = firstStepNumber(index);
-      const last = first + phase.steps - 1;
-      const link = el('a', 'tg-toc-link');
-      link.href = `#${phase.id}`;
-      link.append(
-        el('span', 'tg-toc-range', `${first}–${last}`),
-        el('span', 'tg-toc-name', t(`teachers.phase${index + 1}.title`, language)),
-      );
-      const arrow = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      arrow.setAttribute('viewBox', '0 0 24 24');
-      arrow.setAttribute('aria-hidden', 'true');
-      arrow.classList.add('tg-toc-arrow');
-      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      path.setAttribute('d', 'M12 5v14M6 13l6 6 6-6');
-      arrow.append(path);
-      link.append(arrow);
-      const item = el('li');
-      item.append(link);
-      return item;
-    }),
-  );
 }
 
 // ---------- „Sukurti klasę“ ----------
@@ -118,7 +148,6 @@ const renderFaq = setupFaq(document.querySelector('[data-faq]'), 'teachers.faq',
 
 function render(language) {
   document.title = t('teachers.pageTitle', language);
-  renderToc(language);
   renderGuide(language);
   renderFaq(language);
 }
