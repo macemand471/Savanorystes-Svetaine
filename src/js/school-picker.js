@@ -1,6 +1,6 @@
 // Mokyklos laukas su pasiūlymais (registracijos formoje).
 //
-// Mokinys rašo mokyklos pavadinimą, o po lauku atsiranda registruotų mokyklų sąrašas,
+// Mokinys (ar mokytojas) rašo mokyklos pavadinimą, o po lauku atsiranda registruotų mokyklų sąrašas,
 // atfiltruotas pagal tai, ką jis jau parašė. Galima pasirinkti iš sąrašo arba tiesiog
 // parašyti pavadinimą pačiam (jei mokyklos sąraše dar nėra).
 //

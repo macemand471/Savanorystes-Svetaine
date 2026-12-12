@@ -83,8 +83,6 @@ function updateRoleFields(lang) {
   const needed = roleFields(selectedRole);
   const extra = document.querySelector('[data-role-extra]');
   extra.hidden = needed.length === 0;
-  // Patarimas apie mokyklų sąrašą rodomas tik mokiniui.
-  document.querySelector('[data-school-hint]').hidden = selectedRole !== 'student';
   for (const name of ['placeName', 'code']) {
     const on = needed.includes(name);
     extra.querySelector(`[data-field="${name}"]`).hidden = !on;
@@ -195,11 +193,11 @@ async function loadSchools() {
   }
 }
 
-/** Mokiniui rašant mokyklos pavadinimą rodome tinkamas mokyklas iš sąrašo. */
+/** Mokiniui ir mokytojui rašant mokyklos pavadinimą rodome tinkamas mokyklas iš sąrašo. */
 function setupSchoolField() {
   setupSchoolPicker(form.elements.placeName, {
     getNames: () => schoolNames,
-    isActive: () => selectedRole === 'student',
+    isActive: () => selectedRole === 'student' || selectedRole === 'teacher',
     announce: (count) => t('register.schoolMatches', getLang()).replace('{n}', String(count)),
   });
   loadSchools();
