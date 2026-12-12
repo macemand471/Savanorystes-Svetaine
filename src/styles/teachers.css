@@ -484,79 +484,6 @@
   transition: color 0.3s ease;
 }
 
-/* ---------- „Kur spausti“: mygtukų seka kortelės apačioje ---------- */
-.tg-where {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: auto;
-  padding-top: 6px;
-}
-
-.tg-where-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--step-text);
-}
-
-.tg-cursor {
-  width: 14px;
-  height: 14px;
-  fill: currentColor;
-  transition: transform 0.3s ease;
-}
-
-.tg-path {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-}
-
-.tg-path-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-/* Rodyklė tarp mygtukų (piešiama CSS, ekrano skaitytuvas jos neskaito). */
-.tg-path-item + .tg-path-item::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  margin-right: 3px;
-  border-top: 2px solid var(--color-muted);
-  border-right: 2px solid var(--color-muted);
-  transform: rotate(45deg);
-}
-
-/* „Mygtukas“ – tik paveikslėlis, ne tikras mygtukas, todėl tik tekstas. */
-.tg-chip {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 12px;
-  border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--step) 55%, transparent);
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--color-text);
-  transition:
-    background-color 0.25s ease,
-    color 0.25s ease,
-    border-color 0.25s ease,
-    transform 0.25s ease;
-  transition-delay: calc(var(--chip-i, 0) * 120ms);
-}
-
 /* ---------- Animacijos užvedus pelę ar fokusavus klaviatūra ---------- */
 .tg-step:hover,
 .tg-step:focus-within {
@@ -583,19 +510,6 @@
 
 .tg-step:hover .tg-step-text {
   color: var(--color-text);
-}
-
-.tg-step:hover .tg-cursor {
-  transform: translate(2px, 2px);
-}
-
-/* Mygtukai užsidega iš eilės – parodo, kokia tvarka spausti. */
-.tg-step:hover .tg-chip,
-.tg-step:focus-within .tg-chip {
-  background: var(--step);
-  border-color: var(--step);
-  color: var(--color-on-accent);
-  transform: translateY(-2px);
 }
 
 /* Etapo antraštė: užvedus pelę numeris pasislenka, pavadinimas nusidažo. */
@@ -674,8 +588,6 @@
   .tg-step,
   .tg-num,
   .tg-hl,
-  .tg-chip,
-  .tg-cursor,
   .tg-step::after,
   .tg-phase-num,
   .tg-phase-head .h-display,
@@ -691,8 +603,6 @@
   .tg-step:focus-within::after,
   .tg-step:hover .tg-num,
   .tg-step:focus-within .tg-num,
-  .tg-step:hover .tg-chip,
-  .tg-step:focus-within .tg-chip,
   .tg-phase-head:hover .tg-phase-num,
   .tg-not-list li:hover,
   .tg-toc-link:hover .tg-toc-arrow {
