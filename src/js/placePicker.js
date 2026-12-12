@@ -3,7 +3,7 @@
 // į paslėptus laukus lat ir lng. Mokinio 3D žemėlapyje veikla bus rodoma būtent ten.
 // Su klaviatūra: rodyklėmis pastumti žemėlapį ir paspausti „Pažymėti žemėlapio viduryje“.
 import { t } from './i18n.js';
-import { DISTRICT_CENTERS, isInVilnius } from './cityData.js';
+import { DISTRICT_CENTERS, isInVilnius, pointInRing } from './cityData.js';
 
 /**
  * Paruošia vietos pasirinkimą. `box` – [data-place] blokas formoje, `getLang` – dabartinė kalba.
@@ -49,7 +49,9 @@ export function setupPlacePicker(box, getLang) {
 
   /** Įrašo tašką į formą (6 skaičiai po kablelio – maždaug 10 cm tikslumu). */
   function setPlace(lat, lng) {
-    const ok = isInVilnius(lat, lng);
+    // Kol kas veiklos tik Vilniaus mieste (ne rajone), todėl tikriname ir miesto ribą.
+    const ring = map?.cityOutline?.coordinates[0];
+    const ok = isInVilnius(lat, lng) && (!ring || pointInRing(lng, lat, ring));
     form.elements.lat.value = ok ? lat.toFixed(6) : '';
     form.elements.lng.value = ok ? lng.toFixed(6) : '';
     render();

@@ -19,7 +19,7 @@ import {
   signupState,
   upcomingRegisteredIds,
 } from './studentSignup.js';
-import { CITY_VIEW, Marker, createCityMap } from './cityMap.js';
+import { Marker, createCityMap, showWholeCity } from './cityMap.js';
 import {
   activityPosition,
   clusterPoints,
@@ -152,11 +152,12 @@ function closePanel() {
   openItem = null;
   renderPanel(lang());
   renderMarkers();
-  map?.flyTo({
-    ...CITY_VIEW,
-    padding: { top: 0, bottom: 0, left: 0, right: 0 },
-    duration: prefersReducedMotion() ? 0 : 1800,
-  });
+  if (map) {
+    showWholeCity(map, {
+      padding: { top: 0, bottom: 0, left: 0, right: 0 },
+      duration: prefersReducedMotion() ? 0 : 1800,
+    });
+  }
   // Grąžiname fokusą į tos veiklos smeigtuką, kad klaviatūros naudotojas nepasiklystų.
   if (item) mapBox.querySelector('.sm-pin[aria-pressed]')?.focus();
 }

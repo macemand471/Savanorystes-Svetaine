@@ -24,6 +24,7 @@ const C = {
   labelMuted: '#c4cbae',
   labelHalo: '#13170d',
   waterLabel: '#9cc3ee',
+  cityEdge: '#a9c47f',
 };
 
 const REGULAR = ['Noto Sans Regular'];
@@ -79,12 +80,111 @@ function areaLayer(id, sourceLayer, kinds, color, opacity = 1) {
   };
 }
 
+// Sluoksniai, kurių objektai už miesto ribos nerodomi (pastatai ir užrašai būtų virš uždangos).
+const CITY_ONLY = ['buildings', 'water-names', 'street-names', 'park-names', 'places'];
+
+/** Didelis stačiakampis aplink miestą: iš jo „iškerpame“ miestą ir gauname uždangą aplink jį. */
+function around(ring, margin = 2) {
+  const lngs = ring.map((p) => p[0]);
+  const lats = ring.map((p) => p[1]);
+  const [w, e] = [Math.min(...lngs) - margin, Math.max(...lngs) + margin];
+  const [s, n] = [Math.min(...lats) - margin, Math.max(...lats) + margin];
+  return [
+    [w, s],
+    [e, s],
+    [e, n],
+    [w, n],
+    [w, s],
+  ];
+}
+
+/** Žiedo plotas su ženklu: teigiamas, kai taškai eina prieš laikrodžio rodyklę. */
+function signedArea(ring) {
+  let sum = 0;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    sum += (ring[j][0] - ring[i][0]) * (ring[j][1] + ring[i][1]);
+  }
+  return sum / 2;
+}
+
+/**
+ * Rodo tik miestą: uždengia viską už `outline` (GeoJSON daugiakampis), nubrėžia miesto ribą
+ * (kaip pagrindinio puslapio makete) ir paslepia pastatus bei užrašus už ribos.
+ */
+function keepOnlyCity(style, outline) {
+  // Pastatai – daugiakampiai: „distance“ lygus 0, kai pastatas mieste arba kerta ribą.
+  // Užrašai (taškai ir linijos) rodomi tik tada, kai visi yra mieste („within“).
+  const inCity = ['==', ['distance', outline], 0];
+  const withinCity = ['within', outline];
+  for (const layer of style.layers) {
+    if (!CITY_ONLY.includes(layer.id)) continue;
+    layer.filter = ['all', layer.filter, layer.id === 'buildings' ? inCity : withinCity];
+  }
+  // Skylė turi eiti priešinga kryptimi nei išorinis stačiakampis (kitaip MapLibre jos neišpjauna).
+  const ring = outline.coordinates[0];
+  const hole = signedArea(ring) > 0 ? [...ring].reverse() : ring;
+  style.sources.outside = {
+    type: 'geojson',
+    data: { type: 'Polygon', coordinates: [around(ring), hole] },
+  };
+  style.sources.city = { type: 'geojson', data: outline };
+
+  // Toli atitolinus plytelėse kaimyniniai pastatai sujungti į vieną didelį objektą, todėl
+  // jo nepavyktų „nukirpti“ ties miesto riba. Ten pastatus rodome plokščius po uždanga
+  // (ji juos tiksliai nukerpa), o 3D pastatai išauga tik nuo 15 lygio, kur kiekvienas pastatas atskiras.
+  const buildings = style.layers.find((layer) => layer.id === 'buildings');
+  buildings.minzoom = 15;
+  buildings.paint['fill-extrusion-opacity'] = [
+    'interpolate',
+    ['linear'],
+    ['zoom'],
+    15,
+    0,
+    15.3,
+    0.92,
+  ];
+  const flatBuildings = {
+    id: 'buildings-flat',
+    type: 'fill',
+    source: 'osm',
+    'source-layer': 'buildings',
+    minzoom: 12.5,
+    maxzoom: 15.5,
+    filter: ['match', KIND, ['building', 'building_part'], true, false],
+    paint: {
+      'fill-color': C.buildingLow,
+      'fill-opacity': ['interpolate', ['linear'], ['zoom'], 12.5, 0, 13.5, 0.9, 15, 0.9, 15.3, 0],
+    },
+  };
+
+  const at = style.layers.indexOf(buildings);
+  style.layers.splice(
+    at,
+    0,
+    flatBuildings,
+    { id: 'outside', type: 'fill', source: 'outside', paint: { 'fill-color': C.land } },
+    {
+      id: 'city-edge',
+      type: 'line',
+      source: 'city',
+      layout: { 'line-join': 'round' },
+      paint: {
+        'line-color': C.cityEdge,
+        'line-width': byZoom(10, 1.5, 16, 4),
+        'line-opacity': 0.8,
+      },
+    },
+  );
+  return style;
+}
+
 /**
  * Visas stilius. `origin` – svetainės adresas (pvz. https://voluntis.lt): MapLibre reikia pilnų adresų.
  * `bounds` – plytelių ribos [vakarai, pietūs, rytai, šiaurė].
+ * `outline` – miesto riba (GeoJSON daugiakampis); jei duota, rodomas tik miestas.
  */
-export function detailedStyle(origin, bounds) {
-  return {
+export function detailedStyle(origin, bounds, outline = null) {
+  const style = {
     version: 8,
     glyphs: `${origin}/zemelapis/fonts/{fontstack}/{range}.pbf`,
     sources: {
@@ -232,6 +332,7 @@ export function detailedStyle(origin, bounds) {
       ),
     ],
   };
+  return outline ? keepOnlyCity(style, outline) : style;
 }
 
 /** Ar serveryje yra detalaus žemėlapio plytelės (jas sukuria scripts/zemelapis.sh). */
