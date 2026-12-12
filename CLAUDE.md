@@ -19,7 +19,7 @@ kur logika nėra akivaizdi. Kai baigi užduotį, trumpai lietuviškai paaiškink
 ## Dabartinė būsena
 
 - Saugykloje yra statinė Vite svetainė (HTML, CSS, JavaScript) su pavyzdiniais duomenimis:
-  pradžia, veiklos su filtrais, mokiniams (`/mokiniams`: kaip tai veikia, sritys, tėvams, DUK), mokykloms, mokytojams, organizacijoms, privatumas. LT/EN vertimai
+  pradžia, veiklos su filtrais, mokiniams (`/mokiniams`: kaip tai veikia, sritys, tėvams, DUK), mokykloms, mokytojams (`/mokytojams`: instrukcija 11 žingsnių trimis etapais (Pradžia, Mokiniai, Valandos), be pavyzdinių duomenų), organizacijoms, privatumas. LT/EN vertimai
   `src/js/i18n.js` ir `src/js/messages/` (kiekvieno puslapio tekstai atskirame faile).
 - Duomenų bazė veikia Hostinger. Yra registracija (`/registracija`, `public/api/registracija.php`) bandomajame
   režime: duomenys patikrinami, bet atšaukiami (rollback). Režimas – `test_mode` faile `config.php` (numatyta `true`).
