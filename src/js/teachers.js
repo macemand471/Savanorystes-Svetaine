@@ -90,7 +90,8 @@ function renderClickPath(step, language) {
 // ---------- Žingsniai ir turinys ----------
 
 function renderStep(step, number, language) {
-  const li = el('li', 'tg-step');
+  // Kortelių spalvos kartojasi kas 4 žingsnius (žalia, geltona, alyvinė, terakotos).
+  const li = el('li', `tg-step tg-c${((number - 1) % 4) + 1}`);
   const num = el('span', 'tg-num', String(number));
   num.setAttribute('aria-hidden', 'true');
   const body = el('div', 'tg-body');
