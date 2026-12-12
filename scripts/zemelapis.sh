@@ -20,9 +20,24 @@ if [ ! -f "$WORK/planetiler.jar" ]; then
     https://github.com/onthegomap/planetiler/releases/latest/download/planetiler.jar
 fi
 
-# --download pats parsisiunčia Lietuvos duomenis ir vandens ribas į $WORK/data/sources.
+# OpenStreetMap duomenys. Bandome kelis serverius iš eilės (jei vienas tuo metu neatsako).
+OSM="$WORK/data/sources/osm.pbf"
+mkdir -p "$WORK/data/sources"
+if [ ! -s "$OSM" ]; then
+  for url in \
+    https://download.geofabrik.de/europe/lithuania-latest.osm.pbf \
+    https://download.openstreetmap.fr/extracts/europe/lithuania-latest.osm.pbf \
+    https://download.bbbike.org/osm/bbbike/Vilnius/Vilnius.osm.pbf; do
+    echo "Siunčiama: $url"
+    if curl -fL --retry 3 --retry-delay 10 --connect-timeout 30 -o "$OSM" "$url"; then break; fi
+    rm -f "$OSM"
+  done
+fi
+test -s "$OSM" || { echo 'Nepavyko parsisiųsti OpenStreetMap duomenų'; exit 1; }
+
+# --download parsisiunčia ir vandens ribas bei kitus pagalbinius duomenis į $WORK/data/sources.
 java -Xmx5g -jar "$WORK/planetiler.jar" \
-  --download --area=lithuania \
+  --download --osm-path="$OSM" \
   --download_dir="$WORK/data/sources" --tmpdir="$WORK/tmp" \
   --bounds="$BOUNDS" \
   --maxzoom=15 \
