@@ -31,7 +31,6 @@
 
 .tg-phase-head .h-display {
   margin: 0;
-  transition: color 0.4s ease;
 }
 
 /* ---------- Žingsnių kortelės (kaip puslapyje „Mokiniams“) ---------- */
@@ -122,11 +121,6 @@
   line-height: 1.55;
 }
 
-/* Etapo antraštė: užvedus pelę pavadinimas nusidažo. */
-.tg-phase-head:hover .h-display {
-  color: var(--color-accent);
-}
-
 /* ---------- Ko daryti nereikia ---------- */
 .tg-not-wrap {
   /* Tarpas ir apačioje, kad blokas neliptų prie kitos (žalios) dalies. */
@@ -190,7 +184,6 @@
 
 /* Su „mažiau judesio“ paliekame tik spalvų pokyčius, be judėjimo. */
 @media (prefers-reduced-motion: reduce) {
-  .tg-phase-head .h-display,
   .tg-not-list li {
     transition: none;
   }
