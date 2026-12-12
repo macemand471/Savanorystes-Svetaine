@@ -9,6 +9,7 @@ import { createClassHref, logOut } from './auth.js';
 import { el, getCurrentUser, openDialog, setupDialog, setupFaq, setupPage } from './layout.js';
 import { setupAsk } from './ask.js';
 import { setupPageMotion, setupReveal } from './motion.js';
+import { setupScrollProgress } from './scroll-progress.js';
 
 /**
  * Instrukcijos etapai: sekcijos id faile mokytojams.html ir kiek jame žingsnių.
@@ -154,6 +155,8 @@ function render(language) {
 
 setupCreateClassLinks();
 setupPage({ page: 'mokytojams', render });
+// Slinkimo juosta kairėje, kaip pagrindiniame puslapyje (matoma tik plačiame ekrane).
+setupScrollProgress(document.querySelector('[data-site-header]'));
 setupPageMotion();
 // Žingsniai atsiranda slenkant, kiekvieno etapo – iš eilės (skaičiuojame atskirai kiekvienam etapui).
 setupReveal([{ selector: '.tg-phase-head' }, { selector: '.tg-not' }]);
