@@ -26,8 +26,8 @@ import { formatDate } from './filter.js';
 import { progressPercent } from './progress.js';
 import {
   countUp,
-  onLeaveScreen,
   prefersReducedMotion,
+  replayCardOnReturn,
   setupPageMotion,
   setupReveal,
 } from './motion.js';
@@ -433,7 +433,7 @@ function startMotion() {
   // Tamsi kortelė: skaičiai suskaičiuoja nuo nulio, juosta prisipildo.
   setupPageMotion();
   countUp(document.querySelector('[data-hours-confirmed]'), { delay: 450 });
-  replayHoursCardOnReturn();
+  replayCardOnReturn(document.querySelector('.s-hours'), '[data-hours-confirmed], .p-stats dd');
   // Skiltys po viršumi ir veiklų eilutės iškyla, kai nuslenki iki jų.
   setupReveal(
     [
@@ -443,29 +443,4 @@ function startMotion() {
     document,
     { repeat: true },
   );
-}
-
-/**
- * Kai valandų kortelė visai išeina iš ekrano, o paskui vėl grįžta,
- * skaičiai vėl suskaičiuoja ir juosta vėl prisipildo.
- */
-function replayHoursCardOnReturn() {
-  const card = document.querySelector('.s-hours');
-  if (!card) return;
-  let left = false;
-  // Kortelei dingus iš ekrano juostą „ištuštiname“ (to nesimato).
-  onLeaveScreen(() => {
-    left = true;
-    card.classList.add('is-filling');
-  }).observe(card);
-  new IntersectionObserver(
-    ([entry]) => {
-      if (!entry.isIntersecting || !left) return;
-      left = false;
-      setTimeout(() => card.classList.remove('is-filling'), 150);
-      const numbers = card.querySelectorAll('[data-hours-confirmed], .p-stats dd');
-      numbers.forEach((node) => countUp(node, { delay: 150 }));
-    },
-    { threshold: 0.3 },
-  ).observe(card);
 }
