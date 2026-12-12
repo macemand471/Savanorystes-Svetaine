@@ -2,6 +2,153 @@
 
 :root {
   --color-accent-soft: #efcf7d; /* žemėlapio „banga“ */
+
+  /* Rajonų žemėlapis (mokinio erdvėje): kuo daugiau veiklų rajone, tuo tamsesnė žalia.
+     density-0 – 0 veiklų, density-1...4 – 1–4 veiklos, density-5 – 5 ir daugiau (src/js/mapDensity.js).
+     Spalvos tos pačios abiejose temose, nes žemėlapis visada tamsus. */
+  --map-density-0: #4b5b3c;
+  --map-density-1: #3f502f;
+  --map-density-2: #344526;
+  --map-density-3: #2a3b1f;
+  --map-density-4: #213118;
+  --map-density-5: #192712;
+  --map-hover: #627550; /* rajonas, ant kurio užvesta pelė */
+  --map-label: #f4f2e6;
+  --map-label-halo: #232b14;
+
+  /* 3D miesto fonas (src/js/city3d.js jį perskaito). Abiejose temose tas pats, nes maketas visada tamsus. */
+  --city-bg: #1b2310;
+}
+
+/* ---------- 3D Vilniaus maketas per visą plotį ---------- */
+
+/* Telefone: tekstas viršuje, miestas matosi po juo (padding-bottom palieka vietos miestui).
+   Kompiuteryje: tekstas kairėje, miestas dešinėje per visą sekcijos aukštį. */
+.h-city {
+  position: relative;
+  overflow: hidden;
+  padding-bottom: 360px;
+  background: var(--city-bg);
+  color: var(--color-on-dark);
+  touch-action: pan-y;
+}
+
+.h-city-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.h-city-labels {
+  pointer-events: none;
+}
+
+/* Tamsus perėjimas po tekstu, kad jis būtų gerai įskaitomas ant žemėlapio */
+.h-city-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgb(27 35 16 / 96%) 0%,
+    rgb(27 35 16 / 78%) 45%,
+    rgb(27 35 16 / 0%) 72%
+  );
+}
+
+.h-city-copy {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-top: 40px;
+  pointer-events: none;
+}
+
+.h-city-copy > * {
+  max-width: 620px;
+}
+
+.h-city-copy a {
+  pointer-events: auto;
+}
+
+.h-city-eyebrow {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.h-city .h-display {
+  font-size: clamp(44px, 11vw, 84px);
+  line-height: 0.98;
+}
+
+.h-city .h-lead {
+  max-width: 440px;
+  color: var(--color-on-dark);
+}
+
+.h-city-status {
+  position: absolute;
+  right: 16px;
+  bottom: 44px;
+  margin: 0;
+  max-width: 300px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-on-dark-muted);
+}
+
+.h-city-credit {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  margin: 0;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgb(27 35 16 / 82%);
+  font-size: 12px;
+}
+
+.h-city-credit a {
+  color: var(--color-on-dark-muted);
+  text-decoration: none;
+}
+
+.h-city-credit a:hover {
+  text-decoration: underline;
+}
+
+@media (min-width: 900px) {
+  .h-city {
+    min-height: min(780px, calc(100svh - var(--header-space)));
+    padding-bottom: 80px;
+  }
+
+  .h-city-scrim {
+    background: linear-gradient(
+      90deg,
+      rgb(27 35 16 / 94%) 0%,
+      rgb(27 35 16 / 78%) 26%,
+      rgb(27 35 16 / 0%) 54%
+    );
+  }
+
+  .h-city-copy {
+    padding-top: 84px;
+  }
+
+  .h-city-status {
+    top: 28px;
+    bottom: auto;
+    right: 32px;
+  }
 }
 
 /* ---------- Herojus su žemėlapiu ---------- */
@@ -40,7 +187,7 @@
 }
 
 .h-pick {
-  order: 6;
+  order: 7;
 }
 
 .h-hero .h-display {
@@ -91,11 +238,34 @@
 }
 
 .h-pick-pin {
-  flex: 0 0 18px;
-  height: 18px;
-  border-radius: 50%;
+  --leaf: 14px;
+  position: relative;
+  flex: 0 0 calc(var(--leaf) * 2);
+  height: calc(var(--leaf) * 1.4);
+}
+
+/* Du lapeliai (žalias ir geltonas), kaip virš „ı“ logotipe (.h-logo-i faile base.css) */
+.h-pick-pin::before,
+.h-pick-pin::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--leaf);
+  height: var(--leaf);
+  border-radius: 0 50% 0 50%;
+}
+
+.h-pick-pin::before {
+  margin-left: calc(var(--leaf) * -0.45);
+  transform: translate(-50%, -50%) rotate(10deg);
+  background: var(--color-primary);
+}
+
+.h-pick-pin::after {
+  margin-left: calc(var(--leaf) * 0.45);
+  transform: translate(-50%, -50%) rotate(80deg);
   background: var(--color-accent);
-  border: 2px solid var(--color-text);
 }
 
 .h-pick-text {
@@ -207,26 +377,46 @@
 }
 
 .h-map-district {
-  fill: var(--color-mint);
+  fill: var(--map-density-0);
   stroke: var(--color-cream);
-  stroke-width: 3;
+  stroke-width: 2.5;
   stroke-linejoin: round;
   cursor: pointer;
   outline: none;
   transition: fill 0.15s ease;
 }
 
+.h-map-district.density-1 {
+  fill: var(--map-density-1);
+}
+
+.h-map-district.density-2 {
+  fill: var(--map-density-2);
+}
+
+.h-map-district.density-3 {
+  fill: var(--map-density-3);
+}
+
+.h-map-district.density-4 {
+  fill: var(--map-density-4);
+}
+
+.h-map-district.density-5 {
+  fill: var(--map-density-5);
+}
+
 .h-map-district:hover {
-  fill: var(--color-mint-hover);
+  fill: var(--map-hover);
 }
 
 .h-map-district.is-selected {
   fill: var(--color-accent);
 }
 
-/* Klaviatūros fokusas žemėlapyje: storas tamsus kontūras */
+/* Klaviatūros fokusas žemėlapyje: storas geltonas kontūras (matosi ant tamsaus miško) */
 .h-map-district:focus-visible {
-  stroke: var(--color-text);
+  stroke: var(--color-accent);
   stroke-width: 4;
 }
 
@@ -250,8 +440,8 @@
 .h-map-labels text {
   font-family: var(--font-body);
   font-weight: 700;
-  fill: var(--color-text);
-  stroke: var(--color-cream);
+  fill: var(--map-label);
+  stroke: var(--map-label-halo);
   stroke-width: 3px;
   paint-order: stroke;
   text-anchor: middle;
@@ -262,9 +452,9 @@
   display: none;
 }
 
-/* Užvedus pelę ant seniūnijos, jos pavadinimas tampa žalias */
+/* Užvedus pelę ant seniūnijos, jos pavadinimas tampa geltonas */
 .h-map-labels text.is-hover {
-  fill: var(--color-primary-dark);
+  fill: var(--color-accent);
   font-weight: 800;
 }
 
@@ -292,7 +482,7 @@
   font:
     700 16px var(--font-body),
     sans-serif;
-  fill: var(--color-white);
+  fill: var(--color-cream);
   text-anchor: middle;
   dominant-baseline: middle;
   pointer-events: none;
@@ -300,6 +490,34 @@
 
 .h-map-picked {
   pointer-events: none;
+}
+
+/* Legenda po žemėlapiu: „Mažiau veiklų“ [5 spalvos] „Daugiau veiklų“ */
+.h-map-legend {
+  margin: 10px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+.h-map-legend-title {
+  flex-basis: 100%;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.h-map-legend-scale {
+  display: flex;
+  gap: 3px;
+}
+
+.h-map-legend-scale span {
+  width: 24px;
+  height: 12px;
+  border-radius: 3px;
 }
 
 .h-map-credit {
@@ -510,9 +728,271 @@
   color: var(--color-on-dark);
 }
 
+/* Citatos žodžiai iškyla po vieną (src/js/home.js, setupSloganWords).
+   Klasę .is-revealing prideda tik JavaScript, todėl be jo citata matoma iš karto.
+   Judesys galioja tik kol .is-animating, todėl išėjus iš ekrano žodžiai grįžta akimirksniu. */
+
+/* Visas sakinys ekrano skaitytuvams: nematomas, bet perskaitomas. */
+.h-slogan-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* inline-block – kad žodį būtų galima pakelti (transform) */
+.h-slogan-word {
+  display: inline-block;
+}
+
+.h-slogan.is-revealing:not(.is-visible) .h-slogan-word {
+  opacity: 0;
+  transform: translateY(24px);
+}
+
+.h-slogan.is-animating .h-slogan-word {
+  transition:
+    opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: calc(var(--word-i, 0) * 0.09s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .h-slogan.is-revealing .h-slogan-word {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
 @media (min-width: 720px) {
   .h-photo {
     min-height: 260px;
+  }
+}
+
+/* =====================================================================
+   3–5. Kaip Voluntis padeda: mokiniams, mokytojams, mokykloms.
+   Kiekviena skiltis savo fono spalvos, apačioje banga pereina į kitos spalvą.
+   ===================================================================== */
+
+.h-help {
+  --help-bg: var(--color-cream);
+  --wave-next: var(--color-butter);
+  position: relative;
+  padding-block: var(--section-space) calc(var(--section-space) + 48px);
+  background: var(--help-bg);
+}
+
+.h-help-teachers {
+  --help-bg: var(--color-butter);
+  --wave-next: var(--color-mint);
+}
+
+.h-help-schools {
+  --help-bg: var(--color-mint);
+  --wave-next: var(--color-butter);
+}
+
+/* Paskutinė banga pereina į apačios (footer) foną */
+.h-help-orgs {
+  --help-bg: var(--color-butter);
+  --wave-next: var(--color-cream);
+}
+
+.h-help-grid {
+  display: grid;
+  gap: 32px;
+}
+
+.h-help-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+/* Lipdukas: mažas spygliuotas alyvuogių skritulys su ikona, šiek tiek pasuktas,
+   dešinėje nuo pirmos antraštės eilutės („Voluntis“) */
+.h-help-text {
+  position: relative;
+}
+
+.h-sticker {
+  position: absolute;
+  top: -30px;
+  right: 0;
+  width: 60px;
+  height: 60px;
+  display: grid;
+  place-items: center;
+  transform: rotate(-12deg);
+}
+
+.h-sticker-shape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: var(--color-primary);
+}
+
+.h-sticker .h-sticker-icon {
+  position: relative;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  stroke: var(--color-on-primary);
+  stroke-width: 2;
+}
+
+@media (min-width: 900px) {
+  .h-sticker {
+    top: -16px;
+    right: 6%;
+    width: 84px;
+    height: 84px;
+  }
+
+  .h-sticker .h-sticker-icon {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+/* Didelė antraštė „Voluntis mokiniams“ ir pan. */
+.h-help-text .h-display {
+  font-size: clamp(38px, 8vw, 64px);
+  line-height: 1;
+  overflow-wrap: anywhere; /* ilgas žodis „organizacijoms“ neišlįs už krašto */
+}
+
+.h-help-text .h-btn {
+  margin-top: 8px;
+}
+
+/* Dešinėje – paprastas tekstas: paantraštė ir pastraipa, atskirta plona linija */
+.h-help-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.h-help-point {
+  padding-block: 20px;
+  border-top: 1px solid var(--color-input-border);
+}
+
+.h-help-point:last-child {
+  border-bottom: 1px solid var(--color-input-border);
+}
+
+.h-help-point-title {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-weight: var(--font-display-weight);
+  font-size: 20px;
+  line-height: 1.25;
+}
+
+.h-help-point-text {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 17px;
+  line-height: 1.55;
+}
+
+/* Banga skilties apačioje: nupiešta kitos skilties spalva */
+.h-wave {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  display: block;
+  width: 100%;
+  height: 40px;
+  fill: var(--wave-next);
+}
+
+@media (min-width: 900px) {
+  .h-help {
+    padding-block: 88px 136px;
+  }
+
+  .h-help-grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-items: center;
+    gap: 64px;
+  }
+
+  .h-wave {
+    height: 80px;
+  }
+}
+
+/* „Iškyla iš apačios“ (src/js/home.js, revealHelpSections).
+   Klasę .is-revealing prideda tik JavaScript, todėl be jo viskas matoma iš karto.
+   Kol skiltis nematoma (.is-visible nėra), elementai paslėpti žemiau. Judesys (transition)
+   galioja tik kol .is-animating, todėl išėjus iš ekrano jie grįžta akimirksniu, o vėliau
+   mygtuko „pakilimas“ užvedus pelę veikia įprastu greičiu.
+   Lipdukas tik išryškėja: jo transform neliečiame, kad jis visada liktų pasviręs. */
+.h-help.is-revealing:not(.is-visible)
+  :is(.h-help-text > .h-display, .h-help-text > .h-lead, .h-help-text > .h-btn, .h-help-point) {
+  opacity: 0;
+  transform: translateY(40px);
+}
+
+.h-help.is-revealing:not(.is-visible) .h-sticker {
+  opacity: 0;
+}
+
+.h-help.is-animating
+  :is(.h-help-text > .h-display, .h-help-text > .h-lead, .h-help-text > .h-btn, .h-help-point) {
+  transition:
+    opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.h-help.is-animating .h-sticker {
+  transition: opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Eilės tvarka: antraštė 0 s, tekstas 0,2 s, mygtukas 0,3 s, punktai 0,25 / 0,4 / 0,55 s */
+.h-help.is-animating .h-help-text > .h-lead {
+  transition-delay: 0.2s;
+}
+
+.h-help.is-animating .h-help-text > .h-btn {
+  transition-delay: 0.3s;
+}
+
+.h-help.is-animating .h-help-point:nth-child(1) {
+  transition-delay: 0.25s;
+}
+
+.h-help.is-animating .h-help-point:nth-child(2) {
+  transition-delay: 0.4s;
+}
+
+.h-help.is-animating .h-help-point:nth-child(3) {
+  transition-delay: 0.55s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .h-help.is-revealing
+    :is(.h-help-text > .h-display, .h-help-text > .h-lead, .h-help-text > .h-btn, .h-help-point) {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .h-help.is-revealing .h-sticker {
+    opacity: 1;
+    transition: none;
   }
 }
 
@@ -612,9 +1092,9 @@
 
 /* --- Seniūnijos pakilimas užvedus pelę --- */
 .h-map-lift {
-  fill: var(--color-mint-hover);
+  fill: var(--map-hover);
   stroke: var(--color-cream);
-  stroke-width: 3;
+  stroke-width: 2.5;
   stroke-linejoin: round;
   pointer-events: none;
   opacity: 0;
@@ -737,6 +1217,172 @@
   .h-map-outline.is-up,
   .h-map-labels text.is-hover,
   .h-card:hover {
+    transform: none;
+  }
+}
+
+/* Kol seniūnija nepasirinkta: žemėlapyje nėra kontūro ir didelio pavadinimo,
+   o juostoje prie žemėlapio – tik kvietimas paspausti seniūniją. */
+.h-map-svg:not(.has-pick) .h-map-outline,
+.h-map-svg:not(.has-pick) .h-map-picked {
+  display: none;
+}
+
+.h-pick.is-empty .h-pick-name,
+.h-pick.is-empty .h-pick-list,
+.h-pick.is-empty .h-btn {
+  display: none;
+}
+
+.h-pick.is-empty .h-pick-count {
+  font-weight: 400;
+}
+
+/* ---------- Permatomas viršus virš žemėlapio ---------- */
+/* Kol viršus yra virš žemėlapio (klasė .is-over-map, ją uždeda layout.js), jo fonas permatomas,
+   o žemėlapis prasideda pačiame puslapio viršuje, po juo. Nuslinkus iki skilčių viršus vėl įprastas.
+   Atidarius meniu viršus lieka toks pat (permatomas), skydelis atsiranda šalia jo. */
+.home .h-header {
+  /* Lėtas, švelnus perėjimas, kai juosta virš žemėlapio keičiasi į įprastą ir atgal */
+  --header-fade: 0.7s ease-in-out;
+
+  transition:
+    background-color var(--header-fade),
+    border-color var(--header-fade),
+    box-shadow var(--header-fade),
+    backdrop-filter var(--header-fade);
+}
+
+/* Logotipas ir mygtukai keičia spalvą tokiu pat greičiu kaip fonas */
+.home .h-header :is(.h-logo, .h-logo-v, .h-menu-btn, .h-header-user, .h-btn) {
+  transition:
+    color var(--header-fade),
+    background-color var(--header-fade),
+    border-color var(--header-fade),
+    box-shadow var(--header-fade),
+    transform 0.15s ease;
+}
+
+/* Viršaus mygtukai su pakilimo animacija (žr. base.css): spalva keičiasi kaip fonas,
+   o pakilimas, šešėlis ir kontūras – greitai, kaip kituose puslapiuose */
+.home .h-header .h-header-tools :is(.h-btn-leafy, .h-menu-btn) {
+  transition:
+    color var(--header-fade),
+    background-color var(--header-fade),
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    transform 0.25s ease;
+}
+
+.home .h-city {
+  margin-top: calc(-1 * var(--header-height, var(--header-space)));
+  padding-top: var(--header-height, var(--header-space));
+}
+
+.home .h-header.is-over-map {
+  border-bottom-color: transparent;
+  box-shadow: none;
+}
+
+/* Fonas pamažu ryškėja tik tada, kai nuslinkta apie 80 % žemėlapio.
+   --map-fade (0–1) slenkant nustato layout.js (funkcija headerFade). */
+.home .h-header.is-over-map {
+  background: rgb(27 35 16 / calc(var(--map-fade, 0) * 82%));
+  backdrop-filter: blur(calc(var(--map-fade, 0) * 8px));
+}
+
+/* Plačiame ekrane logotipas ir mygtukai prie pat kraštų, ne teksto stulpelyje */
+@media (min-width: 1180px) {
+  .home .h-header .h-header-inner {
+    max-width: none;
+    padding-inline: 40px;
+  }
+}
+
+/* Ant tamsaus žemėlapio viršaus tekstas ir rėmeliai šviesūs (abiejose temose) */
+.home .h-header.is-over-map :is(.h-logo, .h-menu-btn, .h-header-user, .h-btn-line) {
+  --color-text: var(--color-on-dark);
+  --color-primary: #b4c97c; /* šviesi alyvuogių: „v“ logotipe gerai matoma ant tamsaus */
+  --color-white: rgb(255 255 255 / 12%); /* rėmelinio mygtuko fonas užvedus */
+  --color-butter: rgb(255 255 255 / 12%); /* nustatymų mygtuko fonas užvedus */
+}
+
+.home .h-header.is-over-map .h-btn-dark {
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 28%);
+}
+
+/* Užvedus pelę ir virš žemėlapio – žalias kontūras ir šešėlis (kaip base.css) */
+.home .h-header.is-over-map .h-btn-leafy:is(:hover, :focus-visible) {
+  box-shadow:
+    inset 0 0 0 1.5px var(--color-primary),
+    0 8px 20px color-mix(in srgb, var(--color-leaf) 25%, transparent);
+}
+
+@media (min-width: 900px) {
+  .home .h-city {
+    min-height: min(calc(780px + var(--header-height, var(--header-space))), 100svh);
+  }
+
+  /* Šešėlis viršuje po permatomu viršumi, kad mygtukai būtų įskaitomi ant šviesių pastatų */
+  .home .h-city-scrim {
+    background:
+      linear-gradient(
+        180deg,
+        rgb(27 35 16 / 72%) 0%,
+        rgb(27 35 16 / 0%) calc(var(--header-height, var(--header-space)) + 60px)
+      ),
+      linear-gradient(
+        90deg,
+        rgb(27 35 16 / 94%) 0%,
+        rgb(27 35 16 / 78%) 26%,
+        rgb(27 35 16 / 0%) 54%
+      );
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home .h-header,
+  .home .h-header :is(.h-logo, .h-logo-v, .h-menu-btn, .h-header-user, .h-btn) {
+    transition: none;
+  }
+}
+
+/* Pagrindinis mygtukas „Rasti veiklą rajone“: užvedus pelę arba pasiekus klaviatūra
+   jis pakyla, atsiranda švelnus geltonas šešėlis, o rodyklė pasislenka į dešinę. */
+.home .h-btn-lift {
+  gap: 10px;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.home .h-btn-lift .h-btn-arrow {
+  display: inline-block;
+  transition: transform 0.25s ease;
+}
+
+.home .h-btn-lift:hover,
+.home .h-btn-lift:focus-visible {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--color-accent) 35%, transparent);
+}
+
+.home .h-btn-lift:hover .h-btn-arrow,
+.home .h-btn-lift:focus-visible .h-btn-arrow {
+  transform: translateX(5px);
+}
+
+/* Kas išjungė animacijas: jokio judėjimo, lieka tik šešėlis */
+@media (prefers-reduced-motion: reduce) {
+  .home .h-btn-lift,
+  .home .h-btn-lift .h-btn-arrow {
+    transition: box-shadow 0.25s ease;
+  }
+
+  .home .h-btn-lift:hover,
+  .home .h-btn-lift:focus-visible,
+  .home .h-btn-lift:hover .h-btn-arrow,
+  .home .h-btn-lift:focus-visible .h-btn-arrow {
     transform: none;
   }
 }

@@ -1,0 +1,103 @@
+<?php
+// Bendros funkcijos organizacijos veiklų API failams (api/organizacija/).
+declare(strict_types=1);
+
+require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/activity.php';
+
+/** Prisijungusios organizacijos ID (organizations.id) arba null, jei įrašo nėra. */
+function organization_id_for(array $user): ?int
+{
+    $stmt = db()->prepare('SELECT id FROM organizations WHERE user_id = ?');
+    $stmt->execute([$user['id']]);
+    $id = $stmt->fetchColumn();
+    return $id === false ? null : (int) $id;
+}
+
+/** Sustabdo užklausą (409), kol serveryje nepaleista veiklų migracija. */
+function require_activities_table(): void
+{
+    if (!has_migration('006_veiklos')) {
+        json_response(['ok' => false, 'error' => 'org.needsMigration'], 409);
+    }
+}
+
+/**
+ * Veikla organizacijos skydeliui: kaip viešame sąraše ir dar būsena.
+ * status: 'draft' (juodraštis), 'upcoming' (paskelbta, dar neįvyko) arba 'past' (įvyko).
+ */
+function org_activity_json(array $row, int $registered = 0): array
+{
+    $status = $row['status'] === 'draft'
+        ? 'draft'
+        : ($row['activity_date'] < date('Y-m-d') ? 'past' : 'upcoming');
+    return activity_json($row) + [
+        'status' => $status,
+        'cancelled' => $row['cancelled_at'] !== null,
+        'registered' => $registered,
+    ];
+}
+
+/**
+ * Kiek mokinių užsiregistravo į kiekvieną šios organizacijos veiklą: [veiklos id => skaičius].
+ * Kol serveryje nepaleista migracija 007, registracijų lentelės nėra – grąžiname tuščią sąrašą.
+ */
+function registration_counts(int $organizationId): array
+{
+    if (!has_migration('007_valandos')) {
+        return [];
+    }
+    $stmt = db()->prepare(
+        "SELECT r.activity_id, COUNT(*) FROM activity_registrations r
+         JOIN activities a ON a.id = r.activity_id
+         WHERE a.organization_id = ? GROUP BY r.activity_id"
+    );
+    $stmt->execute([$organizationId]);
+    return array_map('intval', $stmt->fetchAll(PDO::FETCH_KEY_PAIR));
+}
+
+/** Viena šios organizacijos veikla arba null (svetimos veiklos nerandamos). */
+function find_org_activity(int $activityId, int $organizationId): ?array
+{
+    $stmt = db()->prepare('SELECT * FROM activities WHERE id = ? AND organization_id = ?');
+    $stmt->execute([$activityId, $organizationId]);
+    $row = $stmt->fetch();
+    return $row === false ? null : $row;
+}
+
+// ---------- Valandų tvirtinimas (migracija 007) ----------
+
+/** Sustabdo užklausą (409), kol serveryje nepaleistos veiklų ir registracijų migracijos. */
+function require_registrations_table(): void
+{
+    if (!has_migration('006_veiklos') || !has_migration('007_valandos')) {
+        json_response(['ok' => false, 'error' => 'hours.needsMigration'], 409);
+    }
+}
+
+/**
+ * Šios organizacijos veikla, po kurios jau galima tvirtinti valandas, arba null.
+ * Tinka tik paskelbta, neatšaukta veikla, kuri jau įvyko arba vyksta šiandien.
+ */
+function find_finished_activity(int $activityId, int $organizationId): ?array
+{
+    $stmt = db()->prepare(
+        "SELECT * FROM activities
+         WHERE id = ? AND organization_id = ? AND status = 'published'
+           AND cancelled_at IS NULL AND activity_date <= ?"
+    );
+    $stmt->execute([$activityId, $organizationId, date('Y-m-d')]);
+    $row = $stmt->fetch();
+    return $row === false ? null : $row;
+}
+
+/** Dalyvis valandų puslapiui: tik vardas, pavardė ir būsena (el. pašto nerodome). */
+function participant_json(array $row): array
+{
+    return [
+        'id' => (int) $row['id'],
+        'name' => trim($row['first_name'] . ' ' . $row['last_name']),
+        'status' => $row['status'],
+        'hours' => $row['hours'] === null ? null : (float) $row['hours'],
+    ];
+}

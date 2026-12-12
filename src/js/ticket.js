@@ -36,9 +36,10 @@ export function shortMonth(iso, lang = 'lt') {
  *  - saved: ar veikla išsaugota (žymė)
  *  - onSave(item): paspaudus žymę; jei nėra, žymė nerodoma
  *  - onRegister(item, button): paspaudus „Registruotis“; jei nėra, mygtukas neaktyvus
+ *  - registered: ar prisijungęs mokinys jau užsirašęs (mygtukas tada „Užsirašei“)
  */
 export function createTicket(item, lang = 'lt', options = {}) {
-  const { saved = false, onSave, onRegister } = options;
+  const { saved = false, registered = false, onSave, onRegister } = options;
   const card = el('article', `v-ticket v-cat-${item.category}`);
 
   // Kairė dalis su data. Ekrano skaitytuvams data pasakoma pilnai žemiau.
@@ -91,14 +92,20 @@ export function createTicket(item, lang = 'lt', options = {}) {
     'v-hours',
     `+${String(item.hours).replace('.', lang === 'en' ? '.' : ',')} ${t('acts.hoursUnit', lang).toLocaleUpperCase(locale(lang))}`,
   );
-  const spots = el('span', 'v-spots', countText(item.spots, 'acts.spots', lang));
+  // Viešame sąraše serveris praneša, kiek vietų dar laisva (spotsLeft).
+  const left = item.spotsLeft ?? item.spots;
+  const spots = el(
+    'span',
+    'v-spots',
+    left > 0 ? countText(left, 'acts.spots', lang) : t('signup.noSpots', lang),
+  );
   const register = el(
     'button',
-    'h-btn h-btn-dark h-btn-small v-register',
-    t('acts.register', lang),
+    `h-btn ${registered ? 'h-btn-line' : 'h-btn-dark'} h-btn-small v-register`,
+    t(registered ? 'signup.registered' : 'acts.register', lang),
   );
   register.type = 'button';
-  register.setAttribute('aria-label', `${t('acts.register', lang)}: ${item.title[lang]}`);
+  register.setAttribute('aria-label', `${register.textContent}: ${item.title[lang]}`);
   if (onRegister) register.addEventListener('click', () => onRegister(item, register));
   else register.disabled = true;
   foot.append(hours, spots, register);

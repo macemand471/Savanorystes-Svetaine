@@ -19,7 +19,7 @@ kur logika nėra akivaizdi. Kai baigi užduotį, trumpai lietuviškai paaiškink
 ## Dabartinė būsena
 
 - Saugykloje yra statinė Vite svetainė (HTML, CSS, JavaScript) su pavyzdiniais duomenimis:
-  pradžia, veiklos su filtrais, mokykloms, mokytojams, organizacijoms, privatumas. LT/EN vertimai
+  pradžia, veiklos su filtrais, mokiniams (`/mokiniams`: kaip tai veikia, sritys, tėvams, DUK), mokykloms, mokytojams (`/mokytojams`: instrukcija 11 žingsnių trimis etapais (Pradžia, Mokiniai, Valandos), be pavyzdinių duomenų), organizacijoms, privatumas. LT/EN vertimai
   `src/js/i18n.js` ir `src/js/messages/` (kiekvieno puslapio tekstai atskirame faile).
 - Duomenų bazė veikia Hostinger. Yra registracija (`/registracija`, `public/api/registracija.php`) bandomajame
   režime: duomenys patikrinami, bet atšaukiami (rollback). Režimas – `test_mode` faile `config.php` (numatyta `true`).
@@ -32,14 +32,81 @@ kur logika nėra akivaizdi. Kai baigi užduotį, trumpai lietuviškai paaiškink
   `public/.htaccess` tvarko švarius adresus (`/veiklos` vietoj `/veiklos.html`) ir HTTPS.
 - Mokinio erdvė (`mokinys/`): `/mokinys` (profilis su valandomis), `/mokinys/veiklos`, `/mokinys/zemelapis`.
   Meniu ten tik šie trys punktai. Puslapiai pažymėti `<body data-area="student">`, turinį mato tik
-  prisijungęs mokinys (`guardArea` faile `src/js/layout.js`). Valandos kol kas pavyzdinės.
-- Organizacijos erdvė (`organizacija/`): `/organizacija` (skydelis: valandų tvirtinimas ir veiklų sąrašas).
-  Meniu ten „Skydelis“ ir „Nauja veikla“. Puslapis pažymėtas `<body data-area="organization">`, turinį mato tik
-  prisijungusi organizacija, ji čia patenka iškart po prisijungimo. Duomenys kol kas pavyzdiniai.
+  prisijungęs mokinys (`guardArea` faile `src/js/layout.js`). Profilyje – tikros mokinio veiklos ir valandos
+  (`/api/mokinys/veiklos.php`), privalomas valandų skaičius kol kas pavyzdinis (`src/data/sampleStudent.js`).
+- Mokinių registracija (migracijos `008_mokiniai.sql` ir `009_gimimo_metai.sql`, lentelė `students`): mokinys
+  nurodo mokyklą, klasę (5–12) ir gimimo metus; svetainė pati apskaičiuoja, ar jam jau 14 m. (tais metais, kai
+  sueina 14, dar klausiama, ar gimtadienis jau buvo). Nuo 14 m. sutikimą duoda pats, jaunesnio tėvai gauna laišką ir puslapyje `/tevu-sutikimas`
+  paspaudžia „Sutinku“ (arba „Nesutinku“ – paskyra ištrinama). Kol sutikimo nėra, mokinys gali prisijungti,
+  bet į veiklas užsirašyti negali; po 14 d. (nuo paskutinio laiško) tokia paskyra ištrinama. Jaunesnis nei 14 m. užsirašyti
+  gali tik būdamas ir patvirtinto mokytojo klasėje (`consent_state()`: `pending` / `needsClass` / `ok`); mokytojas mato
+  tėvų el. paštą ir gali sutikimą panaikinti (`revokeConsent` faile `/api/mokytojas/mokinys.php`). Logika – `public/api/_lib/student.php`.
+  Veiklų puslapyje mokinys užsirašo ar atsisako (`/api/mokinys/registracija.php`, tikrinamos laisvos vietos),
+  užsirašę patenka į `activity_registrations` ir organizacija juos mato.
+- Organizacijos erdvė (`organizacija/`): `/organizacija` (skydelis: skaičiai, kur laukia valandų patvirtinimas,
+  veiklų sąrašas), `/organizacija/nauja-veikla` (forma iš 3 žingsnių su gyva bilieto peržiūra; `?id=5` – redagavimas)
+  ir `/organizacija/valandos` (įvykusios veiklos su dalyviais: „Patvirtinti“, „Atmesti“, „Patvirtinti visus“).
+  Meniu ten „Skydelis“, „Nauja veikla“ ir „Patvirtinti valandas“. Puslapiai pažymėti `<body data-area="organization">`,
+  turinį mato tik prisijungusi organizacija, ji čia patenka iškart po prisijungimo. Veiklos saugomos duomenų bazėje
+  (migracija `006_veiklos.sql`), registracijos ir patvirtintos valandos – lentelėje `activity_registrations`
+  (migracija `007_valandos.sql`); API – `public/api/organizacija/`.
+- Veiklų puslapis (`/veiklos`, `/mokinys/veiklos`) ir pagrindinio puslapio žemėlapis veiklas ima iš
+  `/api/veiklos.php`: tik paskelbtas, neatšauktas, dar neįvykusias ir tik patvirtintų organizacijų.
+  Kol veiklų nėra, rodoma „Kol kas veiklų nėra“.
 - Mokytojo erdvė (`mokytojas/`): `/mokytojas` (kelios klasės su kodais, mokinių valandos, mokyklos veiklų
-  valandų tvirtinimas, CSV eksportas, naujos klasės ir mokyklos veiklos kūrimas). Meniu ten „Klasės“ ir
-  „Mokyklos veiklos“. Puslapis pažymėtas `<body data-area="teacher">`, turinį mato tik prisijungęs mokytojas,
-  jis čia patenka iškart po prisijungimo. Duomenys kol kas pavyzdiniai (`src/data/sampleTeacher.js`).
+  valandų tvirtinimas, CSV eksportas, naujos klasės ir mokyklos veiklos kūrimas) ir `/mokytojas/veiklos`
+  (mokytojo sukurtos mokyklos veiklos, migracija `011_mokyklos_veiklos.sql`, API `public/api/mokytojas/mokyklos-*.php`)
+  ir `/mokytojas/apie` (aprašymas: kas yra Voluntis, ką daro mokiniai ir mokytojas).
+  Meniu ten „Klasės“, „Mokyklos veiklos“ ir „Kaip tai veikia“. Puslapis pažymėtas `<body data-area="teacher">`, turinį mato tik prisijungęs mokytojas,
+  jis čia patenka iškart po prisijungimo. Klasės saugomos duomenų bazėje (migracija `010_klases.sql`, lentelė `classes`,
+  `students.class_id`): mokytojas kuria klasę, serveris sugeneruoja 6 simbolių kodą, „Rodyti QR kodą“ parodo QR
+  (nuoroda `/mokinys?kodas=...`, generatorius `src/js/qr.js` be paketų). Mokinys prisijungia `/mokinys` lange
+  „Prisijungti prie klasės“ (`/api/mokinys/klase.php`, 10 neteisingų kodų per 15 min. – palaukti). Su migracija
+  `012_klases_prasymai.sql` kodas tik nusiunčia prašymą (`students.requested_class_id`): mokytojas skiltyje „Prašymai“
+  jį priima arba atmeta, o mokinių lentelėje gali mokinį pašalinti iš klasės (`/api/mokytojas/mokinys.php`). Mokytojas mato
+  savo klasių mokinius su klase, gimimo metais ir tėvų sutikimo būsena (`/api/mokytojas/klases.php`, `klase.php`).
+  Klasėmis naudotis (kurti, matyti mokinius, rašyti skelbimus) gali tik patvirtintas mokytojas: jį patvirtina
+  mokykla („Jūsų mokytojai“) arba komanda `/admin` skiltyje „Mokytojai“ (`teacher_approved()` faile `_lib/auth.php`,
+  migracija `016_saugumas.sql`, `teachers.approved_at`). Nepatvirtinto mokytojo klasės kodas mokiniui „nerandamas“.
+  Kol migracija 010 nepaleista, rodomos pavyzdinės klasės (`src/data/sampleTeacher.js`). Mokyklos veiklos (migracija 011):
+  mokytojas jas kuria savo klasėms, tų klasių mokiniai užsirašo `/mokinys` skiltyje „Mano klasė“
+  (`/api/mokinys/mokyklos-registracija.php`, reikia sutikimo), o nuo veiklos dienos mokytojas skiltyje
+  „Laukia patvirtinimo“ patvirtina arba atmeta valandas (`/api/mokytojas/mokyklos-valanda.php`). Valandų suvestinė
+  ir CSV rodo organizacijų ir mokyklos veiklų valandas kartu. Klasių skelbimai saugomi duomenų bazėje (migracija `014_klasiu_skelbimai.sql`, `/api/mokytojas/skelbimai.php`,
+  mokinys mato savo klasės – `/api/mokinys/skelbimai.php`); pavyzdinėms klasėms – tik naršyklėje.
+- Mokyklos erdvė (`mokykla/`): `/mokykla` (klasės) ir `/mokykla/veiklos` (mokyklos veiklos). Meniu ten „Klasės“ ir
+  „Mokyklos veiklos“, puslapiai pažymėti `<body data-area="school">`, juos mato tik prisijungusi mokykla (rolė `school`),
+  ji čia patenka iškart po prisijungimo. Puslapiai naudoja tuos pačius skriptus ir API kaip mokytojo erdvė
+  (`teacher.js`, `teacherActivities.js`, `public/api/mokytojas/`): mokykla kuria savo klases su kodais, priima mokinius,
+  kuria veiklas, kurias mato tik jos klasių mokiniai, ir tvirtina jų valandas. Klasės savininkas – `classes.teacher_id`
+  (mokytojo arba mokyklos paskyra). Kurti ir keisti gali tik komandos patvirtinta mokykla (`require_class_owner()`
+  faile `_lib/auth.php`), kol nepatvirtinta – rodomas pranešimas. Mokinys savo klasėje mato mokyklos pavadinimą.
+  Skiltyje „Jūsų mokytojai“ (`src/js/schoolTeachers.js`, migracija `015_mokytoju_mokyklos.sql`) mokykla mato mokytojus,
+  registruodamiesi įrašiusius tokį patį mokyklos pavadinimą, ir juos patvirtina arba atmeta (`teachers.school_id`,
+  `school_status`; API `public/api/mokykla/`). Tik patvirtintų mokytojų klases ji mato, ir tik peržiūrai: mokinio vardas,
+  klasė ir patvirtintų valandų suma (be gimimo metų, sutikimo ir klasės kodo). Mokytojas savo erdvėje mato, kad mokykla mato jo klases.
+- Administratoriaus erdvė (`admin/`): `/admin` (organizacijų ir mokyklų patvirtinimas, vartotojai su paieška,
+  klausimai, sistemos būsena ir trūkstamos migracijos, nuorodos į visas erdves). Puslapis pažymėtas
+  `<body data-area="admin">`, jį mato tik rolė `admin`; administratorius gali atidaryti ir visas kitas erdves.
+  Duomenys tikri, iš `public/api/admin/` (kiekvienas failas `require_role('admin')`). Admin paskyra kuriama
+  rankomis (`database/admin-paskyra.sql`). Pridėjus migraciją, įrašyk ją į `EXPECTED_MIGRATIONS` faile `src/js/admin.js`.
+- Viršus (`src/js/layout.js`): visuose puslapiuose meniu – šoninis skydelis po mygtuku „Meniu“ dešinėje
+  (viešuose: „Veiklos“, „Mokiniams“, „Mokykloms“, „Mokytojams“, „Organizacijoms“), į pradžią veda logotipas. Skydelio apačioje –
+  „Nustatymai“: kalba (LT/EN) (`src/js/settings.js`). Patarimų debesėlių nebėra (pašalinti, per daug trukdė); krumpliaračio mygtuko viršuje nėra.
+  Svetainė turi tik tamsią temą (`src/styles/settings.css`). Erdvėse (mokinio, mokytojo...) erdvės punktai
+  kompiuteryje dar matomi ir viršuje (`.h-area-links`).
+- Pagrindinio puslapio viršuje – 3D Vilniaus maketas (`src/js/city3d.js`, WebGL 2, be paketų). Duomenys iš OpenStreetMap
+  `public/zemelapis/vilnius-3d.json` (pastatai, miškai, upės, ribos). Kamerą (atstumą) keisti `CAMERA_DISTANCE`.
+  Mokinio žemėlapis `/mokinys/zemelapis` – interaktyvus 3D Vilnius (MapLibre GL, npm `maplibre-gl`; `src/js/cityMap.js`,
+  puslapis `src/js/studentMap.js`), be išorinių žemėlapių serverių. Detalus stilius (`src/js/detailedMapStyle.js`: pastatai
+  su aukščiais, gatvių pavadinimai, parkai) naudoja plyteles `/zemelapis/plyteles/{z}/{x}/{y}.pbf` ir šriftus
+  `public/zemelapis/fonts/`. Plyteles (OSM, Protomaps ištrauka) sukuria `scripts/zemelapis.sh` GitHub Actions'e prieš
+  įkeliant svetainę (talpykla – kartą per mėnesį); Git'e jų nėra. Be plytelių (lokaliai) – paprastesnis stilius iš
+  `vilnius-3d.json`. Kiekviena veikla –
+  smeigtukas; paspaudus kamera priskrenda ir atsiranda bilietas su „Registruotis“. Vietą organizacija pažymi formoje
+  `/organizacija/nauja-veikla` (`src/js/placePicker.js`, stulpeliai `activities.lat/lng`, migracija `013_veiklu_vieta.sql`);
+  be taško veikla rodoma rajono viduryje (`DISTRICT_CENTERS` faile `src/js/cityData.js`). Kol tikrų veiklų nėra,
+  rodomos pavyzdinės (`src/data/sampleMapActivities.js`). Adresų paieškos (geokodavimo) nėra – tam reikėtų išorinės paslaugos.
 - Nekeisk karkaso (pvz., nepereik į Next.js ar React).
 
 ## Duomenų bazė ir prisijungimai (planas): Hostinger MySQL + PHP
@@ -103,6 +170,7 @@ pašalink juos, kai dirbi su tuo puslapiu.
 - valandos: patvirtintos = patvirtintos organizacijos arba mokytojo
 - Privalomas valandų skaičius pagal klasę nustatomas Bendrųjų ugdymo planų 90 ir 101 punktuose.
   TODO: komanda turi patikrinti tikslius skaičius. Kol nepatikrinta, nekoduok jų „įkaltų“: laikyk konfigūracijoje.
+- Sąsajos tekstuose sakome **rajonas** (ne „seniūnija“): „Pasirink rajoną“, „Šiame rajone“. Kode pavadinimai lieka (`district`).
 - Vilniaus seniūnijos (21): Antakalnis, Fabijoniškės, Grigiškės, Justiniškės, Karoliniškės, Lazdynai,
   Naujamiestis, Naujininkai, Naujoji Vilnia, Paneriai, Pašilaičiai, Pilaitė, Rasos, Senamiestis, Šeškinė,
   Šnipiškės, Verkiai, Vilkpėdė, Viršuliškės, Žirmūnai, Žvėrynas.
@@ -119,6 +187,10 @@ Tvarkysime nepilnamečių duomenis, o prisijungimą rašome patys, todėl šios 
 - **Slaptažodžiai** tik per `password_hash()` ir `password_verify()`. Niekada nesaugok ir nerašyk į logus atviru tekstu.
 - **Sesijos:** slapukas `HttpOnly`, `Secure`, `SameSite=Lax`; po prisijungimo `session_regenerate_id(true)`.
   Duomenis keičiantys veiksmai – tik `POST` su CSRF žetonu.
+- **Bandymų ribojimas** (registracija, slaptažodžio atkūrimas, klausimai, klasės kodai, tėvų laiškai) – duomenų bazėje
+  (`_lib/rate_limit.php`, lentelė `rate_limits`, migracija 016), ne sesijoje: sesiją apeina kiekvienas, ištrynęs slapuką.
+- **Antraštės** (`public/.htaccess`): HSTS ir Content-Security-Policy (tik savo serveris). Pridėjus išorinę paslaugą,
+  ją reikia įrašyti į CSP, kitaip naršyklė jos neįkels.
 - **Prisijungimo bandymų ribojimas** (pvz., 5 nesėkmingi bandymai – palaukti 15 min.), slaptažodžio atkūrimo
   nuorodos vienkartinės ir galioja ribotą laiką.
 - **Saugykla vieša, todėl jokių slaptažodžių ar raktų kode.** Duomenų bazės prisijungimai – faile
@@ -128,9 +200,9 @@ Tvarkysime nepilnamečių duomenis, o prisijungimą rašome patys, todėl šios 
 - Naršyklėje tekstą iš serverio dedame per `textContent`, ne `innerHTML`.
 - Renkame minimaliai: vardas, pavardė, klasė, el. paštas. Jokių asmens kodų, adresų ar telefonų.
 - Mokinių duomenų nerašome į logus ir neperduodame analitikos ar reklamos paslaugoms.
-- Lietuvoje vaikas pats sutikimą dėl duomenų gali duoti tik nuo 14 m. Mokinių paskyros ir mokinio erdvė
-  (`/mokinys`) kuriamos, bet kol komanda su mokykla nesutarė, kaip gaunamas sutikimas jaunesniems nei 14 m.,
-  tikrų mokinių duomenų (valandų, registracijų) į duomenų bazę nerašome – erdvėje rodomi pavyzdiniai duomenys.
+- Lietuvoje vaikas pats sutikimą dėl duomenų gali duoti tik nuo 14 m. Komanda nusprendė (2026-12-10):
+  jaunesnio nei 14 m. mokinio sutikimą duoda tėvai el. laišku (žr. „Mokinių registracija“ aukščiau).
+  Saugome tik gimimo metus (ne mėnesį ar dieną). Organizacija mato tik užsirašiusio mokinio vardą ir pavardę.
 
 ## Darbo taisyklės
 

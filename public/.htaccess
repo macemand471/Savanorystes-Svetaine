@@ -26,4 +26,45 @@ RewriteRule ^ /%1 [L,R=301]
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set X-Frame-Options "DENY"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  # HSTS: naršyklė metus jungsis tik per HTTPS (net jei kas nors bandys nukreipti į http://).
+  Header always set Strict-Transport-Security "max-age=31536000"
+  # CSP: puslapis gali įkelti skriptus, šriftus ir duomenis tik iš voluntis.lt. Jei kas nors įterptų
+  # svetimą <script>, naršyklė jo nevykdytų. blob: – MapLibre žemėlapio darbininkams (workers) ir
+  # QR atsisiuntimui; 'unsafe-inline' stiliams – žemėlapis ir animacijos rašo style="...".
+  # Pridėdami išorinę paslaugą (šriftą, analitiką...), ją reikės įrašyti čia, kitaip ji neveiks.
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+  # Neskelbiame PHP versijos (X-Powered-By: PHP/8.x) – užpuolikui mažiau informacijos.
+  Header always unset X-Powered-By
+  Header unset X-Powered-By
+</IfModule>
+
+# Talpykla (cache). Po kiekvieno įkėlimo senieji assets/ failai ištrinami, todėl HTML puslapiai
+# visada turi būti tikrinami iš naujo – kitaip naršyklė ar Hostinger talpykla rodo seną puslapį,
+# kuris nurodo jau ištrintus CSS/JS failus, ir svetainė atrodo „be stiliaus“.
+# assets/ failų pavadinimuose yra turinio maiša, todėl juos galima laikyti ilgai.
+<IfModule mod_headers.c>
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
+# Hostinger LiteSpeed puslapių talpyklos statinei svetainei nereikia.
+<IfModule LiteSpeed>
+  CacheLookup off
+</IfModule>
+
+# 3D žemėlapio duomenys (/zemelapis/vilnius-3d.json, ~1,8 MB) siunčiami suspausti (~1 MB).
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE application/json
+</IfModule>
+
+# Detalaus žemėlapio plytelės (/zemelapis/plyteles/{z}/{x}/{y}.pbf, sukuria scripts/zemelapis.sh):
+# teisingas tipas, suspaudimas ir ilga talpykla (atnaujinamos kartą per mėnesį).
+AddType application/x-protobuf .pbf
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE application/x-protobuf
+</IfModule>
+<IfModule mod_headers.c>
+  <FilesMatch "\.pbf$">
+    Header set Cache-Control "public, max-age=86400"
+  </FilesMatch>
 </IfModule>

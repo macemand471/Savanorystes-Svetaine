@@ -7,7 +7,7 @@ import {
   matchesWhen,
   sortActivities,
 } from '../src/js/filter.js';
-import { opportunities } from '../src/data/opportunities.js';
+import { opportunities } from './fixtures/opportunities.js';
 import { categories } from '../src/data/catalog.js';
 import { shortMonth } from '../src/js/ticket.js';
 

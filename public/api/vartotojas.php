@@ -4,12 +4,25 @@
 declare(strict_types=1);
 
 require __DIR__ . '/_lib/auth.php';
+require __DIR__ . '/_lib/student.php';
 
 require_method('GET');
 
 try {
     $user = current_user();
-    json_response(['ok' => true, 'user' => $user ? public_user($user) : null]);
+    // Organizacijai ir mokytojui pridedame pavadinimą (ir ar organizacija patvirtinta), kad erdvės
+    // viršuje nereikėtų rodyti pavyzdinio „[Organizacija]“ ar „[Mokykla]“.
+    // Mokiniui – mokykla, klasė ir ar tėvai jau davė sutikimą.
+    $details = [];
+    if ($user !== null) {
+        $details = $user['role'] === 'student'
+            ? student_details((int) $user['id'])
+            : account_details($user);
+    }
+    json_response([
+        'ok' => true,
+        'user' => $user ? public_user($user) + $details : null,
+    ]);
 } catch (Throwable $error) {
     error_log('vartotojas.php: ' . $error->getCode());
     json_response(['ok' => false], 503);

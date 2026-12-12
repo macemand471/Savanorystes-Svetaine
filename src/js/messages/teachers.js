@@ -5,9 +5,9 @@ export default {
     'teachers.eyebrow': 'Mokytojams',
     'teachers.title': 'Visos klasės valandos vienoje vietoje',
     'teachers.lead':
-      'Sukurkite klasę, duokite mokiniams kodą ir matykite, kiek valandų kiekvienas jau surinko. Ataskaitą dienynui atsisiųsite vienu paspaudimu.',
+      'Žemiau – visas kelias žingsnis po žingsnio: ką ir kur paspausti, kad mokiniai prisijungtų prie jūsų klasės, o jų valandos atsirastų el. dienyne.',
     'teachers.create': 'Sukurti klasę',
-    'teachers.how': 'Kaip tai veikia',
+    'teachers.how': 'Kaip pradėti',
     'teachers.codeLabel': 'Klasės kodas',
     'teachers.students.one': 'mokinys',
     'teachers.students.few': 'mokiniai',
@@ -19,21 +19,6 @@ export default {
     'teachers.printTitle': 'Prisijunk prie klasės',
     'teachers.printText': 'Atsidaryk voluntis.lt ir įvesk šį klasės kodą:',
     'teachers.howTitle': 'Kaip tai veikia',
-    'teachers.howText': 'Keturi žingsniai nuo klasės sukūrimo iki valandų dienyne.',
-    'teachers.step1.title': 'Sukurkite klasę',
-    'teachers.step1.text':
-      'Gausite 6 simbolių kodą, kurį galite parodyti ekrane arba atsispausdinti.',
-    'teachers.step2.title': 'Mokiniai prisijungia',
-    'teachers.step2.text': 'Kiekvienas mokinys įveda kodą ir patenka į jūsų klasę.',
-    'teachers.step3.title': 'Valandos susirenka pačios',
-    'teachers.step3.text':
-      'Organizacijos po veiklos patvirtina valandas, o mokyklos veiklas patvirtinate jūs.',
-    'teachers.step4.title': 'Perkelkite į dienyną',
-    'teachers.step4.text': 'Atsisiųskite klasės valandų failą ir perkelkite jį į el. dienyną.',
-    'teachers.summaryEyebrow': 'Klasės suvestinė',
-    'teachers.summaryTitle': 'Kas kiek surinko',
-    'teachers.summaryText':
-      'Matykite kiekvieno mokinio pažangą, patvirtinkite mokyklos veiklas ir atsisiųskite ataskaitą.',
     'teachers.tabsLabel': 'Klasės suvestinės skiltys',
     'teachers.tab.students': 'Mokiniai',
     'teachers.tab.pending': 'Laukia patvirtinimo',
@@ -60,6 +45,47 @@ export default {
     'teachers.exportProgress': 'Pažanga',
     'teachers.download': 'Atsisiųsti CSV',
     'teachers.downloaded': 'Failas atsisiųstas.',
+    'teachers.tocEyebrow': 'Instrukcija',
+    'teachers.tocTitle': 'Kaip pradėti naudotis',
+    'teachers.phase1.title': 'Pradžia',
+    'teachers.phase1.text': 'Paskyra ir klasė. Tai darote vieną kartą.',
+    'teachers.phase2.title': 'Mokiniai',
+    'teachers.phase2.text': 'Mokiniai prisijungia prie klasės su kodu.',
+    'teachers.phase3.title': 'Valandos',
+    'teachers.phase3.text': 'Valandos susirenka pačios. Jūs jas tik perkeliate į dienyną.',
+    'teachers.guide1.title': 'Susikurkite paskyrą',
+    'teachers.guide1.text':
+      'Paspauskite „Registruotis“ (telefone – „Meniu“, tada „Registruotis“). Pasirinkite „Mokytojas“ ir įrašykite savo mokyklą.',
+    'teachers.guide2.title': 'Prisijunkite',
+    'teachers.guide2.text':
+      'Paspauskite „Prisijungti“ ir įveskite el. paštą bei slaptažodį. Pateksite į savo klases.',
+    'teachers.guide3.title': 'Sukurkite klasę',
+    'teachers.guide3.text':
+      'Paspauskite „Nauja klasė“, įrašykite klasę (pvz. 7b) ir spauskite „Sukurti“. Gausite 6 simbolių kodą.',
+    'teachers.guide4.title': 'Nustatykite valandų normą',
+    'teachers.guide4.text':
+      'Paspauskite „Redaguoti klasę“ ir įrašykite, kiek valandų mokinys turi surinkti per metus.',
+    'teachers.guide5.title': 'Parodykite kodą klasei',
+    'teachers.guide5.text':
+      'Paspauskite „Rodyti QR kodą“ ir parodykite jį klasei ekrane. Arba tiesiog pasakykite kodą.',
+    'teachers.guide6.title': 'Mokinys įveda kodą',
+    'teachers.guide6.text':
+      'Mokinys savo paskyroje paspaudžia „Prisijungti prie klasės“ ir įveda kodą arba nuskaito QR kodą.',
+    'teachers.guide7.title': 'Priimkite mokinius',
+    'teachers.guide7.text':
+      'Atidarykite skiltį „Prašymai“ ir spauskite „Priimti“ prie savo mokinių.',
+    'teachers.guide8.title': 'Stebėkite valandas',
+    'teachers.guide8.text':
+      'Skiltyje „Mokiniai“ matote kiekvieno valandas. Po veiklos jas patvirtina organizacija.',
+    'teachers.guide9.title': 'Sukurkite mokyklos veiklą (jei reikia)',
+    'teachers.guide9.text':
+      'Meniu paspauskite „Mokyklos veiklos“, tada „Sukurti veiklą“. Ją matys tik jūsų pažymėtos klasės.',
+    'teachers.guide10.title': 'Patvirtinkite mokyklos veiklų valandas',
+    'teachers.guide10.text':
+      'Po veiklos atidarykite „Laukia patvirtinimo“ ir spauskite „Patvirtinti“.',
+    'teachers.guide11.title': 'Perkelkite į el. dienyną',
+    'teachers.guide11.text':
+      'Skiltyje „Eksportas“ paspauskite „Atsisiųsti CSV“. Failą atidarykite su Excel ir perkelkite į el. dienyną.',
     'teachers.faqEyebrow': 'Dažni klausimai',
     'teachers.faqTitle': 'Mokytojų klausimai',
     'teachers.faq1.q': 'Kaip mokiniai prisijungia prie klasės?',
@@ -84,15 +110,19 @@ export default {
     'teachers.created': 'Klasė sukurta. Naujas kodas',
     'teachers.errorClass': 'Įrašykite klasę (iki 10 simbolių).',
     'teachers.errorSchool': 'Įrašykite mokyklos pavadinimą.',
+    'teachers.onlyTitle': 'Klases kuria tik mokytojai',
+    'teachers.onlyText':
+      'Jūs prisijungę ne kaip mokytojas. Jei norite kurti klases, užsiregistruokite kaip mokytojas. Pirmiausia atjungsime jus nuo dabartinės paskyros.',
+    'teachers.onlyRegister': 'Registruotis kaip mokytojas',
   },
   en: {
     'teachers.pageTitle': 'For teachers – Voluntis',
     'teachers.eyebrow': 'For teachers',
     'teachers.title': 'Your whole class’s hours in one place',
     'teachers.lead':
-      'Create a class, give students the code and see how many hours each of them has. Download a report for the e-diary in one click.',
+      'Below is the whole path, step by step: what to press and where, so your students join your class and their hours end up in the e-diary.',
     'teachers.create': 'Create a class',
-    'teachers.how': 'How it works',
+    'teachers.how': 'How to start',
     'teachers.codeLabel': 'Class code',
     'teachers.students.one': 'student',
     'teachers.students.few': 'students',
@@ -104,20 +134,6 @@ export default {
     'teachers.printTitle': 'Join the class',
     'teachers.printText': 'Open voluntis.lt and enter this class code:',
     'teachers.howTitle': 'How it works',
-    'teachers.howText': 'Four steps from creating a class to hours in the e-diary.',
-    'teachers.step1.title': 'Create a class',
-    'teachers.step1.text': 'You get a 6-character code to show on screen or print.',
-    'teachers.step2.title': 'Students join',
-    'teachers.step2.text': 'Each student enters the code and joins your class.',
-    'teachers.step3.title': 'Hours add up',
-    'teachers.step3.text':
-      'Organisations confirm hours after each activity, and you confirm school activities.',
-    'teachers.step4.title': 'Move them to the e-diary',
-    'teachers.step4.text': 'Download the class hours file and add it to the e-diary.',
-    'teachers.summaryEyebrow': 'Class overview',
-    'teachers.summaryTitle': 'Who has how many hours',
-    'teachers.summaryText':
-      'See every student’s progress, confirm school activities and download a report.',
     'teachers.tabsLabel': 'Class overview sections',
     'teachers.tab.students': 'Students',
     'teachers.tab.pending': 'Waiting for approval',
@@ -144,6 +160,45 @@ export default {
     'teachers.exportProgress': 'Progress',
     'teachers.download': 'Download CSV',
     'teachers.downloaded': 'File downloaded.',
+    'teachers.tocEyebrow': 'Guide',
+    'teachers.tocTitle': 'How to get started',
+    'teachers.phase1.title': 'Start',
+    'teachers.phase1.text': 'Your account and class. You do this once.',
+    'teachers.phase2.title': 'Students',
+    'teachers.phase2.text': 'Students join the class with a code.',
+    'teachers.phase3.title': 'Hours',
+    'teachers.phase3.text': 'Hours add up on their own. You just move them to the e-diary.',
+    'teachers.guide1.title': 'Create an account',
+    'teachers.guide1.text':
+      'Press “Sign up” (on a phone: “Menu”, then “Sign up”). Choose “Teacher” and enter your school.',
+    'teachers.guide2.title': 'Log in',
+    'teachers.guide2.text':
+      'Press “Log in” and enter your email and password. You will see your classes.',
+    'teachers.guide3.title': 'Create a class',
+    'teachers.guide3.text':
+      'Press “New class”, enter the class (e.g. 7b) and press “Create”. You get a 6-character code.',
+    'teachers.guide4.title': 'Set the hours target',
+    'teachers.guide4.text':
+      'Press “Edit class” and enter how many hours a student needs in the year.',
+    'teachers.guide5.title': 'Show the code to the class',
+    'teachers.guide5.text':
+      'Press “Show QR code” and show it to the class on screen. Or just say the code.',
+    'teachers.guide6.title': 'The student enters the code',
+    'teachers.guide6.text':
+      'In their account, the student presses “Join a class” and enters the code or scans the QR code.',
+    'teachers.guide7.title': 'Accept your students',
+    'teachers.guide7.text': 'Open “Requests” and press “Accept” next to your students.',
+    'teachers.guide8.title': 'Follow the hours',
+    'teachers.guide8.text':
+      'Under “Students” you see everyone’s hours. Organisations confirm them after each activity.',
+    'teachers.guide9.title': 'Create a school activity (if needed)',
+    'teachers.guide9.text':
+      'In the menu, press “School activities”, then “Create activity”. Only the classes you tick will see it.',
+    'teachers.guide10.title': 'Confirm hours for school activities',
+    'teachers.guide10.text': 'After the activity, open “Waiting for approval” and press “Confirm”.',
+    'teachers.guide11.title': 'Move them to the e-diary',
+    'teachers.guide11.text':
+      'Under “Export”, press “Download CSV”. Open the file in Excel and add it to the e-diary.',
     'teachers.faqEyebrow': 'FAQ',
     'teachers.faqTitle': 'Teachers’ questions',
     'teachers.faq1.q': 'How do students join a class?',
@@ -167,5 +222,9 @@ export default {
     'teachers.created': 'Class created. New code',
     'teachers.errorClass': 'Please enter the class (up to 10 characters).',
     'teachers.errorSchool': 'Please enter the school name.',
+    'teachers.onlyTitle': 'Only teachers can create classes',
+    'teachers.onlyText':
+      'You are not logged in as a teacher. To create classes, please register as a teacher. We will log you out of your current account first.',
+    'teachers.onlyRegister': 'Register as a teacher',
   },
 };

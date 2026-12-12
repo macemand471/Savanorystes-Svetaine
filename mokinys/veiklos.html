@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Savanorystės veiklos Vilniuje pagal seniūniją, sritį ir laiką."
+      content="Savanorystės veiklos Vilniuje pagal rajoną, sritį ir laiką."
     />
     <meta name="theme-color" content="#232b14" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -173,8 +173,10 @@
         </div>
         <dl class="a-details" data-details></dl>
         <p data-detail-description></p>
-        <p class="a-dialog-note" data-i18n="acts.dialogNote"></p>
+        <p class="a-dialog-note" role="status" data-detail-note></p>
         <div class="p-actions">
+          <!-- Mokiniui: „Užsirašyti“ arba „Atsisakyti“ (žr. activities.js) -->
+          <button class="h-btn h-btn-green" type="button" data-detail-register hidden></button>
           <button class="h-btn h-btn-yellow" type="button" data-detail-save></button>
           <button class="h-btn h-btn-line" type="button" data-close data-i18n="acts.close"></button>
         </div>

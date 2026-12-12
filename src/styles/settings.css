@@ -1,0 +1,159 @@
+/* Tamsios spalvos ir nustatymai meniu skydelyje (src/js/settings.js).
+   Svetainė turi tik tamsią temą (šviesioji pašalinta). Ji tik perrašo CSS kintamuosius iš base.css,
+   todėl kiti stiliai lieka tokie patys. */
+
+/* ---------- Tamsi tema (vienintelė) ---------- */
+
+/* Visi kontrastai tikrinti: tekstas ant fono ≥ 4.5:1 (WCAG AA).
+   html:root – stipresnis už :root faile base.css, todėl šios reikšmės visada laimi. */
+html:root {
+  color-scheme: dark;
+
+  --color-primary: #b4c97c; /* šviesi alyvuogių žalia: nuorodoms ir žaliems mygtukams */
+  --color-primary-dark: #cfdc9f;
+  --color-text: #ecebe0;
+  --color-muted: #aeb4a0;
+  --color-white: #1f2517; /* kortelės ir laukai */
+  --color-on-primary: #15190f; /* tamsus tekstas ant šviesiai žalio mygtuko */
+
+  --color-cream: #13170d; /* puslapio fonas */
+  --color-butter: #222a18;
+  --color-forest: #2a331d; /* tamsios kortelės ir apačia – šiek tiek šviesesnės už foną */
+  --color-moss: #333e24;
+  --color-mint: #2e3822;
+  --color-mint-hover: #3c4a2b;
+  --color-line-dark: #48562f;
+  --color-line-light: #30392a;
+  --color-input-border: #5d6446;
+
+  --color-error: #ff9f8f;
+  --color-track: #30392a;
+  --color-accent-soft: #8a6f2a;
+
+  --badge-good-bg: #20391f;
+  --badge-good-text: #a9dcb4;
+  --badge-progress-bg: #3a3213;
+  --badge-progress-text: #f2d675;
+  --badge-behind-bg: #45201a;
+  --badge-behind-text: #ffb4a8;
+  --badge-muted-bg: #30392a;
+  --badge-muted-text: #c9cdbd;
+}
+
+/* Ant geltono fono tekstas visada tamsus. Užuot keitę kiekvieną taisyklę,
+   šiems elementams tiesiog grąžiname tamsią --color-text reikšmę. */
+html:root :is(.h-btn-yellow, .p-cta, .p-count, .r-step-num, .v-stub, .t-step-num, .sd-area-tag) {
+  --color-text: #1c2321;
+}
+
+/* Tamsūs mygtukai ant tamsaus fono gauna ploną kraštą, kad išsiskirtų. */
+html:root .h-btn-dark {
+  box-shadow: inset 0 0 0 1px var(--color-line-dark);
+}
+
+/* ---------- Nustatymai meniu skydelio apačioje (src/js/settings.js) ---------- */
+
+/* Skydelis naudoja didelį antraščių šriftą, todėl čia grąžiname įprastą tekstą. */
+.h-drawer .st {
+  margin-top: 24px;
+  padding-top: 20px;
+  display: grid;
+  gap: 16px;
+  border-top: 1px solid var(--color-line-light);
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 15px;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.st-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--font-display-weight);
+  font-size: 20px;
+}
+
+.st-group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.st-label {
+  padding: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* Kalbos pasirinkimas (LT / EN) – du mygtukai vienoje juostoje */
+.st-themes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--color-cream);
+}
+
+/* Pasirinktos kalbos fonas – vienas elementas, kuris nuslysta į kitą pusę */
+.st-themes {
+  position: relative;
+}
+
+.st-thumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 6px); /* pusė juostos be vidinio tarpo (4px) ir pusės tarpo tarp mygtukų */
+  border-radius: 999px;
+  background: var(--color-forest);
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Pasirinkta antra kalba: fonas nuslysta per savo plotį ir tarpą tarp mygtukų */
+.st-themes:has(.st-theme:nth-of-type(2) input:checked) .st-thumb {
+  transform: translateX(calc(100% + 4px));
+}
+
+.st-theme {
+  position: relative;
+  z-index: 1; /* tekstas virš slenkančio fono */
+  transition: color 0.35s ease;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+/* Tikras radijo mygtukas lieka (klaviatūrai ir ekrano skaitytuvams), tik nematomas */
+.st-theme input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.st-theme:has(input:checked) {
+  color: var(--color-on-dark);
+}
+
+.st-theme:has(input:focus-visible) {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st-thumb,
+  .st-theme {
+    transition: none;
+  }
+}

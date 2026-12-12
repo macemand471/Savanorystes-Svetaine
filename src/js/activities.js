@@ -4,12 +4,13 @@ import '../styles/base.css';
 import '../styles/pages.css';
 import '../styles/tickets.css';
 import '../styles/activities.css';
-import { opportunities } from '../data/opportunities.js';
 import { categories, districts } from '../data/catalog.js';
 import { countText, t } from './i18n.js';
 import {
   el,
+  getCurrentUser,
   icon,
+  isStudentArea,
   openDialog,
   setupDialog,
   setupPage,
@@ -22,11 +23,19 @@ import {
   countActiveFilters,
   filterActivities,
   formatDate,
+  readCategoryParam,
   readSearchParams,
   searchUrl,
   sortActivities,
 } from './filter.js';
 import { createTicket } from './ticket.js';
+import { fetchPublicActivities } from './publicActivities.js';
+import {
+  changeSignup,
+  fetchMyActivities,
+  signupState,
+  upcomingRegisteredIds,
+} from './studentSignup.js';
 import { validateEmailOnly } from './validate.js';
 
 const PAGE_SIZE = 6;
@@ -49,6 +58,10 @@ const state = {
 };
 
 const lang = () => document.documentElement.lang;
+
+// Veiklos iš duomenų bazės. loadState: 'loading' (kraunama), 'ready' arba 'error' (serveris nepasiekiamas).
+let opportunities = [];
+let loadState = 'loading';
 
 // ---------- Išsaugotos veiklos (tik šioje naršyklėje) ----------
 
@@ -80,42 +93,57 @@ function update(changes) {
   if (focusKey) document.querySelector(`[data-focus-key="${focusKey}"]`)?.focus();
 }
 
-function renderAreas(language) {
-  const box = document.querySelector('[data-areas]');
-  box.replaceChildren(
-    ...Object.entries(categories).map(([key, names]) => {
-      const label = el('label', `a-area v-cat-${key}`);
-      const input = el('input');
-      input.type = 'checkbox';
-      input.value = key;
-      input.dataset.focusKey = `area-${key}`;
-      input.checked = state.categories.includes(key);
-      input.addEventListener('change', () => {
-        const next = input.checked
-          ? [...state.categories, key]
-          : state.categories.filter((c) => c !== key);
-        update({ categories: next });
-      });
-      const dot = el('span', 'a-dot');
-      dot.setAttribute('aria-hidden', 'true');
-      label.append(input, dot, el('span', '', names[language]));
-      return label;
-    }),
-  );
+/** Viena sritis: spalvota ikona apskritime, pavadinimas ir varnelė dešinėje. */
+function createArea(key) {
+  const label = el('label', `a-area a-area-${key}`);
+  const circle = el('span', 'a-area-circle');
+  circle.append(icon(`area-${key}`, 'a-area-icon'));
+  const input = el('input');
+  input.type = 'checkbox';
+  input.value = key;
+  input.dataset.focusKey = `area-${key}`;
+  input.addEventListener('change', () => {
+    const next = input.checked
+      ? [...state.categories, key]
+      : state.categories.filter((c) => c !== key);
+    update({ categories: next });
+  });
+  label.append(circle, el('span', 'a-area-name'), input);
+  return label;
 }
 
-/** Vieno pasirinkimo mygtukai: antras paspaudimas pasirinkimą nuima. */
+function renderAreas(language) {
+  const box = document.querySelector('[data-areas]');
+  // Sritis sukuriame tik vieną kartą. Jei jas perpieštume kaskart, neveiktų animacijos.
+  if (!box.children.length) {
+    box.replaceChildren(...Object.keys(categories).map(createArea));
+  }
+  for (const input of box.querySelectorAll('input')) {
+    const key = input.value;
+    input.checked = state.categories.includes(key);
+    input.closest('.a-area').querySelector('.a-area-name').textContent = categories[key][language];
+  }
+}
+
+/** Vieno pasirinkimo mygtukai: antras paspaudimas pasirinkimą nuima.
+    Mygtukus sukuriame tik vieną kartą (kaip sritis), kitaip neveiktų varnelės animacija. */
 function renderChoiceChips(container, values, key, labelPrefix, language) {
-  container.replaceChildren(
-    ...values.map((value) => {
-      const chip = el('button', 'p-chip', t(`${labelPrefix}.${value}`, language));
-      chip.type = 'button';
-      chip.setAttribute('aria-pressed', String(state[key] === value));
-      chip.dataset.focusKey = `${key}-${value}`;
-      chip.addEventListener('click', () => update({ [key]: state[key] === value ? '' : value }));
-      return chip;
-    }),
-  );
+  if (!container.children.length) {
+    container.replaceChildren(
+      ...values.map((value) => {
+        const chip = el('button', 'p-chip');
+        chip.type = 'button';
+        chip.dataset.value = value;
+        chip.dataset.focusKey = `${key}-${value}`;
+        chip.addEventListener('click', () => update({ [key]: state[key] === value ? '' : value }));
+        return chip;
+      }),
+    );
+  }
+  for (const chip of container.children) {
+    chip.textContent = t(`${labelPrefix}.${chip.dataset.value}`, language);
+    chip.setAttribute('aria-pressed', String(state[key] === chip.dataset.value));
+  }
 }
 
 function renderSearchBar(language) {
@@ -181,11 +209,65 @@ function clearFilters() {
 
 // ---------- Rezultatai ----------
 
-function openDetails(item) {
+// Neprisijungęs lankytojas, paspaudęs „Registruotis“, keliauja į registraciją su jau pasirinkta
+// mokinio role. Prisijungusiam atidarome veiklos langą: mokinys jame užsirašo arba atsisako.
+const STUDENT_SIGNUP = '/registracija?role=student';
+
+// Prisijungęs vartotojas ir būsimos veiklos, į kurias mokinys jau užsirašęs (jų ID).
+let user = null;
+let registeredIds = new Set();
+
+async function registerForActivity(item) {
+  user = await getCurrentUser();
+  if (user) openDetails(item);
+  else globalThis.location.assign(STUDENT_SIGNUP);
+}
+
+/** Pranešimas lango apačioje pagal tai, ką mokinys gali daryti su veikla. */
+const NOTE_KEYS = {
+  other: 'signup.noteOther',
+  needsConsent: 'signup.needsConsent',
+  needsClass: 'signup.needsClass',
+  registered: 'signup.noteRegistered',
+  full: 'signup.full',
+  open: 'signup.noteOpen',
+};
+
+/** Užsirašymo mygtukas ir pranešimas veiklos lange. `message` – nebūtinas klaidos raktas. */
+function paintSignup(item, language, message = '') {
+  const mode = signupState(item, user, registeredIds);
+  const button = document.querySelector('[data-detail-register]');
+  const isStudent = mode !== 'guest' && mode !== 'other';
+  button.hidden = !isStudent;
+  button.disabled = mode === 'needsConsent' || mode === 'needsClass' || mode === 'full';
+  button.textContent = t(mode === 'registered' ? 'signup.cancel' : 'signup.register', language);
+  button.className = `h-btn ${mode === 'registered' ? 'h-btn-line' : 'h-btn-green'}`;
+  const key = message || NOTE_KEYS[mode];
+  document.querySelector('[data-detail-note]').textContent = key ? t(key, language) : '';
+}
+
+/** Mokinys užsirašo arba atsisako. Po atsakymo atnaujiname langą ir sąrašą. */
+async function toggleSignup(item, button) {
+  const action = registeredIds.has(item.id) ? 'cancel' : 'register';
+  button.disabled = true;
+  button.classList.add('is-loading');
+  const result = await changeSignup(item.id, action);
+  button.classList.remove('is-loading');
   const language = lang();
-  const dialog = document.getElementById('veikla');
-  document.querySelector('[data-detail-title]').textContent = item.title[language];
-  document.querySelector('[data-detail-description]').textContent = item.description[language];
+  if (result.ok) {
+    if (action === 'register') registeredIds.add(item.id);
+    else registeredIds.delete(item.id);
+    item.spotsLeft = result.spotsLeft;
+    renderDetailRows(item, language);
+    paintSignup(item, language, action === 'register' ? 'signup.done' : 'signup.cancelled');
+    renderList(language);
+  } else {
+    paintSignup(item, language, result.error);
+  }
+}
+
+/** Veiklos lango eilutės: kada, kur, organizacija, valandos, laisvos vietos. */
+function renderDetailRows(item, language) {
   const rows = [
     ['acts.detailWhen', `${formatDate(item.date, language)}, ${item.time}`],
     ['acts.detailPlace', `${item.address}, ${districts[item.district][language]}`],
@@ -194,7 +276,7 @@ function openDetails(item) {
       `${item.organization} (${t(item.verified ? 'acts.verified' : 'acts.notVerified', language)})`,
     ],
     ['acts.detailHours', `${item.hours} ${t('acts.hoursUnit', language)}`],
-    ['acts.detailSpots', countText(item.spots, 'acts.spots', language)],
+    ['acts.detailSpots', countText(item.spotsLeft ?? item.spots, 'acts.spots', language)],
   ];
   document.querySelector('[data-details]').replaceChildren(
     ...rows.map(([key, value]) => {
@@ -203,6 +285,14 @@ function openDetails(item) {
       return row;
     }),
   );
+}
+
+function openDetails(item) {
+  const language = lang();
+  const dialog = document.getElementById('veikla');
+  document.querySelector('[data-detail-title]').textContent = item.title[language];
+  document.querySelector('[data-detail-description]').textContent = item.description[language];
+  renderDetailRows(item, language);
   const save = document.querySelector('[data-detail-save]');
   const paint = () => {
     save.textContent = saved.has(item.id) ? t('acts.unsave', language) : t('acts.save', language);
@@ -213,10 +303,43 @@ function openDetails(item) {
     paint();
     renderList(language);
   };
+  paintSignup(item, language);
+  const register = document.querySelector('[data-detail-register]');
+  register.onclick = () => toggleSignup(item, register);
   openDialog(dialog);
 }
 
+/**
+ * Kai veiklų iš viso nėra (ne dėl filtrų): ramus pranešimas vietoj tuščios vietos.
+ * Organizacijoms – nuoroda, kaip įkelti veiklą.
+ */
+function noActivitiesBlock(language) {
+  const box = el('div', 'a-empty');
+  if (loadState === 'loading') {
+    box.append(el('p', '', t('acts.loading', language)));
+    return box;
+  }
+  const failed = loadState === 'error';
+  box.append(
+    el('p', 'a-empty-title', t(failed ? 'acts.loadFailed' : 'acts.noneYet', language)),
+    el('p', 'a-empty-text', t(failed ? 'acts.loadFailedText' : 'acts.noneYetText', language)),
+  );
+  // Mokinio erdvėje kvietimo organizacijoms nerodome.
+  if (!failed && !isStudentArea()) {
+    const link = el('a', 'h-btn h-btn-line', t('acts.forOrgs', language));
+    link.href = '/organizacijoms';
+    box.append(link);
+  }
+  return box;
+}
+
 function renderList(language) {
+  if (opportunities.length === 0) {
+    document.querySelector('[data-list]').replaceChildren(noActivitiesBlock(language));
+    document.querySelector('[data-found]').textContent = '';
+    document.querySelector('[data-more]').hidden = true;
+    return;
+  }
   const items = sortActivities(
     filterActivities(opportunities, state, language, todayIso()),
     state.sort,
@@ -243,13 +366,14 @@ function renderList(language) {
     ...items.slice(0, state.shown).map((item) =>
       createTicket(item, language, {
         saved: saved.has(item.id),
+        registered: registeredIds.has(item.id),
         onSave: (activity, button) => {
           toggleSaved(activity);
           const on = saved.has(activity.id);
           button.setAttribute('aria-pressed', String(on));
           button.title = t(on ? 'acts.saved' : 'acts.save', language);
         },
-        onRegister: openDetails,
+        onRegister: registerForActivity,
       }),
     ),
   );
@@ -371,7 +495,20 @@ function setupNotify() {
 
 // Paieška iš pagrindinio puslapio atkeliauja adrese, pvz. veiklos?query=šunys&district=antakalnis.
 Object.assign(state, readSearchParams(location.search, districts));
+state.categories = readCategoryParam(location.search, categories);
 setupEvents();
 setupNotify();
 setupPage({ page: 'veiklos', render: renderAll });
 setupPageMotion();
+fetchPublicActivities().then((list) => {
+  opportunities = list ?? [];
+  loadState = list === null ? 'error' : 'ready';
+  renderAll(lang());
+});
+// Prisijungusiam mokiniui pažymime veiklas, į kurias jis jau užsirašęs.
+getCurrentUser().then(async (current) => {
+  user = current;
+  if (user?.role !== 'student') return;
+  registeredIds = upcomingRegisteredIds(await fetchMyActivities());
+  renderList(lang());
+});

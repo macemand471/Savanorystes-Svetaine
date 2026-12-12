@@ -93,3 +93,120 @@
     justify-self: end;
   }
 }
+
+/* Mano klasė: tarpas iki „Mano veiklos“ */
+.s-class-section {
+  padding-bottom: 24px;
+}
+
+/* Klasės kodas: didžiosios raidės ir platesni tarpai, kad lengviau perskaityti */
+.s-code-input {
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  font-weight: 700;
+}
+
+/* Paslėpti mygtukai (h-btn turi savo display, todėl [hidden] reikia nurodyti atskirai) */
+.page-student .h-btn[hidden] {
+  display: none;
+}
+
+/* Prisijungus puslapis nuslenka prie „Mano klasė“; viršutinė juosta neturi uždengti antraštės */
+.s-class-section .p-panel-title {
+  scroll-margin-top: 96px;
+}
+
+/* Mano klasė: mokytojo įrašytas aprašymas ir skelbimai */
+.s-class-desc {
+  margin: 16px 0 0;
+  white-space: pre-line;
+}
+
+.s-class-desc:empty {
+  display: none;
+}
+
+.s-news {
+  margin: 20px 0 8px;
+  padding: 16px 20px;
+  border-radius: 16px;
+  background: var(--color-butter);
+}
+
+.s-news[hidden] {
+  display: none;
+}
+
+.s-news-title {
+  margin: 0 0 8px;
+  font-size: 17px;
+}
+
+.s-news-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.s-news-item {
+  padding: 10px 0;
+  border-top: 1px solid var(--color-input-border);
+}
+
+.s-news-item:first-child {
+  border-top: 0;
+}
+
+.s-news-item .p-small {
+  margin: 0;
+}
+
+.s-news-text {
+  margin: 2px 0 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* Laukiame tėvų sutikimo: geltonas kraštas, kad pastebėtų iškart */
+.s-consent-section {
+  padding-bottom: 24px;
+}
+
+.s-consent {
+  border-left: 6px solid var(--color-accent);
+}
+
+.s-consent-form {
+  display: grid;
+  gap: 12px;
+  max-width: 480px;
+}
+
+@media (min-width: 720px) {
+  .s-consent-form {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+  }
+
+  .s-consent-form .h-btn {
+    margin-top: 26px;
+  }
+}
+
+/* Būsima veikla: „Atsisakyti“ po pavadinimu */
+.s-row-cancel {
+  margin-top: 8px;
+}
+
+/* Laukiantis prašymas prisijungti prie klasės */
+.s-class-request {
+  margin: 16px 0 0;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--color-butter);
+  color: var(--color-text);
+}
+
+.s-class-request[hidden] {
+  display: none;
+}

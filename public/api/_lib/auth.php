@@ -64,6 +64,70 @@ function require_login(): array
     return $user;
 }
 
+/** Ar komanda (admin) jau patvirtino šio mokyklos atstovo mokyklą. */
+function school_approved(int $userId): bool
+{
+    $stmt = db()->prepare('SELECT approved_at FROM schools WHERE user_id = ?');
+    $stmt->execute([$userId]);
+    $approvedAt = $stmt->fetchColumn();
+    return $approvedAt !== false && $approvedAt !== null;
+}
+
+/**
+ * Ar mokytojas patvirtintas: jį patvirtino jo mokykla (migracija 015) arba komanda (migracija 016).
+ * Mokytoju užsiregistruoti gali bet kas, todėl nepatvirtintas mokytojas mokinių duomenų nemato,
+ * klasių nekuria ir skelbimų vaikams nerašo.
+ */
+function teacher_approved(int $userId): bool
+{
+    $checks = [];
+    if (has_migration('015_mokytoju_mokyklos')) {
+        $checks[] = "school_status = 'confirmed'";
+    }
+    if (has_migration('016_saugumas')) {
+        $checks[] = 'approved_at IS NOT NULL';
+    }
+    if ($checks === []) {
+        return false; // dar nėra kaip patvirtinti
+    }
+    // $checks – tik mūsų pačių tekstas, ne vartotojo įvestis.
+    $stmt = db()->prepare('SELECT ' . implode(' OR ', $checks) . ' FROM teachers WHERE user_id = ?');
+    $stmt->execute([$userId]);
+    return (bool) $stmt->fetchColumn();
+}
+
+/**
+ * Ar klasės savininkas (mokytojas ar mokykla) patvirtintas. Pagal tai mokinys gali prisijungti
+ * prie klasės, o savininkas – tvarkyti klases.
+ */
+function class_owner_approved(int $userId, string $role): bool
+{
+    if ($role === 'teacher') {
+        return teacher_approved($userId);
+    }
+    return $role === 'school' && school_approved($userId);
+}
+
+/**
+ * Klasių ir mokyklos veiklų savininkas: mokytojas arba mokykla (mokyklos atstovas).
+ * Mokykla klases ir veiklas kurti ar keisti gali tik tada, kai ją patvirtino komanda
+ * (kaip ir organizacija valandas). Kitaip – 403 { error: 'sch.notApproved' }.
+ * Mokytojas – tik tada, kai jį patvirtino mokykla arba komanda. Kitaip – 403 { error: 'tch.notApproved' }.
+ * Visi duomenys toliau filtruojami pagal classes.teacher_id = šio vartotojo ID, todėl mokykla
+ * mato tik savo klases, o mokytojas – tik savo.
+ */
+function require_class_owner(): array
+{
+    $user = require_role('teacher', 'school');
+    if ($user['role'] === 'school' && !school_approved((int) $user['id'])) {
+        json_response(['ok' => false, 'error' => 'sch.notApproved'], 403);
+    }
+    if ($user['role'] === 'teacher' && !teacher_approved((int) $user['id'])) {
+        json_response(['ok' => false, 'error' => 'tch.notApproved'], 403);
+    }
+    return $user;
+}
+
 /** Sustabdo užklausą (403), jei vartotojo rolė ne viena iš nurodytų. */
 function require_role(string ...$roles): array
 {
@@ -110,6 +174,54 @@ function public_user(array $user): array
         'lastName' => $user['last_name'],
         'role' => $user['role'],
     ];
+}
+
+/**
+ * Papildoma informacija erdvės viršui: organizacijai – pavadinimas, ar ją patvirtino komanda
+ * ir, jei atmetė, kodėl;
+ * mokytojui – mokyklos pavadinimas ir ar mokykla jį patvirtino; mokyklai – pavadinimas ir ar ją patvirtino komanda.
+ * Kitoms rolėms – nieko.
+ */
+function account_details(array $user): array
+{
+    if ($user['role'] === 'organization') {
+        // Atmetimo priežastis (migracija 005) – kad organizacija matytų, kodėl jos nepatvirtino.
+        $rejectColumns = has_migration('005_atmetimai')
+            ? 'rejected_at, rejection_reason'
+            : 'NULL AS rejected_at, NULL AS rejection_reason';
+        $stmt = db()->prepare("SELECT name, approved_at, $rejectColumns FROM organizations WHERE user_id = ?");
+        $stmt->execute([$user['id']]);
+        $org = $stmt->fetch();
+        $rejected = $org !== false && $org['approved_at'] === null && $org['rejected_at'] !== null;
+        return [
+            'organizationName' => $org ? $org['name'] : null,
+            'organizationApproved' => $org !== false && $org['approved_at'] !== null,
+            'organizationRejectionReason' => $rejected ? $org['rejection_reason'] : null,
+        ];
+    }
+    if ($user['role'] === 'teacher') {
+        // Ar mokykla patvirtino mokytoją (migracija 015) – tada ji mato jo klases.
+        $statusColumn = has_migration('015_mokytoju_mokyklos') ? 'school_status' : 'NULL AS school_status';
+        $stmt = db()->prepare("SELECT school_name, $statusColumn FROM teachers WHERE user_id = ?");
+        $stmt->execute([$user['id']]);
+        $teacher = $stmt->fetch();
+        return [
+            'schoolName' => $teacher ? $teacher['school_name'] : null,
+            'schoolConfirmed' => $teacher !== false && $teacher['school_status'] === 'confirmed',
+            // Ar mokytojas jau gali naudotis klasėmis (patvirtino mokykla arba komanda).
+            'teacherApproved' => teacher_approved((int) $user['id']),
+        ];
+    }
+    if ($user['role'] === 'school') {
+        $stmt = db()->prepare('SELECT name, approved_at FROM schools WHERE user_id = ?');
+        $stmt->execute([$user['id']]);
+        $school = $stmt->fetch();
+        return [
+            'schoolName' => $school ? $school['name'] : null,
+            'schoolApproved' => $school !== false && $school['approved_at'] !== null,
+        ];
+    }
+    return [];
 }
 
 /** Lankytojo IP dvejetaine forma (kaip login_attempts.ip stulpelyje). */

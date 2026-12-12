@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="lt">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Tėvų sutikimas Voluntis paskyrai." />
+    <meta name="theme-color" content="#232b14" />
+    <meta name="robots" content="noindex" />
+    <!-- Adrese yra slapta nuoroda iš laiško – jos neperduodame kitoms svetainėms -->
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>Tėvų sutikimas – Voluntis</title>
+    <script type="module" src="/src/js/parentConsent.js"></script>
+  </head>
+  <body class="page-register page-auth">
+    <a class="skip" href="#turinys" data-i18n="skip">Pereiti prie turinio</a>
+    <header data-site-header></header>
+
+    <main id="turinys">
+      <section class="h-wrap p-hero r-hero">
+        <span class="r-blob r-blob-1" aria-hidden="true"></span>
+        <span class="r-blob r-blob-2" aria-hidden="true"></span>
+
+        <div class="r-grid">
+          <div class="r-intro">
+            <p class="h-eyebrow h-eyebrow-dark r-rise" data-i18n="consent.eyebrow"></p>
+            <h1 class="h-display r-rise" style="--i: 1" data-title></h1>
+            <p class="h-lead r-rise" style="--i: 2" data-lead></p>
+          </div>
+
+          <div class="r-side r-rise" style="--i: 2">
+            <!-- Klausimas tėvams: kokius duomenis saugome ir du mygtukai -->
+            <form class="p-form p-panel r-form" data-consent-form hidden novalidate>
+              <h2 class="c-consent-title" data-i18n="consent.whatTitle"></h2>
+              <ul class="c-consent-list">
+                <li data-i18n="consent.what1"></li>
+                <li data-i18n="consent.what2"></li>
+                <li data-i18n="consent.what3"></li>
+                <li data-i18n="consent.what4"></li>
+              </ul>
+              <p class="p-small">
+                <span data-i18n="consent.more"></span>
+                <a href="/privatumas" target="_blank" data-i18n="register.agreeLink"></a>
+              </p>
+              <div class="p-actions">
+                <button
+                  class="h-btn h-btn-green"
+                  type="submit"
+                  value="yes"
+                  data-i18n="consent.yes"
+                ></button>
+                <button
+                  class="h-btn h-btn-line"
+                  type="submit"
+                  value="no"
+                  data-i18n="consent.no"
+                ></button>
+              </div>
+              <p class="h-error" role="alert" data-form-failed></p>
+            </form>
+
+            <!-- Atsakymas po paspaudimo arba pranešimas, kad nuoroda netinka -->
+            <div class="p-panel r-success" data-result hidden tabindex="-1">
+              <h2 class="h-display" data-result-title></h2>
+              <p data-result-text></p>
+              <div class="p-actions">
+                <a class="h-btn h-btn-dark" href="/" data-i18n="register.toHome"></a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer data-site-footer></footer>
+  </body>
+</html>

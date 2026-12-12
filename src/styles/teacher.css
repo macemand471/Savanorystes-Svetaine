@@ -106,6 +106,37 @@
   margin: 4px 0 0;
 }
 
+/* Klasės aprašymas (mokytojo įrašytas) ir mygtukas „Redaguoti klasę“ */
+.m-class-desc {
+  max-width: 60ch;
+  margin: 8px 0 0;
+  white-space: pre-line;
+}
+
+.m-class-desc:empty {
+  display: none;
+}
+
+.m-edit-class {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-left: -10px;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 700;
+  font-size: 14px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.m-edit-class:hover {
+  color: var(--color-primary);
+}
+
 /* Klasės kodas su mygtuku „Kopijuoti“ */
 .m-code {
   display: flex;
@@ -146,12 +177,6 @@
 @media (max-width: 559px) {
   .page-teacher .t-hours .p-bar {
     display: none;
-  }
-
-  /* Be juostos langelis gali likti įprastu lentelės langeliu, tada linijos sutampa */
-  .page-teacher .t-hours {
-    display: table-cell;
-    vertical-align: middle;
   }
 
   .page-teacher .p-segmented {
@@ -215,4 +240,343 @@
 .m-check:has(input:focus-visible) {
   outline: 3px solid var(--color-accent);
   outline-offset: 2px;
+}
+
+/* Mokyklos veiklų puslapis: tuščia būsena ir pranešimas po sukūrimo */
+.m-empty {
+  padding: 32px 0 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  border-top: 1px solid var(--color-line-light);
+}
+
+.m-empty-title {
+  margin: 0;
+  font-weight: 700;
+  font-size: 20px;
+}
+
+.m-empty .h-btn {
+  margin-top: 8px;
+}
+
+.m-created {
+  margin-top: 12px;
+}
+
+.m-hero-small {
+  padding-bottom: 32px;
+}
+
+.m-hero-small .h-display {
+  margin-bottom: 16px;
+}
+
+/* .p-actions turi display: flex, todėl paslėptą reikia slėpti aiškiai */
+.m-hero-small .p-actions[hidden] {
+  display: none;
+}
+
+/* Skelbimai klasei: forma ir sąrašas (naujausi viršuje) */
+.m-announce-form {
+  margin-top: 12px;
+}
+
+.m-announcements {
+  list-style: none;
+  margin: 24px 0 0;
+  padding: 0;
+}
+
+.m-announcement {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 16px;
+  align-items: start;
+  padding: 16px 0;
+  border-top: 1px solid var(--color-line-light);
+}
+
+.m-announcement .p-small {
+  margin: 0;
+}
+
+.m-announcement-text {
+  grid-column: 1;
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.m-announcement .g-link {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+/* ---------- Puslapis „Kaip tai veikia“ (mokytojas/apie.html) ---------- */
+
+.m-guide-lead {
+  max-width: 640px;
+}
+
+.m-guide-block {
+  padding-bottom: var(--section-space);
+}
+
+.m-guide-title {
+  margin-bottom: 16px;
+}
+
+/* Bloke „Trumpai“ tik trys kortelės, todėl dideliame ekrane – trys stulpeliai */
+.m-guide-three .t-step {
+  min-height: 0;
+}
+
+@media (min-width: 1000px) {
+  .m-guide-three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Mokytojo žingsnių kortelės ant šviesaus fono – su rėmeliu, kad matytųsi */
+.m-guide-teacher .t-step {
+  border: 1px solid var(--color-line-light);
+}
+
+.m-guide-not {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.m-guide-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.m-guide-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.m-guide-list svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- Mokinio valandos (lentelė ir langas „Mokinio valandos“) ---------- */
+
+/* Mokinio vardas lentelėje – mygtukas, kuris atidaro jo valandas */
+.t-student-link {
+  min-height: 44px;
+  margin-left: -8px;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.t-student-link:hover {
+  color: var(--color-primary);
+}
+
+/* „Iš jų organizacijose: 8 val.“ po valandų juosta */
+.t-hours-from {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+.t-records {
+  margin-top: 24px;
+}
+
+.t-records-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.t-records-head h3 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.t-record-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+.t-record {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--color-line-light);
+}
+
+.t-record-what {
+  display: flex;
+  flex-direction: column;
+}
+
+.t-record .t-pending-hours {
+  font-size: 18px;
+  white-space: nowrap;
+}
+
+.t-record-list .t-pending-empty {
+  padding: 16px 0;
+}
+
+/* Kol nėra klasių: kvietimas sukurti pirmą */
+.m-no-classes {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding: 24px;
+  border-radius: 20px;
+  background: var(--color-butter);
+}
+
+.m-no-classes[hidden] {
+  display: none;
+}
+
+.m-no-classes h3,
+.m-no-classes p {
+  margin: 0;
+}
+
+/* QR kodo langas: kodas didelis, bet telpa telefone */
+.m-qr {
+  width: min(100%, 320px);
+  margin: 8px auto;
+}
+
+.m-qr svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.m-qr-code {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 12px;
+  margin: 0 0 16px;
+}
+
+/* Po mokinio vardu: klasė, gimimo metai ir, jei reikia, „Laukia tėvų sutikimo“ */
+.t-student-meta {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--color-muted);
+}
+
+.m-class[hidden] {
+  display: none;
+}
+
+/* Mokinio šalinimas iš klasės: „Pašalinti“ ir klausimas „Taip, pašalinti“ / „Ne“ */
+.t-student-actions {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.page-teacher .t-remove-row td {
+  background: var(--color-butter);
+}
+
+.t-remove-ask {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.t-remove-ask .g-row-ask {
+  flex-basis: auto;
+  margin-right: auto;
+}
+
+/* Mokyklos erdvė: skiltis „Jūsų mokytojai“ (src/js/schoolTeachers.js) */
+.sc-subtitle {
+  margin: 20px 0 8px;
+  font-size: 18px;
+}
+
+.sc-teachers {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.sc-teacher {
+  border: 1px solid var(--color-line-light);
+  border-radius: 12px;
+  padding: 0 16px;
+}
+
+/* Visa antraštė paspaudžiama, ne mažesnė nei 44 px aukščio (WCAG) */
+.sc-teacher-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 44px;
+  padding: 12px 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+/* Rodyklė dešinėje: parodo, kad mokytojo klases galima atskleisti */
+.sc-teacher-head::after {
+  content: '';
+  width: 9px;
+  height: 9px;
+  margin-left: auto;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.sc-teacher[open] .sc-teacher-head::after {
+  transform: rotate(-135deg);
+}
+
+.sc-teacher[open] .sc-teacher-head {
+  border-bottom: 1px solid var(--color-line-light);
+  margin-bottom: 12px;
+}
+
+.sc-caption {
+  padding: 8px 0;
+  font-weight: 600;
+  text-align: left;
 }

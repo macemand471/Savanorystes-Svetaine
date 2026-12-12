@@ -25,6 +25,13 @@
             <div class="p-actions">
               <a class="h-btn h-btn-yellow" href="/mokinys/veiklos" data-i18n="student.find"></a>
               <a class="h-btn h-btn-line" href="/mokinys/zemelapis" data-i18n="student.map"></a>
+              <button
+                class="h-btn h-btn-line"
+                type="button"
+                data-open="prisijungti-klase"
+                data-join-button
+                data-i18n="join.button"
+              ></button>
             </div>
           </div>
 
@@ -62,7 +69,65 @@
         </div>
       </section>
 
-      <!-- 2. Mano veiklos -->
+      <!-- Jaunesniam nei 14 m.: laukiame tėvų sutikimo (rodoma, kol tėvai nepaspaudė „Sutinku“) -->
+      <section
+        class="h-wrap s-consent-section"
+        aria-labelledby="tevu-sutikimas"
+        data-consent
+        hidden
+      >
+        <div class="p-panel s-consent">
+          <h2 class="p-panel-title" id="tevu-sutikimas" data-i18n="studentConsent.title"></h2>
+          <p data-i18n="studentConsent.text"></p>
+          <form class="p-form s-consent-form" data-consent-form novalidate>
+            <label class="h-field">
+              <span data-i18n="register.parentEmail"></span>
+              <input
+                type="email"
+                name="parentEmail"
+                autocomplete="off"
+                maxlength="254"
+                required
+                aria-describedby="klaida-parentEmail"
+              />
+              <span class="h-error" id="klaida-parentEmail" data-error="parentEmail"></span>
+            </label>
+            <button class="h-btn h-btn-dark" type="submit" data-i18n="studentConsent.send"></button>
+          </form>
+          <p class="p-status" role="status" data-consent-status></p>
+        </div>
+      </section>
+
+      <!-- 2. Mano klasė: prisijungimas su mokytojo kodu ir mokytojo sukurtos veiklos -->
+      <section class="h-wrap s-class-section" aria-labelledby="mano-klase">
+        <div class="p-panel">
+          <div class="p-panel-head">
+            <div>
+              <h2 class="p-panel-title" id="mano-klase" data-class-title></h2>
+              <p class="p-small" data-class-text></p>
+            </div>
+            <button
+              class="h-btn h-btn-line"
+              type="button"
+              data-open="prisijungti-klase"
+              data-class-change
+              data-i18n="join.change"
+            ></button>
+          </div>
+          <p class="p-status" role="status" data-join-status></p>
+          <!-- Laukiantis prašymas prisijungti prie klasės (kol mokytojas nepriėmė) -->
+          <p class="s-class-request" data-class-request hidden></p>
+          <!-- Klasės aprašymas ir mokytojo skelbimai (rodomi, kai jų yra) -->
+          <p class="s-class-desc" data-class-desc></p>
+          <div class="s-news" data-class-news hidden>
+            <h3 class="s-news-title" data-i18n="join.newsTitle"></h3>
+            <ul class="s-news-list" data-class-news-list></ul>
+          </div>
+          <ul class="g-list" data-class-activities></ul>
+        </div>
+      </section>
+
+      <!-- 3. Mano veiklos -->
       <section class="h-wrap s-list-section">
         <div class="p-panel">
           <div class="p-panel-head">
@@ -70,13 +135,43 @@
               <h2 class="p-panel-title" data-i18n="student.listTitle"></h2>
               <p class="p-small" data-i18n="student.listText"></p>
             </div>
-            <span class="p-badge" data-i18n="demo.note"></span>
           </div>
+          <p class="p-status" role="status" data-list-status></p>
           <ul class="s-list" data-student-list></ul>
         </div>
       </section>
     </main>
 
     <footer data-site-footer></footer>
+
+    <!-- Langas „Prisijunk prie klasės“: mokinys įveda 6 simbolių kodą, kurį gavo iš mokytojo -->
+    <dialog class="p-dialog" id="prisijungti-klase" aria-labelledby="prisijungti-klase-pavadinimas">
+      <form class="p-dialog-inner p-form" data-join-form novalidate>
+        <div class="p-dialog-head">
+          <h2 id="prisijungti-klase-pavadinimas" data-i18n="join.dialogTitle"></h2>
+          <button class="p-close" type="button" data-close data-i18n-label="common.close">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </div>
+        <p data-i18n="join.dialogText"></p>
+        <label class="h-field">
+          <span data-i18n="join.fieldCode"></span>
+          <input
+            class="s-code-input"
+            type="text"
+            name="code"
+            maxlength="8"
+            autocomplete="off"
+            autocapitalize="characters"
+            spellcheck="false"
+            required
+            data-i18n-placeholder="join.fieldCodeHint"
+            aria-describedby="klaida-code"
+          />
+          <span class="h-error" id="klaida-code" data-error="code"></span>
+        </label>
+        <button class="h-btn h-btn-green" type="submit" data-i18n="join.submit"></button>
+      </form>
+    </dialog>
   </body>
 </html>

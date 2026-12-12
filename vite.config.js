@@ -4,6 +4,7 @@ import { defineConfig } from 'vite';
 const pages = [
   'index',
   'veiklos',
+  'mokiniams',
   'mokykloms',
   'mokytojams',
   'organizacijoms',
@@ -11,14 +12,24 @@ const pages = [
   'registracija',
   'prisijungti',
   'slaptazodis',
+  'tevu-sutikimas',
   // Mokinio erdvė (tik prisijungusiam mokiniui)
   'mokinys/index',
   'mokinys/veiklos',
   'mokinys/zemelapis',
   // Organizacijos erdvė (tik prisijungusiai organizacijai)
   'organizacija/index',
+  'organizacija/nauja-veikla',
+  'organizacija/valandos',
   // Mokytojo erdvė (tik prisijungusiam mokytojui)
   'mokytojas/index',
+  'mokytojas/veiklos',
+  'mokytojas/apie',
+  // Mokyklos erdvė (tik prisijungusiai mokyklai): klasės ir veiklos tik jos mokiniams
+  'mokykla/index',
+  'mokykla/veiklos',
+  // Administratoriaus erdvė (tik komandai, rolė admin)
+  'admin/index',
 ];
 
 export default defineConfig({
@@ -29,6 +40,8 @@ export default defineConfig({
       ),
     },
   },
+  // Žemėlapio (MapLibre) darbininkas – ES modulis.
+  worker: { format: 'es' },
   // Lokaliai /api/... užklausas perduodame PHP serveriui (npm run api).
   server: {
     proxy: { '/api': 'http://localhost:8000' },

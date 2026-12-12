@@ -12,3 +12,7 @@ coverage/
 
 # PHP nustatymai su slaptažodžiais
 /config.php
+
+# Detalaus žemėlapio plytelės ir jo darbinis aplankas (sukuria scripts/zemelapis.sh)
+/public/zemelapis/plyteles/
+/.zemelapis/

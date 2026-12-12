@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="lt">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#232b14" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>Patvirtinti valandas – Voluntis</title>
+    <script type="module" src="/src/js/organizationHours.js"></script>
+  </head>
+  <body class="page-organization" data-area="organization">
+    <a class="skip" href="#turinys" data-i18n="skip">Pereiti prie turinio</a>
+    <header data-site-header></header>
+
+    <!-- Valandų tvirtinimas. Turinys parodomas tik prisijungusiai organizacijai (žr. guardArea layout.js). -->
+    <main id="turinys" hidden>
+      <!-- 1. Antraštė ir skaičiai -->
+      <section class="h-wrap p-hero">
+        <div class="p-hero-grid">
+          <div class="p-hero-text">
+            <p class="h-eyebrow" data-i18n="hours.eyebrow"></p>
+            <h1 class="h-display" data-i18n="hours.title"></h1>
+            <p class="h-lead" data-i18n="hours.lead"></p>
+            <ol class="vh-steps">
+              <li data-i18n="hours.step1"></li>
+              <li data-i18n="hours.step2"></li>
+              <li data-i18n="hours.step3"></li>
+            </ol>
+          </div>
+
+          <div class="p-dark-card g-summary">
+            <p class="h-eyebrow" data-i18n="org.summaryEyebrow"></p>
+            <p class="g-summary-big">
+              <span data-hours-waiting>0</span>
+              <span class="g-summary-of" data-i18n="hours.waitingBig"></span>
+            </p>
+            <dl class="p-stats vh-stats">
+              <div>
+                <dt data-i18n="hours.statActivities"></dt>
+                <dd data-hours-activities>0</dd>
+              </div>
+              <div>
+                <dt data-i18n="org.statHours"></dt>
+                <dd data-hours-confirmed>0</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Įvykusios veiklos ir jų dalyviai -->
+      <section class="h-wrap g-section g-last" id="sarasas" tabindex="-1">
+        <p class="p-status o-locked" data-hours-locked hidden></p>
+        <p class="p-status o-locked" data-hours-note hidden></p>
+        <p class="p-status" role="status" data-hours-status></p>
+        <p class="h-error vh-error" role="alert" data-hours-error></p>
+        <ul class="vh-list" data-hours-list></ul>
+        <p class="p-demo-note vh-note" data-i18n="hours.registrationNote"></p>
+      </section>
+    </main>
+
+    <footer data-site-footer></footer>
+  </body>
+</html>

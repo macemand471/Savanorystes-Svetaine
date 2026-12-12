@@ -5,7 +5,7 @@ export default {
     'acts.eyebrow': '5–12 klasių Vilniaus mokiniams',
     'acts.title': 'Veiklos',
     'acts.lead':
-      'Rask, kur gali padėti: pagal seniūniją, sritį ir laiką. Valandas patvirtina organizacijos.',
+      'Rask, kur gali padėti: pagal rajoną, sritį ir laiką. Valandas patvirtina organizacijos.',
     'acts.searchLabel': 'Ieškoti veiklos',
     'acts.searchPlaceholder': 'Ieškoti veiklos',
     'acts.allVilnius': 'Visas Vilnius',
@@ -50,9 +50,14 @@ export default {
     'acts.verified': 'Patikrinta organizacija',
     'acts.notVerified': 'Organizacija dar tikrinama',
     'acts.empty': 'Pagal pasirinktus filtrus veiklų nerasta.',
+    'acts.loading': 'Įkeliamos veiklos…',
+    'acts.noneYet': 'Kol kas veiklų nėra',
+    'acts.noneYetText':
+      'Organizacijos veiklas įkels jau netrukus. Užsuk vėliau – naujos veiklos atsiras čia ir žemėlapyje.',
+    'acts.loadFailed': 'Nepavyko įkelti veiklų',
+    'acts.loadFailedText': 'Perkrauk puslapį po minutės.',
+    'acts.forOrgs': 'Esate organizacija? Įkelkite veiklą',
     'acts.more': 'Rodyti daugiau',
-    'acts.dialogNote':
-      'Registracija atsiras, kai sukursime prisijungimą. Kol kas gali išsaugoti veiklą, kad nepamirštum.',
     'acts.close': 'Uždaryti',
     'acts.notifyEyebrow': 'Nerandi tinkamos veiklos?',
     'acts.notifyTitle': 'Pranešime, kai atsiras naujų',
@@ -112,9 +117,14 @@ export default {
     'acts.verified': 'Verified organisation',
     'acts.notVerified': 'Organisation not verified yet',
     'acts.empty': 'No activities match these filters.',
+    'acts.loading': 'Loading activities…',
+    'acts.noneYet': 'No activities yet',
+    'acts.noneYetText':
+      'Organisations will post activities soon. Check back later – new activities will appear here and on the map.',
+    'acts.loadFailed': 'Could not load activities',
+    'acts.loadFailedText': 'Reload the page in a minute.',
+    'acts.forOrgs': 'Are you an organisation? Post an activity',
     'acts.more': 'Show more',
-    'acts.dialogNote':
-      'Signing up will work once we build logins. For now you can save the activity so you don’t forget it.',
     'acts.close': 'Close',
     'acts.notifyEyebrow': 'Can’t find the right activity?',
     'acts.notifyTitle': 'We’ll tell you about new ones',

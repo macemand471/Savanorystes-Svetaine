@@ -22,6 +22,7 @@
             <p class="h-eyebrow" data-i18n="tch.eyebrow"></p>
             <h1 class="h-display" data-i18n="tch.title"></h1>
             <p class="h-lead" data-teacher-meta></p>
+            <p class="p-demo-note" data-i18n="tch.notApproved" data-not-approved hidden></p>
             <div class="p-actions">
               <button
                 class="h-btn h-btn-yellow"
@@ -36,34 +37,21 @@
                 data-i18n="tch.newClass"
               ></button>
             </div>
+            <p class="p-status m-created" role="status" data-activity-status></p>
           </div>
 
           <div class="p-dark-card g-summary">
             <p class="h-eyebrow" data-i18n="tch.summaryEyebrow"></p>
             <p class="g-summary-big">
               <span data-waiting-count></span>
-              <span class="g-summary-of" data-i18n="tch.waitingBig"></span>
+              <span class="g-summary-of" data-waiting-text></span>
             </p>
-            <dl class="p-stats">
-              <div>
-                <dt data-i18n="tch.statClasses"></dt>
-                <dd data-stat-classes></dd>
-              </div>
-              <div>
-                <dt data-i18n="tch.statStudents"></dt>
-                <dd data-stat-students></dd>
-              </div>
-              <div>
-                <dt data-i18n="tch.statDone"></dt>
-                <dd data-stat-done></dd>
-              </div>
-            </dl>
           </div>
         </div>
       </section>
 
       <!-- 2. Klasės: pasirinkta klasė, jos mokiniai, tvirtinimas ir eksportas -->
-      <section class="h-wrap g-section" id="klases" tabindex="-1">
+      <section class="h-wrap g-section g-last" id="klases" tabindex="-1">
         <div class="p-panel">
           <div class="p-panel-head">
             <div>
@@ -75,11 +63,30 @@
           <!-- Klasių kortelės: paspaudus parodoma tos klasės suvestinė -->
           <ul class="m-classes" data-classes></ul>
 
-          <div class="m-class">
+          <!-- Kol nėra nė vienos klasės – kvietimas sukurti pirmą -->
+          <div class="m-no-classes" data-no-classes hidden>
+            <h3 data-i18n="tch.noClassesTitle"></h3>
+            <p data-i18n="tch.noClassesText"></p>
+            <button
+              class="h-btn h-btn-green"
+              type="button"
+              data-open="nauja-klase"
+              data-i18n="tch.newClass"
+            ></button>
+          </div>
+
+          <div class="m-class" data-class-block>
             <div class="m-class-head">
               <div>
                 <h3 class="m-class-name" data-class-name></h3>
                 <p class="p-small" data-class-year></p>
+                <p class="m-class-desc" data-class-desc></p>
+                <button
+                  class="m-edit-class"
+                  type="button"
+                  data-edit-class
+                  data-i18n="tch.editClass"
+                ></button>
               </div>
               <div class="m-code">
                 <span class="m-code-label" data-i18n="teachers.codeLabel"></span>
@@ -90,6 +97,12 @@
                   data-copy
                   data-i18n="teachers.copy"
                 ></button>
+                <button
+                  class="h-btn h-btn-line h-btn-small"
+                  type="button"
+                  data-show-qr
+                  data-i18n="tch.qrButton"
+                ></button>
               </div>
             </div>
 
@@ -97,9 +110,21 @@
               <button type="button" role="tab" id="tab-students" aria-controls="panel-students">
                 <span data-i18n="teachers.tab.students"></span>
               </button>
+              <button type="button" role="tab" id="tab-requests" aria-controls="panel-requests">
+                <span data-i18n="tch.tabRequests"></span>
+                <span class="p-count" data-requests-count></span>
+              </button>
               <button type="button" role="tab" id="tab-pending" aria-controls="panel-pending">
                 <span data-i18n="teachers.tab.pending"></span>
                 <span class="p-count" data-pending-count></span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                id="tab-announcements"
+                aria-controls="panel-announcements"
+              >
+                <span data-i18n="tch.tabAnnouncements"></span>
               </button>
               <button type="button" role="tab" id="tab-export" aria-controls="panel-export">
                 <span data-i18n="teachers.tab.export"></span>
@@ -114,6 +139,7 @@
                       <th scope="col" data-i18n="teachers.student"></th>
                       <th scope="col" data-i18n="teachers.hours"></th>
                       <th scope="col" data-i18n="teachers.status"></th>
+                      <th scope="col" data-i18n="tch.actions"></th>
                     </tr>
                   </thead>
                   <tbody data-students></tbody>
@@ -121,9 +147,44 @@
               </div>
             </div>
 
+            <!-- Mokinių prašymai prisijungti prie klasės: priimti arba atmesti -->
+            <div role="tabpanel" id="panel-requests" aria-labelledby="tab-requests" hidden>
+              <p class="p-small" data-i18n="tch.requestsText"></p>
+              <ul class="t-pending" data-requests></ul>
+            </div>
+
             <div role="tabpanel" id="panel-pending" aria-labelledby="tab-pending" hidden>
-              <p class="p-small" data-i18n="teachers.pendingText"></p>
+              <p class="p-small" data-i18n="tch.pendingText"></p>
               <ul class="t-pending" data-pending></ul>
+            </div>
+
+            <div
+              role="tabpanel"
+              id="panel-announcements"
+              aria-labelledby="tab-announcements"
+              hidden
+            >
+              <p class="p-small" data-i18n="tch.announcementsText"></p>
+              <form class="p-form m-announce-form" data-announce-form novalidate>
+                <label class="h-field">
+                  <span data-i18n="tch.announcementLabel"></span>
+                  <textarea
+                    name="text"
+                    rows="3"
+                    maxlength="500"
+                    required
+                    data-i18n-placeholder="tch.announcementHint"
+                    aria-describedby="klaida-announcement"
+                  ></textarea>
+                  <span class="h-error" id="klaida-announcement" data-error="text"></span>
+                </label>
+                <button
+                  class="h-btn h-btn-green"
+                  type="submit"
+                  data-i18n="tch.announcementPost"
+                ></button>
+              </form>
+              <ul class="m-announcements" data-announcements></ul>
             </div>
 
             <div role="tabpanel" id="panel-export" aria-labelledby="tab-export" hidden>
@@ -141,35 +202,70 @@
             </div>
 
             <div class="t-footnote">
-              <p class="p-demo-note" data-i18n="demo.local"></p>
+              <p class="p-demo-note" data-i18n="demo.local" data-demo-note></p>
               <p class="p-status" role="status" data-class-status></p>
             </div>
           </div>
         </div>
       </section>
-
-      <!-- 3. Mokyklos veiklos, kurias sukūrė mokytojas -->
-      <section class="h-wrap g-section g-last" id="veiklos" tabindex="-1">
-        <div class="p-panel">
-          <div class="p-panel-head">
-            <div>
-              <h2 class="p-panel-title" data-i18n="tch.listTitle"></h2>
-              <p class="p-small" data-i18n="tch.listText"></p>
-            </div>
-            <button
-              class="h-btn h-btn-dark h-btn-small"
-              type="button"
-              data-open="nauja-veikla"
-              data-i18n="tch.createActivity"
-            ></button>
-          </div>
-          <ul class="g-list" data-activity-list></ul>
-          <p class="p-status" role="status" data-activity-status></p>
-        </div>
-      </section>
     </main>
 
     <footer data-site-footer></footer>
+
+    <!-- Langas „Mokinio valandos“: ką patvirtino organizacijos ir ką – mokytojas (tik peržiūra) -->
+    <dialog class="p-dialog" id="mokinio-valandos" aria-labelledby="mokinio-valandos-vardas">
+      <div class="p-dialog-inner">
+        <div class="p-dialog-head">
+          <h2 id="mokinio-valandos-vardas" data-hours-name></h2>
+          <button class="p-close" type="button" data-close data-i18n-label="common.close">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </div>
+        <p class="p-small" data-hours-meta></p>
+
+        <section class="t-records" aria-labelledby="valandos-organizacijos">
+          <div class="t-records-head">
+            <h3 id="valandos-organizacijos" data-i18n="tch.orgHoursTitle"></h3>
+            <span class="p-badge p-badge-done" data-hours-org-total></span>
+          </div>
+          <p class="p-small" data-i18n="tch.orgHoursText"></p>
+          <ul class="t-record-list" data-hours-org></ul>
+        </section>
+
+        <section class="t-records" aria-labelledby="valandos-mokykla">
+          <div class="t-records-head">
+            <h3 id="valandos-mokykla" data-i18n="tch.schoolHoursTitle"></h3>
+            <span class="p-badge p-badge-done" data-hours-school-total></span>
+          </div>
+          <p class="p-small" data-i18n="tch.schoolHoursText"></p>
+          <ul class="t-record-list" data-hours-school></ul>
+        </section>
+      </div>
+    </dialog>
+
+    <!-- Langas „QR kodas“: mokiniai nuskaito telefonu ir prisijungia prie klasės -->
+    <dialog class="p-dialog" id="klases-qr" aria-labelledby="klases-qr-pavadinimas">
+      <div class="p-dialog-inner">
+        <div class="p-dialog-head">
+          <h2 id="klases-qr-pavadinimas" data-qr-title></h2>
+          <button class="p-close" type="button" data-close data-i18n-label="common.close">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </div>
+        <p data-i18n="tch.qrText"></p>
+        <div class="m-qr" data-qr-image></div>
+        <p class="m-qr-code">
+          <span class="m-code-label" data-i18n="teachers.codeLabel"></span>
+          <span class="m-code-value" data-qr-code></span>
+        </p>
+        <button
+          class="h-btn h-btn-green"
+          type="button"
+          data-qr-download
+          data-i18n="tch.qrDownload"
+        ></button>
+      </div>
+    </dialog>
 
     <!-- Langas „Nauja klasė“ -->
     <dialog class="p-dialog" id="nauja-klase" aria-labelledby="nauja-klase-pavadinimas">
@@ -197,6 +293,54 @@
       </form>
     </dialog>
 
+    <!-- Langas „Redaguoti klasę“: pavadinimas, valandų norma, aprašymas -->
+    <dialog class="p-dialog" id="redaguoti-klase" aria-labelledby="redaguoti-klase-pavadinimas">
+      <form class="p-dialog-inner p-form" data-edit-class-form novalidate>
+        <div class="p-dialog-head">
+          <h2 id="redaguoti-klase-pavadinimas" data-i18n="tch.editClassTitle"></h2>
+          <button class="p-close" type="button" data-close data-i18n-label="common.close">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </div>
+        <label class="h-field">
+          <span data-i18n="teachers.className"></span>
+          <input
+            type="text"
+            name="className"
+            maxlength="10"
+            required
+            aria-describedby="klaida-edit-className"
+          />
+          <span class="h-error" id="klaida-edit-className" data-error="className"></span>
+        </label>
+        <label class="h-field">
+          <span data-i18n="tch.fieldNorm"></span>
+          <input
+            type="text"
+            name="requiredHours"
+            inputmode="decimal"
+            maxlength="5"
+            required
+            aria-describedby="patarimas-requiredHours klaida-requiredHours"
+          />
+          <span class="p-hint" id="patarimas-requiredHours" data-i18n="tch.fieldNormHint"></span>
+          <span class="h-error" id="klaida-requiredHours" data-error="requiredHours"></span>
+        </label>
+        <label class="h-field">
+          <span data-i18n="tch.fieldClassDescription"></span>
+          <textarea
+            name="description"
+            rows="3"
+            maxlength="300"
+            data-i18n-placeholder="tch.fieldClassDescriptionHint"
+            aria-describedby="klaida-description-klase"
+          ></textarea>
+          <span class="h-error" id="klaida-description-klase" data-error="description"></span>
+        </label>
+        <button class="h-btn h-btn-green" type="submit" data-i18n="tch.saveClass"></button>
+      </form>
+    </dialog>
+
     <!-- Langas „Nauja mokyklos veikla“ -->
     <dialog class="p-dialog" id="nauja-veikla" aria-labelledby="nauja-veikla-pavadinimas">
       <form class="p-dialog-inner p-form" data-new-activity novalidate>
@@ -206,7 +350,7 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
           </button>
         </div>
-        <p data-i18n="tch.activityDialogText"></p>
+        <p data-i18n="tch.activityDialogText" data-dialog-intro></p>
         <label class="h-field">
           <span data-i18n="tch.fieldTitle"></span>
           <input

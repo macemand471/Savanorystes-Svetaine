@@ -1,6 +1,8 @@
 // Paprasti LT/EN vertimai. Elementai su data-i18n="raktas" gauna tekstą iš čia.
+import home from './messages/home.js';
 import schools from './messages/schools.js';
 import teachers from './messages/teachers.js';
+import students from './messages/students.js';
 import orgs from './messages/orgs.js';
 import activities from './messages/activities.js';
 import register from './messages/register.js';
@@ -8,6 +10,12 @@ import auth from './messages/auth.js';
 import student from './messages/student.js';
 import organization from './messages/organization.js';
 import teacher from './messages/teacher.js';
+import teacherGuide from './messages/teacherGuide.js';
+import admin from './messages/admin.js';
+import settings from './messages/settings.js';
+import consent from './messages/consent.js';
+import signup from './messages/signup.js';
+import studentMap from './messages/studentMap.js';
 
 export const LANGS = ['lt', 'en'];
 const STORAGE_KEY = 'voluntis-lang';
@@ -16,11 +24,10 @@ export const messages = {
   lt: {
     'nav.home': 'Pradžia',
     'nav.opportunities': 'Veiklos',
+    'nav.students': 'Mokiniams',
     'nav.teachers': 'Mokytojams',
     'nav.organizations': 'Organizacijoms',
     'nav.privacy': 'Privatumas',
-    'lang.switch': 'EN',
-    'lang.label': 'Switch to English',
     skip: 'Pereiti prie turinio',
     footer: 'Voluntis – socialinė-pilietinė veikla Vilniaus mokykloms.',
     'nav.schools': 'Mokykloms',
@@ -28,37 +35,59 @@ export const messages = {
     'nav.main': 'Pagrindinis meniu',
     'nav.legal': 'Teisinė informacija',
     'nav.menu': 'Meniu',
+    'nav.area': 'Erdvės meniu',
     'nav.profile': 'Mano profilis',
     'nav.dashboard': 'Skydelis',
+    'nav.controlPanel': 'Valdymo skydelis',
+    'nav.adminPanel': 'Administratoriaus skydelis',
+    'nav.adminPanelShort': 'Admino skydelis',
+    'nav.toSite': 'Į svetainę',
+    'nav.backToTop': 'Į viršų',
     'nav.newActivity': 'Nauja veikla',
+    'nav.confirmHours': 'Patvirtinti valandas',
     'nav.classes': 'Klasės',
     'nav.schoolActivities': 'Mokyklos veiklos',
+    'nav.howItWorks': 'Kaip tai veikia',
     'form.errorEmail': 'Įrašykite teisingą el. pašto adresą, pvz. vardas@mokykla.lt.',
     'form.sent': 'Ačiū! Žinučių siuntimas dar kuriamas, todėl ši žinutė kol kas niekur neišsiųsta.',
     'demo.note': 'Pavyzdiniai duomenys',
-    'demo.local': 'Tai pavyzdys: kol nėra prisijungimų, pakeitimai niekur neišsaugomi.',
+    'demo.local': 'Tai pavyzdys: pakeitimai kol kas niekur neišsaugomi.',
     'common.close': 'Uždaryti',
     'logo.label': 'Voluntis pradžia',
     'home.title': 'Rask savanorystę savo rajone',
     'home.lead':
-      'Pasirink seniūniją žemėlapyje ir pamatyk, kur netoli namų gali padėti. Atidirbtas valandas patvirtina patikrintos organizacijos.',
+      'Pasirink rajoną žemėlapyje ir pamatyk, kur netoli namų gali padėti. Atidirbtas valandas patvirtina patikrintos organizacijos.',
     'home.cta': 'Rasti veiklą rajone',
-    'home.mapLabel': 'Vilniaus seniūnijų žemėlapis. Pasirink seniūniją.',
-    'home.picked': 'Pasirinkta seniūnija',
+    'studentMap.eyebrow': '5–12 klasių Vilniaus mokiniams',
+    'home.city.eyebrow': 'Socialinė-pilietinė veikla Vilniuje',
+    'home.city.label': 'Vilniaus žemėlapis: pasviręs 3D miesto maketas. Duomenys: OpenStreetMap.',
+    'home.city.lead':
+      'Pamatyk, kur netoli namų gali padėti. Atidirbtas valandas patvirtina patikrintos organizacijos.',
+    'home.city.loading': 'Kraunamas Vilniaus žemėlapis…',
+    'home.city.error': 'Žemėlapio nepavyko parodyti.',
+    'home.city.noWebgl': 'Ši naršyklė negali parodyti 3D žemėlapio.',
+    'home.city.credit': '© OpenStreetMap bendraautoriai',
+    'home.mapLabel': 'Vilniaus rajonų žemėlapis. Pasirink rajoną.',
+    'home.picked': 'Pasirinktas rajonas',
+    'home.pickPrompt': 'Pasirink rajoną',
+    'home.pickHint': 'Paspausk ant žemėlapio ir pamatysi, kokios veiklos vyksta netoli tavęs.',
+    'home.upcoming': 'Artimiausios veiklos',
     'home.showActivities': 'Rodyti veiklas',
-    'home.mapCredit': 'Seniūnijų ribos: © OpenStreetMap bendraautoriai.',
+    'home.mapCredit': 'Rajonų ribos: © OpenStreetMap bendraautoriai.',
     'home.count.one': 'veikla',
     'home.count.few': 'veiklos',
     'home.count.other': 'veiklų',
     'home.districtEmpty':
-      'Šioje seniūnijoje veiklų kol kas nėra. Pasirink kitą seniūniją arba peržiūrėk visas veiklas.',
+      'Šiame rajone veiklų kol kas nėra. Pasirink kitą rajoną arba peržiūrėk visas veiklas.',
+    'home.noneYet':
+      'Kol kas veiklų nėra. Organizacijos jas įkels jau netrukus – naujos veiklos atsiras žemėlapyje.',
     'home.more': 'Plačiau',
     'home.moreLabel': 'Plačiau apie veiklą',
     'home.place': 'Vilnius',
     'home.hoursShort': 'val.',
     'home.searchTitle': 'Ieškok to, kas tau įdomu',
     'home.searchLead':
-      'Įrašyk, ką nori veikti: gyvūnai, vaikai, sportas ar parkai. Ieškok visame Vilniuje arba savo seniūnijoje.',
+      'Įrašyk, ką nori veikti: gyvūnai, vaikai, sportas ar parkai. Ieškok visame Vilniuje arba savo rajone.',
     'home.searchWhat': 'Ką nori veikti?',
     'home.searchAll': 'Visas Vilnius',
     'home.searchButton': 'Ieškoti',
@@ -76,24 +105,10 @@ export const messages = {
     'home.step1.title': 'Prisijunk prie klasės',
     'home.step1.text': 'Įvesk kodą, kurį tau duos mokytojas.',
     'home.step2.title': 'Pasirink veiklą',
-    'home.step2.text': 'Rask veiklą pagal seniūniją ir sritį, užsiregistruok.',
+    'home.step2.text': 'Rask veiklą pagal rajoną ir sritį, užsiregistruok.',
     'home.step3.title': 'Gauk patvirtintas valandas',
     'home.step3.text':
       'Po veiklos organizacija patvirtina valandas, o mokytojas jas mato vienoje vietoje.',
-    'home.faqEyebrow': 'Dažni klausimai',
-    'home.faqTitle': 'Turi klausimų?',
-    'home.faq1.q': 'Kiek valandų man reikia surinkti?',
-    'home.faq1.a':
-      'Tai priklauso nuo tavo klasės ir mokyklos. Tikslų skaičių pasakys mokytojas, o Voluntis rodys, kiek jau surinkai.',
-    'home.faq2.q': 'Kas patvirtina mano valandas?',
-    'home.faq2.a':
-      'Organizacija, kurios veikloje dalyvavai, arba tavo mokytojas, jei veiklą organizavo mokykla. Tvirtinti gali tik patikrintos organizacijos.',
-    'home.faq3.q': 'Ar organizacijos patikrintos?',
-    'home.faq3.a':
-      'Taip. Prieš skelbdama veiklas, kiekviena organizacija pateikia savo duomenis, o mūsų komanda juos patikrina.',
-    'home.faq4.q': 'Kokius mano duomenis renkate?',
-    'home.faq4.a':
-      'Tik tuos, kurių reikia valandoms skaičiuoti: vardą, pavardę, klasę ir el. paštą. Daugiau rasi puslapyje „Privatumas“.',
     'home.joinTitle': 'Prisijunkite prie Voluntis',
     'home.joinLead':
       'Esate mokykla ar organizacija? Skelbkite veiklas mokiniams arba matykite visos klasės valandas vienoje vietoje. Parašykite mums.',
@@ -114,9 +129,6 @@ export const messages = {
     'ask.failedYou': 'Kažkas nepavyko. Pabandykite dar kartą vėliau.',
     'contact.errorEmailYou': 'Įrašykite teisingą el. pašto adresą, pvz. vardas@mokykla.lt.',
     'contact.errorMessageYou': 'Parašykite žinutę (bent 10 simbolių).',
-    'footer.email': 'El. paštas',
-    'footer.phone': 'Telefonas',
-    'footer.social': 'Socialiniai tinklai',
     'footer.mapData': 'Žemėlapio duomenys © OpenStreetMap bendraautoriai',
     'filters.searchPlaceholder': 'Pvz. vaikai, parkas…',
     'filters.district': 'Rajonas',
@@ -128,17 +140,18 @@ export const messages = {
     'privacy.p2':
       'Mokinio duomenis mato tik jo mokytojas ir organizacija, kurios veikloje jis dalyvavo.',
     'privacy.p3': 'Duomenys ištrinami pasibaigus mokslo metams arba paprašius.',
+    'privacy.p4':
+      'Jaunesniam nei 14 metų mokiniui sutikimą duoda tėvai el. laišku. Klasės mokytojas mato, kokiu adresu atėjo sutikimas, ir gali jį panaikinti, jei adresas atrodo ne tėvų. Į veiklas toks mokinys užsirašo tik būdamas patvirtinto mokytojo klasėje.',
     'privacy.draft':
       'Tai juodraštis. Prieš paleidžiant platformą tekstą turi peržiūrėti duomenų apsaugos specialistas.',
   },
   en: {
     'nav.home': 'Home',
     'nav.opportunities': 'Activities',
+    'nav.students': 'Students',
     'nav.teachers': 'Teachers',
     'nav.organizations': 'Organisations',
     'nav.privacy': 'Privacy',
-    'lang.switch': 'LT',
-    'lang.label': 'Perjungti į lietuvių kalbą',
     skip: 'Skip to content',
     footer: 'Voluntis – civic and social activities for Vilnius schools.',
     'nav.schools': 'Schools',
@@ -146,24 +159,44 @@ export const messages = {
     'nav.main': 'Main menu',
     'nav.legal': 'Legal information',
     'nav.menu': 'Menu',
+    'nav.area': 'Section menu',
     'nav.profile': 'My profile',
     'nav.dashboard': 'Dashboard',
+    'nav.controlPanel': 'Dashboard',
+    'nav.adminPanel': 'Admin dashboard',
+    'nav.adminPanelShort': 'Admin',
+    'nav.toSite': 'Main site',
+    'nav.backToTop': 'Back to top',
     'nav.newActivity': 'New activity',
+    'nav.confirmHours': 'Confirm hours',
     'nav.classes': 'Classes',
     'nav.schoolActivities': 'School activities',
+    'nav.howItWorks': 'How it works',
     'form.errorEmail': 'Please enter a valid email address, e.g. name@school.lt.',
     'form.sent':
       'Thank you! Sending messages is still being built, so this message has not been sent anywhere yet.',
     'demo.note': 'Sample data',
-    'demo.local': 'This is an example: until logins exist, changes are not saved anywhere.',
+    'demo.local': 'This is an example: changes are not saved anywhere yet.',
     'common.close': 'Close',
     'logo.label': 'Voluntis home',
     'home.title': 'Find volunteering in your district',
     'home.lead':
       'Pick a district on the map and see where you can help close to home. Verified organisations confirm the hours you complete.',
     'home.cta': 'Find activities nearby',
+    'studentMap.eyebrow': 'For Vilnius students in grades 5–12',
+    'home.city.eyebrow': 'Civic and social activities in Vilnius',
+    'home.city.label': 'Map of Vilnius: a tilted 3D model of the city. Data: OpenStreetMap.',
+    'home.city.lead':
+      'See where you can help close to home. Verified organisations confirm the hours you complete.',
+    'home.city.loading': 'Loading the map of Vilnius…',
+    'home.city.error': 'The map could not be shown.',
+    'home.city.noWebgl': 'This browser cannot show the 3D map.',
+    'home.city.credit': '© OpenStreetMap contributors',
     'home.mapLabel': 'Map of Vilnius districts. Choose a district.',
     'home.picked': 'Selected district',
+    'home.pickPrompt': 'Choose a district',
+    'home.pickHint': 'Tap the map to see activities near you.',
+    'home.upcoming': 'Upcoming activities',
     'home.showActivities': 'Show activities',
     'home.mapCredit': 'District borders: © OpenStreetMap contributors.',
     'home.count.one': 'activity',
@@ -171,6 +204,8 @@ export const messages = {
     'home.count.other': 'activities',
     'home.districtEmpty':
       'No activities in this district yet. Pick another district or browse all activities.',
+    'home.noneYet':
+      'No activities yet. Organisations will post them soon – new activities will appear on the map.',
     'home.more': 'Details',
     'home.moreLabel': 'More about the activity',
     'home.place': 'Vilnius',
@@ -199,20 +234,6 @@ export const messages = {
     'home.step3.title': 'Get your hours confirmed',
     'home.step3.text':
       'After the activity, the organisation confirms your hours and your teacher sees them in one place.',
-    'home.faqEyebrow': 'FAQ',
-    'home.faqTitle': 'Got questions?',
-    'home.faq1.q': 'How many hours do I need?',
-    'home.faq1.a':
-      'It depends on your class and school. Your teacher will tell you the exact number, and Voluntis shows how many you already have.',
-    'home.faq2.q': 'Who confirms my hours?',
-    'home.faq2.a':
-      'The organisation whose activity you joined, or your teacher if the school ran the activity. Only verified organisations can confirm hours.',
-    'home.faq3.q': 'Are the organisations verified?',
-    'home.faq3.a':
-      'Yes. Before posting activities, every organisation submits its details and our team checks them.',
-    'home.faq4.q': 'What data do you collect about me?',
-    'home.faq4.a':
-      'Only what hour tracking needs: first name, last name, class and email. Read more on the Privacy page.',
     'home.joinTitle': 'Join Voluntis',
     'home.joinLead':
       'Are you a school or an organisation? Post activities for students or see your whole class’s hours in one place. Write to us.',
@@ -233,9 +254,6 @@ export const messages = {
     'ask.failedYou': 'Something went wrong. Please try again later.',
     'contact.errorEmailYou': 'Please enter a valid email address, e.g. name@school.lt.',
     'contact.errorMessageYou': 'Please write a message (at least 10 characters).',
-    'footer.email': 'Email',
-    'footer.phone': 'Phone',
-    'footer.social': 'Social media',
     'footer.mapData': 'Map data © OpenStreetMap contributors',
     'filters.searchPlaceholder': 'e.g. children, park…',
     'filters.district': 'District',
@@ -246,14 +264,18 @@ export const messages = {
     'privacy.p2':
       "A student's data is visible only to their teacher and to organisations whose activity they joined.",
     'privacy.p3': 'Data is deleted at the end of the school year or on request.',
+    'privacy.p4':
+      'For students under 14, parents give consent by email. The class teacher sees which address the consent came from and can revoke it if it does not look like a parent’s. Such a student can sign up for activities only once they are in an approved teacher’s class.',
     'privacy.draft': 'This is a draft. A data protection specialist must review it before launch.',
   },
 };
 
 // Puslapių tekstai laikomi atskiruose failuose (src/js/messages/), čia sujungiami į vieną vietą.
 for (const part of [
+  home,
   schools,
   teachers,
+  students,
   orgs,
   activities,
   register,
@@ -261,6 +283,12 @@ for (const part of [
   student,
   organization,
   teacher,
+  teacherGuide,
+  admin,
+  settings,
+  consent,
+  signup,
+  studentMap,
 ]) {
   Object.assign(messages.lt, part.lt);
   Object.assign(messages.en, part.en);

@@ -6,6 +6,14 @@ declare(strict_types=1);
 const ROLES = ['student', 'teacher', 'organization', 'school'];
 const PASSWORD_MIN = 8;
 const PASSWORD_MAX = 72; // password_hash (bcrypt) daugiau nei 72 baitų neskaito
+// Vardas ir pavardė: tik raidės, tarpai, brūkšnelis ir apostrofas. Taip į tėvų laišką
+// negalima įrašyti nuorodos ar kito teksto. Ta pati taisyklė – src/js/validate.js (NAME_PATTERN).
+const NAME_PATTERN = "/^\\p{L}[\\p{L}\\p{M} '’-]*$/u";
+
+function valid_name(string $name): bool
+{
+    return mb_strlen($name) >= 2 && mb_strlen($name) <= 60 && preg_match(NAME_PATTERN, $name) === 1;
+}
 
 function text_value(array $input, string $key): string
 {
@@ -23,10 +31,10 @@ function validate_registration(array $input): array
 
     $firstName = text_value($input, 'firstName');
     $lastName = text_value($input, 'lastName');
-    if (mb_strlen($firstName) < 2 || mb_strlen($firstName) > 60) {
+    if (!valid_name($firstName)) {
         $errors['firstName'] = 'register.errorFirstName';
     }
-    if (mb_strlen($lastName) < 2 || mb_strlen($lastName) > 60) {
+    if (!valid_name($lastName)) {
         $errors['lastName'] = 'register.errorLastName';
     }
 
@@ -41,7 +49,8 @@ function validate_registration(array $input): array
         $errors['password'] = 'register.errorPassword';
     }
 
-    if ($role === 'teacher' || $role === 'organization' || $role === 'school') {
+    // Visos rolės nurodo vietą: mokinys ir mokytojas – mokyklą, organizacija – savo pavadinimą.
+    if (in_array($role, ROLES, true)) {
         $place = text_value($input, 'placeName');
         if (mb_strlen($place) < 2 || mb_strlen($place) > 150) {
             $errors['placeName'] = 'register.errorPlaceName';
@@ -53,8 +62,97 @@ function validate_registration(array $input): array
         }
     }
 
+    if ($role === 'student') {
+        $errors += validate_student_fields($input, $email);
+    }
+
     if (($input['agree'] ?? false) !== true) {
         $errors['agree'] = 'register.errorAgree';
+    }
+    return $errors;
+}
+
+/** Klasės, kuriose mokiniai atlieka socialinę-pilietinę veiklą. */
+const STUDENT_GRADES = [5, 6, 7, 8, 9, 10, 11, 12];
+
+// Mokinio amžius pagal gimimo metus: 5 klasėje ~10 m., 12 klasėje ~19 m. (paliekame atsargos).
+const STUDENT_MIN_AGE = 9;
+const STUDENT_MAX_AGE = 21;
+const CONSENT_AGE = 14; // nuo tiek metų vaikas pats duoda sutikimą (Lietuvoje)
+
+/**
+ * Ar mokiniui jau 14 metų: 'over14', 'under14' arba null, jei nežinome.
+ * Žinome tik gimimo metus, todėl tais metais, kai mokiniui sueina 14, dar klausiame,
+ * ar gimtadienis jau buvo ($birthdayPassed: true / false / null – neatsakė).
+ */
+function student_age_group(int $birthYear, ?bool $birthdayPassed, int $currentYear): ?string
+{
+    $age = $currentYear - $birthYear;
+    if ($age > CONSENT_AGE) {
+        return 'over14';
+    }
+    if ($age < CONSENT_AGE) {
+        return 'under14';
+    }
+    if ($birthdayPassed === null) {
+        return null;
+    }
+    return $birthdayPassed ? 'over14' : 'under14';
+}
+
+/** Gimimo metai iš formos (skaičius arba tekstas „2012“) arba null. */
+function birth_year_value(array $input): ?int
+{
+    $year = $input['birthYear'] ?? null;
+    if (is_string($year) && preg_match('/^\d{4}$/', $year)) {
+        $year = (int) $year;
+    }
+    return is_int($year) ? $year : null;
+}
+
+/** Atsakymas „Ar šiais metais jau buvo tavo gimtadienis?“: true / false / null. */
+function birthday_passed_value(array $input): ?bool
+{
+    $answer = text_value($input, 'birthday');
+    return $answer === 'yes' ? true : ($answer === 'no' ? false : null);
+}
+
+/**
+ * Mokinio papildomi laukai: klasė (5–12), gimimo metai (ir, jei reikia, ar gimtadienis jau buvo),
+ * o jaunesniam nei 14 m. – tėvų el. paštas (jiems siunčiame sutikimo laišką).
+ */
+function validate_student_fields(array $input, string $ownEmail): array
+{
+    $errors = [];
+    $grade = $input['grade'] ?? null;
+    if (is_string($grade) && ctype_digit($grade)) {
+        $grade = (int) $grade;
+    }
+    if (!in_array($grade, STUDENT_GRADES, true)) {
+        $errors['grade'] = 'register.errorGrade';
+    }
+
+    $currentYear = (int) date('Y');
+    $birthYear = birth_year_value($input);
+    $group = null;
+    if ($birthYear === null || $birthYear > $currentYear - STUDENT_MIN_AGE
+        || $birthYear < $currentYear - STUDENT_MAX_AGE) {
+        $errors['birthYear'] = 'register.errorBirthYear';
+    } else {
+        $group = student_age_group($birthYear, birthday_passed_value($input), $currentYear);
+        if ($group === null) {
+            $errors['birthday'] = 'register.errorBirthday';
+        }
+    }
+
+    if ($group === 'under14') {
+        $parentEmail = mb_strtolower(text_value($input, 'parentEmail'));
+        if (strlen($parentEmail) > 254 || !filter_var($parentEmail, FILTER_VALIDATE_EMAIL)) {
+            $errors['parentEmail'] = 'form.errorEmail';
+        } elseif ($parentEmail === mb_strtolower($ownEmail)) {
+            // Tėvų laiškas turi nueiti tėvams, ne pačiam mokiniui.
+            $errors['parentEmail'] = 'register.errorParentSame';
+        }
     }
     return $errors;
 }

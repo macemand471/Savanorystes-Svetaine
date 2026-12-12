@@ -2,13 +2,22 @@
 // POST /api/registracija.php – naujos paskyros registracija.
 // Rolės: mokinys (student), mokytojas (teacher), organizacija (organization), mokykla (school).
 //
+// Mokiniui papildomai: mokykla, klasė ir ar jam jau 14 metų. Jaunesnio mokinio tėvams siunčiame
+// laišką su nuoroda sutikimui (žr. _lib/student.php).
+//
 // Bandomajame režime (test_mode) viskas patikrinama ir įrašoma transakcijoje, bet pabaigoje
 // atšaukiama (rollback), todėl duomenų bazėje nieko nelieka.
 declare(strict_types=1);
 
 require __DIR__ . '/_lib/db.php';
 require __DIR__ . '/_lib/session.php';
+require __DIR__ . '/_lib/student.php';
 require __DIR__ . '/_lib/validate.php';
+
+// Iš vieno IP – ne daugiau kaip 30 registracijų per valandą. Skaičius didokas, nes visa klasė
+// mokykloje dažnai jungiasi per tą patį IP, bet daugybės netikrų paskyrų taip nesukursi.
+const REGISTER_MAX_PER_IP = 30;
+const REGISTER_WINDOW_SECONDS = 3600;
 
 require_method('POST');
 require_csrf();
@@ -19,15 +28,32 @@ if ($errors) {
     json_response(['ok' => false, 'errors' => $errors], 422);
 }
 
+if (rate_limited(ip_bucket('register'), REGISTER_MAX_PER_IP, REGISTER_WINDOW_SECONDS)) {
+    json_response(['ok' => false, 'error' => 'register.errorTooMany'], 429);
+}
+rate_limit_record(ip_bucket('register'));
+
 $role = text_value($input, 'role');
 $testing = test_mode();
 
-// Mokinių paskyrų tikrai nesaugome, kol komanda su mokyklomis nesutarė dėl sutikimų (CLAUDE.md).
-if ($role === 'student' && !$testing) {
+$lang = text_value($input, 'lang') === 'en' ? 'en' : 'lt';
+
+// Mokinių paskyrų nekuriame, kol serveryje nepaleista migracija 008 (lentelė students).
+if ($role === 'student' && !students_ready()) {
     json_response(['ok' => false, 'errors' => ['role' => 'register.studentsClosed']], 422);
 }
 
+// Tam pačiam tėvų el. paštui – ne daugiau kaip 3 laiškai per parą.
+$parentEmailInput = mb_strtolower(text_value($input, 'parentEmail'));
+if ($role === 'student' && $parentEmailInput !== '' && parent_mail_limited($parentEmailInput)) {
+    json_response(['ok' => false, 'errors' => ['parentEmail' => 'register.errorParentLimit']], 422);
+}
+
 $pdo = db();
+if ($role === 'student') {
+    delete_expired_pending_students($pdo); // senos nepatvirtintos paskyros nebereikalingos
+}
+$passwordHash = password_hash($input['password'], PASSWORD_DEFAULT);
 $pdo->beginTransaction();
 try {
     $insertUser = $pdo->prepare(
@@ -36,17 +62,29 @@ try {
     );
     $insertUser->execute([
         'email' => mb_strtolower(text_value($input, 'email')),
-        'hash' => password_hash($input['password'], PASSWORD_DEFAULT),
+        'hash' => $passwordHash,
         'role' => $role,
         'first' => text_value($input, 'firstName'),
         'last' => text_value($input, 'lastName'),
     ]);
     $userId = (int) $pdo->lastInsertId();
 
-    // Kiekviena rolė (išskyrus mokinį) turi savo papildomą lentelę.
+    // Kiekviena rolė turi savo papildomą lentelę.
     $place = text_value($input, 'placeName');
     $code = text_value($input, 'code');
-    if ($role === 'teacher') {
+    $parentEmail = null;
+    if ($role === 'student') {
+        // Nuo 14 m. sutikimą duoda pats mokinys (registruodamasis), jaunesniam – tėvai laišku.
+        // Amžių apskaičiuojame iš gimimo metų (formą jau patikrino validate_registration).
+        $birthYear = birth_year_value($input);
+        $group = student_age_group($birthYear, birthday_passed_value($input), (int) date('Y'));
+        $self = $group === 'over14';
+        $parentEmail = $self ? null : mb_strtolower(text_value($input, 'parentEmail'));
+        $pdo->prepare(
+            'INSERT INTO students (user_id, school_name, grade, birth_year, consent_by, consent_at)
+             VALUES (?, ?, ?, ?, ?, ' . ($self ? 'NOW()' : 'NULL') . ')'
+        )->execute([$userId, $place, (int) $input['grade'], $birthYear, $self ? 'self' : 'parent']);
+    } elseif ($role === 'teacher') {
         $pdo->prepare('INSERT INTO teachers (user_id, school_name) VALUES (?, ?)')
             ->execute([$userId, $place]);
     } elseif ($role === 'organization') {
@@ -62,7 +100,26 @@ try {
     } else {
         $pdo->commit();
     }
-    json_response(['ok' => true, 'test' => $testing]);
+
+    // Laišką tėvams siunčiame tik tada, kai paskyra tikrai išsaugota.
+    $parentPending = $parentEmail !== null;
+    if ($parentPending && !$testing) {
+        $childName = text_value($input, 'firstName') . ' ' . text_value($input, 'lastName');
+        if (!send_parent_consent($pdo, $userId, $childName, $parentEmail, $lang)) {
+            error_log('registracija.php: tėvų laiško išsiųsti nepavyko');
+        }
+    }
+    // Paskyra sukurta – iškart prijungiame, kad nereikėtų prisijungti dar kartą.
+    // Bandomajame režime paskyros nėra, todėl ir prijungti nėra ko.
+    if (!$testing) {
+        log_in(['id' => $userId, 'password_hash' => $passwordHash]);
+    }
+    json_response([
+        'ok' => true,
+        'test' => $testing,
+        'parentPending' => $parentPending,
+        'loggedIn' => !$testing,
+    ]);
 } catch (PDOException $error) {
     $pdo->rollBack();
     // 1062 – toks įrašas jau yra (unikalus el. paštas ar kodas).

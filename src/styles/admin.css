@@ -1,0 +1,195 @@
+/* Administratoriaus skydelis (admin/index.html). Bendros dalys (p-hero, p-panel, p-badge, g-row)
+   yra pages.css ir organization.css. Mobile-first. */
+
+.adm-status:empty {
+  display: none;
+}
+
+.adm-status {
+  margin: 16px 0 0;
+  font-weight: 700;
+}
+
+/* Nuorodos į kitas erdves: telefone viena po kita, platesniame ekrane – eilėje */
+.adm-areas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.adm-areas .h-btn {
+  min-height: 44px;
+}
+
+/* Eilutė: kairėje informacija, apačioje (plačiau – dešinėje) būsena ir mygtukai */
+.adm-row {
+  grid-template-columns: 1fr;
+}
+
+.adm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.adm-actions .h-btn {
+  min-height: 44px;
+}
+
+.adm-row-error:empty {
+  display: none;
+}
+
+.adm-row-error {
+  margin: 0;
+}
+
+.adm-mail {
+  display: inline-block;
+  padding: 10px 0;
+  font-size: 14px;
+  color: var(--color-primary-dark);
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 720px) {
+  .adm-row {
+    grid-template-columns: 1fr auto;
+  }
+
+  .adm-row .g-row-main {
+    grid-column: auto;
+  }
+
+  .adm-actions {
+    justify-content: flex-end;
+  }
+
+  .adm-row-error {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Paieška ir rolės filtras */
+.adm-filters {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+@media (min-width: 720px) {
+  .adm-filters {
+    grid-template-columns: 2fr 1fr;
+  }
+}
+
+/* Klausimai */
+.adm-question-text {
+  margin: 6px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.adm-question.is-answered .adm-question-text {
+  color: var(--color-muted);
+}
+
+/* Sistemos būsena */
+.adm-system {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+
+.adm-system div {
+  display: grid;
+  gap: 2px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--color-cream);
+}
+
+.adm-system dt {
+  font-size: 14px;
+  color: var(--color-muted);
+}
+
+.adm-system dd {
+  margin: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.adm-system .is-warning {
+  background: var(--badge-behind-bg);
+  color: var(--badge-behind-text);
+}
+
+.adm-system .is-warning dt {
+  color: inherit;
+}
+
+/* Vartotojo trynimo patvirtinimas */
+.adm-confirm {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--badge-behind-bg);
+  color: var(--badge-behind-text);
+}
+
+.adm-confirm p {
+  margin: 0;
+  font-weight: 700;
+}
+
+.adm-confirm .adm-actions {
+  justify-content: flex-start;
+}
+
+.adm-btn-danger {
+  background: var(--color-error);
+  color: var(--color-on-primary);
+}
+
+.adm-btn-danger:hover {
+  background: var(--color-text);
+  color: var(--color-on-primary);
+}
+
+/* Meniu: žalia juosta po aktyvia dalimi atsiranda ir dingsta sklandžiai */
+.page-admin :is(.h-nav, .h-area-links) a,
+.page-admin :is(.h-nav, .h-area-links) a span {
+  transition:
+    color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-admin :is(.h-nav, .h-area-links) a,
+  .page-admin :is(.h-nav, .h-area-links) a span {
+    transition: none;
+  }
+}
+
+/* Atmetimo priežastis eilutėje ir priežasties laukelis. */
+.adm-reason {
+  margin: 6px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.adm-reject textarea {
+  width: 100%;
+  min-height: 88px;
+  resize: vertical;
+}
+
+.adm-reject .h-field > span:first-child {
+  font-weight: 700;
+}

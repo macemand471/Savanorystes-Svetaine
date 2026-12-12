@@ -100,7 +100,11 @@
   --color-text: #1c2321;
   --color-muted: #5b6662;
   --color-accent: #e0a526;
-  --color-white: #ffffff;
+  --color-accent-hover: #ecb94a; /* šviesesnė garstyčia užvedus pelę */
+  --color-on-accent: #1c2321; /* ant geltono – tik tamsus tekstas (abiejose temose) */
+  --color-white: #ffffff; /* kortelių ir laukų fonas (tamsioje temoje – tamsus) */
+  --color-on-primary: #ffffff; /* tekstas ant žalio ar raudono mygtuko */
+  --color-bright: #ffffff; /* ryškiausias tekstas ant tamsaus fono (abiejose temose baltas) */
 
   /* Naujo stiliaus spalvos iš maketo */
   --color-cream: #f7f5ec; /* puslapio fonas */
@@ -109,6 +113,7 @@
   --color-moss: #3a4428; /* tamsiai pilkai alyvuogių */
   --color-mint: #e1e6cc; /* žemėlapio seniūnijos */
   --color-mint-hover: #ccd5ae;
+  --color-leaf: #a9c47f; /* šviesiai žalia: viršaus mygtukų šešėlis ir lapelis */
   --color-on-dark: #f4f2e6; /* tekstas ant tamsaus fono */
   --color-on-dark-muted: #c4cbae;
   --color-line-dark: #3c4a26;
@@ -122,6 +127,14 @@
   --area-environment: #b8acef;
   --area-culture: #9cc3ee;
   --area-sport: #7fd1c4;
+
+  /* Prislopintos sričių spalvos: ikonos veiklų filtre */
+  --area-icon-social: #c9a44a;
+  --area-icon-animals: #9aaa78;
+  --area-icon-education: #c49a7a;
+  --area-icon-environment: #7f9a63;
+  --area-icon-culture: #a898b2;
+  --area-icon-sport: #8ba4a8;
 
   --font-body: 'Roboto', system-ui, sans-serif;
   --font-display: 'Montserrat', system-ui, sans-serif;
@@ -266,12 +279,12 @@ button {
 
 .h-btn-green {
   background: var(--color-primary);
-  color: var(--color-white);
+  color: var(--color-on-primary);
 }
 
 .h-btn-dark {
   background: var(--color-forest);
-  color: var(--color-cream);
+  color: var(--color-on-dark);
 }
 
 .h-btn-cream {
@@ -285,14 +298,35 @@ button {
 }
 
 .h-btn-outline {
-  border: 1.5px solid var(--color-cream);
-  color: var(--color-cream);
+  border: 1.5px solid var(--color-on-dark);
+  color: var(--color-on-dark);
 }
 
-.h-btn-green:hover,
+/* Švelnus mygtukas (kaip Gmail meniu): paprastas tekstas su vos matomu fonu,
+   užvedus pelę ar pasiekus klaviatūra fonas tampa ryškesnis. */
+.h-btn-soft {
+  min-height: 48px;
+  padding: 0 22px;
+  font-weight: 600;
+  color: var(--color-text);
+  background: color-mix(in srgb, var(--color-text) 6%, transparent);
+  transition: background 0.15s ease;
+}
+
+.h-btn-soft:hover,
+.h-btn-soft:focus-visible {
+  transform: none;
+  color: var(--color-text);
+  background: color-mix(in srgb, var(--color-text) 14%, transparent);
+}
+
+.h-btn-green:hover {
+  color: var(--color-on-primary);
+}
+
 .h-btn-dark:hover,
 .h-btn-outline:hover {
-  color: var(--color-white);
+  color: var(--color-bright);
 }
 
 .h-btn-yellow:hover,
@@ -318,7 +352,7 @@ button {
 }
 
 .h-error {
-  color: #a3261b;
+  color: var(--color-error, #a3261b);
   font-weight: 600;
   font-size: 14px;
 }
@@ -367,10 +401,10 @@ html {
   padding-block: 16px;
 }
 
-/* Logotipas: „v“ žalia, virš „ı“ geltonas taškas */
+/* Logotipas: „v“ žalia, virš „ı“ du lapeliai (žalias ir geltonas) */
 .h-logo {
   font-weight: 800;
-  font-size: 26px;
+  font-size: 32px;
   letter-spacing: -0.03em;
   color: var(--color-text);
   text-decoration: none;
@@ -388,15 +422,29 @@ html {
   display: inline-block;
 }
 
+/* Du lapeliai virš „ı“: kvadratas su dviem užapvalintais kampais.
+   --leaf – lapelio dydis, lapeliai pastumti į šonus per 0.45 dydžio. */
+.h-logo-i::before,
 .h-logo-i::after {
+  --leaf: 0.25em;
   content: '';
   position: absolute;
   left: 50%;
-  top: 0.1em;
-  width: 0.24em;
-  height: 0.24em;
-  margin-left: -0.12em;
-  border-radius: 50%;
+  top: 1px;
+  width: var(--leaf);
+  height: var(--leaf);
+  border-radius: 0 50% 0 50%;
+}
+
+.h-logo-i::before {
+  margin-left: calc(var(--leaf) * -0.45);
+  transform: translateX(-50%) rotate(10deg);
+  background: var(--color-primary);
+}
+
+.h-logo-i::after {
+  margin-left: calc(var(--leaf) * 0.45);
+  transform: translateX(-50%) rotate(80deg);
   background: var(--color-accent);
 }
 
@@ -433,7 +481,81 @@ html {
 .h-menu-btn[aria-expanded='true'] {
   background: var(--color-forest);
   border-color: var(--color-forest);
-  color: var(--color-cream);
+  color: var(--color-on-dark);
+}
+
+/* Mygtukai su lapeliu (.h-btn-leafy) ir „Meniu“: užvedus pelę arba pasiekus klaviatūra
+   mygtukas pakyla, atsiranda švelnus žalias šešėlis, o kontūras tampa žalias.
+   Lapelis prieš tekstą išdygsta viršaus mygtukuose „Prisijungti“ ir „Registruotis“
+   (prideda layout.js) ir pagrindinio puslapio skilčių mygtukuose (index.html).
+   „Meniu“ ikonos vidurinė linija sutrumpėja. Ramybės būsenoje dydis nesikeičia. */
+:is(.h-btn-leafy, .h-header-tools .h-menu-btn) {
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease,
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+
+:is(.h-btn-leafy, .h-header-tools .h-menu-btn):is(:hover, :focus-visible) {
+  transform: translateY(-3px);
+}
+
+/* Lapelį turintys mygtukai neturi tikro rėmelio, todėl kontūrą piešiame vidiniu šešėliu */
+.h-btn-leafy:is(:hover, :focus-visible) {
+  box-shadow:
+    inset 0 0 0 1.5px var(--color-primary),
+    0 8px 20px color-mix(in srgb, var(--color-leaf) 25%, transparent);
+}
+
+.h-header-tools .h-menu-btn:is(:hover, :focus-visible) {
+  border-color: var(--color-primary);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--color-leaf) 25%, transparent);
+}
+
+/* Lapelis: pradžioje plotis 0 ir be tarpo, todėl mygtuko dydis nesikeičia */
+.h-btn-leaf {
+  display: inline-block;
+  flex: none;
+  width: 0;
+  height: 7px;
+  margin-right: 0;
+  border-radius: 0 50% 0 50%;
+  background: var(--color-primary);
+  transform: rotate(10deg) scale(0);
+  transition:
+    width 0.25s ease,
+    margin-right 0.25s ease,
+    transform 0.25s ease;
+}
+
+/* Ant tamsaus „Registruotis“ mygtuko lapelis šviesesnis, kad būtų matomas */
+.h-btn-dark .h-btn-leaf {
+  background: var(--color-leaf);
+}
+
+.h-btn-leafy:is(:hover, :focus-visible) .h-btn-leaf {
+  width: 7px;
+  margin-right: 8px;
+  transform: rotate(10deg) scale(1);
+}
+
+/* Vidurinė „Meniu“ ikonos linija: 16 → 10 (punktyro ilgis, kad pokytis būtų sklandus) */
+.h-menu-mid {
+  stroke-dasharray: 16 24;
+  transition: stroke-dasharray 0.25s ease;
+}
+
+.h-menu-btn:is(:hover, :focus-visible) .h-menu-mid {
+  stroke-dasharray: 10 24;
+}
+
+/* Kas nenori judesio: mygtukas nepakyla, lieka tik spalvos ir šešėlis */
+@media (prefers-reduced-motion: reduce) {
+  :is(.h-btn-leafy, .h-header-tools .h-menu-btn):is(:hover, :focus-visible) {
+    transform: none;
+  }
 }
 
 .h-nav {
@@ -465,28 +587,35 @@ html {
   color: var(--color-primary);
 }
 
-/* Aktyvus puslapis: žalias tekstas ir pabraukimas */
+/* Aktyvus puslapis: be pabraukimo, tik didesnis pavadinimas */
+.h-nav a span {
+  transition: font-size 0.15s ease;
+}
+
 .h-nav a[aria-current='page'] {
   color: var(--color-primary);
 }
 
 .h-nav a[aria-current='page'] span {
-  box-shadow: inset 0 -2px 0 currentColor;
-  padding-bottom: 4px;
+  font-size: 1.3em;
+  letter-spacing: 0.08em;
 }
 
-.h-lang {
+/* „Veiklos“ išskirta: geltonas apvalus fonas, tamsus tekstas */
+.h-nav a.h-nav-highlight {
+  align-self: flex-start;
   min-height: 44px;
-  min-width: 44px;
-  padding: 0 12px;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  border: 0;
-  background: transparent;
-  font-weight: 700;
-  font-size: 14px;
-  cursor: pointer;
+  margin-block: 4px;
+  padding: 0 16px;
+  border-bottom: 0;
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.h-nav a.h-nav-highlight:hover {
+  background: var(--color-accent-hover);
+  color: var(--color-on-accent);
 }
 
 /* Paskyros mygtukai („Prisijungti“, „Registruotis“, vardas, „Atsijungti“):
@@ -570,6 +699,7 @@ html {
   .h-header-cta {
     display: inline-flex;
     margin-right: 4px;
+    white-space: nowrap;
   }
 
   .h-nav .h-nav-mobile,
@@ -604,25 +734,283 @@ html {
   }
 }
 
-/* Maža vėliavėlė prie kalbos mygtuko: rodome tos kalbos, į kurią perjungsime */
-.h-flag {
-  height: 14px;
-  width: auto;
-  border-radius: 2px;
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 15%);
-}
-
-.h-flag-en {
-  width: 28px;
-}
-
-.h-flag-lt {
-  width: 23px;
-}
-
-html[lang='en'] .h-flag-en,
-html[lang='lt'] .h-flag-lt {
+/* Erdvės punktai viršuje (mokinio, mokytojo... erdvėse) – tik plačiame ekrane */
+.h-area-links {
   display: none;
+}
+
+@media (min-width: 1180px) {
+  .h-area-links {
+    flex: 1 1 auto;
+    display: flex;
+    justify-content: center;
+    gap: 4px 28px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .h-area-links a {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .h-area-links a:hover,
+  .h-area-links a[aria-current='page'] {
+    color: var(--color-primary);
+  }
+
+  .h-area-links a[aria-current='page'] span {
+    font-size: 1.3em;
+    letter-spacing: 0.08em;
+  }
+}
+
+/* ---------- Meniu: skydelis viršuje dešinėje ---------- */
+/* Paspaudus „Meniu“, skydelis išsiplečia ratu iš paties mygtuko. Puslapis už jo nepatamsėja.
+   Rato centrą (--menu-x, --menu-y) nustato layout.js (setupMenu) pagal mygtuko vietą.
+   Klasės: .h-drawer (skydelis), .h-drawer-backdrop (nematomas sluoksnis, paspaudus jį meniu užsidaro). */
+@media (min-width: 1180px) {
+  .h-logo {
+    font-size: 40px;
+  }
+
+  .h-header--menu .h-menu-btn {
+    display: inline-flex;
+    margin-left: 4px;
+  }
+}
+
+.h-header--menu .h-nav.h-drawer,
+.h-header--menu .h-nav.h-drawer.is-open {
+  position: fixed;
+  z-index: 50;
+  top: 0;
+  right: 0;
+  width: min(380px, 88vw);
+  max-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 0;
+  padding: 0 28px 28px;
+  border-bottom-left-radius: 24px;
+  overflow-y: auto;
+  background: var(--color-cream);
+  box-shadow: -24px 0 48px -24px rgb(16 41 29 / 45%);
+  font-family: var(--font-display);
+  font-weight: var(--font-display-weight);
+  font-size: 22px;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  /* Uždarytas skydelis stovi savo vietoje, bet „nukirptas“ iki taško (rato spindulys 0).
+     Atidarant ratas išsiplečia iš mygtuko „Meniu“ ir uždengia visą skydelį. */
+  clip-path: circle(0 at var(--menu-x, 100%) var(--menu-y, 0));
+  visibility: hidden;
+  transition:
+    clip-path 0.55s cubic-bezier(0.6, 0, 0.2, 1),
+    visibility 0s linear 0.55s;
+}
+
+.h-header--menu .h-nav.h-drawer.is-open {
+  clip-path: circle(150% at var(--menu-x, 100%) var(--menu-y, 0));
+  visibility: visible;
+  transition: clip-path 0.7s cubic-bezier(0.6, 0, 0.2, 1);
+}
+
+.h-drawer-top {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 76px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--color-line-light);
+  background: var(--color-cream);
+}
+
+.h-drawer-title {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.h-drawer-close {
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--color-text);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+/* X užvedus pelę pasisuka ir gauna tamsiai žalią foną */
+.h-drawer-close {
+  transition:
+    transform 0.3s ease,
+    background 0.3s ease;
+}
+
+.h-drawer-close:is(:hover, :focus-visible) {
+  transform: rotate(90deg);
+  background: var(--color-forest);
+}
+
+.h-drawer-close svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.h-header--menu .h-drawer a,
+.h-header--menu .h-drawer button.h-nav-mobile {
+  min-height: 56px;
+  border-bottom: 0;
+}
+
+/* Pagrindiniai punktai skydelyje – „piliulės“ pagal teksto plotį. Geltonas fonas ne ant
+   pačio punkto, o atskiras žymeklis (.h-nav-marker), kuris slysta tarp jų (layout.js, setupNavMarker). */
+.h-header--menu .h-drawer a:not(.h-nav-mobile) {
+  position: relative; /* tekstas virš žymeklio */
+  z-index: 1;
+  align-self: flex-start;
+  min-height: 48px;
+  margin-block: 4px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text);
+  transition: color 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.h-header--menu .h-drawer a:not(.h-nav-mobile):hover {
+  background: transparent;
+  color: var(--color-text);
+}
+
+/* Punktas, po kuriuo dabar yra žymeklis: tamsus tekstas ant geltono */
+.h-header--menu .h-drawer a.is-marked,
+.h-header--menu .h-drawer a.is-marked:hover {
+  color: var(--color-on-accent);
+}
+
+/* Fokusas matomas ir be žymeklio spalvos */
+.h-header--menu .h-drawer a:not(.h-nav-mobile):focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+.h-nav-marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 999px;
+  background: var(--color-accent);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+    width 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+    height 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 0.2s ease;
+}
+
+.h-nav-marker.is-visible {
+  opacity: 1;
+}
+
+/* Atidarant meniu žymeklis atsiranda savo vietoje iškart (be slydimo) */
+.h-nav-marker.no-anim {
+  transition: none;
+}
+
+/* Atidarant meniu punktai įslysta iš kairės po vieną (--i – eilės numeris, layout.js),
+   kai ratas jau beveik išsiplėtęs. Nuo ketvirto punkto (ir nustatymai) – visi kartu, kad neatsiliktų.
+   Žymeklis įslysta kartu su punktu, ant kurio jis stovi. */
+.h-drawer.is-open > :not(.h-drawer-top) {
+  animation: h-nav-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(0.3s + min(var(--i, 0), 3) * 0.07s);
+}
+
+@keyframes h-nav-in {
+  from {
+    opacity: 0;
+    /* atskira savybė translate, ne transform – žymeklio vietą (transform) nustato layout.js */
+    translate: -24px 0;
+  }
+}
+
+/* Paskyros punktai (telefone) – mažesni, atskirti linija */
+.h-header--menu .h-drawer .h-nav-mobile {
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.h-header--menu .h-drawer .h-nav-mobile:first-of-type {
+  margin-top: 16px;
+  border-top: 1px solid var(--color-line-light);
+}
+
+.h-drawer-backdrop {
+  position: fixed;
+  z-index: 45;
+  inset: 0;
+  /* Permatomas: puslapis lieka ryškus, bet paspaudus šalia skydelio meniu užsidaro */
+  background: transparent;
+  visibility: hidden;
+}
+
+.h-drawer-backdrop.is-open {
+  visibility: visible;
+}
+
+/* Kol meniu atidarytas, puslapis po juo neslenka */
+html.h-menu-locked {
+  overflow: hidden;
+}
+
+/* Vietoj dingusios slinkties juostos – tokio pat pločio tarpas, kad puslapis nepaplatėtų (layout.js) */
+html.h-menu-locked body {
+  padding-right: var(--h-scrollbar, 0);
+}
+
+/* Viršus su backdrop-filter (permatomas virš žemėlapio) „įkalintų“ fiksuotą skydelį savo ribose,
+   todėl kol meniu atidarytas, šis efektas išjungiamas iškart, be perėjimo. */
+html.h-menu-locked .h-header.h-header {
+  backdrop-filter: none;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .h-header--menu .h-nav.h-drawer,
+  .h-header--menu .h-nav.h-drawer.is-open,
+  .h-drawer-backdrop,
+  .h-drawer-backdrop.is-open,
+  .h-drawer-close,
+  .h-nav-marker,
+  .h-header--menu .h-drawer a:not(.h-nav-mobile) {
+    transition: none;
+  }
+
+  .h-drawer.is-open > :not(.h-drawer-top) {
+    animation: none;
+  }
 }
 
 .h-status {
@@ -687,7 +1075,7 @@ html[lang='lt'] .h-flag-lt {
 }
 
 .h-faq-q:hover {
-  background: rgb(255 255 255 / 55%);
+  background: color-mix(in srgb, var(--color-white) 55%, transparent);
 }
 
 .h-faq-q[aria-expanded='true'] {
@@ -800,48 +1188,100 @@ html[lang='lt'] .h-flag-lt {
 
 /* ---------- Apačia ---------- */
 
+/* Šviesi apačia: keturi stulpeliai su nuorodomis, po jais teisinė informacija
+   ir autorių teisės. Telefone stulpeliai vienas po kito. */
 .h-footer {
-  background: var(--color-forest);
-  color: var(--color-on-dark);
+  background: var(--color-cream);
+  color: var(--color-text);
+  border-top: 1px solid var(--color-line-light);
+  font-size: 15px;
+}
+
+.h-footer a,
+.h-footer-list span,
+.h-footer-legal span {
+  color: var(--color-muted);
 }
 
 .h-footer a {
-  color: var(--color-on-dark-muted);
+  text-decoration: none;
 }
 
 .h-footer a:hover {
-  color: var(--color-white);
+  color: var(--color-text);
+  text-decoration: underline;
 }
 
-.h-footer-contacts {
-  padding-block: 28px;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 16px;
-  font-size: 14px;
-  border-bottom: 1px solid var(--color-line-dark);
+/* Telefone – du stulpeliai, kompiuteryje – keturi */
+.h-footer-columns {
+  padding-block: 48px 16px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 28px 20px;
 }
 
-.h-footer-contacts[hidden] {
-  display: none;
+.h-footer-title {
+  margin: 0 0 8px;
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 700;
 }
 
-.h-footer-bottom {
-  padding-block: 20px 28px;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  font-size: 13px;
-  color: var(--color-on-dark-muted);
+.h-footer-list,
+.h-footer-legal ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.h-footer-bottom nav a {
+/* Nuorodos ≥ 44 px aukščio, kad lengva paspausti telefone */
+.h-footer-list a,
+.h-footer-list span,
+.h-footer-legal a,
+.h-footer-legal span {
   min-height: 44px;
   display: inline-flex;
   align-items: center;
+}
+
+/* Teisinė informacija vienoje eilutėje, atskirta plonais brūkšneliais */
+.h-footer-legal ul {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 14px;
+  font-size: 14px;
+}
+
+.h-footer-legal li:not(:last-child)::after {
+  content: '';
+  display: inline-block;
+  width: 1px;
+  height: 14px;
+  margin-left: 14px;
+  vertical-align: middle;
+  background: var(--color-input-border);
+}
+
+.h-footer-copy p {
+  max-width: 460px;
+  margin: 16px 0 0;
+  padding-block: 20px 36px;
+  border-top: 1px solid var(--color-input-border);
+  font-size: 14px;
+  color: var(--color-muted);
+}
+
+@media (min-width: 960px) {
+  .h-footer-columns {
+    grid-template-columns: repeat(4, 1fr);
+    padding-top: 64px;
+  }
+
+  /* Kompiuteryje punktai arčiau vienas kito, kaip įprastoje apačioje */
+  .h-footer-list a,
+  .h-footer-list span {
+    min-height: 34px;
+  }
 }
 
 /* Kas nenori judesio (sistemos nustatymas), tam nieko nejudiname */
@@ -860,11 +1300,6 @@ html[lang='lt'] .h-flag-lt {
   .h-faq-a {
     animation: none;
   }
-}
-
-/* Linija tarp tamsios paskutinės sekcijos ir apačios */
-.h-footer {
-  border-top: 1px solid var(--color-line-dark);
 }
 
 /* ---------- Atsiradimas slenkant (src/js/motion.js) ---------- */
@@ -1118,4 +1553,154 @@ html[lang='lt'] .h-flag-lt {
   .c-select-option {
     transition: none;
   }
+}
+
+/* ---------- Mygtukas „Į viršų“ (src/js/layout.js) ---------- */
+
+/* Šviesus kvadratas apvaliais kampais su tamsia rodykle. Atsiranda nuslinkus žemyn. */
+.h-to-top {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: var(--color-text); /* šviesi teksto spalva */
+  color: var(--color-cream); /* tamsi puslapio fono spalva */
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.2s ease,
+    visibility 0.2s ease,
+    transform 0.2s ease;
+}
+
+.h-to-top.is-visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Kituose puslapiuose mygtukas atsirasdamas dar švelniai pakyla iš apačios */
+.h-to-top:not(.is-map-linked) {
+  translate: 0 12px;
+  transition:
+    opacity 0.3s ease,
+    visibility 0.3s ease,
+    translate 0.3s ease,
+    transform 0.2s ease;
+}
+
+.h-to-top:not(.is-map-linked).is-visible {
+  translate: 0 0;
+}
+
+/* Pagrindiniame puslapyje mygtukas ryškėja ir kyla kartu su viršaus fonu (--map-fade 0–1,
+   nustato layout.js slenkant), todėl čia laiko animacijos nereikia – ją „veda“ slinkimas. */
+.h-to-top.is-map-linked.is-visible {
+  opacity: var(--map-fade, 1);
+  translate: 0 calc((1 - var(--map-fade, 1)) * 12px);
+  transition:
+    visibility 0s,
+    transform 0.2s ease;
+}
+
+.h-to-top:hover {
+  transform: translateY(-3px);
+}
+
+/* Aiškus fokusas klaviatūrai: geltonas rėmelis su tarpu nuo mygtuko */
+.h-to-top:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+.h-to-top-icon {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (min-width: 720px) {
+  .h-to-top {
+    right: 24px;
+    bottom: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .h-to-top,
+  .h-to-top:not(.is-map-linked),
+  .h-to-top.is-map-linked.is-visible {
+    translate: none;
+    transition: none;
+  }
+
+  .h-to-top:hover {
+    transform: none;
+  }
+}
+
+/* ---------- Slinkimo eigos juosta (kairėje) ---------- */
+
+/* Plona linija kairėje: nuo viršaus apačios iki 20px nuo ekrano apačios.
+   Užpildas pildosi iš viršaus žemyn (--scroll-share 0–1, jį nustato scroll-progress.js).
+   Rodoma tik plačiuose ekranuose, kur kairėje yra laisvos vietos ir linija neuždengia turinio. */
+.h-scroll-progress {
+  display: none;
+}
+
+@media (min-width: 1280px) {
+  .h-scroll-progress {
+    display: block;
+    position: fixed;
+    left: 24px;
+    top: calc(var(--scroll-progress-top, var(--header-space)) + 12px);
+    bottom: 20px;
+    z-index: 15;
+    width: 3px;
+    border-radius: 3px;
+    background: var(--color-moss);
+    pointer-events: none;
+  }
+}
+
+.h-scroll-progress-fill {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(var(--scroll-share, 0) * 100%);
+  border-radius: inherit;
+  background: linear-gradient(var(--color-primary), var(--color-accent));
+}
+
+/* Du lapeliai užpildo apačioje – tokie patys kaip logotipe virš „ı“ */
+.h-scroll-progress-leaf {
+  --leaf: 9px;
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  width: var(--leaf);
+  height: var(--leaf);
+  border-radius: 0 50% 0 50%;
+}
+
+.h-scroll-progress-leaf:first-child {
+  margin-left: -4px;
+  transform: translateX(-50%) rotate(10deg);
+  background: var(--color-primary);
+}
+
+.h-scroll-progress-leaf:last-child {
+  margin-left: 4px;
+  transform: translateX(-50%) rotate(80deg);
+  background: var(--color-accent);
 }

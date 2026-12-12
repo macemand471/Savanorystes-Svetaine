@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="lt">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#232b14" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>Mokyklos veiklos – Voluntis</title>
+    <script type="module" src="/src/js/teacherActivities.js"></script>
+  </head>
+  <body class="page-teacher" data-area="teacher">
+    <a class="skip" href="#turinys" data-i18n="skip">Pereiti prie turinio</a>
+    <header data-site-header></header>
+
+    <!-- Mokytojo erdvė: mokyklos veiklos. Turinys parodomas tik prisijungusiam mokytojui. -->
+    <main id="turinys" hidden>
+      <section class="h-wrap p-hero m-hero-small">
+        <p class="h-eyebrow" data-i18n="tch.eyebrow"></p>
+        <h1 class="h-display" data-i18n="tch.listTitle"></h1>
+        <p class="h-lead" data-i18n="tch.listText"></p>
+        <p class="p-demo-note" data-i18n="tch.notApproved" data-not-approved hidden></p>
+        <div class="p-actions" data-top-create>
+          <button
+            class="h-btn h-btn-yellow"
+            type="button"
+            data-open="nauja-veikla"
+            data-i18n="tch.createActivity"
+          ></button>
+        </div>
+        <p class="p-status m-created" role="status" data-activity-status></p>
+      </section>
+
+      <section class="h-wrap g-section g-last">
+        <div class="p-panel">
+          <div class="p-panel-head">
+            <div>
+              <h2 class="p-panel-title" data-i18n="tch.yourActivities"></h2>
+              <p class="p-small" data-i18n="tch.savedLocally"></p>
+            </div>
+          </div>
+          <ul class="g-list" data-activity-list></ul>
+        </div>
+      </section>
+    </main>
+
+    <footer data-site-footer></footer>
+
+    <!-- Langas „Nauja mokyklos veikla“ -->
+    <dialog class="p-dialog" id="nauja-veikla" aria-labelledby="nauja-veikla-pavadinimas">
+      <form class="p-dialog-inner p-form" data-new-activity novalidate>
+        <div class="p-dialog-head">
+          <h2 id="nauja-veikla-pavadinimas" data-i18n="tch.activityDialogTitle"></h2>
+          <button class="p-close" type="button" data-close data-i18n-label="common.close">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </div>
+        <p data-i18n="tch.activityDialogText" data-dialog-intro></p>
+        <label class="h-field">
+          <span data-i18n="tch.fieldTitle"></span>
+          <input
+            type="text"
+            name="title"
+            maxlength="120"
+            required
+            data-i18n-placeholder="tch.fieldTitleHint"
+            aria-describedby="klaida-title"
+          />
+          <span class="h-error" id="klaida-title" data-error="title"></span>
+        </label>
+        <div class="p-form-row">
+          <label class="h-field">
+            <span data-i18n="tch.fieldDate"></span>
+            <input type="date" name="date" required aria-describedby="klaida-date" />
+            <span class="h-error" id="klaida-date" data-error="date"></span>
+          </label>
+          <label class="h-field">
+            <span data-i18n="tch.fieldHours"></span>
+            <input
+              type="text"
+              name="hours"
+              inputmode="decimal"
+              required
+              data-i18n-placeholder="tch.fieldHoursHint"
+              aria-describedby="klaida-hours"
+            />
+            <span class="h-error" id="klaida-hours" data-error="hours"></span>
+          </label>
+        </div>
+        <label class="h-field">
+          <span data-i18n="tch.fieldSpots"></span>
+          <input
+            type="number"
+            name="spots"
+            min="1"
+            max="500"
+            required
+            aria-describedby="klaida-spots"
+          />
+          <span class="h-error" id="klaida-spots" data-error="spots"></span>
+        </label>
+        <fieldset class="m-checks" aria-describedby="klaida-classIds">
+          <legend data-i18n="tch.fieldClasses"></legend>
+          <div class="m-checks-list" data-class-checks></div>
+          <span class="h-error" id="klaida-classIds" data-error="classIds"></span>
+        </fieldset>
+        <button class="h-btn h-btn-green" type="submit" data-i18n="tch.createButton"></button>
+      </form>
+    </dialog>
+  </body>
+</html>

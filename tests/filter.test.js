@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { catalogOptions, filterOpportunities, formatDate } from '../src/js/filter.js';
-import { opportunities } from '../src/data/opportunities.js';
+import { opportunities } from './fixtures/opportunities.js';
 import { districts } from '../src/data/catalog.js';
 
 describe('filterOpportunities', () => {

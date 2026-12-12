@@ -1,6 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { applyTranslations, messages } from '../src/js/i18n.js';
-import { setupFaq, setupPage } from '../src/js/layout.js';
+import { applyTranslations, messages, setLang } from '../src/js/i18n.js';
+import {
+  headerFade,
+  isHeaderOverMap,
+  setupFaq,
+  setupPage,
+  shouldShowBackToTop,
+} from '../src/js/layout.js';
 
 describe('i18n', () => {
   it('abi kalbos turi tuos pačius raktus', () => {
@@ -22,7 +28,7 @@ describe('dažni klausimai', () => {
 
   it('pradžioje atidarytas pirmas klausimas, paspaudus – kitas', () => {
     const box = document.getElementById('duk');
-    setupFaq(box, 'home.faq', 4)('lt');
+    setupFaq(box, 'schools.faq', 4)('lt');
     const buttons = box.querySelectorAll('.h-faq-q');
     const answers = box.querySelectorAll('.h-faq-a');
     expect(buttons).toHaveLength(4);
@@ -33,12 +39,12 @@ describe('dažni klausimai', () => {
     expect(buttons[0].getAttribute('aria-expanded')).toBe('false');
     expect(buttons[2].getAttribute('aria-expanded')).toBe('true');
     expect(answers[2].hidden).toBe(false);
-    expect(answers[2].textContent).toContain(messages.lt['home.faq3.a']);
+    expect(answers[2].textContent).toContain(messages.lt['schools.faq3.a']);
   });
 
   it('rodyklė žemyn pereina prie kito klausimo', () => {
     const box = document.getElementById('duk');
-    setupFaq(box, 'home.faq', 4)('lt');
+    setupFaq(box, 'schools.faq', 4)('lt');
     const buttons = box.querySelectorAll('.h-faq-q');
     buttons[3].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
     expect(buttons[0].getAttribute('aria-expanded')).toBe('true');
@@ -49,7 +55,7 @@ describe('dažni klausimai', () => {
     const box = document.getElementById('duk');
     let clicks = 0;
     const ask = { labelKey: 'ask.title', onClick: () => clicks++ };
-    setupFaq(box, 'home.faq', 4, { ask })('lt');
+    setupFaq(box, 'schools.faq', 4, { ask })('lt');
     const buttons = box.querySelectorAll('.h-faq-q');
     expect(buttons).toHaveLength(5);
     expect(buttons[4].textContent).toBe('05' + messages.lt['ask.title']);
@@ -71,5 +77,63 @@ describe('viršus', () => {
     menu.click();
     expect(menu.getAttribute('aria-expanded')).toBe('true');
     expect(document.querySelector('.h-nav').classList.contains('is-open')).toBe(true);
+  });
+
+  it('viešame puslapyje meniu po mygtuku, be „Žemėlapis“; kalba – nustatymuose meniu', () => {
+    document.body.innerHTML =
+      '<header data-site-header></header><footer data-site-footer></footer>';
+    setupPage({ page: 'veiklos', render: () => {} });
+    const header = document.querySelector('[data-site-header]');
+    expect(header.classList.contains('h-header--menu')).toBe(true);
+    const links = [...header.querySelectorAll('.h-nav a:not(.h-nav-mobile)')];
+    expect(links.map((a) => a.getAttribute('href'))).toEqual([
+      '/veiklos',
+      '/mokiniams',
+      '/mokykloms',
+      '/mokytojams',
+      '/organizacijoms',
+    ]);
+    // Paspaudus nuorodą meniu užsidaro
+    header.querySelector('.h-menu-btn').click();
+    links[1].addEventListener('click', (event) => event.preventDefault());
+    links[1].dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    expect(header.querySelector('.h-nav').classList.contains('is-open')).toBe(false);
+
+    // Nustatymai – meniu skydelio apačioje, krumpliaračio mygtuko viršuje nebėra
+    expect(header.querySelector('.h-nav .st')).not.toBeNull();
+    expect(header.querySelector('.st-btn, [data-settings-toggle]')).toBeNull();
+
+    // Kalbos pasirinkimas nustatymuose perpiešia puslapį angliškai
+    const english = header.querySelector('.h-nav input[name=kalba][value=en]');
+    english.checked = true;
+    english.dispatchEvent(new Event('change'));
+    expect(document.documentElement.lang).toBe('en');
+    expect(header.querySelector('.h-menu-btn span').textContent).toBe(messages.en['nav.menu']);
+    setLang('lt');
+  });
+});
+
+describe('viršus virš žemėlapio', () => {
+  it('permatomas, kol žemėlapio apačia žemiau viršaus', () => {
+    expect(isHeaderOverMap(600, 88)).toBe(true);
+    expect(isHeaderOverMap(88, 88)).toBe(false);
+    expect(isHeaderOverMap(-200, 88)).toBe(false);
+  });
+});
+
+describe('mygtukas „Į viršų“', () => {
+  it('rodomas tik nuslinkus daugiau nei 400 px', () => {
+    expect(shouldShowBackToTop(0)).toBe(false);
+    expect(shouldShowBackToTop(400)).toBe(false);
+    expect(shouldShowBackToTop(401)).toBe(true);
+  });
+});
+
+describe('viršaus fono ryškėjimas', () => {
+  it('ryškėja tik nuslinkus 80 % žemėlapio', () => {
+    expect(headerFade(0.1)).toBe(0);
+    expect(headerFade(0.8)).toBe(0);
+    expect(headerFade(0.9)).toBeCloseTo(0.5);
+    expect(headerFade(1.2)).toBe(1);
   });
 });

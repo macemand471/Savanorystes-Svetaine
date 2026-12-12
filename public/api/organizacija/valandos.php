@@ -1,0 +1,54 @@
+<?php
+// GET /api/organizacija/valandos.php – įvykusios organizacijos veiklos ir jų dalyviai valandoms tvirtinti.
+// Atsakymas: { ok: true, activities: [{ ...veikla, participants: [{ id, name, status, hours }] }] }.
+// Organizacija mato tik savo veiklų registracijas. Administratorius gali atidaryti puslapį, bet veiklų neturi.
+declare(strict_types=1);
+
+require __DIR__ . '/../_lib/organizacija.php';
+
+require_method('GET');
+
+try {
+    $user = require_role('organization', 'admin');
+    if (!has_migration('006_veiklos') || !has_migration('007_valandos')) {
+        json_response(['ok' => true, 'activities' => [], 'needsMigration' => true]);
+    }
+    $organizationId = organization_id_for($user);
+    if ($organizationId === null) {
+        json_response(['ok' => true, 'activities' => []]);
+    }
+
+    // Veiklos, kurios jau įvyko arba vyksta šiandien (naujausios viršuje).
+    $stmt = db()->prepare(
+        "SELECT * FROM activities
+         WHERE organization_id = ? AND status = 'published' AND cancelled_at IS NULL
+           AND activity_date <= ?
+         ORDER BY activity_date DESC, start_time DESC"
+    );
+    $stmt->execute([$organizationId, date('Y-m-d')]);
+    $activities = $stmt->fetchAll();
+
+    // Visų šių veiklų dalyviai viena užklausa, tada sudedame juos prie veiklų.
+    $stmt = db()->prepare(
+        'SELECT r.id, r.activity_id, r.status, r.hours, u.first_name, u.last_name
+         FROM activity_registrations r
+         JOIN activities a ON a.id = r.activity_id
+         JOIN users u ON u.id = r.student_id
+         WHERE a.organization_id = ?
+         ORDER BY u.last_name, u.first_name'
+    );
+    $stmt->execute([$organizationId]);
+    $byActivity = [];
+    foreach ($stmt->fetchAll() as $row) {
+        $byActivity[(int) $row['activity_id']][] = participant_json($row);
+    }
+
+    $result = array_map(function (array $row) use ($byActivity): array {
+        $participants = $byActivity[(int) $row['id']] ?? [];
+        return org_activity_json($row, count($participants)) + ['participants' => $participants];
+    }, $activities);
+    json_response(['ok' => true, 'activities' => $result]);
+} catch (Throwable $error) {
+    error_log('organizacija/valandos.php: ' . $error->getCode());
+    json_response(['ok' => false], 500);
+}

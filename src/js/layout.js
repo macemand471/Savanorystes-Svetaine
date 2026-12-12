@@ -1,16 +1,20 @@
 // Bendros visų puslapių dalys: viršus su meniu, apačia, kalbos perjungimas,
 // dažnų klausimų blokas ir mažos pagalbinės funkcijos (el, icon, dialogai).
-import { contacts } from '../data/contacts.js';
-import { fetchCurrentUser, logOut } from './auth.js';
+import { footerColumns, footerLegal } from '../data/footer.js';
+import { fetchCurrentUser, homeFor, logOut } from './auth.js';
 import { applyTranslations, getLang, setLang, t } from './i18n.js';
 import { enhanceSelects } from './select.js';
+import '../styles/settings.css';
+import { buildSettings } from './settings.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
-/** Meniu punktai. `page` – puslapio vardas, pagal kurį paryškiname aktyvų punktą. */
+/**
+ * Viešų puslapių meniu punktai. Jie paslėpti po mygtuku „Meniu“ dešinėje (visuose ekranuose),
+ * o į pradžią (žemėlapį) veda logotipas. `page` – puslapio vardas, pagal kurį paryškiname aktyvų punktą. */
 const NAV_LINKS = [
-  { href: '/', key: 'nav.map', page: 'map' },
   { href: '/veiklos', key: 'nav.opportunities', page: 'veiklos' },
+  { href: '/mokiniams', key: 'nav.students', page: 'mokiniams' },
   { href: '/mokykloms', key: 'nav.schools', page: 'mokykloms' },
   { href: '/mokytojams', key: 'nav.teachers', page: 'mokytojams' },
   { href: '/organizacijoms', key: 'nav.organizations', page: 'organizacijoms' },
@@ -27,34 +31,68 @@ const STUDENT_NAV_LINKS = [
 ];
 
 /**
- * Organizacijos erdvės meniu (puslapiai aplanke organizacija/): skydelis ir nauja veikla.
+ * Organizacijos erdvės meniu (puslapiai aplanke organizacija/): skydelis, nauja veikla
+ * ir valandų tvirtinimas.
  */
 const ORG_NAV_LINKS = [
   { href: '/organizacija', key: 'nav.dashboard', page: 'skydelis' },
-  { href: '/organizacijoms#nauja-veikla', key: 'nav.newActivity', page: 'nauja' },
+  { href: '/organizacija/nauja-veikla', key: 'nav.newActivity', page: 'nauja' },
+  { href: '/organizacija/valandos', key: 'nav.confirmHours', page: 'valandos' },
 ];
 
 /**
- * Mokytojo erdvės meniu (puslapiai aplanke mokytojas/): klasės ir mokyklos veiklos.
+ * Mokytojo erdvės meniu (puslapiai aplanke mokytojas/): klasės, mokyklos veiklos ir aprašymas.
  */
 const TEACHER_NAV_LINKS = [
   { href: '/mokytojas', key: 'nav.classes', page: 'klases' },
-  { href: '/mokytojas#veiklos', key: 'nav.schoolActivities', page: 'mokyklos-veiklos' },
+  { href: '/mokytojas/veiklos', key: 'nav.schoolActivities', page: 'mokyklos-veiklos' },
+  { href: '/mokytojas/apie', key: 'nav.howItWorks', page: 'apie' },
+];
+
+/**
+ * Mokyklos erdvės meniu (puslapiai aplanke mokykla/): mokyklos klasės ir veiklos tik jos mokiniams.
+ * Puslapiai naudoja tuos pačius skriptus kaip mokytojo erdvė (teacher.js, teacherActivities.js).
+ */
+const SCHOOL_NAV_LINKS = [
+  { href: '/mokykla', key: 'nav.classes', page: 'klases' },
+  { href: '/mokykla/veiklos', key: 'nav.schoolActivities', page: 'mokyklos-veiklos' },
+];
+
+/**
+ * Administratoriaus erdvės meniu (admin/): skydelis, vartotojai ir klausimai.
+ */
+const ADMIN_NAV_LINKS = [
+  { href: '/admin', key: 'nav.admin', page: 'admin' },
+  { href: '/admin#vartotojai', key: 'nav.users', page: 'vartotojai' },
+  { href: '/admin#klausimai', key: 'nav.questions', page: 'klausimai' },
 ];
 
 /**
  * Uždaros erdvės: kokia rolė gali jas matyti, kur veda logotipas ir koks meniu.
- * Puslapis pažymimas <body data-area="student">, "organization" arba "teacher".
+ * Puslapis pažymimas <body data-area="student">, "organization", "teacher", "school" arba "admin".
+ * Administratorius (komanda) gali atidaryti kiekvieną erdvę (žr. areaRedirect).
  */
 const AREAS = {
   student: { role: 'student', home: '/mokinys', links: STUDENT_NAV_LINKS },
   organization: { role: 'organization', home: '/organizacija', links: ORG_NAV_LINKS },
   teacher: { role: 'teacher', home: '/mokytojas', links: TEACHER_NAV_LINKS },
+  school: { role: 'school', home: '/mokykla', links: SCHOOL_NAV_LINKS },
+  admin: { role: 'admin', home: '/admin', links: ADMIN_NAV_LINKS },
 };
 
 /** Kurios erdvės puslapis tai yra (AREAS įrašas) arba null, jei paprastas viešas puslapis. */
 function currentArea(doc = document) {
-  return AREAS[doc.body?.dataset.area] ?? null;
+  return AREAS[currentAreaKey(doc)] ?? null;
+}
+
+/** Erdvės raktas iš <body data-area="..."> ('student', 'admin' ...) arba undefined. */
+function currentAreaKey(doc = document) {
+  return doc.body?.dataset.area;
+}
+
+/** Ar šis puslapis yra mokyklos erdvėje (<body data-area="school">). Ten veikia mokytojo erdvės skriptai. */
+export function isSchoolArea(doc = document) {
+  return doc.body?.dataset.area === 'school';
 }
 
 /** Ar šis puslapis yra mokinio erdvėje (<body data-area="student">). */
@@ -65,12 +103,13 @@ export function isStudentArea(doc = document) {
 /**
  * Kur nukreipti, jei į uždarą erdvę užeina ne tos rolės vartotojas.
  * Neprisijungęs – į prisijungimą (po jo grįš atgal), kita rolė – į pradžią.
+ * Administratorius gali likti bet kurioje erdvėje (kad matytų, ką mato kiti).
  * Grąžina null, jei vartotojas gali likti.
  * Tai tik sąsaja: duomenis serveris turės saugoti pats (require_role(...)).
  */
 export function areaRedirect(user, currentPath, role) {
   if (!user) return `/prisijungti?next=${encodeURIComponent(currentPath)}`;
-  if (user.role !== role) return '/';
+  if (user.role !== role && user.role !== 'admin') return '/';
   return null;
 }
 
@@ -103,9 +142,14 @@ const ICONS = {
     ['path', { d: 'M12 8v4l3 2' }],
   ],
   check: [['path', { d: 'M5 12.5l4.5 4.5L19 7.5' }]],
+  chevron: [['path', { d: 'M7 10l5 5 5-5' }]],
   cross: [['path', { d: 'M6 6l12 12M18 6L6 18' }]],
   bookmark: [['path', { d: 'M7 4h10v16l-5-4-5 4z' }]],
-  menu: [['path', { d: 'M4 7h16M4 12h16M4 17h16' }]],
+  // Vidurinė linija atskira, kad užvedus pelę ją būtų galima sutrumpinti (žr. .h-menu-mid CSS)
+  menu: [
+    ['path', { d: 'M4 7h16M4 17h16' }],
+    ['path', { d: 'M4 12h16', class: 'h-menu-mid' }],
+  ],
   people: [
     ['circle', { cx: 9, cy: 8, r: 3.2 }],
     [
@@ -154,6 +198,45 @@ const ICONS = {
     ['circle', { cx: 12, cy: 12, r: 9, class: 'i-fill' }],
     ['path', { d: 'M8 12.3l2.7 2.7L16 9.7', class: 'i-on-fill' }],
   ],
+  // Veiklų sritys (veiklų puslapio filtras)
+  'area-social': [
+    [
+      'path',
+      { d: 'M12 20s-7-4.4-7-9.5A3.8 3.8 0 0 1 12 8a3.8 3.8 0 0 1 7 2.5C19 15.6 12 20 12 20z' },
+    ],
+  ],
+  'area-animals': [
+    ['circle', { cx: 7, cy: 9, r: 1.8 }],
+    ['circle', { cx: 12, cy: 6.5, r: 1.8 }],
+    ['circle', { cx: 17, cy: 9, r: 1.8 }],
+    ['path', { d: 'M8.5 17c0-2.5 1.6-4.5 3.5-4.5s3.5 2 3.5 4.5c0 1.5-1.5 2-3.5 2s-3.5-.5-3.5-2z' }],
+  ],
+  'area-education': [
+    ['path', { d: 'M4 6.5C6.5 5 9.5 5 12 6.5V19c-2.5-1.5-5.5-1.5-8 0z' }],
+    ['path', { d: 'M20 6.5C17.5 5 14.5 5 12 6.5V19c2.5-1.5 5.5-1.5 8 0z' }],
+  ],
+  'area-environment': [
+    ['path', { d: 'M5 19c0-8 5-13 14-14-1 9-6 14-14 14z' }],
+    ['path', { d: 'M5 19l7-7' }],
+  ],
+  'area-culture': [
+    [
+      'path',
+      {
+        d: 'M12 4a8 8 0 1 0 0 16c1.2 0 1.6-1 1-2-.7-1.2.2-2.5 1.5-2.5H17a3 3 0 0 0 3-3C20 7.4 16.4 4 12 4z',
+      },
+    ],
+    ['circle', { cx: 8, cy: 11, r: 1 }],
+    ['circle', { cx: 11, cy: 7.8, r: 1 }],
+    ['circle', { cx: 15.5, cy: 8.5, r: 1 }],
+  ],
+  'area-sport': [
+    ['circle', { cx: 12, cy: 12, r: 8 }],
+    [
+      'path',
+      { d: 'M4.5 9.5c3 1 5 3.5 5.5 10.3M19.5 9.5c-3 1-5 3.5-5.5 10.3M8 4.9c2.5 2 5.5 2 8 0' },
+    ],
+  ],
 };
 
 /** Maža SVG ikona. Ekrano skaitytuvai jos neskaito (aria-hidden). */
@@ -170,34 +253,67 @@ export function icon(kind, className = 'h-icon') {
   return svg;
 }
 
-// Vėliavėlės prie kalbos mygtuko. Kuri matoma, nusprendžia CSS pagal <html lang>.
-const FLAGS = `
-  <svg class="h-flag h-flag-en" viewBox="0 0 60 30" aria-hidden="true">
-    <clipPath id="veliava-kryzius"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z" /></clipPath>
-    <path d="M0,0 v30 h60 v-30 z" fill="#012169" />
-    <path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6" />
-    <path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#veliava-kryzius)" stroke="#c8102e" stroke-width="4" />
-    <path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10" />
-    <path d="M30,0 v30 M0,15 h60" stroke="#c8102e" stroke-width="6" />
-  </svg>
-  <svg class="h-flag h-flag-lt" viewBox="0 0 5 3" aria-hidden="true">
-    <rect width="5" height="1" fill="#fdb913" />
-    <rect y="1" width="5" height="1" fill="#006a44" />
-    <rect y="2" width="5" height="1" fill="#c1272d" />
-  </svg>`;
+/**
+ * Ar viršus dar yra virš žemėlapio? Taip, kol žemėlapio bloko apačia žemiau viršaus apačios.
+ * `mapBottom` – žemėlapio apačia nuo ekrano viršaus, `headerHeight` – viršaus aukštis (px).
+ */
+export function isHeaderOverMap(mapBottom, headerHeight) {
+  return mapBottom > headerHeight;
+}
 
-/** Kai puslapis pasislenka žemyn, viršui uždeda klasę .is-scrolled (atsiranda linija po juo). */
+/**
+ * Kai puslapis pasislenka žemyn, viršui uždeda klasę .is-scrolled (atsiranda linija po juo).
+ * Pagrindiniame puslapyje, kol viršus yra virš žemėlapio, jis gauna klasę .is-over-map
+ * (permatomas fonas); nuslinkus žemiau žemėlapio vėl tampa įprastas.
+ */
+/**
+ * Kiek viršaus fonas turi būti ryškus virš žemėlapio: 0 – visai permatomas, 1 – tamsus.
+ * Fonas pradeda ryškėti tik tada, kai nuslinkta `start` (pvz. 80 %) žemėlapio.
+ * `covered` – kokia žemėlapio dalis jau nuslinkta po viršumi (0–1).
+ */
+export function headerFade(covered, start = 0.8) {
+  const fade = (covered - start) / (1 - start);
+  return Math.min(1, Math.max(0, fade));
+}
+
+/** Kiek viršaus fonas ryškus dabar (0–1), pagal tai, kiek žemėlapio nuslinkta po viršumi. */
+function currentMapFade(map, header) {
+  const rect = map.getBoundingClientRect();
+  const covered = (header.offsetHeight - rect.top) / rect.height;
+  return headerFade(covered);
+}
+
 function watchHeaderScroll(header) {
-  const update = () => header.classList.toggle('is-scrolled', globalThis.scrollY > 4);
+  const map = document.querySelector('[data-city]');
+  const update = () => {
+    header.classList.toggle('is-scrolled', globalThis.scrollY > 4);
+    if (map) {
+      const rect = map.getBoundingClientRect();
+      const over = isHeaderOverMap(rect.bottom, header.offsetHeight);
+      header.classList.toggle('is-over-map', over);
+      header.style.setProperty('--map-fade', currentMapFade(map, header).toFixed(3));
+    }
+  };
+  // Žemėlapis pakišamas po viršumi tiksliai per viršaus aukštį (CSS kintamasis --header-height).
+  // Matuojame tik pradžioje ir pakeitus lango dydį, kad atidarytas meniu žemėlapio nepastumtų.
+  const measure = () => {
+    if (map)
+      document.documentElement.style.setProperty('--header-height', `${header.offsetHeight}px`);
+    update();
+  };
   globalThis.addEventListener('scroll', update, { passive: true });
-  update();
+  globalThis.addEventListener('resize', measure);
+  globalThis.addEventListener('load', measure);
+  measure();
 }
 
 /** Piešia viršų: logotipas, meniu (telefone – po mygtuku „Meniu“) ir kalbos mygtukas. */
 function buildHeader(header, activePage) {
-  header.className = 'h-header';
-  const inner = el('div', 'h-wrap h-header-inner');
   const area = currentArea();
+  // Visuose puslapiuose meniu – šoninis skydelis po mygtuku „Meniu“ dešinėje (h-header--menu).
+  // Erdvėse (mokinio, mokytojo...) kompiuteryje erdvės punktai dar matomi ir viršuje (žr. areaLinks).
+  header.className = 'h-header h-header--menu';
+  const inner = el('div', 'h-wrap h-header-inner');
 
   const logo = el('a', 'h-logo');
   logo.href = area ? area.home : '/';
@@ -214,18 +330,12 @@ function buildHeader(header, activePage) {
     text.dataset.i18n = link.key;
     a.append(text);
     if (link.page === activePage) a.setAttribute('aria-current', 'page');
+    // „Veiklos“ – svarbiausias punktas, todėl išskirtas kita spalva
+    if (link.page === 'veiklos') a.classList.add('h-nav-highlight');
     nav.append(a);
   }
 
   const tools = el('div', 'h-header-tools');
-  const lang = el('button', 'h-lang');
-  lang.type = 'button';
-  lang.dataset.langToggle = '';
-  lang.dataset.i18nLabel = 'lang.label';
-  lang.innerHTML = FLAGS; // pastovus mūsų pačių SVG, ne vartotojo tekstas
-  const langText = el('span');
-  langText.dataset.i18n = 'lang.switch';
-  lang.append(langText);
 
   const menu = el('button', 'h-menu-btn');
   menu.type = 'button';
@@ -234,28 +344,16 @@ function buildHeader(header, activePage) {
   const menuText = el('span');
   menuText.dataset.i18n = 'nav.menu';
   menu.append(icon('menu', ''), menuText);
-  menu.addEventListener('click', () => {
-    const open = menu.getAttribute('aria-expanded') !== 'true';
-    menu.setAttribute('aria-expanded', String(open));
-    nav.classList.toggle('is-open', open);
-  });
-  // Escape uždaro atidarytą meniu telefone.
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && nav.classList.contains('is-open')) {
-      nav.classList.remove('is-open');
-      menu.setAttribute('aria-expanded', 'false');
-      menu.focus();
-    }
-  });
-
   // Paskyros mygtukai. Kompiuteryje – viršuje dešinėje, telefone – meniu punktai (žr. CSS).
   // data-auth="guest" rodomi neprisijungusiems, data-auth="user" – prisijungusiems (žr. showAccount).
   const login = headerButton('a', 'nav.login', 'guest', activePage === 'prisijungti');
   login.classList.add('h-btn-line');
   login.href = '/prisijungti';
+  addLeaf(login);
   const register = headerButton('a', 'nav.register', 'guest', activePage === 'registracija');
   register.classList.add('h-btn-dark');
   register.href = '/registracija';
+  addLeaf(register);
 
   const account = el('span', 'h-header-user h-header-cta');
   account.dataset.auth = 'user';
@@ -268,18 +366,234 @@ function buildHeader(header, activePage) {
   logout.type = 'button';
   logout.dataset.logout = '';
 
+  // „Valdymo skydelis“ (viešuose puslapiuose) arba „Į svetainę“ (savo erdvėje).
+  // Adresą ir tekstą nustato showAccount, kai žinome, kas prisijungęs.
+  const areaSwitch = headerButton('a', 'nav.controlPanel', 'user');
+  areaSwitch.classList.add('h-btn-line');
+  areaSwitch.dataset.areaSwitch = '';
+
+  // „Administratoriaus skydelis“ – tik administratoriui, kad iš bet kurios erdvės grįžtų į /admin.
+  // Viršuje trumpesnis tekstas, kad siauresniame kompiuterio ekrane tilptų kalbos mygtukas.
+  const adminLink = headerButton('a', 'nav.adminPanelShort', 'user');
+  adminLink.classList.add('h-btn-yellow');
+  adminLink.href = '/admin';
+  adminLink.dataset.adminLink = '';
+
   nav.append(
     navItem('a', 'nav.login', 'guest', '/prisijungti', activePage === 'prisijungti'),
     navItem('a', 'nav.register', 'guest', '/registracija', activePage === 'registracija'),
     accountNavItem(),
+    adminNavItem(),
+    areaSwitchNavItem(),
     navItem('button', 'nav.logout', 'user'),
   );
 
-  tools.append(login, register, account, logout, lang, menu);
-  inner.append(logo, nav, tools);
+  // Nustatymai (kalba) – meniu skydelio apačioje.
+  const settings = buildSettings();
+  nav.append(settings);
+
+  tools.append(login, register, adminLink, areaSwitch, account, logout, menu);
+  inner.append(logo);
+  if (area) inner.append(areaLinks(area, activePage));
+  inner.append(nav, tools);
   header.replaceChildren(inner);
+  setupMenu(header, nav, menu);
   watchHeaderScroll(header);
   setupLogout(header);
+}
+
+/**
+ * Erdvės punktai (pvz. „Klasės“, „Mokyklos veiklos“) viršuje – matomi tik plačiame ekrane.
+ * Telefone tie patys punktai yra meniu skydelyje.
+ */
+function areaLinks(area, activePage) {
+  const links = el('nav', 'h-area-links');
+  links.dataset.i18nLabel = 'nav.area';
+  for (const link of area.links) {
+    const a = el('a');
+    a.href = link.href;
+    const text = el('span');
+    text.dataset.i18n = link.key;
+    a.append(text);
+    if (link.page === activePage) a.setAttribute('aria-current', 'page');
+    links.append(a);
+  }
+  return links;
+}
+
+/**
+ * Mygtuko „Meniu“ elgesys: meniu išslenka iš dešinės kaip šoninis skydelis,
+ * fonas už jo patamsėja ir susilieja, viršuje – uždarymo mygtukas (X), puslapis neslenka.
+ * Grąžina funkciją, kuri meniu uždaro.
+ */
+/**
+ * Užrakina puslapio slinkimą, kol meniu atidarytas.
+ * Dingus slinkties juostai (Windows ji apie 15 px pločio), puslapis paplatėtų ir „šoktelėtų“,
+ * o žemėlapis persipieštų. Todėl juostos vietą užpildome tokiu pat tarpu (--h-scrollbar, žr. base.css).
+ */
+function lockPageScroll() {
+  const root = document.documentElement;
+  if (root.classList.contains('h-menu-locked')) return;
+  const scrollbar = globalThis.innerWidth - root.clientWidth;
+  root.style.setProperty('--h-scrollbar', `${scrollbar}px`);
+  root.classList.add('h-menu-locked');
+}
+
+function setupMenu(header, nav, menu) {
+  let unlockTimer = 0;
+  nav.classList.add('h-drawer');
+  // Skydelio viršus: pavadinimas „Meniu“ ir apvalus X mygtukas
+  const top = el('div', 'h-drawer-top');
+  const title = el('span', 'h-drawer-title');
+  title.dataset.i18n = 'nav.menu';
+  const close = el('button', 'h-drawer-close');
+  close.type = 'button';
+  close.dataset.i18nLabel = 'common.close';
+  close.append(icon('cross', ''));
+  top.append(title, close);
+  nav.prepend(top);
+  // Nematomas sluoksnis už skydelio; paspaudus jį meniu užsidaro
+  const backdrop = el('div', 'h-drawer-backdrop');
+  backdrop.setAttribute('aria-hidden', 'true');
+  header.append(backdrop);
+  const resetMarker = setupNavMarker(nav, top);
+  staggerDrawerItems(nav, top);
+
+  const isOpen = () => nav.classList.contains('is-open');
+  const setOpen = (open, { focusButton = false } = {}) => {
+    nav.classList.toggle('is-open', open);
+    menu.setAttribute('aria-expanded', String(open));
+    backdrop.classList.toggle('is-open', open);
+    // Puslapis neslenka, o viršus netenka backdrop-filter (kitaip skydelis liktų jo ribose).
+    // Uždarant klasę nuimame tik pasibaigus animacijai (0,55 s), kad skydelis nesusitrauktų.
+    clearTimeout(unlockTimer);
+    if (open) {
+      placeMenuCircle(nav, menu);
+      lockPageScroll();
+      resetMarker(); // geltonas žymeklis – ant dabartinio puslapio punkto
+    } else
+      unlockTimer = setTimeout(
+        () => document.documentElement.classList.remove('h-menu-locked'),
+        600,
+      );
+    if (open) close.focus();
+    else if (focusButton) menu.focus();
+  };
+
+  menu.addEventListener('click', () => setOpen(!isOpen()));
+  close.addEventListener('click', () => setOpen(false, { focusButton: true }));
+  backdrop.addEventListener('click', () => setOpen(false));
+  // Paspaudus nuorodą meniu užsidaro.
+  nav.addEventListener('click', (event) => {
+    if (event.target.closest('a')) setOpen(false);
+  });
+  document.addEventListener('keydown', (event) => {
+    if (!isOpen()) return;
+    // Escape uždaro meniu ir grąžina fokusą į mygtuką „Meniu“.
+    if (event.key === 'Escape') setOpen(false, { focusButton: true });
+    // Skydelyje Tab sukasi tik po jo mygtukus ir nuorodas (neišeina į paslėptą puslapį).
+    if (event.key === 'Tab') keepFocusInside(nav, event);
+  });
+  return () => {
+    if (isOpen()) setOpen(false);
+  };
+}
+
+/**
+ * Geltonas žymeklis meniu skydelyje: vienas elementas, kuris nuslysta po punktu,
+ * ant kurio užvesta pelė arba yra klaviatūros fokusas, ir prisitaiko prie jo dydžio.
+ * Kai pelė palieka punktus, žymeklis grįžta ant dabartinio puslapio punkto
+ * (jei jo meniu nėra – ant išskirtojo „Veiklos“). Grąžina funkciją, kuri žymeklį grąžina be animacijos.
+ */
+function setupNavMarker(nav, top) {
+  const links = [...nav.querySelectorAll(':scope > a:not(.h-nav-mobile)')];
+  const marker = el('div', 'h-nav-marker');
+  marker.setAttribute('aria-hidden', 'true'); // tik puošmena
+  top.after(marker);
+  let marked = null;
+  let leaveTimer = 0;
+
+  const homeLink = () =>
+    links.find((a) => a.getAttribute('aria-current') === 'page') ??
+    links.find((a) => a.classList.contains('h-nav-highlight')) ??
+    null;
+
+  const moveTo = (link) => {
+    clearTimeout(leaveTimer);
+    marked = link;
+    for (const a of links) a.classList.toggle('is-marked', a === link);
+    marker.classList.toggle('is-visible', Boolean(link));
+    if (!link) return;
+    // offsetLeft / offsetTop – nuo skydelio krašto, be įslydimo animacijos poslinkio
+    marker.style.width = `${link.offsetWidth}px`;
+    marker.style.height = `${link.offsetHeight}px`;
+    marker.style.transform = `translate(${link.offsetLeft}px, ${link.offsetTop}px)`;
+    marker.style.setProperty('--i', link.style.getPropertyValue('--i') || '0');
+  };
+
+  // Tarp punktų yra mažas tarpas, todėl grįžtame tik po akimirkos – jei pelė neužėjo ant kito.
+  const goHomeSoon = () => {
+    clearTimeout(leaveTimer);
+    leaveTimer = setTimeout(() => moveTo(homeLink()), 80);
+  };
+
+  for (const link of links) {
+    link.addEventListener('pointerenter', () => moveTo(link));
+    link.addEventListener('pointerleave', goHomeSoon);
+    link.addEventListener('focus', () => moveTo(link));
+    link.addEventListener('blur', goHomeSoon);
+  }
+  // Pakeitus kalbą punktų plotis pasikeičia: žymeklį pritaikome, kai nauji tekstai jau įrašyti.
+  document.addEventListener('voluntis:lang', () => requestAnimationFrame(() => moveTo(marked)));
+  globalThis.addEventListener('resize', () => moveTo(marked));
+
+  return () => {
+    marker.classList.add('no-anim');
+    moveTo(homeLink());
+    void marker.offsetWidth; // naršyklė pritaiko vietą be perėjimo
+    marker.classList.remove('no-anim');
+  };
+}
+
+/**
+ * Skydelio punktams (be viršaus su X) suteikia eilės numerį --i:
+ * atidarant meniu jie įslysta iš kairės po vieną (žr. base.css, h-nav-in).
+ */
+/**
+ * Meniu skydelis atsiranda ratu iš mygtuko „Meniu“. Rato centras – mygtuko vidurys,
+ * skaičiuojamas nuo skydelio kampo (CSS kintamieji --menu-x ir --menu-y, žr. base.css).
+ */
+function placeMenuCircle(nav, menu) {
+  const button = menu.getBoundingClientRect();
+  const panel = nav.getBoundingClientRect();
+  nav.style.setProperty('--menu-x', `${button.left + button.width / 2 - panel.left}px`);
+  nav.style.setProperty('--menu-y', `${button.top + button.height / 2 - panel.top}px`);
+}
+
+function staggerDrawerItems(nav, top) {
+  const items = [...nav.children].filter(
+    (node) => node !== top && !node.classList.contains('h-nav-marker'),
+  );
+  items.forEach((node, index) => node.style.setProperty('--i', String(index)));
+}
+
+/** Tab ant paskutinio elemento grįžta į pirmą (ir atvirkščiai su Shift+Tab). */
+function keepFocusInside(container, event) {
+  // Iš radijo mygtukų grupės (kalba) Tab pasiekia tik pažymėtąjį, todėl kitų nesiskaičiuojame.
+  const items = [...container.querySelectorAll('a[href], button, input')].filter(
+    (node) =>
+      !node.hidden && node.offsetParent !== null && !(node.type === 'radio' && !node.checked),
+  );
+  if (items.length === 0) return;
+  const first = items[0];
+  const last = items.at(-1);
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
 }
 
 /** Viršaus mygtukas kompiuteriui („Prisijungti“, „Registruotis“, „Atsijungti“). */
@@ -290,6 +604,20 @@ function headerButton(tag, key, auth, current = false) {
   node.hidden = auth === 'user';
   if (current) node.setAttribute('aria-current', 'page');
   return node;
+}
+
+/**
+ * Prideda mygtukui mažą lapelį, kuris išdygsta prieš tekstą užvedus pelę (žr. .h-btn-leafy CSS).
+ * Tekstą perkeliame į atskirą <span>, nes vertimas (data-i18n) perrašo visą elemento turinį.
+ */
+function addLeaf(button) {
+  const text = el('span');
+  text.dataset.i18n = button.dataset.i18n;
+  delete button.dataset.i18n;
+  const leaf = el('span', 'h-btn-leaf');
+  leaf.setAttribute('aria-hidden', 'true'); // tik puošmena
+  button.classList.add('h-btn-leafy');
+  button.append(leaf, text);
 }
 
 /** Tas pats telefono meniu punktas (kompiuteryje paslėptas). */
@@ -307,6 +635,58 @@ function navItem(tag, key, auth, href, current = false) {
   }
   if (current) node.setAttribute('aria-current', 'page');
   return node;
+}
+
+/** Telefono meniu punktas „Valdymo skydelis“ / „Į svetainę“ (žr. updateAreaSwitch). */
+function areaSwitchNavItem() {
+  const node = navItem('a', 'nav.controlPanel', 'user', '/');
+  node.dataset.areaSwitch = '';
+  return node;
+}
+
+/** Telefono meniu punktas „Administratoriaus skydelis“ (žr. updateAdminLink). */
+function adminNavItem() {
+  const node = navItem('a', 'nav.adminPanel', 'user', '/admin');
+  node.dataset.adminLink = '';
+  return node;
+}
+
+/**
+ * Ar rodyti „Administratoriaus skydelis“: tik administratoriui ir ne pačiame skydelyje.
+ * `areaKey` – <body data-area> reikšmė (undefined viešuose puslapiuose).
+ */
+export function showAdminLink(user, areaKey) {
+  return user?.role === 'admin' && areaKey !== 'admin';
+}
+
+function updateAdminLink(header, user) {
+  const show = showAdminLink(user, currentAreaKey());
+  for (const node of header.querySelectorAll('[data-admin-link]')) node.hidden = !show;
+}
+
+/**
+ * Kur veda perjungimo nuoroda: viešame puslapyje – į vartotojo erdvę („Valdymo skydelis“),
+ * erdvėje – į pagrindinį puslapį („Į svetainę“). null – nuorodos nerodome
+ * (vartotojas be savo erdvės arba mokinio erdvė, kur meniu tik trys punktai).
+ */
+export function areaSwitchLink(user, inArea, inStudentArea = false) {
+  const home = homeFor(user);
+  if (!user || home === '/' || inStudentArea) return null;
+  // Administratoriui viešuose puslapiuose jau rodomas „Administratoriaus skydelis“ (showAdminLink).
+  if (user.role === 'admin' && !inArea) return null;
+  return inArea ? { href: '/', key: 'nav.toSite' } : { href: home, key: 'nav.controlPanel' };
+}
+
+function updateAreaSwitch(header, user) {
+  const link = areaSwitchLink(user, Boolean(currentArea()), isStudentArea());
+  for (const node of header.querySelectorAll('[data-area-switch]')) {
+    node.hidden = !link;
+    if (!link) continue;
+    node.href = link.href;
+    const text = node.querySelector('[data-i18n]') ?? node;
+    text.dataset.i18n = link.key;
+    text.textContent = t(link.key, getLang());
+  }
 }
 
 /** Telefono meniu eilutė „Prisijungta kaip Vardas“. */
@@ -357,6 +737,8 @@ export function showAccount(header, user) {
   for (const node of header.querySelectorAll('[data-user-name]')) {
     node.textContent = user ? user.firstName : '';
   }
+  updateAreaSwitch(header, user);
+  updateAdminLink(header, user);
 }
 
 /**
@@ -370,54 +752,68 @@ async function guardArea(area) {
   const target = areaRedirect(user, pathname + search, area.role);
   if (target) {
     globalThis.location.replace(target);
-    return;
+    return false;
   }
   document.querySelector('main').hidden = false;
+  scrollToHash();
+  return true;
 }
 
-/** Piešia apačią: kontaktai (jei užpildyti) ir teisinė informacija. */
+/**
+ * Kol turinys paslėptas, naršyklė negali nuslinkti iki #skyriaus (pvz. /mokytojas#veiklos).
+ * Todėl parodę turinį nuslenkame patys.
+ */
+function scrollToHash() {
+  const id = decodeURIComponent(globalThis.location.hash.slice(1));
+  const target = id && document.getElementById(id);
+  if (target) target.scrollIntoView();
+}
+
+/** Vienas apačios punktas: nuoroda, jei yra `href`, kitaip paprastas tekstas. */
+function footerItem({ key, text, href }) {
+  const item = el(href ? 'a' : 'span', '', text ?? '');
+  if (href) item.href = href;
+  if (key) item.dataset.i18n = key;
+  return item;
+}
+
+/**
+ * Piešia apačią: keturi stulpeliai su nuorodomis, po jais teisinė informacija
+ * ir autorių teisės. Tekstus išverčia applyTranslations (data-i18n).
+ */
 function buildFooter(footer, { mapCredit = false } = {}) {
   footer.className = 'h-footer';
-  const contactsRow = el('div', 'h-wrap h-footer-contacts');
-  contactsRow.dataset.contacts = '';
 
-  const bottom = el('div', 'h-wrap h-footer-bottom');
-  const copy = el('span', '', `© ${new Date().getFullYear()} Voluntis · Vilnius`);
-  const legal = el('nav');
-  legal.dataset.i18nLabel = 'nav.legal';
-  const privacy = el('a');
-  privacy.href = '/privatumas';
-  privacy.dataset.i18n = 'nav.privacy';
-  legal.append(privacy);
-  bottom.append(copy, legal);
-  if (mapCredit) {
-    const credit = el('span');
-    credit.dataset.i18n = 'footer.mapData';
-    bottom.append(credit);
+  const columns = el('div', 'h-wrap h-footer-columns');
+  for (const column of footerColumns) {
+    const box = el('div', 'h-footer-column');
+    const title = el('h2', 'h-footer-title');
+    title.dataset.i18n = column.titleKey;
+    const list = el('ul', 'h-footer-list');
+    for (const item of column.items) {
+      const li = el('li');
+      li.append(footerItem(item));
+      list.append(li);
+    }
+    box.append(title, list);
+    columns.append(box);
   }
-  footer.replaceChildren(contactsRow, bottom);
-}
 
-/** Užpildo kontaktų eilutę apačioje. Tušti kontaktai nerodomi. */
-function renderContacts(lang) {
-  const row = document.querySelector('[data-contacts]');
-  if (!row) return;
-  const parts = [];
-  const add = (labelKey, text, href) => {
-    const item = el('span');
-    item.append(el('strong', '', t(labelKey, lang)), ' ');
-    const link = el('a', '', text);
-    link.href = href;
-    item.append(link);
-    parts.push(item);
-  };
-  if (contacts.email) add('footer.email', contacts.email, `mailto:${contacts.email}`);
-  if (contacts.phone)
-    add('footer.phone', contacts.phone, `tel:${contacts.phone.replace(/\s/g, '')}`);
-  if (contacts.social.label && contacts.social.url)
-    add('footer.social', contacts.social.label, contacts.social.url);
-  row.replaceChildren(...parts);
-  row.hidden = parts.length === 0;
+  const legal = el('nav', 'h-wrap h-footer-legal');
+  legal.dataset.i18nLabel = 'nav.legal';
+  const legalList = el('ul');
+  const legalItems = mapCredit ? [...footerLegal, { key: 'footer.mapData' }] : footerLegal;
+  for (const item of legalItems) {
+    const li = el('li');
+    li.append(footerItem(item));
+    legalList.append(li);
+  }
+  legal.append(legalList);
+
+  const copy = el('div', 'h-wrap h-footer-copy');
+  copy.append(el('p', '', `© ${new Date().getFullYear()} Voluntis · Vilnius`));
+
+  footer.replaceChildren(columns, legal, copy);
 }
 
 /**
@@ -435,19 +831,81 @@ export function setupPage({ page, render, mapCredit = false }) {
   const area = currentArea();
   if (area) guardArea(area);
   if (footer) buildFooter(footer, { mapCredit });
+  setupBackToTop();
 
   const draw = () => {
     const lang = getLang();
     applyTranslations(document, lang);
-    renderContacts(lang);
     render(lang);
   };
-  document.querySelector('[data-lang-toggle]')?.addEventListener('click', () => {
-    setLang(getLang() === 'lt' ? 'en' : 'lt');
+  // Kalba pasirenkama meniu skydelio nustatymuose (settings.js).
+  document.addEventListener('voluntis:lang', (event) => {
+    setLang(event.detail);
     draw();
   });
   draw();
   enhanceSelects();
+}
+
+// ---------- Mygtukas „Į viršų“ ----------
+
+/** Kiek pikselių reikia nuslinkti žemyn, kad atsirastų mygtukas „Į viršų“. */
+export const BACK_TO_TOP_OFFSET = 400;
+
+/** Ar rodyti mygtuką „Į viršų“? Taip, kai nuslinkta daugiau nei BACK_TO_TOP_OFFSET. */
+export function shouldShowBackToTop(scrollY) {
+  return scrollY > BACK_TO_TOP_OFFSET;
+}
+
+/**
+ * Apvalių kampų mygtukas dešiniame apatiniame kampe. Atsiranda nuslinkus žemyn,
+ * paspaudus sklandžiai grąžina į puslapio viršų (be animacijos, jei vartotojas jų nenori).
+ */
+function setupBackToTop() {
+  const button = el('button', 'h-to-top');
+  button.type = 'button';
+  button.dataset.i18nLabel = 'nav.backToTop';
+  button.setAttribute('aria-label', t('nav.backToTop', getLang()));
+  button.append(backToTopArrow());
+  document.body.append(button);
+
+  // Pagrindiniame puslapyje (su žemėlapiu) mygtukas ryškėja kartu su viršaus fonu:
+  // ta pati reikšmė --map-fade, tas pats slinkimo momentas. Kituose puslapiuose –
+  // atsiranda nuslinkus BACK_TO_TOP_OFFSET.
+  const map = document.querySelector('[data-city]');
+  const header = document.querySelector('[data-site-header]');
+  const linkedToMap = Boolean(map && header);
+  button.classList.toggle('is-map-linked', linkedToMap);
+
+  const update = () => {
+    if (linkedToMap) {
+      const fade = currentMapFade(map, header);
+      button.style.setProperty('--map-fade', fade.toFixed(3));
+      button.classList.toggle('is-visible', fade > 0);
+    } else {
+      button.classList.toggle('is-visible', shouldShowBackToTop(globalThis.scrollY));
+    }
+  };
+  globalThis.addEventListener('scroll', update, { passive: true });
+  globalThis.addEventListener('resize', update);
+  update();
+
+  button.addEventListener('click', () => {
+    const reduceMotion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    globalThis.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+  });
+}
+
+/** Rodyklė aukštyn (SVG). Ekrano skaitytuvai jos neskaito – pavadinimas yra aria-label. */
+function backToTopArrow() {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('class', 'h-to-top-icon');
+  svg.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS(SVG_NS, 'path');
+  path.setAttribute('d', 'M12 19V5M5 12l7-7 7 7');
+  svg.append(path);
+  return svg;
 }
 
 // ---------- Dažni klausimai ----------

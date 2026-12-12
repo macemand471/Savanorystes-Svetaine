@@ -28,10 +28,14 @@
             <div class="p-actions">
               <a
                 class="h-btn h-btn-yellow"
-                href="/organizacijoms#nauja-veikla"
+                href="/organizacija/nauja-veikla"
                 data-i18n="org.newActivity"
               ></a>
-              <a class="h-btn h-btn-line" href="#patvirtinti" data-i18n="org.toConfirm"></a>
+              <a
+                class="h-btn h-btn-line"
+                href="/organizacija/valandos"
+                data-i18n="org.toConfirm"
+              ></a>
             </div>
           </div>
 
@@ -59,37 +63,38 @@
         </div>
       </section>
 
-      <!-- 2. Valandų patvirtinimas po įvykusios veiklos -->
-      <section class="h-wrap g-section" id="patvirtinti" tabindex="-1">
-        <div class="p-panel">
-          <div class="o-confirm-head">
+      <!-- 2. Kur laukia valandų patvirtinimas (visas sąrašas – /organizacija/valandos) -->
+      <section class="h-wrap g-section" id="patvirtinti">
+        <div class="p-panel og-waiting">
+          <div class="p-panel-head">
             <div>
               <h2 class="p-panel-title" data-i18n="org.confirmTitle"></h2>
-              <p class="p-small" data-confirm-meta></p>
+              <p class="p-small" data-i18n="org.confirmText"></p>
             </div>
-            <button
-              class="h-btn h-btn-dark h-btn-small"
-              type="button"
-              data-confirm-all
-              data-i18n="orgs.confirmAll"
-            ></button>
+            <a class="h-btn h-btn-dark h-btn-small" href="/organizacija/valandos">
+              <span data-i18n="org.openHours"></span>
+              <svg class="h-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 6l6 6-6 6" />
+              </svg>
+            </a>
           </div>
-          <p class="o-waiting" aria-live="polite" data-waiting></p>
-          <ul class="o-people" data-people></ul>
-          <p class="p-demo-note o-note" data-i18n="demo.local"></p>
+          <ul class="og-waiting-list" data-waiting-list></ul>
         </div>
       </section>
 
       <!-- 3. Organizacijos veiklos -->
-      <section class="h-wrap g-section g-last">
+      <section class="h-wrap g-section g-last" id="veiklos" tabindex="-1">
         <div class="p-panel">
           <div class="p-panel-head">
             <div>
               <h2 class="p-panel-title" data-i18n="org.listTitle"></h2>
               <p class="p-small" data-i18n="org.listText"></p>
             </div>
-            <span class="p-badge" data-i18n="demo.note"></span>
           </div>
+          <!-- Nepatvirtintai organizacijai: veiklos viešai matomos tik patvirtinus -->
+          <p class="p-status o-locked" data-public-note data-i18n="org.publicNote" hidden></p>
+          <p class="p-status o-locked" data-list-note hidden></p>
+          <p class="p-status" role="status" data-activity-status></p>
           <ul class="g-list" data-org-list></ul>
         </div>
       </section>
