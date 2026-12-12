@@ -73,9 +73,6 @@ export default {
     'schools.faq4.q': 'Kaip valandos patenka į el. dienyną?',
     'schools.faq4.a':
       'Mokytojas atsisiunčia klasės valandų failą (CSV) ir perkelia jį į elektroninį dienyną.',
-    'schools.ctaTitle': 'Prijunkite savo mokyklą',
-    'schools.ctaText': 'Parašykite mums, ir kartu viską paruošime.',
-    'schools.contact': 'Susisiekti',
     'schools.dialogTitle': 'Prijungti mokyklą',
     'schools.dialogText': 'Palikite kontaktus, ir mes su jumis susisieksime.',
     'schools.schoolName': 'Mokyklos pavadinimas',
@@ -156,9 +153,6 @@ export default {
     'schools.faq4.q': 'How do hours get into the e-diary?',
     'schools.faq4.a':
       'The teacher downloads the class hours file (CSV) and moves it into the electronic diary.',
-    'schools.ctaTitle': 'Connect your school',
-    'schools.ctaText': 'Write to us and we will set everything up together.',
-    'schools.contact': 'Contact us',
     'schools.dialogTitle': 'Connect your school',
     'schools.dialogText': 'Leave your details and we will get in touch.',
     'schools.schoolName': 'School name',

@@ -97,7 +97,6 @@ export default {
     'teachers.faq4.q': 'Kaip perkelti valandas į el. dienyną?',
     'teachers.faq4.a':
       'Skiltyje „Eksportas“ atsisiųskite CSV failą. Jį galima atidaryti su Excel ir perkelti į dienyną.',
-    'teachers.ctaTitle': 'Sukurkite pirmąją klasę',
     'teachers.dialogTitle': 'Nauja klasė',
     'teachers.dialogText': 'Įrašykite klasę ir mokyklą. Gausite naują klasės kodą.',
     'teachers.className': 'Klasė',
@@ -206,7 +205,6 @@ export default {
     'teachers.faq4.q': 'How do I move hours to the e-diary?',
     'teachers.faq4.a':
       'Download the CSV file under “Export”. You can open it in Excel and add it to the diary.',
-    'teachers.ctaTitle': 'Create your first class',
     'teachers.dialogTitle': 'New class',
     'teachers.dialogText': 'Enter the class and school. You will get a new class code.',
     'teachers.className': 'Class',
