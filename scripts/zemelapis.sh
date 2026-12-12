@@ -26,10 +26,12 @@ mkdir -p "$WORK/data/sources"
 if [ ! -s "$OSM" ]; then
   for url in \
     https://download.geofabrik.de/europe/lithuania-latest.osm.pbf \
-    https://download.openstreetmap.fr/extracts/europe/lithuania-latest.osm.pbf \
-    https://download.bbbike.org/osm/bbbike/Vilnius/Vilnius.osm.pbf; do
+    https://download.openstreetmap.fr/extracts/europe/lithuania.osm.pbf \
+    https://download.openstreetmap.fr/extracts/europe/lithuania-latest.osm.pbf; do
     echo "Siunčiama: $url"
-    if curl -fL --retry 3 --retry-delay 10 --connect-timeout 30 -o "$OSM" "$url"; then break; fi
+    if curl -fL --retry 4 --retry-all-errors --retry-delay 20 --connect-timeout 30 -o "$OSM" "$url"; then
+      break
+    fi
     rm -f "$OSM"
   done
 fi
