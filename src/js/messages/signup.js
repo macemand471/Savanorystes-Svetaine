@@ -15,6 +15,8 @@ export default {
     'signup.closed': 'Į šią veiklą užsirašyti nebegalima.',
     'signup.needsConsent':
       'Kad galėtum užsirašyti, tavo tėvai turi paspausti „Sutinku“ laiške. Laišką iš naujo gali išsiųsti savo profilyje.',
+    'signup.needsClass':
+      'Tėvai jau sutiko. Dar prisijunk prie savo klasės su mokytojo kodu (profilyje, „Mano klasė“). Kai mokytojas tave priims, galėsi užsirašyti.',
     'signup.failed': 'Kažkas nepavyko. Pabandyk dar kartą po minutės.',
   },
   en: {
@@ -32,6 +34,8 @@ export default {
     'signup.closed': 'You can no longer sign up for this activity.',
     'signup.needsConsent':
       'To sign up, your parents need to click “I agree” in our email. You can send the email again from your profile.',
+    'signup.needsClass':
+      'Your parents have agreed. Now join your class with your teacher’s code (in your profile, “My class”). Once your teacher accepts you, you can sign up.',
     'signup.failed': 'Something went wrong. Please try again in a minute.',
   },
 };

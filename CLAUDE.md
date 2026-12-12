@@ -38,7 +38,9 @@ kur logika nėra akivaizdi. Kai baigi užduotį, trumpai lietuviškai paaiškink
   nurodo mokyklą, klasę (5–12) ir gimimo metus; svetainė pati apskaičiuoja, ar jam jau 14 m. (tais metais, kai
   sueina 14, dar klausiama, ar gimtadienis jau buvo). Nuo 14 m. sutikimą duoda pats, jaunesnio tėvai gauna laišką ir puslapyje `/tevu-sutikimas`
   paspaudžia „Sutinku“ (arba „Nesutinku“ – paskyra ištrinama). Kol sutikimo nėra, mokinys gali prisijungti,
-  bet į veiklas užsirašyti negali; po 14 d. tokia paskyra ištrinama. Logika – `public/api/_lib/student.php`.
+  bet į veiklas užsirašyti negali; po 14 d. (nuo paskutinio laiško) tokia paskyra ištrinama. Jaunesnis nei 14 m. užsirašyti
+  gali tik būdamas ir patvirtinto mokytojo klasėje (`consent_state()`: `pending` / `needsClass` / `ok`); mokytojas mato
+  tėvų el. paštą ir gali sutikimą panaikinti (`revokeConsent` faile `/api/mokytojas/mokinys.php`). Logika – `public/api/_lib/student.php`.
   Veiklų puslapyje mokinys užsirašo ar atsisako (`/api/mokinys/registracija.php`, tikrinamos laisvos vietos),
   užsirašę patenka į `activity_registrations` ir organizacija juos mato.
 - Organizacijos erdvė (`organizacija/`): `/organizacija` (skydelis: skaičiai, kur laukia valandų patvirtinimas,

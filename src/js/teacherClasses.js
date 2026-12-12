@@ -117,8 +117,8 @@ export function fromServer(klass) {
 
 /** Prašymą pateikęs mokinys, kai mokytojas jį priima: klasėje, bet dar be valandų. */
 export function studentFromRequest(request) {
-  const { id, name, grade, birthYear, consent } = request;
-  return withTotal({ id, name, grade, birthYear, consent, confirmed: [] });
+  const { id, name, grade, birthYear, consent, parentEmail } = request;
+  return withTotal({ id, name, grade, birthYear, consent, parentEmail, confirmed: [] });
 }
 
 /** Nuoroda, kurią atidaro QR kodas: mokinio erdvė su jau įrašytu klasės kodu. */

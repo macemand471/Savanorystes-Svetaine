@@ -326,8 +326,13 @@ hash=$(php -r 'echo password_hash("mok-slaptazodis", PASSWORD_DEFAULT);')
 future=$(date -d '+7 days' +%F)
 consent_token=$(php -r 'echo bin2hex(random_bytes(32));')
 consent_hash=$(php -r 'echo hash("sha256", $argv[1]);' "$consent_token")
-sql "DELETE FROM users WHERE email IN ('$ORG18', '$VYR', '$JAUN', '$KITAS');
+TCH18='sutikimo-mokytoja@pvz.lt'
+TCH18B='kita-sutikimo-mokytoja@pvz.lt'
+JAR18T="$(mktemp)"
+JAR18B="$(mktemp)"
+sql "DELETE FROM users WHERE email IN ('$ORG18', '$VYR', '$JAUN', '$KITAS', '$TCH18', '$TCH18B');
      INSERT INTO users (email, password_hash, role, first_name, last_name) VALUES
+       ('$TCH18', '$hash', 'teacher', 'Ina', 'Mokytoja'), ('$TCH18B', '$hash', 'teacher', 'Ugnė', 'Kita'),
        ('$ORG18', '$hash', 'organization', 'Rasa', 'Registruotoja'),
        ('$VYR', '$hash', 'student', 'Vytas', 'Vyresnis'),
        ('$JAUN', '$hash', 'student', 'Jonukas', 'Jaunesnis'),
@@ -363,6 +368,17 @@ out=$(api tevu-sutikimas.php "{\"token\":\"$consent_token\",\"answer\":\"yes\"}"
 [ "$(status "$out")" = 200 ] || fail "tėvų sutikimas: $out"
 out=$(api tevu-sutikimas.php "{\"token\":\"$consent_token\",\"answer\":\"no\"}" "$JAR10")
 [ "$(status "$out")" = 404 ] || fail "nuoroda veikė antrą kartą: $out"
+# Jaunesnis nei 14 m.: be patvirtinto mokytojo klasės užsirašyti dar negali (antra sutikimo patikra).
+whoami "$JAR9" | grep -q '"consent":"needsClass"' || fail "nėra needsClass būsenos"
+out=$(api mokinys/registracija.php "{\"action\":\"register\",\"activityId\":$act}" "$JAR9")
+[ "$(status "$out")" = 403 ] && grep -q '"error":"signup.needsClass"' <<<"$out" || fail "užsirašė be klasės: $out"
+# Klasė, kurios mokytojas nepatvirtintas, netinka; patvirtinto – tinka.
+sql "INSERT INTO teachers (user_id, school_name) SELECT id, 'Bandymų progimnazija' FROM users WHERE email IN ('$TCH18', '$TCH18B');
+     INSERT INTO classes (teacher_id, name, join_code) SELECT id, '6a', 'STAAA2' FROM users WHERE email = '$TCH18';
+     UPDATE students s JOIN users u ON u.id = s.user_id
+       SET s.class_id = (SELECT id FROM classes WHERE join_code = 'STAAA2') WHERE u.email = '$JAUN';"
+whoami "$JAR9" | grep -q '"consent":"needsClass"' || fail "nepatvirtinto mokytojo klasė tiko"
+sql "UPDATE teachers t JOIN users u ON u.id = t.user_id SET t.approved_at = NOW() WHERE u.email IN ('$TCH18', '$TCH18B');"
 whoami "$JAR9" | grep -q '"consent":"ok"' || fail "sutikimas neįrašytas"
 out=$(api mokinys/registracija.php "{\"action\":\"register\",\"activityId\":$act}" "$JAR9")
 [ "$(status "$out")" = 200 ] || fail "su sutikimu neužsirašė: $out"
@@ -380,13 +396,28 @@ out=$(api mokinys/registracija.php "{\"action\":\"register\",\"activityId\":$act
 [ "$(status "$out")" = 200 ] || fail "atsilaisvinusi vieta neužimta: $out"
 # Organizacija mato užsirašiusįjį savo skydelyje (tik vardą, be el. pašto).
 [ "$(sql "SELECT COUNT(*) FROM activity_registrations WHERE activity_id = $act;")" = 1 ] || fail "registracijų skaičius"
+# Mokytojas mato tėvų adresą ir gali panaikinti sutikimą; kitas mokytojas – ne.
+jaun_id=$(sql "SELECT id FROM users WHERE email = '$JAUN';")
+api prisijungti.php "{\"email\":\"$TCH18\",\"password\":\"mok-slaptazodis\"}" "$JAR18T" >/dev/null
+api prisijungti.php "{\"email\":\"$TCH18B\",\"password\":\"mok-slaptazodis\"}" "$JAR18B" >/dev/null
+curl -sf -b "$JAR18T" "$BASE/mokytojas/klases.php" | grep -q '"parentEmail":"tevai@pvz.lt"' || fail "mokytojas nemato tėvų adreso"
+curl -sf -b "$JAR18T" "$BASE/mokytojas/klases.php" | grep -q '"name":"Vytas' && fail "mokytojas mato ne savo mokinį"
+out=$(api mokytojas/mokinys.php "{\"action\":\"revokeConsent\",\"studentId\":$jaun_id}" "$JAR18B")
+[ "$(status "$out")" = 404 ] || fail "kitas mokytojas panaikino sutikimą: $out"
+out=$(api mokytojas/mokinys.php "{\"action\":\"revokeConsent\",\"studentId\":$jaun_id}" "$JAR18T")
+[ "$(status "$out")" = 200 ] || fail "mokytojas nepanaikino sutikimo: $out"
+whoami "$JAR9" | grep -q '"consent":"pending"' || fail "panaikinus sutikimą mokinys vis dar gali užsirašyti"
+# Senoji tėvų nuoroda nebegalioja, o naują laišką galima siųsti iš karto (nereikia laukti 10 min.).
+curl -s -o /dev/null -w '%{http_code}' "$BASE/tevu-sutikimas.php?token=$consent_token" | grep -q 404 || fail "senoji nuoroda veikia"
+[ "$(sql "SELECT consent_sent_at < NOW() - INTERVAL 9 MINUTE FROM students WHERE user_id = $jaun_id;")" = 1 ] ||
+  fail "po panaikinimo reikia laukti 10 min."
 # Tėvai nesutinka – paskyra ištrinama.
 sql "UPDATE students s JOIN users u ON u.id = s.user_id SET s.consent_at = NULL, s.consent_token_hash = '$consent_hash', s.consent_sent_at = NOW() WHERE u.email = '$JAUN';"
 out=$(api tevu-sutikimas.php "{\"token\":\"$consent_token\",\"answer\":\"no\"}" "$JAR10")
 [ "$(status "$out")" = 200 ] || fail "tėvų nesutikimas: $out"
 [ "$(sql "SELECT COUNT(*) FROM users WHERE email = '$JAUN';")" = 0 ] || fail "paskyra neištrinta"
-sql "DELETE FROM users WHERE email IN ('$ORG18', '$VYR', '$JAUN', '$KITAS');"
-rm -f "$JAR8" "$JAR9" "$JAR10"
+sql "DELETE FROM users WHERE email IN ('$ORG18', '$VYR', '$JAUN', '$KITAS', '$TCH18', '$TCH18B');"
+rm -f "$JAR8" "$JAR9" "$JAR10" "$JAR18T" "$JAR18B"
 
 echo "19. klasės: mokytojas kuria klasę su kodu, mokinys prisijungia, kitas mokytojas jos nemato"
 MOK1='klases-mokytoja@pvz.lt'

@@ -227,6 +227,7 @@ async function registerForActivity(item) {
 const NOTE_KEYS = {
   other: 'signup.noteOther',
   needsConsent: 'signup.needsConsent',
+  needsClass: 'signup.needsClass',
   registered: 'signup.noteRegistered',
   full: 'signup.full',
   open: 'signup.noteOpen',
@@ -238,7 +239,7 @@ function paintSignup(item, language, message = '') {
   const button = document.querySelector('[data-detail-register]');
   const isStudent = mode !== 'guest' && mode !== 'other';
   button.hidden = !isStudent;
-  button.disabled = mode === 'needsConsent' || mode === 'full';
+  button.disabled = mode === 'needsConsent' || mode === 'needsClass' || mode === 'full';
   button.textContent = t(mode === 'registered' ? 'signup.cancel' : 'signup.register', language);
   button.className = `h-btn ${mode === 'registered' ? 'h-btn-line' : 'h-btn-green'}`;
   const key = message || NOTE_KEYS[mode];

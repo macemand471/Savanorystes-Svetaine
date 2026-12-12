@@ -165,6 +165,7 @@ function closePanel() {
 const NOTE_KEYS = {
   other: 'signup.noteOther',
   needsConsent: 'signup.needsConsent',
+  needsClass: 'signup.needsClass',
   registered: 'signup.noteRegistered',
   full: 'signup.full',
   open: 'signup.noteOpen',
