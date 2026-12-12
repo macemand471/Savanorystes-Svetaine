@@ -90,15 +90,14 @@ function stepIcon(number) {
 /** Viena žingsnio kortelė: ikona, numeris kampe, pavadinimas ir trumpas tekstas. */
 function renderStep(number, language) {
   // Kortelių spalvos kartojasi kas 4 žingsnius (kaip puslapyje „Mokiniams“).
+  // Numerių kortelėse nerodome: eilės tvarką ekrano skaitytuvams pasako <ol>.
   const li = el('li', `tg-step tg-c${((number - 1) % 4) + 1}`);
-  const num = el('span', 'tg-num', String(number));
-  num.setAttribute('aria-hidden', 'true');
-  li.append(
+  const head = el('div', 'tg-step-head');
+  head.append(
     stepIcon(number),
-    num,
     el('h3', 'tg-step-title', t(`teachers.guide${number}.title`, language)),
-    el('p', 'tg-step-text', t(`teachers.guide${number}.text`, language)),
   );
+  li.append(head, el('p', 'tg-step-text', t(`teachers.guide${number}.text`, language)));
   return li;
 }
 
