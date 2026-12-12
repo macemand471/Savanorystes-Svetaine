@@ -17,17 +17,6 @@
   scroll-margin-top: var(--header-space);
 }
 
-.tg-phase-num {
-  display: inline-block;
-  margin: 0;
-  font-family: var(--font-poster);
-  font-weight: var(--font-poster-weight);
-  font-size: 22px;
-  letter-spacing: 0.08em;
-  color: var(--color-accent);
-  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
 /* Etapo aprašymas po pavadinimu, ne dešiniajame krašte: akis skaito iš viršaus į apačią. */
 .tg-phase-head {
   flex-direction: column;
@@ -133,13 +122,9 @@
   line-height: 1.55;
 }
 
-/* Etapo antraštė: užvedus pelę numeris pasislenka, pavadinimas nusidažo. */
+/* Etapo antraštė: užvedus pelę pavadinimas nusidažo. */
 .tg-phase-head:hover .h-display {
   color: var(--color-accent);
-}
-
-.tg-phase-head:hover .tg-phase-num {
-  transform: translateX(8px) rotate(-6deg);
 }
 
 /* ---------- Ko daryti nereikia ---------- */
@@ -205,13 +190,11 @@
 
 /* Su „mažiau judesio“ paliekame tik spalvų pokyčius, be judėjimo. */
 @media (prefers-reduced-motion: reduce) {
-  .tg-phase-num,
   .tg-phase-head .h-display,
   .tg-not-list li {
     transition: none;
   }
 
-  .tg-phase-head:hover .tg-phase-num,
   .tg-not-list li:hover {
     transform: none;
   }
