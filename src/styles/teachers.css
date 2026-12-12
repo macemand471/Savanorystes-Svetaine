@@ -251,3 +251,452 @@
     margin: 24px 0;
   }
 }
+
+/* ==========================================================================
+   Viešas puslapis „Mokytojams“: nuosekli instrukcija (tg- = teacher guide).
+   Animacijos užvedus pelę veikia ir su klaviatūra (:focus-within), o su
+   „mažiau judesio“ nustatymu jos išjungiamos (žr. failo apačią).
+   ========================================================================== */
+
+/* ---------- Turinys viršuje (tamsi kortelė su nuorodomis į etapus) ---------- */
+.tg-toc {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tg-toc-title {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-weight: var(--font-display-weight);
+  font-size: clamp(22px, 3vw, 28px);
+  line-height: 1.2;
+  color: var(--color-on-dark);
+}
+
+.tg-toc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.tg-toc-link {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 56px;
+  padding: 10px 16px;
+  border-radius: 16px;
+  border: 1px solid var(--color-line-dark);
+  color: var(--color-on-dark);
+  text-decoration: none;
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    transform 0.25s ease;
+}
+
+.tg-toc-range {
+  flex: none;
+  min-width: 52px;
+  font-family: var(--font-poster);
+  font-weight: var(--font-poster-weight);
+  font-size: 20px;
+  color: var(--color-accent);
+}
+
+.tg-toc-name {
+  flex: 1;
+  font-weight: 600;
+}
+
+.tg-toc-arrow {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.6;
+  transition:
+    transform 0.25s ease,
+    opacity 0.25s ease;
+}
+
+.tg-toc-link:hover,
+.tg-toc-link:focus-visible {
+  background: var(--color-moss);
+  border-color: var(--color-accent);
+  transform: translateX(6px);
+}
+
+.tg-toc-link:hover .tg-toc-arrow,
+.tg-toc-link:focus-visible .tg-toc-arrow {
+  opacity: 1;
+  transform: translateY(3px);
+  color: var(--color-accent);
+}
+
+/* ---------- Etapas: antraštė kairėje, žingsniai dešinėje ---------- */
+.tg-phase {
+  scroll-margin-top: var(--header-space);
+}
+
+.tg-phase-grid {
+  display: grid;
+  gap: 28px;
+}
+
+.tg-phase-head .h-display {
+  margin: 0 0 12px;
+  font-size: clamp(34px, 4.2vw, 52px);
+  overflow-wrap: break-word;
+}
+
+.tg-phase-head .p-head-text {
+  margin: 0;
+}
+
+.tg-phase-num {
+  margin: 0 0 4px;
+  font-family: var(--font-poster);
+  font-weight: var(--font-poster-weight);
+  font-size: 56px;
+  line-height: 1;
+  color: var(--color-accent);
+}
+
+@media (min-width: 960px) {
+  .tg-phase-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 48px;
+    align-items: start;
+  }
+
+  /* Etapo pavadinimas lieka matomas, kol slenkate jo žingsnius. */
+  .tg-phase-head {
+    position: sticky;
+    top: calc(var(--header-space) + 24px);
+  }
+}
+
+/* ---------- Žingsniai: laiko juosta su numeriais ---------- */
+.tg-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+}
+
+.tg-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 16px;
+  padding: 20px;
+  border-radius: var(--radius-card);
+  background: var(--color-white);
+  border: 1px solid var(--color-line-light);
+  transition:
+    transform 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+/* Linija tarp numerių jungia žingsnius į vieną kelią. */
+.tg-step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 43px;
+  top: 72px;
+  bottom: -17px;
+  width: 2px;
+  background: var(--color-line-dark);
+}
+
+.tg-num {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-weight: var(--font-display-weight);
+  font-size: 22px;
+  border: 2px solid var(--color-accent);
+  color: var(--color-accent);
+  background: var(--color-white);
+  position: relative;
+  z-index: 1;
+  transition:
+    transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+
+.tg-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.tg-step-title {
+  margin: 10px 0 0;
+  font-family: var(--font-display);
+  font-weight: var(--font-display-weight);
+  font-size: 20px;
+  line-height: 1.3;
+}
+
+/* Žymeklio efektas: užvedus pelę po pavadinimu „nubraukiama“ geltona juosta. */
+.tg-hl {
+  background-image: linear-gradient(var(--color-accent-soft), var(--color-accent-soft));
+  background-repeat: no-repeat;
+  background-position: 0 88%;
+  background-size: 0% 0.4em;
+  transition: background-size 0.45s ease;
+}
+
+.tg-step-text {
+  margin: 0;
+  color: var(--color-muted);
+  line-height: 1.6;
+  transition: color 0.3s ease;
+}
+
+/* ---------- „Kur spausti“: mygtukų seka ---------- */
+.tg-where {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 4px;
+}
+
+.tg-where-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+
+.tg-cursor {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+  transition: transform 0.3s ease;
+}
+
+.tg-path {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Kiekvienas „mygtukas“ – tik paveikslėlis, ne tikras mygtukas, todėl tik tekstas. */
+.tg-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--color-input-border);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text);
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease,
+    transform 0.25s ease;
+  transition-delay: calc(var(--chip-i, 0) * 120ms);
+}
+
+/* Rodyklė tarp mygtukų (piešiama CSS, ekrano skaitytuvas jos neskaito). */
+.tg-path-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tg-path-item + .tg-path-item::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  margin-right: 4px;
+  border-top: 2px solid var(--color-muted);
+  border-right: 2px solid var(--color-muted);
+  transform: rotate(45deg);
+}
+
+/* ---------- Animacijos užvedus pelę ar fokusavus klaviatūra ---------- */
+.tg-step:hover,
+.tg-step:focus-within {
+  transform: translateY(-4px);
+  border-color: var(--color-accent);
+  box-shadow: 0 14px 32px rgb(0 0 0 / 35%);
+}
+
+.tg-step:hover .tg-num,
+.tg-step:focus-within .tg-num {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  transform: scale(1.12) rotate(-8deg);
+}
+
+.tg-step:hover .tg-hl,
+.tg-step:focus-within .tg-hl {
+  background-size: 100% 0.4em;
+}
+
+.tg-step:hover .tg-step-text {
+  color: var(--color-text);
+}
+
+.tg-step:hover .tg-cursor {
+  transform: translate(2px, 2px);
+}
+
+/* Mygtukai užsidega iš eilės – parodo, kokia tvarka spausti. */
+.tg-step:hover .tg-chip,
+.tg-step:focus-within .tg-chip {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-on-accent);
+  transform: translateY(-2px);
+}
+
+/* Etapo pavadinimas: užvedus pelę raidės praretėja, numeris pasisuka. */
+.tg-phase-head .h-display {
+  transition:
+    letter-spacing 0.4s ease,
+    color 0.4s ease;
+}
+
+.tg-phase-num {
+  display: inline-block;
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.tg-phase-head:hover .h-display {
+  letter-spacing: 0.01em;
+  color: var(--color-accent);
+}
+
+.tg-phase-head:hover .tg-phase-num {
+  transform: translateX(8px) rotate(-6deg);
+}
+
+/* ---------- Ko daryti nereikia ---------- */
+.tg-not-wrap {
+  padding-block: var(--section-space) 0;
+}
+
+.tg-not-list {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.tg-not-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  line-height: 1.5;
+  transition: transform 0.25s ease;
+}
+
+.tg-not-list svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  /* Varnelė „nusipiešia“ iš naujo užvedus pelę. */
+  stroke-dasharray: 24;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.5s ease;
+}
+
+.tg-not-list li:hover {
+  transform: translateX(6px);
+}
+
+.tg-not-list li:hover svg {
+  animation: tg-draw 0.6s ease;
+}
+
+@keyframes tg-draw {
+  from {
+    stroke-dashoffset: 24;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (min-width: 720px) {
+  .tg-not-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Su „mažiau judesio“ paliekame tik spalvų pokyčius, be judėjimo. */
+@media (prefers-reduced-motion: reduce) {
+  .tg-toc-link,
+  .tg-toc-arrow,
+  .tg-step,
+  .tg-num,
+  .tg-hl,
+  .tg-chip,
+  .tg-cursor,
+  .tg-phase-num,
+  .tg-phase-head .h-display,
+  .tg-not-list li {
+    transition: none;
+  }
+
+  .tg-toc-link:hover,
+  .tg-toc-link:focus-visible,
+  .tg-step:hover,
+  .tg-step:focus-within,
+  .tg-step:hover .tg-num,
+  .tg-step:focus-within .tg-num,
+  .tg-step:hover .tg-chip,
+  .tg-step:focus-within .tg-chip,
+  .tg-phase-head:hover .tg-phase-num,
+  .tg-not-list li:hover,
+  .tg-toc-link:hover .tg-toc-arrow {
+    transform: none;
+  }
+
+  .tg-phase-head:hover .h-display {
+    letter-spacing: normal;
+  }
+
+  .tg-not-list li:hover svg {
+    animation: none;
+  }
+}

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Klasės valandų apskaita ir eksportas į elektroninį dienyną."
+      content="Kaip mokytojui naudotis Voluntis: žingsnis po žingsnio nuo paskyros iki valandų el. dienyne."
     />
     <meta name="theme-color" content="#232b14" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -17,7 +17,7 @@
     <header data-site-header></header>
 
     <main id="turinys">
-      <!-- 1. Viršus su klasės kodu -->
+      <!-- 1. Viršus: kam skirta ir trumpas turinys (nuorodos į etapus) -->
       <section class="h-wrap p-hero">
         <div class="p-hero-grid">
           <div class="p-hero-text">
@@ -31,120 +31,78 @@
                 data-create-class
                 data-i18n="teachers.create"
               ></a>
-              <a class="h-btn h-btn-line" href="#kaip" data-i18n="teachers.how"></a>
+              <a class="h-btn h-btn-line" href="#pradzia" data-i18n="teachers.how"></a>
             </div>
           </div>
-          <div class="p-dark-card t-code-card">
-            <div class="t-code-top">
-              <p class="h-eyebrow" data-i18n="teachers.codeLabel"></p>
-              <p class="t-code-count" data-student-count></p>
-            </div>
-            <p class="t-code" data-class-code></p>
-            <p class="t-code-meta" data-class-meta></p>
-            <div class="p-actions">
-              <button
-                class="h-btn h-btn-yellow h-btn-small"
-                type="button"
-                data-copy
-                data-i18n="teachers.copy"
-              ></button>
-              <button
-                class="h-btn h-btn-line-light h-btn-small"
-                type="button"
-                data-print
-                data-i18n="teachers.print"
-              ></button>
-            </div>
-            <p class="t-code-status" role="status" data-code-status></p>
-          </div>
+          <nav class="p-dark-card tg-toc" aria-labelledby="tg-toc-title">
+            <p class="h-eyebrow" data-i18n="teachers.tocEyebrow"></p>
+            <h2 class="tg-toc-title" id="tg-toc-title" data-i18n="teachers.tocTitle"></h2>
+            <ol class="tg-toc-list" data-guide-toc></ol>
+          </nav>
         </div>
       </section>
 
-      <!-- 2. Kaip tai veikia -->
-      <section class="p-section p-butter" id="kaip" tabindex="-1">
-        <div class="h-wrap">
-          <div class="p-head">
-            <h2 class="h-display" data-i18n="teachers.howTitle"></h2>
-            <p class="p-head-text" data-i18n="teachers.howText"></p>
+      <!-- 2–4. Instrukcija: trys etapai, kiekviename sunumeruoti žingsniai su „Kur spausti“ -->
+      <section class="p-section tg-phase" id="pradzia" tabindex="-1" aria-labelledby="etapas-1">
+        <div class="h-wrap tg-phase-grid">
+          <div class="tg-phase-head">
+            <p class="tg-phase-num" aria-hidden="true">01</p>
+            <h2 class="h-display" id="etapas-1" data-i18n="teachers.phase1.title"></h2>
+            <p class="p-head-text" data-i18n="teachers.phase1.text"></p>
           </div>
-          <ol class="p-steps t-steps" data-steps></ol>
+          <ol class="tg-steps" data-guide-phase="1"></ol>
         </div>
       </section>
 
-      <!-- 3. Klasės suvestinė -->
-      <section class="p-section" id="suvestine">
-        <div class="h-wrap">
-          <div class="p-head">
-            <div class="p-head-title">
-              <p class="h-eyebrow" data-i18n="teachers.summaryEyebrow"></p>
-              <h2 class="h-display" data-i18n="teachers.summaryTitle"></h2>
-            </div>
-            <p class="p-head-text" data-i18n="teachers.summaryText"></p>
+      <section
+        class="p-section p-butter tg-phase"
+        id="mokiniai"
+        tabindex="-1"
+        aria-labelledby="etapas-2"
+      >
+        <div class="h-wrap tg-phase-grid">
+          <div class="tg-phase-head">
+            <p class="tg-phase-num" aria-hidden="true">02</p>
+            <h2 class="h-display" id="etapas-2" data-i18n="teachers.phase2.title"></h2>
+            <p class="p-head-text" data-i18n="teachers.phase2.text"></p>
           </div>
-
-          <div class="p-panel">
-            <div class="p-panel-head">
-              <div>
-                <h3 class="p-panel-title" data-class-name></h3>
-                <p class="p-small" data-class-year></p>
-              </div>
-              <div class="p-segmented" role="tablist" data-i18n-label="teachers.tabsLabel">
-                <button type="button" role="tab" id="tab-students" aria-controls="panel-students">
-                  <span data-i18n="teachers.tab.students"></span>
-                </button>
-                <button type="button" role="tab" id="tab-pending" aria-controls="panel-pending">
-                  <span data-i18n="teachers.tab.pending"></span>
-                  <span class="p-count" data-pending-count></span>
-                </button>
-                <button type="button" role="tab" id="tab-export" aria-controls="panel-export">
-                  <span data-i18n="teachers.tab.export"></span>
-                </button>
-              </div>
-            </div>
-
-            <div role="tabpanel" id="panel-students" aria-labelledby="tab-students">
-              <div class="t-table-wrap">
-                <table class="t-table">
-                  <thead>
-                    <tr>
-                      <th scope="col" data-i18n="teachers.student"></th>
-                      <th scope="col" data-i18n="teachers.hours"></th>
-                      <th scope="col" data-i18n="teachers.status"></th>
-                    </tr>
-                  </thead>
-                  <tbody data-students></tbody>
-                </table>
-              </div>
-            </div>
-
-            <div role="tabpanel" id="panel-pending" aria-labelledby="tab-pending" hidden>
-              <p class="p-small" data-i18n="teachers.pendingText"></p>
-              <ul class="t-pending" data-pending></ul>
-            </div>
-
-            <div role="tabpanel" id="panel-export" aria-labelledby="tab-export" hidden>
-              <div class="t-export">
-                <p data-i18n="teachers.exportText"></p>
-                <p class="p-small" data-i18n="teachers.exportColumns"></p>
-                <ul class="t-columns" data-columns></ul>
-                <button
-                  class="h-btn h-btn-dark"
-                  type="button"
-                  data-export
-                  data-i18n="teachers.download"
-                ></button>
-              </div>
-            </div>
-
-            <div class="t-footnote">
-              <p class="p-demo-note" data-i18n="demo.local"></p>
-              <p class="p-status" role="status" data-class-status></p>
-            </div>
-          </div>
+          <ol class="tg-steps" data-guide-phase="2"></ol>
         </div>
       </section>
 
-      <!-- 4. Dažni klausimai -->
+      <section class="p-section tg-phase" id="valandos" tabindex="-1" aria-labelledby="etapas-3">
+        <div class="h-wrap tg-phase-grid">
+          <div class="tg-phase-head">
+            <p class="tg-phase-num" aria-hidden="true">03</p>
+            <h2 class="h-display" id="etapas-3" data-i18n="teachers.phase3.title"></h2>
+            <p class="p-head-text" data-i18n="teachers.phase3.text"></p>
+          </div>
+          <ol class="tg-steps" data-guide-phase="3"></ol>
+        </div>
+      </section>
+
+      <!-- 5. Ko daryti nereikia -->
+      <section class="h-wrap tg-not-wrap">
+        <div class="p-panel tg-not">
+          <h2 class="p-panel-title" data-i18n="guide.notTitle"></h2>
+          <ul class="tg-not-list">
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+              <span data-i18n="guide.not1"></span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+              <span data-i18n="guide.not2"></span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+              <span data-i18n="guide.not3"></span>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 6. Dažni klausimai -->
       <section class="h-faq-section">
         <div class="h-wrap">
           <div class="h-faq-head">
@@ -157,7 +115,7 @@
         </div>
       </section>
 
-      <!-- 5. Kvietimas -->
+      <!-- 7. Kvietimas -->
       <section class="p-cta">
         <div class="h-wrap p-cta-inner">
           <h2 class="h-display" data-i18n="teachers.ctaTitle"></h2>
@@ -172,14 +130,6 @@
     </main>
 
     <footer data-site-footer></footer>
-
-    <!-- Spausdinamas kvietimas mokiniams (matomas tik spausdinant) -->
-    <div class="t-print" aria-hidden="true">
-      <p class="t-print-logo">voluntis</p>
-      <h2 data-print-title></h2>
-      <p data-i18n="teachers.printText"></p>
-      <p class="t-print-code" data-print-code></p>
-    </div>
 
     <!-- Langas „Klases kuria mokytojai“: rodomas prisijungusiam ne mokytojui -->
     <dialog class="p-dialog" id="tik-mokytojams" aria-labelledby="tik-mokytojams-pavadinimas">
