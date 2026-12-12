@@ -2,7 +2,7 @@
 # PHP API patikra: paleisk `npm run api` (ar php -S) ir duomenų bazę su migracijomis, tada:
 #   bash tests/api.sh            (numatytas adresas http://localhost:8000)
 # Tikrina /api/busena.php, CSRF apsaugą, registraciją bandomajame režime, klausimų siuntimą,
-# prisijungimą, atsijungimą, slaptažodžio atkūrimą, administratoriaus API, klasių skelbimus, mokyklos erdvę ir jos mokytojus.
+# prisijungimą, atsijungimą, slaptažodžio atkūrimą, administratoriaus API, klasių skelbimus, mokyklos erdvę, jos mokytojus ir automatinius laiškus (priminimus).
 # Prisijungimo testams reikia tiesioginės prieigos prie bazės (MYSQL – komanda, kuri skaito SQL iš stdin):
 #   MYSQL="docker exec -i db mariadb -uvoluntis -pvietinis voluntis" bash tests/api.sh
 set -euo pipefail
@@ -735,5 +735,44 @@ sql "DELETE FROM rate_limits;"
 
 sql "DELETE FROM users WHERE email IN ('$SCH', '$SCH_T', '$SCH_T2', '$SCH_S', '$SCH_X', 'admin-mokytoju@pvz.lt');"
 rm -f "$JM" "$JMT" "$JMT2" "$JMS" "$JMX" "$JMX2" "$JA"
+
+echo "26. laiškai: cron įrašo priminimą mokiniui ir organizacijai, antrą kartą nekartoja; per naršyklę cron nepasiekiamas"
+code=$(curl -s -o /dev/null -w '%{http_code}' "$BASE/cron/laiskai.php")
+[ "$code" = 404 ] || [ "$code" = 403 ] || fail "cron pasiekiamas per naršyklę: $code"
+hash=$(php -r 'echo password_hash("laiskai-slaptazodis", PASSWORD_DEFAULT);')
+soon_date=$(TZ=Europe/Vilnius date -d '+3 hours' +%F)
+soon_time=$(TZ=Europe/Vilnius date -d '+3 hours' +%H:%M:00)
+past=$(TZ=Europe/Vilnius date -d '-2 days' +%F)
+sql "DELETE FROM users WHERE email IN ('laiskai-org@pvz.lt', 'laiskai-mokinys@pvz.lt');
+     INSERT INTO users (email, password_hash, role, first_name, last_name) VALUES
+       ('laiskai-org@pvz.lt', '$hash', 'organization', 'Ona', 'Laiškienė'),
+       ('laiskai-mokinys@pvz.lt', '$hash', 'student', 'Tomas', 'Laiškas');
+     INSERT INTO organizations (user_id, name, legal_code, approved_at)
+       SELECT id, 'Laiškų NVO', '555555555', NOW() FROM users WHERE email = 'laiskai-org@pvz.lt';
+     INSERT INTO activities (organization_id, title, category, district, address, activity_date, start_time,
+                             spots, hours, description, status)
+       SELECT o.id, t.title, 'animals', 'antakalnis', 'Antakalnio g. 1', t.d, t.tm, 5, 2, 'Bandymas', 'published'
+       FROM organizations o
+       JOIN (SELECT 'Greitai' AS title, '$soon_date' AS d, '$soon_time' AS tm
+             UNION SELECT 'Jau įvyko', '$past', '10:00:00') t
+       WHERE o.legal_code = '555555555';
+     INSERT INTO activity_registrations (activity_id, student_id, created_at)
+       SELECT a.id, u.id, NOW() - INTERVAL 3 DAY FROM activities a
+       JOIN organizations o ON o.id = a.organization_id AND o.legal_code = '555555555'
+       JOIN users u ON u.email = 'laiskai-mokinys@pvz.lt';"
+php public/api/cron/laiskai.php >/dev/null || fail "cron nepasileido"
+php public/api/cron/laiskai.php >/dev/null || fail "cron nepasileido antrą kartą"
+student_mail=$(sql "SELECT COUNT(*) FROM email_queue q JOIN users u ON u.id = q.user_id
+                    WHERE u.email = 'laiskai-mokinys@pvz.lt' AND q.dedupe_key LIKE 'remind:a%';")
+[ "$student_mail" = 1 ] || fail "mokinys gavo priminimų: $student_mail (tikėtasi 1)"
+# Valandų priminimas siunčiamas nuo 10 val. Vilniaus laiku – anksčiau jo dar neturi būti.
+org_mail=$(sql "SELECT COUNT(*) FROM email_queue q JOIN users u ON u.id = q.user_id
+                WHERE u.email = 'laiskai-org@pvz.lt' AND q.dedupe_key LIKE 'remind-hours:a%';")
+if [ "$(TZ=Europe/Vilnius date +%-H)" -ge 10 ]; then
+  [ "$org_mail" = 1 ] || fail "organizacija gavo valandų priminimų: $org_mail (tikėtasi 1)"
+else
+  [ "$org_mail" = 0 ] || fail "valandų priminimas išsiųstas per anksti"
+fi
+sql "DELETE FROM users WHERE email IN ('laiskai-org@pvz.lt', 'laiskai-mokinys@pvz.lt');"
 
 echo "Viskas gerai."

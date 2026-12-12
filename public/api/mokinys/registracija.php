@@ -7,6 +7,7 @@
 declare(strict_types=1);
 
 require __DIR__ . '/../_lib/student.php';
+require __DIR__ . '/../_lib/mail_queue.php';
 
 require_method('POST');
 require_csrf();
@@ -24,6 +25,7 @@ try {
     }
 
     $pdo = db();
+    $newSignup = false; // ar mokinys ką tik užsirašė (tada siunčiame patvirtinimo laišką)
     $pdo->beginTransaction();
     // FOR UPDATE: kol tikriname vietas, kitas mokinys tos pačios veiklos neužima (eilė užrakinta).
     $activity = open_activity($pdo, $activityId);
@@ -45,6 +47,7 @@ try {
             }
             $pdo->prepare('INSERT INTO activity_registrations (activity_id, student_id) VALUES (?, ?)')
                 ->execute([$activityId, $user['id']]);
+            $newSignup = true;
         }
     } else {
         // Atsisakyti galima tik dar nepatvirtintos registracijos.
@@ -56,6 +59,14 @@ try {
 
     $spotsLeft = max(0, (int) $activity['spots'] - registered_count($pdo, $activityId));
     $pdo->commit();
+    if ($newSignup) {
+        queue_mail((int) $user['id'], "signup:a$activityId:u{$user['id']}", 'signup', [
+            'title' => $activity['title'],
+            'when' => mail_when($activity['activity_date'], $activity['start_time']),
+            'address' => $activity['address'],
+            'organization' => $activity['organization'],
+        ], '/mokinys');
+    }
     json_response([
         'ok' => true,
         'registered' => $action === 'register',
@@ -76,7 +87,8 @@ try {
 function open_activity(PDO $pdo, int $activityId): ?array
 {
     $stmt = $pdo->prepare(
-        "SELECT a.id, a.spots FROM activities a
+        "SELECT a.id, a.spots, a.title, a.activity_date, a.start_time, a.address, o.name AS organization
+         FROM activities a
          JOIN organizations o ON o.id = a.organization_id
          WHERE a.id = ? AND a.status = 'published' AND a.cancelled_at IS NULL
            AND o.approved_at IS NOT NULL

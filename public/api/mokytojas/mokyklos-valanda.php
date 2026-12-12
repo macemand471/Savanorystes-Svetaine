@@ -6,6 +6,7 @@
 declare(strict_types=1);
 
 require __DIR__ . '/../_lib/school_activities.php';
+require __DIR__ . '/../_lib/mail_events.php';
 
 require_method('POST');
 require_csrf();
@@ -34,6 +35,7 @@ try {
     if ($stmt->rowCount() === 0) {
         json_response(['ok' => false], 404);
     }
+    notify_school_hours_decided($id);
     json_response(['ok' => true]);
 } catch (Throwable $error) {
     error_log('mokytojas/mokyklos-valanda.php: ' . $error->getCode());

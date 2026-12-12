@@ -11,7 +11,7 @@ return [
     'db_password' => 'vietinis',
     // Bandomasis režimas: registracijos patikrinamos, bet neišsaugomos. Tikram paleidimui – false.
     'test_mode' => true,
-    // Slaptažodžio atkūrimo laiškai. Siuntėjas – pašto dėžutė, sukurta hPanel -> El. paštai.
+    // Visi laiškai (slaptažodžio atkūrimas, patvirtinimai, priminimai). Siuntėjas – pašto dėžutė, sukurta hPanel -> El. paštai.
     'mail_from' => 'no-reply@voluntis.lt',
     // Tos pašto dėžutės slaptažodis. Laiškai siunčiami per smtp.hostinger.com (SSL, 465), todėl Gmail juos priima.
     // Jei tuščia, naudojamas PHP mail(), bet tokius laiškus Gmail dažnai atmeta.

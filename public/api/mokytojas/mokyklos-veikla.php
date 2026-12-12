@@ -8,6 +8,7 @@
 declare(strict_types=1);
 
 require __DIR__ . '/../_lib/school_activities.php';
+require __DIR__ . '/../_lib/mail_events.php';
 
 require_method('POST');
 require_csrf();
@@ -53,10 +54,14 @@ try {
         if (!is_int($id) || find_school_activity($id, $teacherId) === null) {
             json_response(['ok' => false], 404);
         }
-        $pdo->prepare(
+        $change = $pdo->prepare(
             'UPDATE school_activities SET cancelled_at = ' . ($action === 'cancel' ? 'NOW()' : 'NULL') .
             ' WHERE id = ? AND teacher_id = ?'
-        )->execute([$id, $teacherId]);
+        );
+        $change->execute([$id, $teacherId]);
+        if ($action === 'cancel' && $change->rowCount() === 1) {
+            notify_school_activity_cancelled($id); // užsirašę mokiniai gauna laišką
+        }
     } else {
         json_response(['ok' => false], 422);
     }

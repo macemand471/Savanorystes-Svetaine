@@ -6,6 +6,7 @@
 declare(strict_types=1);
 
 require __DIR__ . '/../_lib/school_teachers.php';
+require __DIR__ . '/../_lib/mail_queue.php';
 
 require_method('POST');
 require_csrf();
@@ -22,6 +23,9 @@ try {
     }
     if (!decide_school_teacher($school, $teacherId, $action)) {
         json_response(['ok' => false], 404);
+    }
+    if ($action === 'confirm') {
+        queue_mail($teacherId, "approved:teacher:u$teacherId", 'approved_teacher', [], '/mokytojas');
     }
     json_response(['ok' => true]);
 } catch (Throwable $error) {

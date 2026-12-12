@@ -1,0 +1,2 @@
+# Pagalbiniai PHP failai – tik įtraukimui (require), ne tiesioginiam atidarymui naršyklėje.
+Require all denied

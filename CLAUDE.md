@@ -27,6 +27,14 @@ kur logika nėra akivaizdi. Kai baigi užduotį, trumpai lietuviškai paaiškink
   slaptažodžio atkūrimas laišku `/slaptazodis`. Serverio teisių tikrinimas – `public/api/_lib/auth.php`
   (`require_login()`, `require_role()`). Laiškai siunčiami per Hostinger SMTP
   (`public/api/_lib/mail.php`; `mail_from` ir `smtp_password` faile `config.php`).
+- Automatiniai laiškai (migracija `017_laiskai.sql`: lentelė `email_queue`, `users.lang`): veiksmas tik įrašo laišką
+  į eilę (`queue_mail()` faile `_lib/mail_queue.php`, tekstai lt/en – `_lib/mail_templates.php`), o jis išsiunčiamas,
+  kai atsakymas jau grąžintas naršyklei. Patvirtinimai: pasisveikinimas po registracijos, organizacija/mokykla/mokytojas
+  patvirtinti, mokinys užsirašė į veiklą, veikla atšaukta, valandos patvirtintos ar atmestos (`_lib/mail_events.php`).
+  Priminimai (`_lib/mail_reminders.php`): mokiniui – parą prieš veiklą, organizacijai ir mokytojui – kitą dieną po
+  veiklos, jei liko nepatvirtintų valandų. Juos ir nepavykusius laiškus kas valandą siunčia cron
+  `public/api/cron/laiskai.php` (tik komandinė eilutė; Hostinger: hPanel -> Cron darbai). Tas pats laiškas
+  (`dedupe_key`) siunčiamas tik kartą, eilė išvaloma po 30 d.
 - Talpinimas: **Hostinger** (domenas voluntis.lt). Kiekvienas sujungimas į `main` paleidžia
   `.github/workflows/deploy-hostinger.yml`: jis sukuria `dist/` ir įkelia per FTP į `public_html`.
   `public/.htaccess` tvarko švarius adresus (`/veiklos` vietoj `/veiklos.html`) ir HTTPS.
