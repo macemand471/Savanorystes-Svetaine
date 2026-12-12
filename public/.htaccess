@@ -46,3 +46,15 @@ RewriteRule ^ /%1 [L,R=301]
 <IfModule mod_deflate.c>
   AddOutputFilterByType DEFLATE application/json
 </IfModule>
+
+# Detalaus žemėlapio plytelės (/zemelapis/plyteles/{z}/{x}/{y}.pbf, sukuria scripts/zemelapis.sh):
+# teisingas tipas, suspaudimas ir ilga talpykla (atnaujinamos kartą per mėnesį).
+AddType application/x-protobuf .pbf
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE application/x-protobuf
+</IfModule>
+<IfModule mod_headers.c>
+  <FilesMatch "\.pbf$">
+    Header set Cache-Control "public, max-age=86400"
+  </FilesMatch>
+</IfModule>

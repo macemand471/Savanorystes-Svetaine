@@ -60,14 +60,14 @@ jobs:
           # Bandomajame režime po registracijų duomenų bazėje neturi likti nė vieno vartotojo.
           test "$(mysql -h 127.0.0.1 -u voluntis -pvietinis voluntis -N -e 'SELECT COUNT(*) FROM users')" = 0
 
-  # Detalus Vilniaus žemėlapis: patikriname, kad scripts/zemelapis.sh veikia, ir failą pridedame
-  # prie paleidimo (Artifacts), kad jį būtų galima atsisiųsti ir pažiūrėti lokaliai.
+  # Detalus Vilniaus žemėlapis: patikriname, kad scripts/zemelapis.sh veikia, ir plyteles pridedame
+  # prie paleidimo (Artifacts), kad jas būtų galima atsisiųsti ir pažiūrėti lokaliai.
   zemelapis:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
-      # Detalus Vilniaus žemėlapis (public/zemelapis/vilnius.pmtiles) iš OpenStreetMap.
+      # Detalus Vilniaus žemėlapis (public/zemelapis/plyteles/) iš OpenStreetMap.
       # Kuriamas kartą per mėnesį (talpykla pagal mėnesį), kitais kartais paimamas iš talpyklos.
       - name: Žemėlapio mėnuo
         id: month
@@ -75,7 +75,7 @@ jobs:
       - uses: actions/cache@v4
         id: map-cache
         with:
-          path: public/zemelapis/vilnius.pmtiles
+          path: public/zemelapis/plyteles
           key: zemelapis-${{ steps.month.outputs.month }}-${{ hashFiles('scripts/zemelapis.sh') }}
       - uses: actions/setup-java@v4
         if: steps.map-cache.outputs.cache-hit != 'true'
@@ -87,6 +87,6 @@ jobs:
         run: bash scripts/zemelapis.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: vilnius-pmtiles
-          path: public/zemelapis/vilnius.pmtiles
+          name: vilnius-plyteles
+          path: public/zemelapis/plyteles
           retention-days: 7
