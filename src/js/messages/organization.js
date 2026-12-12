@@ -70,11 +70,15 @@ export default {
     'nv.step2': 'Kur ir kada',
     'nv.placeLabel': 'Vieta žemėlapyje',
     'nv.placeHint':
-      'Paspauskite žemėlapyje ten, kur vyks veikla. Mokiniai matys smeigtuką būtent toje vietoje. Jei vietos nepažymėsite, veikla bus rodoma rajono viduryje.',
+      'Įrašius adresą, taškas pats atsiras žemėlapyje. Jei jis ne ten, paspauskite žemėlapyje ten, kur vyks veikla. Mokiniai matys smeigtuką būtent toje vietoje. Jei vietos nepažymėsite, veikla bus rodoma rajono viduryje.',
     'nv.placeCenter': 'Pažymėti žemėlapio viduryje',
     'nv.placeClear': 'Ištrinti tašką',
     'nv.placeSet': 'Vieta pažymėta. Taškelį galite patempti, jei reikia patikslinti.',
     'nv.placeEmpty': 'Vieta dar nepažymėta.',
+    'nv.placeSearching': 'Ieškome adreso žemėlapyje...',
+    'nv.placeFound': 'Taškas padėtas pagal adresą. Jei jis ne ten, patempkite jį į tikslią vietą.',
+    'nv.placeNotFound':
+      'Šio adreso žemėlapyje neradome. Patikrinkite adresą arba paspauskite žemėlapyje patys.',
     'nv.placeNoMap':
       'Žemėlapio nepavyko parodyti šioje naršyklėje. Veikla bus rodoma rajono viduryje.',
     'nv.errorPlace': 'Vieta žemėlapyje turi būti Vilniuje.',
@@ -206,11 +210,16 @@ export default {
     'nv.step2': 'Where and when',
     'nv.placeLabel': 'Place on the map',
     'nv.placeHint':
-      'Click on the map where the activity will take place. Students will see a pin in exactly that spot. If you do not mark a place, the activity will be shown in the middle of its district.',
+      'When you enter the address, the point appears on the map by itself. If it is in the wrong spot, click on the map where the activity will take place. Students will see a pin in exactly that spot. If you do not mark a place, the activity will be shown in the middle of its district.',
     'nv.placeCenter': 'Mark the centre of the map',
     'nv.placeClear': 'Remove the point',
     'nv.placeSet': 'Place marked. You can drag the point to adjust it.',
     'nv.placeEmpty': 'No place marked yet.',
+    'nv.placeSearching': 'Looking for the address on the map...',
+    'nv.placeFound':
+      'The point was placed by the address. If it is wrong, drag it to the exact spot.',
+    'nv.placeNotFound':
+      'We could not find this address on the map. Check the address or click on the map yourself.',
     'nv.placeNoMap':
       'The map could not be shown in this browser. The activity will be shown in the middle of its district.',
     'nv.errorPlace': 'The place on the map must be in Vilnius.',
