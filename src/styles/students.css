@@ -333,8 +333,7 @@
   }
 }
 
-/* Citata puslapio apačioje. Pastatų siluetas yra apačios (footer) spalvos,
-   todėl atrodo, kad miestas „stovi“ ant puslapio apačios. */
+/* Citata puslapio apačioje su tamsiu pastatų siluetu po ja. */
 .sd-quote {
   background: var(--color-forest);
   padding-top: var(--section-space);
@@ -356,11 +355,8 @@
 .sd-skyline {
   display: block;
   width: 100%;
-  height: clamp(60px, 9vw, 120px);
-  fill: var(--color-cream);
-}
-
-/* Be linijos tarp silueto ir apačios, kad jie susilietų. */
-main:has(> .sd-quote:last-child) + .h-footer {
-  border-top: 0;
+  /* Aukštis auga kartu su pločiu (120 / 1440), todėl pastatai neišsitempia.
+     Telefone ne žemesnis nei 60 px – tada kraštai tiesiog nukerpami (slice). */
+  height: max(60px, 8.333vw);
+  fill: var(--color-dusk);
 }
