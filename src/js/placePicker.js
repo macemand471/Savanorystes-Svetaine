@@ -19,7 +19,7 @@ export function setupPlacePicker(box, getLang) {
   let marker = null;
   let mapFailed = false;
   let MarkerClass = null;
-  // Adreso paieškos būsena: null, 'searching', 'found' arba 'notFound' (rodoma po žemėlapiu).
+  // Adreso paieškos būsena: null, 'searching', 'found', 'notFound' arba 'failed' (rodoma po žemėlapiu).
   let search = null;
   let searchId = 0; // kad pavėlavęs senesnio adreso atsakymas neperrašytų naujesnio
 
@@ -34,6 +34,7 @@ export function setupPlacePicker(box, getLang) {
     if (mapFailed) return 'nv.placeNoMap';
     if (search === 'searching') return 'nv.placeSearching';
     if (search === 'notFound') return 'nv.placeNotFound';
+    if (search === 'failed') return 'nv.placeSearchFailed';
     if (place) return search === 'found' ? 'nv.placeFound' : 'nv.placeSet';
     return 'nv.placeEmpty';
   }
@@ -83,19 +84,22 @@ export function setupPlacePicker(box, getLang) {
     search = 'searching';
     render();
     let point = null;
+    let failed = false; // paieška neveikė (ne „nerado“, o serveris ar paieška neatsakė)
     try {
       const response = await fetch(`/api/organizacija/adresas.php?q=${encodeURIComponent(text)}`, {
         credentials: 'same-origin',
       });
       const data = await response.json();
       if (data.ok) point = { lat: data.lat, lng: data.lng };
+      else failed = response.status !== 404;
     } catch {
-      point = null; // serveris neatsakė – organizacija tašką gali pažymėti pati
+      failed = true; // serveris neatsakė – organizacija tašką gali pažymėti pati
     }
     if (id !== searchId) return; // jau rašomas kitas adresas
     if (point) setPlace(point.lat, point.lng);
     // Jei adresas už miesto ribos, setPlace jo neįrašo – tada sakome, kad nerado.
-    search = point && current() ? 'found' : 'notFound';
+    if (failed) search = 'failed';
+    else search = point && current() ? 'found' : 'notFound';
     if (search === 'found') map?.flyTo({ center: [point.lng, point.lat], zoom: 16, pitch: 45 });
     render();
   }
