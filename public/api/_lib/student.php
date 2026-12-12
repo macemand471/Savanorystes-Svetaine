@@ -32,7 +32,45 @@ function find_student(int $userId): ?array
     return $row === false ? null : $row;
 }
 
-/** Ką apie mokinį rodome jo paties erdvėje. consent: 'ok' arba 'pending' (laukiame tėvų). */
+/**
+ * Ar mokinys yra patvirtinto mokytojo (ar mokyklos) klasėje. Tai antra jaunesnio nei 14 m. mokinio
+ * sutikimo patikra: mokytojas pažįsta savo mokinius, mato, kokiu adresu atėjo tėvų sutikimas,
+ * ir gali jį panaikinti, jei adresas atrodo ne tėvų (/api/mokytojas/mokinys.php, revokeConsent).
+ */
+function student_in_approved_class(int $userId): bool
+{
+    if (!has_migration('010_klases')) {
+        return false;
+    }
+    $stmt = db()->prepare(
+        'SELECT c.teacher_id, u.role FROM students s
+         JOIN classes c ON c.id = s.class_id
+         JOIN users u ON u.id = c.teacher_id
+         WHERE s.user_id = ?'
+    );
+    $stmt->execute([$userId]);
+    $owner = $stmt->fetch();
+    return $owner !== false && class_owner_approved((int) $owner['teacher_id'], $owner['role']);
+}
+
+/**
+ * Sutikimo būsena:
+ *  - 'pending'    – jaunesnio nei 14 m. mokinio tėvai dar nepaspaudė „Sutinku“;
+ *  - 'needsClass' – tėvai sutiko, bet mokinys dar ne patvirtinto mokytojo klasėje;
+ *  - 'ok'         – gali užsirašyti į veiklas (nuo 14 m. – iškart).
+ */
+function consent_state(array $student, int $userId): string
+{
+    if ($student['consent_at'] === null) {
+        return 'pending';
+    }
+    if ($student['consent_by'] === 'parent' && !student_in_approved_class($userId)) {
+        return 'needsClass';
+    }
+    return 'ok';
+}
+
+/** Ką apie mokinį rodome jo paties erdvėje. consent: 'ok', 'pending' arba 'needsClass' (žr. consent_state). */
 function student_details(int $userId): array
 {
     if (!students_ready()) {
@@ -45,15 +83,15 @@ function student_details(int $userId): array
     return [
         'schoolName' => $student['school_name'],
         'grade' => (int) $student['grade'],
-        'consent' => $student['consent_at'] === null ? 'pending' : 'ok',
+        'consent' => consent_state($student, $userId),
         // Tėvų el. paštą rodome tik pačiam mokiniui, kad pamatytų, ar neįsivėlė klaida.
         'parentEmail' => $student['consent_at'] === null ? $student['parent_email'] : null,
     ];
 }
 
 /**
- * Sustabdo užklausą, jei prisijungęs ne mokinys arba jo tėvai dar nedavė sutikimo.
- * Grąžina vartotoją.
+ * Sustabdo užklausą, jei prisijungęs ne mokinys, jo tėvai dar nedavė sutikimo arba
+ * (jaunesniam nei 14 m.) jis dar ne patvirtinto mokytojo klasėje. Grąžina vartotoją.
  */
 function require_student_with_consent(): array
 {
@@ -62,8 +100,12 @@ function require_student_with_consent(): array
         json_response(['ok' => false, 'error' => 'signup.needsMigration'], 409);
     }
     $student = find_student((int) $user['id']);
-    if ($student === null || $student['consent_at'] === null) {
+    $state = $student === null ? 'pending' : consent_state($student, (int) $user['id']);
+    if ($state === 'pending') {
         json_response(['ok' => false, 'error' => 'signup.needsConsent'], 403);
+    }
+    if ($state === 'needsClass') {
+        json_response(['ok' => false, 'error' => 'signup.needsClass'], 403);
     }
     return $user;
 }
@@ -102,15 +144,16 @@ function send_parent_consent(PDO $pdo, int $userId, string $childName, string $p
 }
 
 /**
- * Ištrina mokinių paskyras, kurių tėvai per 14 dienų nedavė sutikimo:
- * be sutikimo vaiko duomenų ilgiau nelaikome.
+ * Ištrina mokinių paskyras, kurių tėvai per 14 dienų nuo paskutinio laiško nedavė sutikimo:
+ * be sutikimo vaiko duomenų ilgiau nelaikome. (Skaičiuojame nuo laiško, nes mokytojui panaikinus
+ * sutikimą mokinys turi gauti 14 dienų naujam tėvų laiškui.)
  */
 function delete_expired_pending_students(PDO $pdo): void
 {
     $pdo->exec(
         'DELETE u FROM users u JOIN students s ON s.user_id = u.id
          WHERE s.consent_at IS NULL
-           AND u.created_at < NOW() - INTERVAL ' . PARENT_CONSENT_DAYS . ' DAY'
+           AND COALESCE(s.consent_sent_at, u.created_at) < NOW() - INTERVAL ' . PARENT_CONSENT_DAYS . ' DAY'
     );
 }
 

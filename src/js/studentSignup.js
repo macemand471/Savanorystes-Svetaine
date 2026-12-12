@@ -8,6 +8,7 @@ import { postJson } from './auth.js';
  *  - 'guest'        – neprisijungęs (mygtukas veda į registraciją)
  *  - 'other'        – prisijungęs ne mokinys (užsirašyti negali)
  *  - 'needsConsent' – mokinys, bet tėvai dar nedavė sutikimo
+ *  - 'needsClass'   – jaunesnis nei 14 m. mokinys, tėvai sutiko, bet jis dar ne patvirtinto mokytojo klasėje
  *  - 'registered'   – jau užsirašęs (gali atsisakyti)
  *  - 'full'         – vietų nebeliko
  *  - 'open'         – gali užsirašyti
@@ -16,6 +17,7 @@ export function signupState(item, user, registeredIds) {
   if (!user) return 'guest';
   if (user.role !== 'student') return 'other';
   if (registeredIds.has(item.id)) return 'registered';
+  if (user.consent === 'needsClass') return 'needsClass';
   if (user.consent !== 'ok') return 'needsConsent';
   if ((item.spotsLeft ?? item.spots) <= 0) return 'full';
   return 'open';
@@ -53,7 +55,7 @@ export async function changeSignup(activityId, action) {
   try {
     const { data } = await postJson('/api/mokinys/registracija.php', { action, activityId });
     if (data.ok) return { ok: true, spotsLeft: data.spotsLeft };
-    const known = ['signup.full', 'signup.closed', 'signup.needsConsent'];
+    const known = ['signup.full', 'signup.closed', 'signup.needsConsent', 'signup.needsClass'];
     return { ok: false, error: known.includes(data.error) ? data.error : 'signup.failed' };
   } catch {
     return { ok: false, error: 'signup.failed' };

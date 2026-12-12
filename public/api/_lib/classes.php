@@ -155,7 +155,8 @@ function teacher_classes(int $teacherId): array
 
     // Mokiniai: vardas, klasė (5–12), gimimo metai ir ar jau yra sutikimas.
     $stmt = db()->prepare(
-        'SELECT u.id, u.first_name, u.last_name, s.class_id, s.grade, s.birth_year, s.consent_at
+        'SELECT u.id, u.first_name, u.last_name, s.class_id, s.grade, s.birth_year, s.consent_at,
+                s.consent_by, s.parent_email
          FROM students s
          JOIN users u ON u.id = s.user_id
          JOIN classes c ON c.id = s.class_id
@@ -172,6 +173,7 @@ function teacher_classes(int $teacherId): array
             'grade' => (int) $row['grade'],
             'birthYear' => $row['birth_year'] === null ? null : (int) $row['birth_year'],
             'consent' => $row['consent_at'] === null ? 'pending' : 'ok',
+            'parentEmail' => parent_email_for_teacher($row),
             'confirmed' => [],
         ];
     }
@@ -213,6 +215,15 @@ function teacher_classes(int $teacherId): array
 }
 
 /**
+ * Tėvų el. paštas mokytojui: tik jaunesnio nei 14 m. mokinio (sutikimą davė tėvai), kad mokytojas
+ * galėtų pastebėti, jei sutikimas atėjo ne iš tėvų adreso (pvz., „lukas2013@...“). Kitiems – null.
+ */
+function parent_email_for_teacher(array $row): ?string
+{
+    return $row['consent_by'] === 'parent' ? $row['parent_email'] : null;
+}
+
+/**
  * Mokinių prašymai prisijungti prie mokytojo klasių (migracija 012): vardas, klasė, gimimo metai,
  * sutikimo būsena ir kada prašė. Seniausi prašymai – pirmi.
  */
@@ -220,7 +231,7 @@ function add_class_requests(array &$classes, int $teacherId): void
 {
     $stmt = db()->prepare(
         'SELECT u.id, u.first_name, u.last_name, s.requested_class_id, s.grade, s.birth_year,
-                s.consent_at, s.class_requested_at
+                s.consent_at, s.consent_by, s.parent_email, s.class_requested_at
          FROM students s
          JOIN users u ON u.id = s.user_id
          JOIN classes c ON c.id = s.requested_class_id
@@ -235,6 +246,7 @@ function add_class_requests(array &$classes, int $teacherId): void
             'grade' => (int) $row['grade'],
             'birthYear' => $row['birth_year'] === null ? null : (int) $row['birth_year'],
             'consent' => $row['consent_at'] === null ? 'pending' : 'ok',
+            'parentEmail' => parent_email_for_teacher($row),
             'requestedAt' => $row['class_requested_at'] === null ? null : substr($row['class_requested_at'], 0, 10),
         ];
     }

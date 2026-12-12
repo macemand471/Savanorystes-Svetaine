@@ -3,12 +3,15 @@
 //   { action: 'approve', studentId: 12 }  priimti mokinio prašymą prisijungti prie klasės
 //   { action: 'reject',  studentId: 12 }  atmesti prašymą (mokinys lieka ten, kur buvo)
 //   { action: 'remove',  studentId: 12 }  pašalinti mokinį iš klasės
+//   { action: 'revokeConsent', studentId: 12 }  panaikinti tėvų sutikimą (jaunesniam nei 14 m.), jei mokytojui
+//                                               atrodo, kad sutikimas atėjo ne iš tėvų adreso
 // Atsakymas: { ok: true } arba { ok: false } (404 – tokio mokinio ar prašymo šio mokytojo klasėse nėra).
 // Mokytojas gali tvarkyti tik savo klasių mokinius: kiekviena užklausa filtruojama pagal teacher_id.
 // Pašalinus mokinį jo paskyra ir jau patvirtintos valandos lieka – jis tik nebepriklauso klasei.
 declare(strict_types=1);
 
 require __DIR__ . '/../_lib/classes.php';
+require __DIR__ . '/../_lib/student.php';
 
 require_method('POST');
 require_csrf();
@@ -47,6 +50,18 @@ try {
              WHERE user_id = ? AND requested_class_id = ?"
         );
         $stmt->execute([$studentId, (int) $classId]);
+    } elseif ($action === 'revokeConsent') {
+        // Sutikimas panaikinamas, senoji nuoroda nebegalioja. Mokinys savo profilyje mato „Laukiame tėvų
+        // sutikimo“ ir gali iškart išsiųsti naują laišką (consent_sent_at nustatome taip, kad 10 min.
+        // laukti nereikėtų). Jei per 14 dienų sutikimo nebus, paskyra ištrinama kaip ir po registracijos.
+        $stmt = db()->prepare(
+            "UPDATE students s
+             JOIN classes c ON c.id = s.class_id
+             SET s.consent_at = NULL, s.consent_token_hash = NULL,
+                 s.consent_sent_at = NOW() - INTERVAL " . PARENT_MAIL_WAIT_MINUTES . " MINUTE
+             WHERE s.user_id = ? AND c.teacher_id = ? AND s.consent_by = 'parent' AND s.consent_at IS NOT NULL"
+        );
+        $stmt->execute([$studentId, $teacherId]);
     } elseif ($action === 'remove') {
         $stmt = db()->prepare(
             'UPDATE students s

@@ -244,6 +244,9 @@ export function studentMeta(student, language) {
     parts.push(t('tch.birthYear', language).replace('{y}', String(student.birthYear)));
   }
   if (student.consent === 'pending') parts.push(t('tch.consentPending', language));
+  // Jaunesniam nei 14 m. – kokiu adresu atėjo tėvų sutikimas (kad mokytojas pastebėtų, jei ne tėvų).
+  else if (student.parentEmail)
+    parts.push(t('tch.consentFrom', language).replace('{email}', student.parentEmail));
   return parts.join(' · ');
 }
 
@@ -306,7 +309,11 @@ function renderStudents(klass, language) {
       const meta = studentMeta(student, language);
       if (meta) name.append(el('span', 't-student-meta', meta));
       const actions = el('td', 't-student-actions');
-      actions.append(removeButton(student));
+      // Jaunesnio nei 14 m. mokinio tėvų sutikimą mokytojas gali panaikinti (tik tikriems mokiniams).
+      if (fromDatabase && student.parentEmail && student.consent === 'ok') {
+        actions.append(studentActionButton(student, 'revoke'));
+      }
+      actions.append(studentActionButton(student, 'remove'));
       row.append(name, hours, state, actions);
       return row;
     }),
@@ -315,21 +322,24 @@ function renderStudents(klass, language) {
 
 // ---------- Mokinio šalinimas iš klasės ----------
 
-/** Mygtukas „Pašalinti“. Paspaudus po mokinio eilute paklausiama, ar tikrai šalinti. */
-function removeButton(student) {
+/**
+ * Mygtukas „Pašalinti“ (kind 'remove') arba „Panaikinti sutikimą“ (kind 'revoke').
+ * Paspaudus po mokinio eilute paklausiama, ar tikrai.
+ */
+function studentActionButton(student, kind) {
   const language = lang();
-  const button = el('button', 'g-link', t('tch.remove', language));
+  const button = el('button', 'g-link', t(`tch.${kind}`, language));
   button.type = 'button';
-  button.setAttribute('aria-label', `${t('tch.remove', language)}: ${student.name}`);
-  button.addEventListener('click', () => askRemove(student, button));
+  button.setAttribute('aria-label', `${t(`tch.${kind}`, language)}: ${student.name}`);
+  button.addEventListener('click', () => askStudentAction(student, button, kind));
   return button;
 }
 
 /**
- * Klausimas „Pašalinti … iš klasės?“ su „Taip, pašalinti“ ir „Ne“ – atskiroje eilutėje
- * per visą lentelės plotį po mokinio eilute (siaurame langelyje tekstas netilptų).
+ * Klausimas („Pašalinti … iš klasės?“ arba „Panaikinti tėvų sutikimą?“) su „Taip“ ir „Ne“ – atskiroje
+ * eilutėje per visą lentelės plotį po mokinio eilute (siaurame langelyje tekstas netilptų).
  */
-function askRemove(student, button) {
+function askStudentAction(student, button, kind) {
   const language = lang();
   const row = button.closest('tr');
   if (row.nextElementSibling?.classList.contains('t-remove-row')) return; // jau klausiame
@@ -337,20 +347,24 @@ function askRemove(student, button) {
   const askRow = el('tr', 't-remove-row');
   const cell = el('td');
   cell.colSpan = 4;
-  const yes = el('button', 'h-btn h-btn-small g-danger', t('tch.removeYes', language));
+  const yes = el('button', 'h-btn h-btn-small g-danger', t(`tch.${kind}Yes`, language));
   yes.type = 'button';
-  yes.setAttribute('aria-label', label('tch.removeYes'));
-  yes.addEventListener('click', () => removeStudent(student, yes), { once: true });
-  const no = el('button', 'h-btn h-btn-line h-btn-small', t('tch.removeNo', language));
+  yes.setAttribute('aria-label', label(`tch.${kind}Yes`));
+  yes.addEventListener(
+    'click',
+    () => (kind === 'remove' ? removeStudent(student, yes) : revokeConsent(student, yes)),
+    { once: true },
+  );
+  const no = el('button', 'h-btn h-btn-line h-btn-small', t(`tch.${kind}No`, language));
   no.type = 'button';
-  no.setAttribute('aria-label', label('tch.removeNo'));
+  no.setAttribute('aria-label', label(`tch.${kind}No`));
   no.addEventListener('click', () => {
     askRow.remove();
     button.focus();
   });
   const ask = el('div', 't-remove-ask');
   ask.append(
-    el('p', 'g-row-ask', t('tch.removeAsk', language).replace('{name}', student.name)),
+    el('p', 'g-row-ask', t(`tch.${kind}Ask`, language).replace('{name}', student.name)),
     yes,
     no,
   );
@@ -360,7 +374,10 @@ function askRemove(student, button) {
   no.focus();
 }
 
-/** Siunčia mokytojo veiksmą su mokiniu serveriui ('approve', 'reject', 'remove'). Grąžina, ar pavyko. */
+/**
+ * Siunčia mokytojo veiksmą su mokiniu serveriui ('approve', 'reject', 'remove', 'revokeConsent').
+ * Grąžina, ar pavyko.
+ */
 async function saveStudentAction(action, studentId) {
   if (!fromDatabase) return true; // pavyzdinės klasės – keičiame tik puslapyje
   try {
@@ -386,6 +403,24 @@ async function removeStudent(student, button) {
   klass.pending = klass.pending.filter((p) => p.studentId !== student.id);
   render(lang());
   flashStatus(status, `${t('tch.removed', lang())}: ${student.name}`);
+  document.getElementById('tab-students').focus();
+}
+
+/**
+ * Panaikina jaunesnio nei 14 m. mokinio tėvų sutikimą. Mokinys vėl matys „Laukiame tėvų sutikimo“,
+ * o į veiklas užsirašyti galės tik tėvams vėl paspaudus „Sutinku“.
+ */
+async function revokeConsent(student, button) {
+  button.disabled = true;
+  const status = document.querySelector('[data-class-status]');
+  if (!(await saveStudentAction('revokeConsent', student.id))) {
+    flashStatus(status, t('tch.saveFailed', lang()), 8000);
+    render(lang());
+    return;
+  }
+  student.consent = 'pending';
+  render(lang());
+  flashStatus(status, `${t('tch.revoked', lang())}: ${student.name}`);
   document.getElementById('tab-students').focus();
 }
 

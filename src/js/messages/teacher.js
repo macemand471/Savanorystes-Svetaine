@@ -34,6 +34,7 @@ export default {
     'tch.qrDownload': 'Atsisiųsti QR kodą',
     'tch.birthYear': 'gim. {y} m.',
     'tch.consentPending': 'Laukia tėvų sutikimo',
+    'tch.consentFrom': 'Tėvų sutikimas iš {email}',
     'tch.tabAnnouncements': 'Skelbimai',
     'tch.announcementsText':
       'Parašykite trumpą žinutę visai klasei. Mokiniai ją matys savo erdvėje, bet atsakyti negalės.',
@@ -122,6 +123,12 @@ export default {
     'tch.removeYes': 'Taip, pašalinti',
     'tch.removeNo': 'Ne',
     'tch.removed': 'Pašalintas iš klasės',
+    'tch.revoke': 'Panaikinti sutikimą',
+    'tch.revokeAsk':
+      'Panaikinti {name} tėvų sutikimą? Darykite tai, jei adresas atrodo ne tėvų. Mokinys turės iš naujo išsiųsti laišką tėvams, o iki tol negalės užsirašyti į veiklas.',
+    'tch.revokeYes': 'Taip, panaikinti',
+    'tch.revokeNo': 'Ne',
+    'tch.revoked': 'Tėvų sutikimas panaikintas',
     // Mokyklos erdvė (mokykla/) naudoja tuos pačius tekstus, skiriasi tik šie.
     'sch.pageTitle': 'Mokyklos erdvė – Voluntis',
     'sch.eyebrow': 'Mokyklos erdvė',
@@ -186,6 +193,7 @@ export default {
     'tch.qrDownload': 'Download QR code',
     'tch.birthYear': 'born {y}',
     'tch.consentPending': 'Waiting for parent consent',
+    'tch.consentFrom': 'Parent consent from {email}',
     'tch.tabAnnouncements': 'Announcements',
     'tch.announcementsText':
       'Write a short message to the whole class. Students will see it in their space but cannot reply.',
@@ -274,6 +282,12 @@ export default {
     'tch.removeYes': 'Yes, remove',
     'tch.removeNo': 'No',
     'tch.removed': 'Removed from the class',
+    'tch.revoke': 'Revoke consent',
+    'tch.revokeAsk':
+      'Revoke the parent consent for {name}? Do this if the address does not look like a parent’s. The student will have to send the email to their parents again and cannot sign up for activities until then.',
+    'tch.revokeYes': 'Yes, revoke',
+    'tch.revokeNo': 'No',
+    'tch.revoked': 'Parent consent revoked',
     'sch.pageTitle': 'School space – Voluntis',
     'sch.eyebrow': 'School space',
     'sch.listText':

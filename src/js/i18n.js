@@ -140,6 +140,8 @@ export const messages = {
     'privacy.p2':
       'Mokinio duomenis mato tik jo mokytojas ir organizacija, kurios veikloje jis dalyvavo.',
     'privacy.p3': 'Duomenys ištrinami pasibaigus mokslo metams arba paprašius.',
+    'privacy.p4':
+      'Jaunesniam nei 14 metų mokiniui sutikimą duoda tėvai el. laišku. Klasės mokytojas mato, kokiu adresu atėjo sutikimas, ir gali jį panaikinti, jei adresas atrodo ne tėvų. Į veiklas toks mokinys užsirašo tik būdamas patvirtinto mokytojo klasėje.',
     'privacy.draft':
       'Tai juodraštis. Prieš paleidžiant platformą tekstą turi peržiūrėti duomenų apsaugos specialistas.',
   },
@@ -262,6 +264,8 @@ export const messages = {
     'privacy.p2':
       "A student's data is visible only to their teacher and to organisations whose activity they joined.",
     'privacy.p3': 'Data is deleted at the end of the school year or on request.',
+    'privacy.p4':
+      'For students under 14, parents give consent by email. The class teacher sees which address the consent came from and can revoke it if it does not look like a parent’s. Such a student can sign up for activities only once they are in an approved teacher’s class.',
     'privacy.draft': 'This is a draft. A data protection specialist must review it before launch.',
   },
 };

@@ -20,6 +20,12 @@ describe('signupState', () => {
     expect(signupState(item, pending, new Set([5]))).toBe('registered');
   });
 
+  it('iki 14 m.: tėvai sutiko, bet dar ne patvirtinto mokytojo klasėje – needsClass', () => {
+    const noClass = { role: 'student', consent: 'needsClass' };
+    expect(signupState(item, noClass, new Set())).toBe('needsClass');
+    expect(signupState(item, noClass, new Set([5]))).toBe('registered');
+  });
+
   it('pilna veikla ir laisva veikla', () => {
     expect(signupState({ ...item, spotsLeft: 0 }, student, new Set())).toBe('full');
     expect(signupState(item, student, new Set())).toBe('open');
