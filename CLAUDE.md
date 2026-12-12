@@ -67,7 +67,8 @@ kur logika nėra akivaizdi. Kai baigi užduotį, trumpai lietuviškai paaiškink
   mokytojas jas kuria savo klasėms, tų klasių mokiniai užsirašo `/mokinys` skiltyje „Mano klasė“
   (`/api/mokinys/mokyklos-registracija.php`, reikia sutikimo), o nuo veiklos dienos mokytojas skiltyje
   „Laukia patvirtinimo“ patvirtina arba atmeta valandas (`/api/mokytojas/mokyklos-valanda.php`). Valandų suvestinė
-  ir CSV rodo organizacijų ir mokyklos veiklų valandas kartu. Klasių skelbimai kol kas naršyklėje.
+  ir CSV rodo organizacijų ir mokyklos veiklų valandas kartu. Klasių skelbimai saugomi duomenų bazėje (migracija `014_klasiu_skelbimai.sql`, `/api/mokytojas/skelbimai.php`,
+  mokinys mato savo klasės – `/api/mokinys/skelbimai.php`); pavyzdinėms klasėms – tik naršyklėje.
 - Mokyklos erdvė (`mokykla/`): `/mokykla` (klasės) ir `/mokykla/veiklos` (mokyklos veiklos). Meniu ten „Klasės“ ir
   „Mokyklos veiklos“, puslapiai pažymėti `<body data-area="school">`, juos mato tik prisijungusi mokykla (rolė `school`),
   ji čia patenka iškart po prisijungimo. Puslapiai naudoja tuos pačius skriptus ir API kaip mokytojo erdvė

@@ -3,7 +3,10 @@ import {
   addAnnouncement,
   announcementsFor,
   deleteAnnouncement,
+  fetchAnnouncements,
   loadAnnouncements,
+  postAnnouncement,
+  removeAnnouncement,
   validateAnnouncement,
 } from '../src/js/classAnnouncements.js';
 
@@ -37,5 +40,49 @@ describe('skelbimai klasei', () => {
     expect(validateAnnouncement('  ')).toEqual({ text: 'tch.errorAnnouncementEmpty' });
     expect(validateAnnouncement('x'.repeat(501))).toEqual({ text: 'tch.errorAnnouncementLong' });
     expect(validateAnnouncement('Labas')).toEqual({});
+  });
+});
+
+describe('skelbimai duomenų bazėje', () => {
+  const ok = (body) => async () => ({ ok: true, json: async () => body });
+
+  it('grąžina serverio sąrašą arba null, kai migracija nepaleista ar nėra ryšio', async () => {
+    const list = [{ id: 1, classId: 2, text: 'Labas', date: '2026-12-12' }];
+    expect(await fetchAnnouncements('/api/x', ok({ ok: true, announcements: list }))).toEqual(list);
+    const notReady = async () => ({ ok: false, json: async () => ({}) });
+    expect(await fetchAnnouncements('/api/x', notReady)).toBeNull();
+    const offline = async () => {
+      throw new Error('tinklas');
+    };
+    expect(await fetchAnnouncements('/api/x', offline)).toBeNull();
+  });
+
+  it('paskelbia sutvarkytą tekstą ir grąžina serverio klaidas', async () => {
+    const sent = [];
+    const send = async (path, body) => {
+      sent.push(body);
+      return { data: { ok: true, announcement: { id: 5, classId: 3, text: body.text } } };
+    };
+    const result = await postAnnouncement(3, '  Talka  ', send);
+    expect(sent).toEqual([{ action: 'create', classId: 3, text: 'Talka' }]);
+    expect(result.announcement.id).toBe(5);
+
+    const invalid = async () => ({
+      data: { ok: false, errors: { text: 'tch.errorAnnouncementLong' } },
+    });
+    expect(await postAnnouncement(3, 'x', invalid)).toEqual({
+      errors: { text: 'tch.errorAnnouncementLong' },
+    });
+    const notApproved = async () => ({ data: { ok: false, error: 'sch.notApproved' } });
+    expect(await postAnnouncement(3, 'x', notApproved)).toEqual({
+      errors: { text: 'sch.notApproved' },
+    });
+    const broken = async () => ({ data: { ok: false } });
+    expect(await postAnnouncement(3, 'x', broken)).toEqual({ errors: { text: 'tch.saveFailed' } });
+  });
+
+  it('trynimas grąžina, ar pavyko', async () => {
+    expect(await removeAnnouncement(1, async () => ({ data: { ok: true } }))).toBe(true);
+    expect(await removeAnnouncement(1, async () => ({ data: { ok: false } }))).toBe(false);
   });
 });

@@ -3,7 +3,8 @@
 // Puslapį mato tik prisijungęs mokytojas (žr. guardArea faile layout.js).
 // Klasės ir jų mokiniai – iš duomenų bazės (/api/mokytojas/klases.php). Kol serveryje nepaleista
 // migracija 010, rodomos pavyzdinės klasės (src/data/sampleTeacher.js). Mokyklos veiklų valandos,
-// laukiančios patvirtinimo, irgi ateina su klasėmis (migracija 011). Skelbimai kol kas laikomi naršyklėje.
+// laukiančios patvirtinimo, irgi ateina su klasėmis (migracija 011). Skelbimai klasėms – /api/mokytojas/skelbimai.php
+// (migracija 014); pavyzdinėms klasėms jie laikomi tik naršyklėje.
 // Mokinių prašymai prisijungti prie klasės (migracija 012) ir mokinio šalinimas – /api/mokytojas/mokinys.php.
 // Tas pats skriptas veikia ir mokyklos erdvėje (mokykla/index.html, <body data-area="school">):
 // mokykla kuria savo klases ir veiklas tik savo mokiniams, serveris filtruoja pagal prisijungusį vartotoją.
@@ -30,7 +31,10 @@ import {
   addAnnouncement,
   announcementsFor,
   deleteAnnouncement,
+  fetchAnnouncements,
   loadAnnouncements,
+  postAnnouncement,
+  removeAnnouncement,
   validateAnnouncement,
 } from './classAnnouncements.js';
 import {
@@ -70,6 +74,8 @@ let selectedId = classes[0]?.id;
 let activeTab = 'students';
 // true – klasės saugomos duomenų bazėje (kuriame ir keičiame per API).
 let fromDatabase = false;
+// Visų klasių skelbimai. Pavyzdinėms klasėms – iš naršyklės, tikroms – iš duomenų bazės.
+let announcements = loadAnnouncements();
 
 const lang = () => document.documentElement.lang;
 // true – tai mokyklos erdvė (/mokykla), ne mokytojo. Skiriasi tik keli tekstai ir nuorodos.
@@ -754,7 +760,7 @@ function setupQr() {
 /** Pasirinktos klasės skelbimai: data, tekstas ir „Ištrinti“. */
 function renderAnnouncements(klass, language) {
   const list = document.querySelector('[data-announcements]');
-  const items = announcementsFor(klass.id, loadAnnouncements());
+  const items = announcementsFor(klass.id, announcements);
   if (items.length === 0) {
     list.replaceChildren(el('li', 'g-empty', t('tch.announcementsEmpty', language)));
     return;
@@ -772,13 +778,17 @@ function renderAnnouncements(klass, language) {
         'aria-label',
         `${t('tch.announcementDelete', language)}: ${formatDate(item.date, language)}`,
       );
-      remove.addEventListener('click', () => {
-        deleteAnnouncement(item.id);
+      remove.addEventListener('click', async () => {
+        remove.disabled = true;
+        const deleted = await deleteFromList(item.id);
+        const status = document.querySelector('[data-class-status]');
+        if (!deleted) {
+          remove.disabled = false;
+          flashStatus(status, t('tch.saveFailed', lang()));
+          return;
+        }
         renderAnnouncements(klass, lang());
-        flashStatus(
-          document.querySelector('[data-class-status]'),
-          t('tch.announcementDeleted', lang()),
-        );
+        flashStatus(status, t('tch.announcementDeleted', lang()));
         document.querySelector('[data-announce-form] textarea').focus();
       });
       row.append(date, text, remove);
@@ -787,10 +797,40 @@ function renderAnnouncements(klass, language) {
   );
 }
 
+/**
+ * Išsaugo naują skelbimą: tikroms klasėms – duomenų bazėje, pavyzdinėms – naršyklėje.
+ * Grąžina klaidas ({} – pavyko).
+ */
+async function saveAnnouncement(classId, text) {
+  if (!fromDatabase) {
+    addAnnouncement(classId, text, todayIso());
+    announcements = loadAnnouncements();
+    return {};
+  }
+  const result = await postAnnouncement(classId, text);
+  if (result.errors) return result.errors;
+  announcements = [result.announcement, ...announcements];
+  return {};
+}
+
+/** Ištrina skelbimą (duomenų bazėje arba naršyklėje). Grąžina true, jei pavyko. */
+async function deleteFromList(id) {
+  if (!fromDatabase) {
+    deleteAnnouncement(id);
+    announcements = loadAnnouncements();
+    return true;
+  }
+  if (!(await removeAnnouncement(id))) return false;
+  announcements = announcements.filter((a) => a.id !== id);
+  return true;
+}
+
 function setupAnnouncements() {
   const form = document.querySelector('[data-announce-form]');
-  form.addEventListener('submit', (event) => {
+  const submit = form.querySelector('[type="submit"]');
+  form.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (submit.disabled) return;
     const language = lang();
     const errors = validateAnnouncement(form.elements.text.value);
     if (showFormErrors(form, ['text'], errors, language)) {
@@ -798,7 +838,13 @@ function setupAnnouncements() {
       return;
     }
     const klass = selectedClass();
-    addAnnouncement(klass.id, form.elements.text.value, todayIso());
+    submit.disabled = true;
+    const saveErrors = await saveAnnouncement(klass.id, form.elements.text.value);
+    submit.disabled = false;
+    if (showFormErrors(form, ['text'], saveErrors, language)) {
+      form.elements.text.focus();
+      return;
+    }
     form.reset();
     renderAnnouncements(klass, language);
     flashStatus(
@@ -927,12 +973,14 @@ setupActivityDialog({
 });
 setupPage({ page: 'klases', render });
 // Tikros klasės iš duomenų bazės. Jei migracija dar nepaleista – lieka pavyzdinės.
-fetchTeacherClasses().then((result) => {
+fetchTeacherClasses().then(async (result) => {
   if (!result.ready) return;
   fromDatabase = true;
   // Užrašas „Tai pavyzdys…“ nebereikalingas: klasės tikros (lieka tik prie kitų pavyzdinių dalių).
   document.querySelector('[data-demo-note]').hidden = true;
   classes = result.classes;
+  // Tikrų klasių skelbimai. Kol nepaleista migracija 014 – sąrašas tuščias, o paskelbti nepavyks.
+  announcements = (await fetchAnnouncements('/api/mokytojas/skelbimai.php')) ?? [];
   selectedId = classes[0]?.id;
   render(lang());
 });
