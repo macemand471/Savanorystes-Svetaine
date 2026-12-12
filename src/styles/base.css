@@ -903,6 +903,14 @@ html {
   color: var(--color-text);
 }
 
+/* Skydelyje dabartinis puslapis išskiriamas tik geltonu žymekliu, ne didesniu ir išretintu tekstu
+   (taisyklė .h-nav a[aria-current] skirta viršutiniam meniu). Taip erdvių meniu (pvz. organizacijos)
+   atrodo lygiai kaip pagrindinio puslapio. */
+.h-header--menu .h-drawer a[aria-current='page'] span {
+  font-size: inherit;
+  letter-spacing: inherit;
+}
+
 /* Punktas, po kuriuo dabar yra žymeklis: tamsus tekstas ant geltono */
 .h-header--menu .h-drawer a.is-marked,
 .h-header--menu .h-drawer a.is-marked:hover {
