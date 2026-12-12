@@ -59,3 +59,37 @@ jobs:
           bash tests/api.sh
           # Bandomajame režime po registracijų duomenų bazėje neturi likti nė vieno vartotojo.
           test "$(mysql -h 127.0.0.1 -u voluntis -pvietinis voluntis -N -e 'SELECT COUNT(*) FROM users')" = 0
+
+  # Detalus Vilniaus žemėlapis: patikriname, kad scripts/zemelapis.sh veikia, ir plyteles pridedame
+  # prie paleidimo (Artifacts), kad jas būtų galima atsisiųsti ir pažiūrėti lokaliai.
+  zemelapis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      # Detalus Vilniaus žemėlapis (public/zemelapis/plyteles/) iš OpenStreetMap.
+      # Kuriamas kartą per mėnesį (talpykla pagal mėnesį), kitais kartais paimamas iš talpyklos.
+      - name: Žemėlapio mėnuo
+        id: month
+        run: echo "month=$(date +%Y-%m)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        id: map-cache
+        with:
+          path: public/zemelapis/plyteles
+          key: zemelapis-${{ steps.month.outputs.month }}-${{ hashFiles('scripts/zemelapis.sh', 'scripts/pmtiles-i-aplanka.mjs') }}
+      - name: Įdiegti pmtiles programą (žemėlapio iškirpimui)
+        if: steps.map-cache.outputs.cache-hit != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo protomaps/go-pmtiles --pattern '*Linux_x86_64.tar.gz' --output pmtiles.tar.gz
+          tar -xzf pmtiles.tar.gz pmtiles
+          sudo mv pmtiles /usr/local/bin/
+      - name: Sukurti Vilniaus žemėlapį
+        if: steps.map-cache.outputs.cache-hit != 'true'
+        run: bash scripts/zemelapis.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vilnius-plyteles
+          path: public/zemelapis/plyteles
+          retention-days: 7
