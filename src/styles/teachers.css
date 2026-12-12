@@ -395,7 +395,8 @@
 
 /* ---------- Ko daryti nereikia ---------- */
 .tg-not-wrap {
-  padding-block: var(--section-space) 0;
+  /* Tarpas ir apačioje, kad blokas neliptų prie kitos (žalios) dalies. */
+  padding-block: var(--section-space);
 }
 
 .tg-not-list {
