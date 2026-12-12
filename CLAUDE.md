@@ -89,7 +89,11 @@ kur logika nėra akivaizdi. Kai baigi užduotį, trumpai lietuviškai paaiškink
 - Pagrindinio puslapio viršuje – 3D Vilniaus maketas (`src/js/city3d.js`, WebGL 2, be paketų). Duomenys iš OpenStreetMap
   `public/zemelapis/vilnius-3d.json` (pastatai, miškai, upės, ribos). Kamerą (atstumą) keisti `CAMERA_DISTANCE`.
   Mokinio žemėlapis `/mokinys/zemelapis` – interaktyvus 3D Vilnius (MapLibre GL, npm `maplibre-gl`; `src/js/cityMap.js`,
-  puslapis `src/js/studentMap.js`) iš to paties `vilnius-3d.json`, be išorinių žemėlapių serverių. Kiekviena veikla –
+  puslapis `src/js/studentMap.js`), be išorinių žemėlapių serverių. Detalus stilius (`src/js/detailedMapStyle.js`: pastatai
+  su aukščiais, gatvių pavadinimai, parkai) naudoja plyteles `/zemelapis/plyteles/{z}/{x}/{y}.pbf` ir šriftus
+  `public/zemelapis/fonts/`. Plyteles (OSM, Protomaps ištrauka) sukuria `scripts/zemelapis.sh` GitHub Actions'e prieš
+  įkeliant svetainę (talpykla – kartą per mėnesį); Git'e jų nėra. Be plytelių (lokaliai) – paprastesnis stilius iš
+  `vilnius-3d.json`. Kiekviena veikla –
   smeigtukas; paspaudus kamera priskrenda ir atsiranda bilietas su „Registruotis“. Vietą organizacija pažymi formoje
   `/organizacija/nauja-veikla` (`src/js/placePicker.js`, stulpeliai `activities.lat/lng`, migracija `013_veiklu_vieta.sql`);
   be taško veikla rodoma rajono viduryje (`DISTRICT_CENTERS` faile `src/js/cityData.js`). Kol tikrų veiklų nėra,

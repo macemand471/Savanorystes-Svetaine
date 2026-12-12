@@ -1,5 +1,5 @@
 // Detalaus Vilniaus žemėlapio stilius (MapLibre). Duomenys – plytelės iš OpenStreetMap
-// (Protomaps schema: earth, landuse, natural, water, roads, buildings, places, pois),
+// (Protomaps schema: earth, landuse, water, roads, buildings, places, pois),
 // kurias sukuria scripts/zemelapis.sh ir kurios laikomos mūsų serveryje
 // /zemelapis/plyteles/{z}/{x}/{y}.pbf. Šriftai pavadinimams – /zemelapis/fonts/ (Noto Sans, OFL licencija).
 // Spalvos – kaip pagrindinio puslapio 3D makete: tamsiai žalias miestas, kreminiai pastatai.
@@ -29,6 +29,9 @@ const C = {
 const REGULAR = ['Noto Sans Regular'];
 const MEDIUM = ['Noto Sans Medium'];
 
+// Objekto rūšis (senesniuose Protomaps failuose ji vadinosi „pmap:kind“).
+const KIND = ['coalesce', ['get', 'kind'], ['get', 'pmap:kind']];
+
 // Lietuviškas pavadinimas, jei yra, kitaip – bendras.
 const NAME = ['coalesce', ['get', 'name:lt'], ['get', 'name']];
 
@@ -45,7 +48,7 @@ function roadLayer(id, kinds, color, width, minzoom = 0) {
     source: 'osm',
     'source-layer': 'roads',
     minzoom,
-    filter: ['match', ['get', 'kind'], kinds, true, false],
+    filter: ['match', KIND, kinds, true, false],
     layout: { 'line-cap': 'round', 'line-join': 'round' },
     paint: { 'line-color': color, 'line-width': width },
   };
@@ -71,7 +74,7 @@ function areaLayer(id, sourceLayer, kinds, color, opacity = 1) {
     type: 'fill',
     source: 'osm',
     'source-layer': sourceLayer,
-    filter: ['match', ['get', 'kind'], kinds, true, false],
+    filter: ['match', KIND, kinds, true, false],
     paint: { 'fill-color': color, 'fill-opacity': opacity },
   };
 }
@@ -99,12 +102,16 @@ export function detailedStyle(origin, bounds) {
       areaLayer(
         'grass',
         'landuse',
-        ['grass', 'meadow', 'farmland', 'allotments', 'cemetery'],
+        ['grass', 'grassland', 'meadow', 'farmland', 'allotments', 'cemetery', 'village_green'],
         C.green,
         0.9,
       ),
-      areaLayer('wood', 'landuse', ['forest', 'wood', 'nature_reserve'], C.wood),
-      areaLayer('natural', 'natural', ['wood', 'scrub', 'grassland', 'wetland', 'heath'], C.wood),
+      areaLayer(
+        'wood',
+        'landuse',
+        ['forest', 'wood', 'scrub', 'nature_reserve', 'protected_area', 'national_park'],
+        C.wood,
+      ),
       areaLayer(
         'parks',
         'landuse',
@@ -134,7 +141,7 @@ export function detailedStyle(origin, bounds) {
         source: 'osm',
         'source-layer': 'roads',
         minzoom: 14,
-        filter: ['==', ['get', 'kind'], 'path'],
+        filter: ['==', KIND, 'path'],
         paint: { 'line-color': C.roadMinor, 'line-width': 1, 'line-dasharray': [2, 2] },
       },
       roadLayer(
@@ -149,7 +156,7 @@ export function detailedStyle(origin, bounds) {
         type: 'line',
         source: 'osm',
         'source-layer': 'roads',
-        filter: ['==', ['get', 'kind'], 'rail'],
+        filter: ['==', KIND, 'rail'],
         paint: { 'line-color': C.rail, 'line-width': byZoom(10, 0.6, 16, 2.5) },
       },
       roadLayer('roads-medium', ['medium_road'], C.roadMajor, byZoom(10, 0.6, 14, 3, 18, 22)),
@@ -161,6 +168,7 @@ export function detailedStyle(origin, bounds) {
         source: 'osm',
         'source-layer': 'buildings',
         minzoom: 12.5,
+        filter: ['match', KIND, ['building', 'building_part'], true, false],
         paint: {
           // Aukštesni pastatai šviesesni – taip lengviau suprasti miesto formą.
           'fill-extrusion-color': [
@@ -205,13 +213,7 @@ export function detailedStyle(origin, bounds) {
         { 'text-size': 13, 'text-font': MEDIUM },
         {
           minzoom: 12,
-          filter: [
-            'match',
-            ['get', 'kind'],
-            ['park', 'forest', 'nature_reserve', 'garden'],
-            true,
-            false,
-          ],
+          filter: ['match', KIND, ['park', 'forest', 'nature_reserve', 'garden'], true, false],
         },
       ),
       label(
@@ -225,13 +227,7 @@ export function detailedStyle(origin, bounds) {
           'text-letter-spacing': 0.08,
         },
         {
-          filter: [
-            'match',
-            ['get', 'kind'],
-            ['neighbourhood', 'macrohood', 'locality'],
-            true,
-            false,
-          ],
+          filter: ['match', KIND, ['neighbourhood', 'macrohood', 'locality'], true, false],
         },
       ),
     ],
