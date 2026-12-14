@@ -64,6 +64,10 @@ const MAIL_TEMPLATES = [
         'lt' => ['Priminimas: mokyklos veikla jau rytoj', "Labas, {name},\n\nPrimename, kad rytoj ({when}) vyksta mokyklos veikla „{title}“, į kurią užsirašei.\n\nTavo erdvė: {link}"],
         'en' => ['Reminder: school activity tomorrow', "Hi {name},\n\nA reminder that the school activity \"{title}\" you signed up for is tomorrow ({when}).\n\nYour space: {link}"],
     ],
+    'deletion_warning' => [
+        'lt' => ['Tavo Voluntis paskyra bus ištrinta', "Labas, {name},\n\nĮ tavo Voluntis paskyrą niekas neprisijungė beveik metus. Nenaudojamų paskyrų nelaikome, todėl po {days} d. ji bus ištrinta kartu su veiklomis ir valandomis.\n\nJei paskyros dar reikia, tiesiog prisijunk: {link}\n\nJei nebereikia, nieko daryti nereikia."],
+        'en' => ['Your Voluntis account will be deleted', "Hi {name},\n\nNobody has signed in to your Voluntis account for almost a year. We don't keep unused accounts, so in {days} days it will be deleted together with its activities and hours.\n\nIf you still need it, just sign in: {link}\n\nIf not, you don't need to do anything."],
+    ],
     'remind_hours' => [
         'lt' => ['Laukia valandų patvirtinimas', "Sveiki, {name},\n\nVeikla „{title}“ ({when}) jau įvyko. {count} mok. laukia, kol patvirtinsite arba atmesite jų valandas. Be patvirtinimo valandos neįskaitomos.\n\nPatvirtinti: {link}"],
         'en' => ['Hours are waiting for your confirmation', "Hello {name},\n\n\"{title}\" ({when}) has taken place. {count} student(s) are waiting for you to confirm or reject their hours. Hours only count once confirmed.\n\nConfirm: {link}"],
