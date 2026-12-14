@@ -49,7 +49,7 @@ export default {
       'Jei veiklą organizuoja mokykla, sukurkite ją patys. Po jos patvirtinkite valandas skiltyje „Laukia patvirtinimo“.',
     'guide.teacher4.title': 'Perkelkite į dienyną',
     'guide.teacher4.text':
-      'Skiltyje „Eksportas“ atsisiųskite CSV failą ir perkelkite valandas į el. dienyną.',
+      'Skiltyje „Eksportas“ atsisiųskite Excel arba CSV failą ir perkelkite valandas į el. dienyną.',
 
     'guide.notTitle': 'Ko jums daryti nereikia',
     'guide.not1': 'Tikrinti organizacijų. Jas prieš tai patikrina Voluntis komanda.',
@@ -102,7 +102,7 @@ export default {
       'If the school runs an activity, create it yourself. Afterwards, confirm the hours under “Waiting for approval”.',
     'guide.teacher4.title': 'Move them to the e-diary',
     'guide.teacher4.text':
-      'Under “Export”, download the CSV file and move the hours to the e-diary.',
+      'Under “Export”, download the Excel or CSV file and move the hours to the e-diary.',
 
     'guide.notTitle': 'What you don’t need to do',
     'guide.not1': 'Check organisations. The Voluntis team verifies them first.',

@@ -1,5 +1,7 @@
 // Valandų ir pažangos skaičiavimai mokytojų ir mokyklų puslapiams.
 
+import { buildXlsx, STYLE } from './xlsx.js';
+
 /** Pažanga iki privalomos normos procentais (0–100). */
 export function progressPercent(hours, required) {
   if (!(required > 0)) return 100;
@@ -79,8 +81,11 @@ function csvNumber(value) {
   return String(value).replace('.', ',');
 }
 
-/** Klasės CSV elektroniniam dienynui: mokinys, klasė, valandos, norma, pažanga. */
-export function classToCsv(klass, headers) {
+/**
+ * Klasės CSV elektroniniam dienynui: mokinys, klasė, valandos, norma, pažanga, būsena.
+ * statusLabels – būsenų tekstai, pvz. { done: 'Įvykdyta', progress: 'Vyksta', notStarted: 'Nepradėta' }.
+ */
+export function classToCsv(klass, headers, statusLabels = null) {
   return toCsv([
     headers,
     ...klass.students.map((s) => [
@@ -89,8 +94,59 @@ export function classToCsv(klass, headers) {
       csvNumber(s.confirmedHours),
       csvNumber(klass.requiredHours),
       `${progressPercent(s.confirmedHours, klass.requiredHours)}%`,
+      // Būsenos stulpelis tik tada, kai duoti jo tekstai.
+      ...(statusLabels ? [statusLabels[studentStatus(s.confirmedHours, klass.requiredHours)]] : []),
     ]),
   ]);
+}
+
+/**
+ * Tvarkinga Excel lentelė vienai klasei: pavadinimas, data, stulpelių pavadinimai žaliame fone,
+ * mokiniai pagal abėcėlę ir suvestinė apačioje („Normą įvykdė: 5 iš 20“).
+ * labels – { title, dateLabel, date, headers, status: { done, progress, notStarted }, doneLabel, of }.
+ */
+export function classToXlsxSheet(klass, labels) {
+  const students = [...klass.students].sort((a, b) => a.name.localeCompare(b.name, 'lt'));
+  const rows = students.map((s) => {
+    const status = studentStatus(s.confirmedHours, klass.requiredHours);
+    return [
+      { value: s.name, style: STYLE.text },
+      { value: klass.name, style: STYLE.number },
+      { value: s.confirmedHours, style: STYLE.number },
+      { value: klass.requiredHours, style: STYLE.number },
+      // Excel procentus laiko dalimis: 0,45 rodoma kaip 45 %.
+      { value: progressPercent(s.confirmedHours, klass.requiredHours) / 100, style: STYLE.percent },
+      { value: labels.status[status], style: status === 'done' ? STYLE.done : STYLE.text },
+    ];
+  });
+  const done = students.filter((s) => s.confirmedHours >= klass.requiredHours).length;
+
+  return {
+    sheetName: klass.name,
+    rows: [
+      [{ value: `${labels.title} · ${klass.name}`, style: STYLE.title }],
+      [{ value: `${labels.dateLabel}: ${labels.date}`, style: STYLE.note }],
+      [],
+      labels.headers.map((name) => ({ value: name, style: STYLE.header })),
+      ...rows,
+      [],
+      [
+        {
+          value: `${labels.doneLabel}: ${done} ${labels.of} ${students.length}`,
+          style: STYLE.bold,
+        },
+      ],
+    ],
+    // Plotis simboliais: vardas platesnis, skaičiai siauresni.
+    widths: [Math.max(24, ...students.map((s) => s.name.length + 2)), 10, 12, 10, 12, 16],
+    freezeRow: 4, // stulpelių pavadinimai lieka matomi slenkant
+    filterRow: 4, // ir turi filtrų rodykles
+  };
+}
+
+/** Sukuria klasės Excel failo baitus. */
+export function classToXlsx(klass, labels) {
+  return buildXlsx(classToXlsxSheet(klass, labels));
 }
 
 /**
@@ -114,7 +170,17 @@ export const REVOKE_DELAY_MS = 40_000;
 
 /** Atsisiunčia CSV failą naršyklėje. BOM – kad Excel teisingai rodytų lietuviškas raides. */
 export function downloadCsv(filename, csv) {
-  const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' });
+  downloadBlob(filename, new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' }));
+}
+
+/** Atsisiunčia Excel (.xlsx) failą naršyklėje. */
+export function downloadXlsx(filename, bytes) {
+  const type = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  downloadBlob(filename, new Blob([bytes], { type }));
+}
+
+/** Bendra atsisiuntimo dalis: laikina nuoroda, paspaudimas, nuorodos panaikinimas po pauzės. */
+function downloadBlob(filename, blob) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;

@@ -39,7 +39,9 @@ import {
 } from './classAnnouncements.js';
 import {
   classToCsv,
+  classToXlsx,
   downloadCsv,
+  downloadXlsx,
   generateClassCode,
   hoursBySource,
   progressPercent,
@@ -596,7 +598,17 @@ function exportHeaders(language) {
     t('teachers.hours', language),
     t('teachers.norm', language),
     t('teachers.exportProgress', language),
+    t('teachers.status', language),
   ];
+}
+
+/** Būsenų tekstai failui: „Įvykdyta“, „Vyksta“, „Nepradėta“. */
+function exportStatusLabels(language) {
+  return {
+    done: t('teachers.status.done', language),
+    progress: t('teachers.status.progress', language),
+    notStarted: t('teachers.status.notStarted', language),
+  };
 }
 
 function renderExport(language) {
@@ -605,10 +617,29 @@ function renderExport(language) {
     .replaceChildren(...exportHeaders(language).map((name) => el('li', '', name)));
 }
 
-function downloadClass() {
+/** Excel failas: tvarkinga lentelė, kurią patogu skaityti ir spausdinti. */
+function downloadClassExcel() {
   const language = lang();
   const klass = selectedClass();
-  downloadCsv(`voluntis-${klass.name}.csv`, classToCsv(klass, exportHeaders(language)));
+  const bytes = classToXlsx(klass, {
+    title: t('teachers.exportTitle', language),
+    dateLabel: t('teachers.exportDate', language),
+    date: todayIso(),
+    headers: exportHeaders(language),
+    status: exportStatusLabels(language),
+    doneLabel: t('teachers.exportDone', language),
+    of: t('teachers.exportOf', language),
+  });
+  downloadXlsx(`voluntis-${klass.name}.xlsx`, bytes);
+  flashStatus(document.querySelector('[data-class-status]'), t('teachers.downloaded', language));
+}
+
+/** CSV failas: paprastas tekstas, jei el. dienynas prašo būtent CSV. */
+function downloadClassCsv() {
+  const language = lang();
+  const klass = selectedClass();
+  const csv = classToCsv(klass, exportHeaders(language), exportStatusLabels(language));
+  downloadCsv(`voluntis-${klass.name}.csv`, csv);
   flashStatus(document.querySelector('[data-class-status]'), t('teachers.downloaded', language));
 }
 
@@ -1004,7 +1035,8 @@ function render(language) {
 }
 
 document.querySelector('[data-copy]').addEventListener('click', copyCode);
-document.querySelector('[data-export]').addEventListener('click', downloadClass);
+document.querySelector('[data-export]').addEventListener('click', downloadClassExcel);
+document.querySelector('[data-export-csv]').addEventListener('click', downloadClassCsv);
 setupTabs();
 setupNewClass();
 setupQr();
