@@ -51,13 +51,34 @@
         <div class="p-panel">
           <div class="p-panel-head">
             <div>
-              <h2 class="p-panel-title" data-i18n="tch.classesTitle"></h2>
-              <p class="p-small" data-i18n="tch.classesText"></p>
+              <h2 class="p-panel-title" data-i18n="sch.allClassesTitle"></h2>
+              <p class="p-small" data-i18n="sch.allClassesText"></p>
             </div>
           </div>
 
-          <!-- Klasių kortelės: paspaudus parodoma tos klasės suvestinė -->
-          <ul class="m-classes" data-classes></ul>
+          <!-- Visos mokyklos klasės (mokytojų ir mokyklos) kortelėmis su filtrais, kaip puslapyje
+               „Mokykloms“. Piešia src/js/schoolClasses.js. -->
+          <p class="p-demo-note" role="status" data-all-classes-message></p>
+          <div class="s-filters" data-all-classes-filters hidden>
+            <div
+              class="p-chips"
+              role="group"
+              data-i18n-label="schools.groupLabel"
+              data-class-groups
+            ></div>
+            <div
+              class="p-chips"
+              role="group"
+              data-i18n-label="schools.statusLabel"
+              data-class-statuses
+            ></div>
+          </div>
+          <ul class="s-classes" data-all-classes></ul>
+          <p class="p-visually-hidden" aria-live="polite" data-all-classes-live></p>
+
+          <!-- Mokyklos pačios klasių kortelės (senas sąrašas) nerodomos: jas pakeitė kortelės aukščiau.
+               Elementas reikalingas teacher.js. -->
+          <ul class="m-classes" data-classes hidden></ul>
 
           <!-- Klases kuria tik mokytojai, todėl mokykla mygtuko „Nauja klasė“ neturi -->
           <div class="m-no-classes" data-no-classes hidden>

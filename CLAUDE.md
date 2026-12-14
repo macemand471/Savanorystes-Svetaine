@@ -106,7 +106,9 @@ kur logika nėra akivaizdi. Kai baigi užduotį, trumpai lietuviškai paaiškink
   faile `_lib/auth.php`), kol nepatvirtinta – rodomas pranešimas. Mokinys savo klasėje mato mokyklos pavadinimą.
   Skiltyje „Jūsų mokytojai“ (`src/js/schoolTeachers.js`, migracija `015_mokytoju_mokyklos.sql`) mokykla mato mokytojus,
   registruodamiesi įrašiusius tokį patį mokyklos pavadinimą, ir juos patvirtina arba atmeta (`teachers.school_id`,
-  `school_status`; API `public/api/mokykla/`). Tik patvirtintų mokytojų klases ji mato, ir tik peržiūrai: mokinio vardas,
+  `school_status`; API `public/api/mokykla/`). Skilties „Klasės“ viršuje – visos mokyklos ir patvirtintų mokytojų klasės
+  kortelėmis su filtrais (grupė, būsena) kaip puslapyje „Mokykloms“ (`src/js/schoolClasses.js`, duomenys iš
+  `/api/mokykla/analitika.php`); paspaudus mokytojo klasę atsiveria jos lentelė skiltyje „Jūsų mokytojai“. Tik patvirtintų mokytojų klases ji mato, ir tik peržiūrai: mokinio vardas,
   klasė ir patvirtintų valandų suma (be gimimo metų, sutikimo ir klasės kodo). Mokytojas savo erdvėje mato, kad mokykla mato jo klases.
   `/mokykla/analitika` (meniu „Analitika“, `src/js/schoolAnalytics.js`, API `/api/mokykla/analitika.php`): visų mokyklos
   ir patvirtintų mokytojų klasių suvestinė – kiek mokinių įvykdė normą, renka, neturi valandų, patvirtintų valandų suma

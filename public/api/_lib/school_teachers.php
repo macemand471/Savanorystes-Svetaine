@@ -127,6 +127,7 @@ function decide_school_teacher(array $school, int $teacherId, string $action): b
  * Įeina mokyklos pačios sukurtos klasės ir patvirtintų mokytojų klasės (kaip „Jūsų mokytojai“).
  * Grąžiname tik skaičius: kiek mokinių, kiek įvykdė normą, kiek dar renka, kiek nepradėjo
  * ir kiek iš viso patvirtintų valandų. Taip administracija mato situaciją, bet ne asmens duomenis.
+ * Klasės id reikia mokyklos „Klasės“ kortelėms (paspaudus atidaroma ta klasė).
  */
 function school_analytics(array $school, int $schoolUserId): array
 {
@@ -137,14 +138,15 @@ function school_analytics(array $school, int $schoolUserId): array
             fn (array $student) => (float) array_sum(array_column($student['confirmed'], 'hours')),
             $class['students']
         );
-        $classes[] = class_analytics($class['name'], null, $class['requiredHours'], $hours);
+        $classes[] = ['id' => $class['id']] + class_analytics($class['name'], null, $class['requiredHours'], $hours);
     }
     // 2. Patvirtintų mokytojų klasės (tik kai paleista migracija 015).
     if (school_teachers_ready()) {
         foreach (school_teachers($school) as $teacher) {
             foreach ($teacher['classes'] as $class) {
                 $hours = array_column($class['students'], 'hours');
-                $classes[] = class_analytics($class['name'], $teacher['name'], $class['requiredHours'], $hours);
+                $classes[] = ['id' => $class['id']]
+                    + class_analytics($class['name'], $teacher['name'], $class['requiredHours'], $hours);
             }
         }
     }
