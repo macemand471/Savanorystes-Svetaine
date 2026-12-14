@@ -41,6 +41,6 @@ try {
     }
     json_response(['ok' => true]);
 } catch (Throwable $error) {
-    error_log('admin/trinti-vartotoja.php: ' . $error->getCode());
+    log_error('admin/trinti-vartotoja.php: ' . $error->getCode());
     json_response(['ok' => false], 500);
 }

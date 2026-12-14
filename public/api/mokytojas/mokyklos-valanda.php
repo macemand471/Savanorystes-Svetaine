@@ -38,6 +38,6 @@ try {
     notify_school_hours_decided($id);
     json_response(['ok' => true]);
 } catch (Throwable $error) {
-    error_log('mokytojas/mokyklos-valanda.php: ' . $error->getCode());
+    log_error('mokytojas/mokyklos-valanda.php: ' . $error->getCode());
     json_response(['ok' => false], 500);
 }

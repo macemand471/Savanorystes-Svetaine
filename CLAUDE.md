@@ -103,7 +103,11 @@ kur logika nėra akivaizdi. Kai baigi užduotį, trumpai lietuviškai paaiškink
   `school_status`; API `public/api/mokykla/`). Tik patvirtintų mokytojų klases ji mato, ir tik peržiūrai: mokinio vardas,
   klasė ir patvirtintų valandų suma (be gimimo metų, sutikimo ir klasės kodo). Mokytojas savo erdvėje mato, kad mokykla mato jo klases.
 - Administratoriaus erdvė (`admin/`): `/admin` (organizacijų ir mokyklų patvirtinimas, vartotojai su paieška,
-  klausimai, sistemos būsena ir trūkstamos migracijos, nuorodos į visas erdves). Puslapis pažymėtas
+  klausimai, nuorodos į visas erdves) ir skiltis „Būsena“ (`/admin#busena`, `/api/admin/busena.php`, migracija
+  `019_busena.sql`): ar veikia cron (kiekvienas paleidimas įrašomas į `cron_runs`), laiškų eilė (laukia, kartojami,
+  nepavykę, išsiųsta per parą, ar nustatytas SMTP), serverio klaidos per 7 d. (`error_events`) ir sistema (bandomasis
+  režimas, PHP, trūkstamos migracijos). Serverio klaidas rašyk per `log_error()` (`_lib/errors.php`, įkeliamas per
+  `config.php`), ne `error_log()`: tik failas ir klaidos kodas, be asmens duomenų (el. paštas užmaskuojamas). Puslapis pažymėtas
   `<body data-area="admin">`, jį mato tik rolė `admin`; administratorius gali atidaryti ir visas kitas erdves.
   Duomenys tikri, iš `public/api/admin/` (kiekvienas failas `require_role('admin')`). Admin paskyra kuriama
   rankomis (`database/admin-paskyra.sql`). Pridėjus migraciją, įrašyk ją į `EXPECTED_MIGRATIONS` faile `src/js/admin.js`.

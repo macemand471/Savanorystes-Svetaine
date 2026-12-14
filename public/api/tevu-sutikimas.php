@@ -55,6 +55,6 @@ try {
     }
     json_response(['ok' => true, 'answer' => $answer]);
 } catch (Throwable $error) {
-    error_log('tevu-sutikimas.php: ' . $error->getCode()); // be vartotojo duomenų
+    log_error('tevu-sutikimas.php: ' . $error->getCode()); // be vartotojo duomenų
     json_response(['ok' => false], 500);
 }

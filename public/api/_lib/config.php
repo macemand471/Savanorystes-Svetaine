@@ -2,6 +2,8 @@
 // Nustatymai iš config.php (jis laikomas už public_html ribų ir nekeliamas į GitHub).
 declare(strict_types=1);
 
+require_once __DIR__ . '/errors.php'; // log_error() – visiems api/ failams
+
 /**
  * Kelias iki config.php. Serveryje api/_lib/ yra public_html viduje, o config.php – trimis
  * aplankais aukščiau (už public_html ribų). Lokaliai tas pats kelias veda į saugyklos šaknį.

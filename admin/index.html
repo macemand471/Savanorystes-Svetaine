@@ -139,15 +139,33 @@
         </div>
       </section>
 
-      <!-- 6. Sistemos būsena: bandomasis režimas, PHP versija, migracijos -->
-      <section class="h-wrap g-section g-last" id="sistema" tabindex="-1">
+      <!-- 6. Būsena: cron, laiškų eilė, serverio klaidos ir sistema (public/api/admin/busena.php) -->
+      <section class="h-wrap g-section g-last" id="busena" tabindex="-1">
         <div class="p-panel">
           <div class="p-panel-head">
             <div>
-              <h2 class="p-panel-title" data-i18n="adm.systemTitle"></h2>
-              <p class="p-small" data-i18n="adm.systemText"></p>
+              <h2 class="p-panel-title" data-i18n="adm.statusTitle"></h2>
+              <p class="p-small" data-i18n="adm.statusText"></p>
             </div>
+            <button class="h-btn h-btn-small h-btn-line" type="button" data-status-refresh>
+              <span data-i18n="adm.statusRefresh"></span>
+            </button>
           </div>
+          <p class="adm-status" role="status" aria-live="polite" data-status-load></p>
+
+          <h3 class="adm-subtitle" data-i18n="adm.cronTitle"></h3>
+          <p class="adm-health" data-health="cron"></p>
+          <dl class="adm-system" data-status="cron"></dl>
+
+          <h3 class="adm-subtitle" data-i18n="adm.mailTitle"></h3>
+          <p class="adm-health" data-health="mail"></p>
+          <dl class="adm-system" data-status="mail"></dl>
+
+          <h3 class="adm-subtitle" data-i18n="adm.errorsTitle"></h3>
+          <p class="adm-health" data-health="errors"></p>
+          <ul class="adm-errors" data-status="errors"></ul>
+
+          <h3 class="adm-subtitle" data-i18n="adm.systemTitle"></h3>
           <dl class="adm-system" data-system></dl>
         </div>
       </section>

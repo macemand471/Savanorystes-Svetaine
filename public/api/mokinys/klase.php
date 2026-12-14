@@ -75,7 +75,7 @@ try {
     }
     json_response(['ok' => true] + my_class_state($studentId));
 } catch (Throwable $error) {
-    error_log('mokinys/klase.php: ' . $error->getCode());
+    log_error('mokinys/klase.php: ' . $error->getCode());
     json_response(['ok' => false], 500);
 }
 

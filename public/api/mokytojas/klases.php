@@ -21,6 +21,6 @@ try {
     }
     json_response(['ok' => true, 'classes' => teacher_classes((int) $user['id'])]);
 } catch (Throwable $error) {
-    error_log('mokytojas/klases.php: ' . $error->getCode());
+    log_error('mokytojas/klases.php: ' . $error->getCode());
     json_response(['ok' => false], 500);
 }

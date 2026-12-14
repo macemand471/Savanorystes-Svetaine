@@ -29,6 +29,6 @@ try {
     }
     json_response(['ok' => true, 'answeredAt' => $question['answered_at']]);
 } catch (Throwable $error) {
-    error_log('admin/klausimas.php: ' . $error->getCode());
+    log_error('admin/klausimas.php: ' . $error->getCode());
     json_response(['ok' => false], 500);
 }

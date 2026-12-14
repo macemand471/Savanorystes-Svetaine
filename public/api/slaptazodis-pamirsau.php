@@ -58,13 +58,13 @@ try {
 
             $link = site_url() . '/slaptazodis?token=' . $token;
             if (!send_mail($email, reset_subject($lang), reset_body($lang, $user['first_name'], $link))) {
-                error_log('slaptazodis-pamirsau.php: laiško išsiųsti nepavyko');
+                log_error('slaptazodis-pamirsau.php: laiško išsiųsti nepavyko');
             }
         }
     }
     json_response(['ok' => true]);
 } catch (Throwable $error) {
-    error_log('slaptazodis-pamirsau.php: ' . $error->getCode()); // be vartotojo duomenų
+    log_error('slaptazodis-pamirsau.php: ' . $error->getCode()); // be vartotojo duomenų
     json_response(['ok' => false], 500);
 }
 

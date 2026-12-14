@@ -20,6 +20,6 @@ try {
     json_response(['ok' => true, 'schools' => $names]);
 } catch (Throwable $error) {
     // Sąrašo nepavyko gauti – forma vis tiek veikia, mokinys pavadinimą įrašo pats.
-    error_log('mokyklos.php: ' . $error->getCode());
+    log_error('mokyklos.php: ' . $error->getCode());
     json_response(['ok' => false, 'schools' => []], 503);
 }

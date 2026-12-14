@@ -60,7 +60,7 @@ function queue_mail(int $userId, string $key, string $template, array $vars, str
             send_after_response((int) db()->lastInsertId());
         }
     } catch (Throwable $error) {
-        error_log('mail_queue.php: ' . $error->getCode()); // be adreso ir turinio
+        log_error('mail_queue.php: ' . $error->getCode()); // be adreso ir turinio
     }
 }
 

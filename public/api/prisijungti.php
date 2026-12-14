@@ -55,6 +55,6 @@ try {
     log_in($user);
     json_response(['ok' => true, 'user' => public_user($user)]);
 } catch (Throwable $error) {
-    error_log('prisijungti.php: ' . $error->getCode()); // be vartotojo duomenų
+    log_error('prisijungti.php: ' . $error->getCode()); // be vartotojo duomenų
     json_response(['ok' => false], 500);
 }

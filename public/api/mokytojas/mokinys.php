@@ -78,6 +78,6 @@ try {
     }
     json_response(['ok' => true]);
 } catch (Throwable $error) {
-    error_log('mokytojas/mokinys.php: ' . $error->getCode());
+    log_error('mokytojas/mokinys.php: ' . $error->getCode());
     json_response(['ok' => false], 500);
 }

@@ -50,6 +50,6 @@ try {
     if ($pdo->inTransaction()) {
         $pdo->rollBack();
     }
-    error_log('slaptazodis-naujas.php: ' . $error->getCode()); // be vartotojo duomenų
+    log_error('slaptazodis-naujas.php: ' . $error->getCode()); // be vartotojo duomenų
     json_response(['ok' => false], 500);
 }

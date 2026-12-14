@@ -42,11 +42,11 @@ try {
     $lang = text_value($input, 'lang') === 'en' ? 'en' : 'lt';
     $name = $user['first_name'] . ' ' . $user['last_name'];
     if (!send_parent_consent(db(), (int) $user['id'], $name, $parentEmail, $lang)) {
-        error_log('mokinys/tevu-laiskas.php: laiško išsiųsti nepavyko');
+        log_error('mokinys/tevu-laiskas.php: laiško išsiųsti nepavyko');
         json_response(['ok' => false], 500);
     }
     json_response(['ok' => true]);
 } catch (Throwable $error) {
-    error_log('mokinys/tevu-laiskas.php: ' . $error->getCode());
+    log_error('mokinys/tevu-laiskas.php: ' . $error->getCode());
     json_response(['ok' => false], 500);
 }

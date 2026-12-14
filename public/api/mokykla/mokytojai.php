@@ -19,6 +19,6 @@ try {
     $school = require_approved_school($user);
     json_response(['ok' => true, 'teachers' => school_teachers($school)]);
 } catch (Throwable $error) {
-    error_log('mokykla/mokytojai.php: ' . $error->getCode());
+    log_error('mokykla/mokytojai.php: ' . $error->getCode());
     json_response(['ok' => false], 500);
 }
