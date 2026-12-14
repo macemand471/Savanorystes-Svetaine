@@ -65,15 +65,22 @@ import { qrSvg } from './qr.js';
 
 const TABS = ['students', 'requests', 'pending', 'announcements', 'export'];
 
-// Puslapio būsena: kopijos, kad galėtume keisti valandas ir sąrašus.
-// Kol neatsakė serveris – pavyzdinės klasės; jei serveris pasiruošęs, jos pakeičiamos tikromis.
-let classes = loadAllClasses().map((c) => ({
-  ...c,
-  students: c.students.map((s) => ({ ...s, confirmed: [...s.confirmed] })),
-  pending: [...c.pending],
-  requests: [...c.requests],
-}));
-let selectedId = classes[0]?.id;
+// Pavyzdinės klasės (kopijos, kad galėtume keisti valandas ir sąrašus). Jas rodome tik tada,
+// kai serveris atsakė, kad tikrų klasių dar nėra (migracija nepaleista, mokytojas nepatvirtintas).
+function sampleClasses() {
+  return loadAllClasses().map((c) => ({
+    ...c,
+    students: c.students.map((s) => ({ ...s, confirmed: [...s.confirmed] })),
+    pending: [...c.pending],
+    requests: [...c.requests],
+  }));
+}
+
+// Puslapio būsena. Kol serveris neatsakė, klasių sąrašas tuščias ir skiltis „Klasės“ paslėpta –
+// kitaip tikras mokytojas akimirkai pamatytų pavyzdinius mokinius („Mokinys A“...).
+let classes = [];
+let classesLoaded = false;
+let selectedId;
 let activeTab = 'students';
 // true – klasės saugomos duomenų bazėje (kuriame ir keičiame per API).
 let fromDatabase = false;
@@ -122,9 +129,12 @@ function renderHead(language) {
   if (schoolSeesClasses) meta.push(t('tch.schoolSees', language));
   document.querySelector('[data-teacher-meta]').textContent = meta.join(' · ');
   const { waiting } = teacherTotals(classes);
-  document.querySelector('[data-waiting-count]').textContent = String(waiting);
+  // Kol klasės kraunasi, skaičiaus nerodome (kad nešokinėtų iš 0 į tikrą).
+  document.querySelector('[data-waiting-count]').textContent = classesLoaded ? String(waiting) : '';
   // Žodžiai po skaičiumi keičiasi pagal jį: 1 prašymas, 4 prašymai, 12 prašymų.
-  document.querySelector('[data-waiting-text]').textContent = waitingText(waiting, language);
+  document.querySelector('[data-waiting-text]').textContent = classesLoaded
+    ? waitingText(waiting, language)
+    : '';
 }
 
 // ---------- Klasių kortelės ----------
@@ -1018,6 +1028,7 @@ function render(language) {
   document.title = t(inSchool ? 'sch.pageTitle' : 'tch.pageTitle', language);
   const klass = selectedClass();
   renderHead(language);
+  document.getElementById('klases').hidden = !classesLoaded;
   // Mokyklos erdvėje – dar ir skiltis „Jūsų mokytojai“ (ji nepriklauso nuo pasirinktos klasės).
   if (inSchool) renderSchoolTeachers(language);
   renderClassCards(language);
@@ -1051,7 +1062,13 @@ setupActivityDialog({
 setupPage({ page: 'klases', render });
 // Tikros klasės iš duomenų bazės. Jei migracija dar nepaleista – lieka pavyzdinės.
 fetchTeacherClasses().then(async (result) => {
-  if (!result.ready) return;
+  classesLoaded = true;
+  if (!result.ready) {
+    classes = sampleClasses();
+    selectedId = classes[0]?.id;
+    render(lang());
+    return;
+  }
   fromDatabase = true;
   // Užrašas „Tai pavyzdys…“ nebereikalingas: klasės tikros (lieka tik prie kitų pavyzdinių dalių).
   document.querySelector('[data-demo-note]').hidden = true;

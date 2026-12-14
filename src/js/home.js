@@ -568,6 +568,7 @@ spinStickers();
 const mapBox = document.querySelector('[data-map]');
 
 function render(lang) {
+  document.title = t('home.pageTitle', lang);
   // Vertimas ką tik perrašė citatos tekstą, todėl vėl suskaidome jį į žodžius.
   const slogan = document.querySelector('.h-slogan');
   if (slogan && sloganAnimated) buildSloganWords(slogan, lang);

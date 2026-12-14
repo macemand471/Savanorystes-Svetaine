@@ -659,6 +659,7 @@ function renderSystem(language) {
 }
 
 function render(language) {
+  document.title = t('adm.pageTitle', language);
   renderSummary(language);
   renderAreas(language);
   renderPlaces(language);

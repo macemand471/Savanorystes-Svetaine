@@ -6,7 +6,7 @@ export default {
     'student.hoursEyebrow': 'Mano valandos',
     'student.confirmed': 'Patvirtinta',
     'student.pending': 'Laukia patvirtinimo',
-    'student.required': 'Reikia surinkti',
+    'student.required': 'Iš viso reikia',
     'student.ofRequired': 'iš {n} val.',
     'student.left': 'Dar liko {n} val.',
     'student.done': 'Norma įvykdyta',
