@@ -790,7 +790,7 @@ out=$(curl -sf -b "$JM" "$BASE/mokytojas/mokyklos-veiklos.php")
 grep -q '"id":'"$t_class"',"name":"6c","owner":"Ona Mokytoja"' <<<"$out" || fail "mokykla nemato mokytojo klasės formoje: $out"
 curl -sf -b "$JMT2" "$BASE/mokytojas/mokyklos-veiklos.php" | grep -q '"6c"\|"8a"' && fail "kitos mokyklos mokytojas mato klases"
 # Mokykla skiria veiklą visoms klasėms; valandas tvirtina mokinio klasės mokytojas, ne veiklos kūrėjas.
-out=$(api mokytojas/mokyklos-veikla.php "{\"action\":\"create\",\"title\":\"Bendra talka\",\"date\":\"$(date +%F)\",\"hours\":1,\"spots\":30,\"classIds\":[$sch_class,$t_class]}" "$JM")
+out=$(api mokytojas/mokyklos-veikla.php "{\"action\":\"create\",\"title\":\"Bendra talka\",\"date\":\"$(date +%F)\",\"time\":\"23:59\",\"hours\":1,\"spots\":30,\"classIds\":[$sch_class,$t_class]}" "$JM")
 [ "$(status "$out")" = 200 ] || fail "mokykla neskyrė veiklos mokytojo klasei: $out"
 shared=$(sed -nE 's/.*"activity":\{"id":([0-9]+).*/\1/p' <<<"$out")
 out=$(api mokinys/mokyklos-registracija.php "{\"action\":\"register\",\"activityId\":$shared}" "$JMX")
