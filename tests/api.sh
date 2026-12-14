@@ -235,6 +235,14 @@ out=$(api admin/trinti-atmesta.php "{\"type\":\"organization\",\"id\":$org_id}" 
 [ "$(sql "SELECT COUNT(*) FROM users WHERE email = '$ORG_EMAIL';")" = 0 ] || fail "atmestos organizacijos paskyra liko"
 out=$(api admin/trinti-atmesta.php "{\"type\":\"organization\",\"id\":$org_id}" "$JAR3")
 [ "$(status "$out")" = 404 ] || fail "antras atmestos trynimas: $out"
+# Atmesta organizacija, susieta su admino paskyra: organizacija dingsta, admino paskyra lieka.
+sql "INSERT INTO organizations (user_id, name, legal_code, rejected_at, rejection_reason)
+     SELECT id, 'Admino bandymas', '999999997', NOW(), 'Bandymas' FROM users WHERE email = '$ADMIN_EMAIL';"
+org_id=$(sql "SELECT id FROM organizations WHERE legal_code = '999999997';")
+out=$(api admin/trinti-atmesta.php "{\"type\":\"organization\",\"id\":$org_id}" "$JAR3")
+[ "$(status "$out")" = 200 ] || fail "admino atmestos organizacijos trynimas: $out"
+[ "$(sql "SELECT COUNT(*) FROM organizations WHERE id = $org_id;")" = 0 ] || fail "admino atmesta organizacija liko"
+[ "$(sql "SELECT COUNT(*) FROM users WHERE email = '$ADMIN_EMAIL';")" = 1 ] || fail "ištrinta admino paskyra"
 rm -f "$JAR3"
 
 echo "16. veiklos: organizacija kuria savo veiklas, viešai matomos tik patvirtintos organizacijos"
