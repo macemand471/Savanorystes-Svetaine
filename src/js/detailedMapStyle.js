@@ -4,6 +4,8 @@
 // /zemelapis/plyteles/{z}/{x}/{y}.pbf. Šriftai pavadinimams – /zemelapis/fonts/ (Noto Sans, OFL licencija).
 // Spalvos – kaip pagrindinio puslapio 3D makete: tamsiai žalias miestas, kreminiai pastatai.
 
+import { addSurroundings } from './mapSurroundings.js';
+
 export const TILES_PATH = '/zemelapis/plyteles';
 
 const C = {
@@ -163,6 +165,19 @@ function keepOnlyCity(style, outline) {
     0,
     flatBuildings,
     { id: 'outside', type: 'fill', source: 'outside', paint: { 'fill-color': C.land } },
+    // Miesto riba: platus švytėjimas po ja ir ryški linija, kad miestas aiškiai išsiskirtų iš apylinkių.
+    {
+      id: 'city-glow',
+      type: 'line',
+      source: 'city',
+      layout: { 'line-join': 'round' },
+      paint: {
+        'line-color': C.cityEdge,
+        'line-width': byZoom(10, 10, 16, 24),
+        'line-blur': byZoom(10, 6, 16, 14),
+        'line-opacity': 0.25,
+      },
+    },
     {
       id: 'city-edge',
       type: 'line',
@@ -170,12 +185,13 @@ function keepOnlyCity(style, outline) {
       layout: { 'line-join': 'round' },
       paint: {
         'line-color': C.cityEdge,
-        'line-width': byZoom(10, 1.5, 16, 4),
-        'line-opacity': 0.8,
+        'line-width': byZoom(10, 3, 16, 6),
+        'line-opacity': 1,
       },
     },
   );
-  return style;
+  // Vietoj tuščios uždangos – supaprastintos apylinkės (miškai, laukai, upės, keliai) virš jos.
+  return addSurroundings(style, outline, 'outside');
 }
 
 /**
