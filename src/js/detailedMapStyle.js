@@ -4,6 +4,8 @@
 // /zemelapis/plyteles/{z}/{x}/{y}.pbf. Šriftai pavadinimams – /zemelapis/fonts/ (Noto Sans, OFL licencija).
 // Spalvos – kaip pagrindinio puslapio 3D makete: tamsiai žalias miestas, kreminiai pastatai.
 
+import { addSurroundings } from './mapSurroundings.js';
+
 export const TILES_PATH = '/zemelapis/plyteles';
 
 const C = {
@@ -175,7 +177,8 @@ function keepOnlyCity(style, outline) {
       },
     },
   );
-  return style;
+  // Vietoj tuščios uždangos – supaprastintos apylinkės (miškai, laukai, upės, keliai) virš jos.
+  return addSurroundings(style, outline, 'outside');
 }
 
 /**

@@ -8,6 +8,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { CITY_OUTLINE_URL, DATA_URL, VILNIUS_BOUNDS, cityGeoJSON, ringBounds } from './cityData.js';
 import { detailedStyle, hasDetailedTiles } from './detailedMapStyle.js';
+import { addSurroundings } from './mapSurroundings.js';
 
 // Pradinis vaizdas: visas miestas, pasuktas kampu (tikslų priartinimą parenka showWholeCity).
 export const CITY_VIEW = { center: [25.262, 54.695], zoom: 11.3, pitch: 50, bearing: -12 };
@@ -32,11 +33,12 @@ const COLORS = {
 /**
  * Paprastesnis stilius iš vilnius-3d.json – naudojamas, kai serveryje dar nėra detalaus žemėlapio
  * plytelių (pvz. lokaliai be scripts/zemelapis.sh). Be tekstų sluoksnių.
+ * `outline` – miesto riba: jei yra, aplink miestą nupiešiamos supaprastintos apylinkės.
  */
-function cityStyle(layers) {
+function cityStyle(layers, outline) {
   const source = (data) => ({ type: 'geojson', data });
   const zoomWidth = (low, high) => ['interpolate', ['linear'], ['zoom'], 10, low, 16, high];
-  return {
+  const style = {
     version: 8,
     sources: {
       green: source(layers.green),
@@ -122,6 +124,7 @@ function cityStyle(layers) {
       },
     ],
   };
+  return outline ? addSurroundings(style, outline, 'background') : style;
 }
 
 // Duomenų failą parsisiunčiame vieną kartą, net jei puslapyje yra keli žemėlapiai.
@@ -158,7 +161,7 @@ async function chooseStyle(outline) {
     const b = VILNIUS_BOUNDS;
     return detailedStyle(origin, [b.minLng, b.minLat, b.maxLng, b.maxLat], outline);
   }
-  return cityStyle(await loadLayers());
+  return cityStyle(await loadLayers(), outline);
 }
 
 /** Miesto ribos [[vakarai, pietūs], [rytai, šiaurė]] (be ribos failo – apytikslės). */
