@@ -12,7 +12,7 @@ import { postJson } from './auth.js';
  * Mokytojo veiklos iš serverio. Grąžina { ready: true, activities, classes } arba { ready: false, error },
  * kai migracija 011 dar nepaleista ('tch.needsMigration') ar serveris nepasiekiamas.
  * classes – klasės, kurioms galima skirti veiklą: savos ir kitų tos pačios mokyklos mokytojų
- * ([{ id, name, owner }], owner – kieno klasė, savai null). Senesnis serveris jų nesiunčia – tada null.
+ * ([{ id, name, initials }], initials – kito mokytojo inicialai, pvz. „JB“). Senesnis serveris jų nesiunčia – tada null.
  */
 export async function fetchSchoolActivities(fetcher = globalThis.fetch) {
   try {
@@ -236,8 +236,8 @@ function renderClassChecks(box, classes) {
       input.value = String(klass.id);
       input.checked = checked.has(klass.id);
       label.append(input, el('span', '', klass.name));
-      // Kito mokytojo (ar mokyklos) klasė – prirašome, kieno ji, kad nesupainiotų su sava „8a“.
-      if (klass.owner) label.append(el('span', 'm-check-owner', klass.owner));
+      // Kito mokytojo klasė: jo inicialai mažai kampe, kad dvi „11d“ būtų galima atskirti.
+      if (klass.initials) label.append(el('span', 'm-check-initials', klass.initials));
       return label;
     }),
   );

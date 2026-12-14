@@ -232,13 +232,21 @@
   accent-color: var(--color-primary);
 }
 
-/* Kieno klasė (kito mokytojo ar mokyklos) – mažesniu, plonesniu šriftu šalia pavadinimo */
-.m-check-owner {
-  font-size: 0.85rem;
-  font-weight: 400;
+/* Mygtukas „Visoms klasėms“ virš varnelių */
+/* Kito mokytojo inicialai klasės mygtuko viršutiniame dešiniajame kampe */
+.m-check {
+  position: relative;
 }
 
-/* Mygtukas „Visoms klasėms“ virš varnelių */
+.m-check-initials {
+  position: absolute;
+  top: 3px;
+  right: 12px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+}
+
 .m-check-all {
   margin-bottom: 8px;
 }

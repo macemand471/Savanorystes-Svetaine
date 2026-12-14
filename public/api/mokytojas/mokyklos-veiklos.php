@@ -1,7 +1,7 @@
 <?php
 // GET /api/mokytojas/mokyklos-veiklos.php – prisijungusio mokytojo sukurtos mokyklos veiklos.
 // Atsakymas: { ok: true, activities: [{ id, title, date, hours, spots, registered, classIds, cancelled }],
-//   classes: [{ id, name, owner }] } – klasės, kurioms galima skirti veiklą (ir kitų mokyklos mokytojų).
+//   classes: [{ id, name, initials }] } – klasės, kurioms galima skirti veiklą (ir kitų mokyklos mokytojų).
 // Kol nepaleista migracija 011 – 409 { error: 'tch.needsMigration' }.
 declare(strict_types=1);
 
