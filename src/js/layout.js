@@ -52,12 +52,14 @@ const TEACHER_NAV_LINKS = [
 ];
 
 /**
- * Mokyklos erdvės meniu (puslapiai aplanke mokykla/): mokyklos klasės ir veiklos tik jos mokiniams.
+ * Mokyklos erdvės meniu (puslapiai aplanke mokykla/): mokyklos klasės, veiklos tik jos mokiniams
+ * ir analitika (visų klasių valandų suvestinė).
  * Puslapiai naudoja tuos pačius skriptus kaip mokytojo erdvė (teacher.js, teacherActivities.js).
  */
 const SCHOOL_NAV_LINKS = [
   { href: '/mokykla', key: 'nav.classes', page: 'klases' },
   { href: '/mokykla/veiklos', key: 'nav.schoolActivities', page: 'mokyklos-veiklos' },
+  { href: '/mokykla/analitika', key: 'nav.analytics', page: 'analitika' },
 ];
 
 /**
