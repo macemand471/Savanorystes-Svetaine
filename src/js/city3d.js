@@ -14,6 +14,7 @@ import {
   readPolygons,
   toXZ,
 } from './cityData.js';
+import { drawDots, pickDots } from './cityDots.js';
 
 // Rajonų (seniūnijų) pavadinimai žemėlapyje. Tikriniai vardai abiem kalbomis vienodi.
 const DISTRICT_LABELS = Object.entries(DISTRICT_CENTERS).map(([key, [lat, lon]]) => ({
@@ -401,6 +402,7 @@ function buildingGeometry(b) {
     indices += 3 * (n - 2) + 6 * n;
   }
   const VB = new Int16Array(vertices * 10);
+  const spots = []; // [x, z, aukštis, plotas] – pulsuojantiems taškams ant stogų
   const IB = new Uint32Array(indices);
   let vo = 0; // kiek taškų jau įrašyta
   let io = 0; // kiek indeksų jau įrašyta
@@ -426,6 +428,7 @@ function buildingGeometry(b) {
     cx = Math.round(cx / n);
     cz = Math.round(cz / n);
     const sign = area > 0 ? 1 : -1;
+    spots.push([cx, cz, h, Math.abs(area) / 2]);
 
     // Stogas
     for (let j = 0; j < n; j++) {
@@ -464,7 +467,7 @@ function buildingGeometry(b) {
     vo += 5 * n;
     po += n;
   }
-  return { VB, IB };
+  return { VB, IB, spots };
 }
 
 // ---------- Paleidimas ----------
@@ -524,6 +527,7 @@ function draw(root, canvas, labelCanvas, gl, data) {
     f: fromBase64(b.f, Uint8Array),
     t: fromBase64(b.t, Uint8Array),
   });
+  const dots = pickDots(buildings.spots, DISTRICT_LABELS);
   const S = gl.SHORT;
   const buildingMesh = createMesh(
     gl,
@@ -753,7 +757,7 @@ function draw(root, canvas, labelCanvas, gl, data) {
     gl.uniform1f(bu.uHx, BUILDING_HEIGHT);
     buildingMesh.draw();
 
-    drawLabels(ctx, VP, target, time, { W, H, DPR, wide });
+    drawLabels(ctx, VP, target, time, { W, H, DPR, wide }, { dots, reduce });
   };
 
   const step = () => {
@@ -764,7 +768,7 @@ function draw(root, canvas, labelCanvas, gl, data) {
 }
 
 /** Rajonų pavadinimai – paprastas 2D tekstas virš 3D vaizdo. */
-function drawLabels(ctx, VP, target, time, { W, H, DPR, wide }) {
+function drawLabels(ctx, VP, target, time, { W, H, DPR, wide }, { dots, reduce }) {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.clearRect(0, 0, W, H);
   const appear = Math.min(1, Math.max(0, (time - 2.2) / 1.2));
@@ -779,6 +783,20 @@ function drawLabels(ctx, VP, target, time, { W, H, DPR, wide }) {
     if (x < 0 || x > W || sy < 0 || sy > H) return null;
     return [x, sy, Math.hypot(p[0] - target[0], p[1] - target[2])];
   };
+
+  // Pulsuojantys taškai (po pavadinimais). Kompiuteryje po tekstu kairėje jų nerodome,
+  // o žemiau teksto (pvz., Lazdynuose) jie blankesni, kad susilietų su fonu.
+  const projectDot = (p, y) => {
+    const s = project(p, y);
+    if (!s) return null;
+    let soft = 1;
+    if (wide && s[0] < W * 0.46) {
+      if (s[1] < H * 0.74 || (s[0] < W * 0.26 && s[1] < H * 0.84)) return null;
+      soft = 0.85;
+    }
+    return [s[0], s[1], soft * Math.max(0.55, 1 - Math.max(0, (s[2] - 7000) / 9000))];
+  };
+  drawDots(ctx, dots, projectDot, { time, appear, roofScale: BUILDING_HEIGHT, still: reduce });
 
   ctx.font = `700 ${wide ? 11 : 10}px "Plus Jakarta Sans", sans-serif`;
   const [near, far] = FADE_LABELS;
