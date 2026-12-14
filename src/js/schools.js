@@ -5,10 +5,17 @@ import '../styles/pages.css';
 import '../styles/schools.css';
 import { sampleSchool } from '../data/sampleSchool.js';
 import { t } from './i18n.js';
-import { el, icon, flashStatus, setupFaq, setupPage, showFormErrors } from './layout.js';
+import { el, icon, flashStatus, setupFaq, setupPage, showFormErrors, todayIso } from './layout.js';
 import { setupAsk } from './ask.js';
 import { setupPageMotion } from './motion.js';
-import { classStatus, downloadCsv, filterClasses, schoolTotals, toCsv } from './progress.js';
+import {
+  classStatus,
+  downloadDocx,
+  downloadXlsx,
+  filterClasses,
+  schoolTotals,
+} from './progress.js';
+import { schoolReportDocx, schoolReportXlsx } from './schoolReport.js';
 import { validateInvite } from './validate.js';
 
 const GROUPS = ['', '5-8', '1-2', '3-4'];
@@ -131,28 +138,82 @@ function renderClasses(lang) {
   list.replaceChildren(...items.map((klass) => createClassCard(klass, lang)));
 }
 
-/** Atsisiunčia rodomų klasių ataskaitą CSV formatu. */
-function downloadReport() {
-  const lang = document.documentElement.lang;
-  const items = filterClasses(sampleSchool.classes, filters);
-  const rows = [
-    [
+/** Ataskaitos tekstai pasirinkta kalba. */
+function reportLabels(lang) {
+  return {
+    title: t('schools.reportTitle', lang),
+    school: sampleSchool.name[lang],
+    yearLabel: t('schools.schoolYear', lang),
+    year: sampleSchool.schoolYear,
+    dateLabel: t('schools.reportDate', lang),
+    date: todayIso(),
+    headers: [
       'schools.reportClass',
       'schools.reportTeacher',
       'schools.reportStudents',
       'schools.reportDone',
       'schools.reportStatus',
     ].map((key) => t(key, lang)),
-    ...items.map((c) => [
-      c.id,
-      c.teacher,
-      c.students,
-      c.done,
-      t(`schools.status.${classStatus(c)}`, lang),
-    ]),
-  ];
-  downloadCsv(`${t('schools.reportFile', lang)}.csv`, toCsv(rows));
-  flashStatus(document.querySelector('[data-report-status]'), t('schools.reportReady', lang));
+    status: {
+      good: t('schools.status.good', lang),
+      progress: t('schools.status.progress', lang),
+      behind: t('schools.status.behind', lang),
+    },
+    totalLabel: t('schools.reportTotal', lang),
+    studentsLabel: t('schools.reportTotalStudents', lang),
+    doneLabel: t('schools.reportTotalDone', lang),
+  };
+}
+
+/** Atsisiunčia rodomų (pagal filtrus) klasių ataskaitą: format – 'xlsx' (Excel) arba 'docx' (Word). */
+function downloadReport(format) {
+  const lang = document.documentElement.lang;
+  const items = filterClasses(sampleSchool.classes, filters);
+  const filename = `${t('schools.reportFile', lang)}.${format}`;
+  if (format === 'docx') {
+    downloadDocx(filename, schoolReportDocx(items, reportLabels(lang)));
+  } else {
+    downloadXlsx(filename, schoolReportXlsx(items, reportLabels(lang)));
+  }
+  const ready = format === 'docx' ? 'schools.reportReadyDocx' : 'schools.reportReadyXlsx';
+  flashStatus(document.querySelector('[data-report-status]'), t(ready, lang));
+}
+
+/**
+ * Mygtukas „Mokyklos ataskaita“ atidaro mažą meniu su dviem formatais.
+ * Meniu užsidaro pasirinkus, paspaudus Escape arba spustelėjus šalia.
+ */
+function setupReportMenu() {
+  const wrap = document.querySelector('[data-report-menu]');
+  const toggle = wrap.querySelector('[data-report-toggle]');
+  const menu = wrap.querySelector('.s-report-menu');
+
+  const setOpen = (open) => {
+    menu.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+  };
+
+  toggle.addEventListener('click', () => {
+    const open = menu.hidden;
+    setOpen(open);
+    if (open) menu.querySelector('button').focus();
+  });
+  for (const option of menu.querySelectorAll('[data-report-format]')) {
+    option.addEventListener('click', () => {
+      downloadReport(option.dataset.reportFormat);
+      setOpen(false);
+      toggle.focus();
+    });
+  }
+  wrap.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !menu.hidden) {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+  document.addEventListener('click', (event) => {
+    if (!wrap.contains(event.target)) setOpen(false);
+  });
 }
 
 // ---------- Mokytojai ----------
@@ -242,7 +303,7 @@ function render(lang) {
   renderFaq(lang);
 }
 
-document.querySelector('[data-report]').addEventListener('click', downloadReport);
+setupReportMenu();
 setupInvite();
 setupPage({ page: 'mokykloms', render });
 setupPageMotion({ repeat: true });

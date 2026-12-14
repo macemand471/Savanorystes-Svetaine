@@ -179,6 +179,12 @@ export function downloadXlsx(filename, bytes) {
   downloadBlob(filename, new Blob([bytes], { type }));
 }
 
+/** Atsisiunčia Word (.docx) failą naršyklėje. */
+export function downloadDocx(filename, bytes) {
+  const type = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+  downloadBlob(filename, new Blob([bytes], { type }));
+}
+
 /** Bendra atsisiuntimo dalis: laikina nuoroda, paspaudimas, nuorodos panaikinimas po pauzės. */
 function downloadBlob(filename, blob) {
   const url = URL.createObjectURL(blob);

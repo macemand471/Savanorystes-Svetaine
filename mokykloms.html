@@ -90,12 +90,32 @@
                   data-i18n="schools.invite"
                 >
                 </a>
-                <button
-                  class="h-btn h-btn-dark h-btn-small"
-                  type="button"
-                  data-report
-                  data-i18n="schools.report"
-                ></button>
+                <!-- Ataskaita: paspaudus atsiveria pasirinkimas – Excel arba Word. -->
+                <div class="s-report" data-report-menu>
+                  <button
+                    class="h-btn h-btn-dark h-btn-small s-report-toggle"
+                    type="button"
+                    aria-expanded="false"
+                    aria-controls="ataskaitos-formatai"
+                    data-report-toggle
+                  >
+                    <span data-i18n="schools.report"></span>
+                    <svg class="h-icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M7 10l5 5 5-5" />
+                    </svg>
+                  </button>
+                  <div class="s-report-menu" id="ataskaitos-formatai" hidden>
+                    <p class="s-report-label" data-i18n="schools.reportChoose"></p>
+                    <button class="s-report-option" type="button" data-report-format="xlsx">
+                      <span class="s-report-name" data-i18n="schools.reportExcel"></span>
+                      <span class="s-report-hint" data-i18n="schools.reportExcelHint"></span>
+                    </button>
+                    <button class="s-report-option" type="button" data-report-format="docx">
+                      <span class="s-report-name" data-i18n="schools.reportWord"></span>
+                      <span class="s-report-hint" data-i18n="schools.reportWordHint"></span>
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
 
