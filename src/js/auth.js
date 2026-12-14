@@ -51,6 +51,39 @@ export function safeNextPath(value) {
   return value;
 }
 
+/**
+ * Klasės kodas, jei mokinys atėjo per mokytojo QR kodą ir buvo nukreiptas prisijungti
+ * (next = „/mokinys?kodas=K7B4QX“). Kitu atveju – tuščias tekstas.
+ */
+export function classCodeFromNext(next) {
+  const path = safeNextPath(next);
+  const [pathname, query = ''] = path.split('?');
+  // /mokinys ir /mokinys/ – tas pats puslapis (serveris kartais prideda pasvirąjį brūkšnį).
+  if (pathname !== '/mokinys' && pathname !== '/mokinys/') return '';
+  return (new URLSearchParams(query).get('kodas') ?? '').toUpperCase().replace(/[\s-]/g, '');
+}
+
+/**
+ * Nuoroda „Registruokis“ prisijungimo puslapyje. Jei mokinys atėjo per QR kodą, registracija
+ * gauna tą patį next (ir iškart pažymėtą rolę „mokinys“), kad klasės kodas nepasimestų.
+ */
+export function registerHref(next) {
+  if (!classCodeFromNext(next)) return '/registracija';
+  return `/registracija?role=student&next=${encodeURIComponent(safeNextPath(next))}`;
+}
+
+/**
+ * Kur eiti ką tik užsiregistravus: į next, jei jis yra tos rolės erdvėje
+ * (pvz. mokinys – „/mokinys?kodas=K7B4QX“), kitaip – į rolės pradžią.
+ */
+export function afterRegisterPath(role, next) {
+  const home = homeFor({ role });
+  if (typeof next !== 'string' || home === '/') return home;
+  const path = safeNextPath(next);
+  const inHome = path === home || path.startsWith(`${home}?`) || path.startsWith(`${home}/`);
+  return inHome ? path : home;
+}
+
 /** Kur vartotojas patenka po prisijungimo, jei nenurodyta kitaip: mokinys, mokytojas, mokykla, organizacija ir admin – į savo erdvę. */
 export function homeFor(user) {
   if (user?.role === 'student') return '/mokinys';

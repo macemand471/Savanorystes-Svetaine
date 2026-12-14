@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { errorCorrection, qrMatrix } from '../src/js/qr.js';
+import { errorCorrection, qrFileName, qrMatrix } from '../src/js/qr.js';
 
 describe('QR kodas', () => {
   it('klaidų taisymo baitai sutampa su standarto pavyzdžiu', () => {
@@ -19,5 +19,11 @@ describe('QR kodas', () => {
 
   it('per ilgas tekstas – klaida', () => {
     expect(() => qrMatrix('x'.repeat(100))).toThrow();
+  });
+
+  it('PNG failo pavadinimas be lietuviškų raidžių ir tarpų', () => {
+    expect(qrFileName('7 A klasė')).toBe('voluntis-7-a-klase-qr.png');
+    expect(qrFileName('5b/č')).toBe('voluntis-5b-c-qr.png');
+    expect(qrFileName('')).toBe('voluntis-klase-qr.png');
   });
 });

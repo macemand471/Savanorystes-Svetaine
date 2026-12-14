@@ -16,6 +16,8 @@ export default {
     'login.submit': 'Prisijungti',
     'login.noAccount': 'Dar neturi paskyros?',
     'login.toRegister': 'Registruokis',
+    'login.classNote':
+      'Prisijunk arba užsiregistruok, ir tave iškart nukreipsime prie klasės su kodu {code}.',
     'login.errorPassword': 'Įrašyk slaptažodį.',
     'login.errorWrong': 'Neteisingas el. paštas arba slaptažodis.',
     'login.errorTooMany':
@@ -59,6 +61,8 @@ export default {
     'login.submit': 'Log in',
     'login.noAccount': "Don't have an account yet?",
     'login.toRegister': 'Sign up',
+    'login.classNote':
+      'Log in or sign up, and we will take you straight to the class with code {code}.',
     'login.errorPassword': 'Enter your password.',
     'login.errorWrong': 'Wrong email or password.',
     'login.errorTooMany':

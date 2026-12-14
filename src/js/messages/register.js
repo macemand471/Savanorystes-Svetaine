@@ -5,6 +5,7 @@ export default {
     'register.pageTitle': 'Registracija – Voluntis',
     'register.eyebrow': 'Registracija',
     'register.title': 'Prisijunk prie Voluntis',
+    'register.classNote': 'Po registracijos iškart grįši prie klasės su kodu {code}.',
     'register.lead':
       'Užtruks minutę. Pasirink, kas esi, ir užpildyk kelis laukus. Organizacijas ir mokyklas prieš pradedant dar patikrina mūsų komanda.',
     'register.detailsTitle': 'Tavo duomenys',
@@ -77,6 +78,8 @@ export default {
     'register.pageTitle': 'Sign up – Voluntis',
     'register.eyebrow': 'Sign up',
     'register.title': 'Join Voluntis',
+    'register.classNote':
+      'Once you sign up, you will go straight back to the class with code {code}.',
     'register.lead':
       'It takes a minute. Choose who you are and fill in a few fields. Our team checks organisations and schools before they can start.',
     'register.detailsTitle': 'Your details',

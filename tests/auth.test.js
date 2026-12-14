@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { safeNextPath } from '../src/js/auth.js';
+import {
+  afterRegisterPath,
+  classCodeFromNext,
+  registerHref,
+  safeNextPath,
+} from '../src/js/auth.js';
 import { setupPage, showAccount } from '../src/js/layout.js';
 import { validateLogin, validateNewPassword } from '../src/js/validate.js';
 
@@ -57,5 +62,31 @@ describe('viršaus paskyros mygtukai', () => {
     // Telefono meniu taip pat pasikeičia
     expect(header.querySelector('.h-nav-mobile[href="/prisijungti"]').hidden).toBe(true);
     expect(header.querySelector('.h-nav-mobile[data-logout]').hidden).toBe(false);
+  });
+});
+
+describe('klasės kodas per prisijungimą ir registraciją (QR)', () => {
+  it('kodą randa tik mokinio erdvės nuorodoje', () => {
+    expect(classCodeFromNext('/mokinys?kodas=k7b4qx')).toBe('K7B4QX');
+    expect(classCodeFromNext('/mokinys/?kodas=K7B4QX')).toBe('K7B4QX');
+    expect(classCodeFromNext('/mokytojas?kodas=K7B4QX')).toBe('');
+    expect(classCodeFromNext('https://blogas.lt/mokinys?kodas=K7B4QX')).toBe('');
+    expect(classCodeFromNext(null)).toBe('');
+  });
+
+  it('„Registruokis“ perduoda kodą ir pažymi mokinio rolę', () => {
+    expect(registerHref('/mokinys?kodas=K7B4QX')).toBe(
+      '/registracija?role=student&next=%2Fmokinys%3Fkodas%3DK7B4QX',
+    );
+    expect(registerHref('/mokytojas')).toBe('/registracija');
+    expect(registerHref(null)).toBe('/registracija');
+  });
+
+  it('po registracijos grįžta į next tik savo rolės erdvėje', () => {
+    expect(afterRegisterPath('student', '/mokinys?kodas=K7B4QX')).toBe('/mokinys?kodas=K7B4QX');
+    expect(afterRegisterPath('teacher', '/mokinys?kodas=K7B4QX')).toBe('/mokytojas');
+    expect(afterRegisterPath('student', '/mokinysx')).toBe('/mokinys');
+    expect(afterRegisterPath('student', '//blogas.lt')).toBe('/mokinys');
+    expect(afterRegisterPath('student', null)).toBe('/mokinys');
   });
 });
