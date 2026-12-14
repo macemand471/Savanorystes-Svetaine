@@ -109,8 +109,8 @@ function user_school_id(array $user): ?int
 /**
  * Klasės, kurioms vartotojas gali skirti mokyklos veiklą: savo klasės ir visos jo mokyklos klasės
  * (mokyklos paskyros ir mokyklos patvirtintų mokytojų). Pirma savos, paskui kitos pagal pavadinimą.
- * Grąžina [{ id, name, owner }]: owner – kieno klasė (mokytojo vardas ar mokyklos pavadinimas), savai – null.
- * Rodome tik klasės pavadinimą ir savininką, jokių mokinių duomenų.
+ * Grąžina [{ id, name, initials }]: klasės pavadinimas ir kito mokytojo inicialai (pvz. „JB“), kad dvi „11d“
+ * būtų galima atskirti. Savai ir mokyklos klasei initials – null. Jokių mokinių duomenų.
  */
 function activity_class_choices(array $user): array
 {
@@ -121,7 +121,7 @@ function activity_class_choices(array $user): array
         $stmt->execute([$me]);
     } else {
         $stmt = db()->prepare(
-            "SELECT c.id, c.name, c.teacher_id, u.first_name, u.last_name, s.name AS school_name
+            "SELECT c.id, c.name, c.teacher_id, u.first_name, u.last_name, s.id AS school_id
              FROM classes c
              JOIN users u ON u.id = c.teacher_id
              LEFT JOIN schools s ON s.user_id = c.teacher_id
@@ -130,16 +130,22 @@ function activity_class_choices(array $user): array
         );
         $stmt->execute([$me, $schoolId, $schoolId]);
     }
-    $choices = array_map(function (array $row) use ($me) {
-        $mine = (int) $row['teacher_id'] === $me;
-        return [
-            'id' => (int) $row['id'],
-            'name' => $row['name'],
-            'owner' => $mine ? null : class_owner_name($row),
-        ];
-    }, $stmt->fetchAll());
-    usort($choices, fn ($a, $b) => [$a['owner'] !== null, $a['name']] <=> [$b['owner'] !== null, $b['name']]);
-    return $choices;
+    $rows = $stmt->fetchAll();
+    // Savos klasės pirmos, toliau pagal pavadinimą.
+    usort($rows, fn ($a, $b) => [(int) $a['teacher_id'] !== $me, $a['name']] <=> [(int) $b['teacher_id'] !== $me, $b['name']]);
+    return array_map(fn (array $row) => [
+        'id' => (int) $row['id'],
+        'name' => $row['name'],
+        'initials' => (int) $row['teacher_id'] === $me || ($row['school_id'] ?? null) !== null
+            ? null
+            : teacher_initials($row['first_name'], $row['last_name']),
+    ], $rows);
+}
+
+/** Vardo ir pavardės pirmosios raidės: „Jonas Basanavičius“ -> „JB“. */
+function teacher_initials(string $firstName, string $lastName): string
+{
+    return mb_strtoupper(mb_substr(trim($firstName), 0, 1) . mb_substr(trim($lastName), 0, 1));
 }
 
 /** Tik klasių ID iš activity_class_choices (serverio patikrai). */

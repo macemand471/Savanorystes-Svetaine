@@ -784,11 +784,12 @@ grep -q 'birthYear\|joinCode' <<<"$out" && fail "mokyklai rodoma per daug duomen
 curl -sf -b "$JMT" "$BASE/vartotojas.php" | grep -q '"schoolConfirmed":true' || fail "mokytojas nemato, kad mokykla patvirtino"
 # Veiklos formoje mokytojas ir mokykla mato visas mokyklos klases (ir kitų mokytojų), kita mokykla – ne.
 out=$(curl -sf -b "$JMT" "$BASE/mokytojas/mokyklos-veiklos.php")
-grep -q '"id":'"$t_class"',"name":"6c","owner":null' <<<"$out" || fail "mokytojas nemato savo klasės formoje: $out"
-grep -q '"id":'"$sch_class"',"name":"8a","owner":"Bandymų progimnazija"' <<<"$out" || fail "mokytojas nemato mokyklos klasės: $out"
+grep -q '"id":'"$t_class"',"name":"6c"' <<<"$out" || fail "mokytojas nemato savo klasės formoje: $out"
+grep -q '"id":'"$sch_class"',"name":"8a","initials":null' <<<"$out" || fail "mokytojas nemato mokyklos klasės: $out"
 out=$(curl -sf -b "$JM" "$BASE/mokytojas/mokyklos-veiklos.php")
-grep -q '"id":'"$t_class"',"name":"6c","owner":"Ona Mokytoja"' <<<"$out" || fail "mokykla nemato mokytojo klasės formoje: $out"
+grep -q '"id":'"$t_class"',"name":"6c","initials":"OM"' <<<"$out" || fail "mokykla nemato mokytojo klasės formoje: $out"
 curl -sf -b "$JMT2" "$BASE/mokytojas/mokyklos-veiklos.php" | grep -q '"6c"\|"8a"' && fail "kitos mokyklos mokytojas mato klases"
+grep -q 'Ona\|Mokytoja' <<<"$out" && fail "formoje rodomi mokytojų vardai: $out"
 # Mokykla skiria veiklą visoms klasėms; valandas tvirtina mokinio klasės mokytojas, ne veiklos kūrėjas.
 out=$(api mokytojas/mokyklos-veikla.php "{\"action\":\"create\",\"title\":\"Bendra talka\",\"date\":\"$(date +%F)\",\"time\":\"23:59\",\"hours\":1,\"spots\":30,\"classIds\":[$sch_class,$t_class]}" "$JM")
 [ "$(status "$out")" = 200 ] || fail "mokykla neskyrė veiklos mokytojo klasei: $out"
