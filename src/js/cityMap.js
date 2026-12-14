@@ -97,11 +97,25 @@ function cityStyle(layers, outline) {
           'line-opacity': ['interpolate', ['linear'], ['zoom'], 12, 1, 15, 0.3],
         },
       },
+      // Miesto riba: platus švytėjimas po ja ir ryški linija, kad miestas aiškiai išsiskirtų iš apylinkių.
+      {
+        id: 'city-glow',
+        type: 'line',
+        source: 'city',
+        layout: { 'line-join': 'round' },
+        paint: {
+          'line-color': COLORS.city,
+          'line-width': zoomWidth(10, 24),
+          'line-blur': zoomWidth(6, 14),
+          'line-opacity': 0.25,
+        },
+      },
       {
         id: 'city',
         type: 'line',
         source: 'city',
-        paint: { 'line-color': COLORS.city, 'line-width': 2, 'line-opacity': 0.8 },
+        layout: { 'line-join': 'round' },
+        paint: { 'line-color': COLORS.city, 'line-width': zoomWidth(3, 6), 'line-opacity': 1 },
       },
       {
         id: 'buildings',
