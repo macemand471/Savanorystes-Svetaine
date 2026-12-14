@@ -14,10 +14,11 @@ describe('mokytojo erdvė', () => {
     expect(areaRedirect({ role: 'teacher' }, '/mokytojas', 'teacher')).toBeNull();
   });
 
-  it('mokyklos veikla: reikia pavadinimo, datos, valandų, vietų ir bent vienos klasės', () => {
+  it('mokyklos veikla: reikia pavadinimo, datos, laiko, valandų, vietų ir bent vienos klasės', () => {
     const ok = {
       title: 'Kiemo talka',
       date: '2027-01-10',
+      time: '14:30',
       hours: '1,5',
       spots: '20',
       classIds: [1],
@@ -27,6 +28,10 @@ describe('mokytojo erdvė', () => {
       classIds: 'tch.errorClasses',
     });
     expect(validateSchoolActivity({ ...ok, date: '2026-12-01' }, '2026-12-09').date).toBeTruthy();
+    expect(validateSchoolActivity({ ...ok, time: '' }, '2026-12-09')).toEqual({
+      time: 'orgs.errorTime',
+    });
+    expect(validateSchoolActivity({ ...ok, time: '25:00' }, '2026-12-09').time).toBeTruthy();
   });
 
   it('„Sukurti klasę“ viešame puslapyje: neprisijungusį veda prisijungti, mokytoją – į jo erdvę', () => {

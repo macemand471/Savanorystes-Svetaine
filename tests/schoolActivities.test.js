@@ -6,6 +6,7 @@ import {
   saveSchoolActivity,
   setSchoolActivityCancelled,
   sortActivities,
+  whenText,
 } from '../src/js/schoolActivities.js';
 
 // Netikras serveris: grąžina nurodytą atsakymą ir įsimena, kas buvo išsiųsta.
@@ -44,6 +45,7 @@ describe('mokyklos veiklos', () => {
     const values = {
       title: ' Kiemo talka ',
       date: '2027-01-20',
+      time: '14:30',
       hours: '1,5',
       spots: '15',
       classIds: [1],
@@ -53,6 +55,7 @@ describe('mokyklos veiklos', () => {
       action: 'create',
       title: 'Kiemo talka',
       date: '2027-01-20',
+      time: '14:30',
       hours: '1,5',
       spots: 15,
       classIds: [1],
@@ -95,5 +98,18 @@ describe('mokyklos veiklos', () => {
       { id: 4, date: '2026-12-20' },
     ];
     expect(sortActivities(items, '2026-12-09').map((a) => a.id)).toEqual([4, 3, 1, 2]);
+  });
+
+  it('tą pačią dieną anksčiau prasidedanti veikla eina pirma', () => {
+    const items = [
+      { id: 1, date: '2027-01-10', time: '15:00' },
+      { id: 2, date: '2027-01-10', time: '09:30' },
+    ];
+    expect(sortActivities(items, '2026-12-09').map((a) => a.id)).toEqual([2, 1]);
+  });
+
+  it('data rodoma su pradžios laiku, sena veikla be laiko – tik data', () => {
+    expect(whenText({ date: '2027-01-20', time: '14:30' }, 'lt')).toMatch(/, 14:30$/);
+    expect(whenText({ date: '2027-01-20', time: null }, 'lt')).not.toMatch(/:/);
   });
 });

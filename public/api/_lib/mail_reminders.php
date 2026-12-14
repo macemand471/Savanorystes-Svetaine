@@ -6,9 +6,10 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/mail_queue.php';
+require_once __DIR__ . '/school_activities.php';
 
 const REMINDER_TIME_ZONE = 'Europe/Vilnius'; // veiklų laikai įvesti Vilniaus laiku
-const SCHOOL_REMINDER_HOUR = 16;            // mokyklos veiklos neturi laiko – primename išvakarėse po pamokų
+const SCHOOL_REMINDER_HOUR = 16;            // mokyklos veiklas primename išvakarėse po pamokų
 const HOURS_REMINDER_HOUR = 10;             // valandų priminimas organizacijai darbo metu
 const HOURS_REMINDER_MAX_DAYS = 7;          // senesnių veiklų nebeprimename (kad nesiųstume pirmą kartą paleidus)
 
@@ -59,7 +60,7 @@ function remind_students_about_school_activities(DateTimeImmutable $now): void
         return;
     }
     $stmt = db()->prepare(
-        "SELECT a.id, a.title, a.activity_date, r.student_id
+        "SELECT a.id, a.title, a.activity_date, " . school_activity_time_column() . ", r.student_id
          FROM school_activity_registrations r
          JOIN school_activities a ON a.id = r.activity_id
          WHERE r.status = 'registered' AND a.cancelled_at IS NULL AND a.activity_date = ?"
@@ -68,7 +69,7 @@ function remind_students_about_school_activities(DateTimeImmutable $now): void
     foreach ($stmt->fetchAll() as $row) {
         queue_mail((int) $row['student_id'], "remind:s{$row['id']}:u{$row['student_id']}", 'remind_school_activity', [
             'title' => $row['title'],
-            'when' => $row['activity_date'],
+            'when' => mail_when($row['activity_date'], $row['start_time']),
         ], '/mokinys');
     }
 }

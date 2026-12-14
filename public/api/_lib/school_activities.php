@@ -13,6 +13,18 @@ function school_activities_ready(): bool
     return classes_ready() && has_migration('011_mokyklos_veiklos');
 }
 
+/** Ar jau paleista migracija 020 (veiklos pradžios laikas). Iki tol laikas tiesiog neišsaugomas. */
+function school_activity_time_ready(): bool
+{
+    return has_migration('020_mokyklos_veiklu_laikas');
+}
+
+/** SQL stulpelis laikui: tikras start_time arba NULL, kol migracija 020 nepaleista. */
+function school_activity_time_column(): string
+{
+    return school_activity_time_ready() ? 'a.start_time' : 'NULL AS start_time';
+}
+
 /** Sustabdo užklausą (409), kol nepaleista migracija 011. */
 function require_school_activities_table(): void
 {
@@ -31,6 +43,7 @@ function validate_school_activity(array $input, int $teacherId): array
     $errors = [];
     $title = text_value($input, 'title');
     $date = text_value($input, 'date');
+    $time = text_value($input, 'time');
     $hours = activity_number($input['hours'] ?? null);
     $spots = activity_number($input['spots'] ?? null);
 
@@ -40,6 +53,10 @@ function validate_school_activity(array $input, int $teacherId): array
     $parsed = DateTime::createFromFormat('!Y-m-d', $date);
     if (!$parsed || $parsed->format('Y-m-d') !== $date || $date < date('Y-m-d')) {
         $errors['date'] = 'orgs.errorDate';
+    }
+    // Pradžios laikas „HH:MM“ (24 val.), pvz. „14:30“.
+    if (!preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $time)) {
+        $errors['time'] = 'orgs.errorTime';
     }
     if ($hours === null || $hours <= 0 || $hours > ACTIVITY_MAX_HOURS || floor($hours * 2) !== $hours * 2) {
         $errors['hours'] = 'orgs.errorHours';
@@ -64,6 +81,7 @@ function validate_school_activity(array $input, int $teacherId): array
     $fields = [
         'title' => $title,
         'activity_date' => $date,
+        'start_time' => $time,
         'hours' => $hours,
         'spots' => (int) $spots,
         'classIds' => $valid ? array_values(array_unique($classIds)) : [],
@@ -102,7 +120,7 @@ function save_activity_classes(int $activityId, array $classIds): void
 function teacher_school_activities(int $teacherId): array
 {
     $stmt = db()->prepare(
-        'SELECT a.id, a.title, a.activity_date, a.hours, a.spots, a.cancelled_at,
+        'SELECT a.id, a.title, a.activity_date, ' . school_activity_time_column() . ', a.hours, a.spots, a.cancelled_at,
                 (SELECT COUNT(*) FROM school_activity_registrations r WHERE r.activity_id = a.id) AS registered,
                 (SELECT GROUP_CONCAT(ac.class_id) FROM school_activity_classes ac WHERE ac.activity_id = a.id) AS class_ids
          FROM school_activities a
@@ -121,10 +139,17 @@ function school_activity_json(array $row): array
         'id' => (int) $row['id'],
         'title' => $row['title'],
         'date' => $row['activity_date'],
+        'time' => school_activity_time_text($row['start_time'] ?? null),
         'hours' => (float) $row['hours'],
         'spots' => (int) $row['spots'],
         'registered' => (int) ($row['registered'] ?? 0),
         'classIds' => $classIds === '' || $classIds === null ? [] : array_map('intval', explode(',', $classIds)),
         'cancelled' => $row['cancelled_at'] !== null,
     ];
+}
+
+/** Laikas svetainei: „14:30:00“ -> „14:30“, tuščias -> null (senos veiklos be laiko). */
+function school_activity_time_text(?string $time): ?string
+{
+    return $time === null ? null : substr($time, 0, 5);
 }

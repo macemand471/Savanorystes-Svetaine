@@ -365,6 +365,13 @@
             <span class="h-error" id="klaida-date" data-error="date"></span>
           </label>
           <label class="h-field">
+            <span data-i18n="tch.fieldTime"></span>
+            <input type="time" name="time" required aria-describedby="klaida-time" />
+            <span class="h-error" id="klaida-time" data-error="time"></span>
+          </label>
+        </div>
+        <div class="p-form-row">
+          <label class="h-field">
             <span data-i18n="tch.fieldHours"></span>
             <input
               type="text"
@@ -376,19 +383,19 @@
             />
             <span class="h-error" id="klaida-hours" data-error="hours"></span>
           </label>
+          <label class="h-field">
+            <span data-i18n="tch.fieldSpots"></span>
+            <input
+              type="number"
+              name="spots"
+              min="1"
+              max="500"
+              required
+              aria-describedby="klaida-spots"
+            />
+            <span class="h-error" id="klaida-spots" data-error="spots"></span>
+          </label>
         </div>
-        <label class="h-field">
-          <span data-i18n="tch.fieldSpots"></span>
-          <input
-            type="number"
-            name="spots"
-            min="1"
-            max="500"
-            required
-            aria-describedby="klaida-spots"
-          />
-          <span class="h-error" id="klaida-spots" data-error="spots"></span>
-        </label>
         <fieldset class="m-checks" aria-describedby="klaida-classIds">
           <legend data-i18n="tch.fieldClasses"></legend>
           <div class="m-checks-list" data-class-checks></div>
