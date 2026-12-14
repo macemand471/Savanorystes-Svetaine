@@ -31,13 +31,14 @@ const STUDENT_NAV_LINKS = [
 ];
 
 /**
- * Organizacijos erdvės meniu (puslapiai aplanke organizacija/): skydelis, nauja veikla
- * ir valandų tvirtinimas.
+ * Organizacijos erdvės meniu (puslapiai aplanke organizacija/): skydelis, nauja veikla,
+ * valandų tvirtinimas ir savanorių sąrašas.
  */
 const ORG_NAV_LINKS = [
   { href: '/organizacija', key: 'nav.dashboard', page: 'skydelis' },
   { href: '/organizacija/nauja-veikla', key: 'nav.newActivity', page: 'nauja' },
   { href: '/organizacija/valandos', key: 'nav.confirmHours', page: 'valandos' },
+  { href: '/organizacija/savanoriai', key: 'nav.volunteers', page: 'savanoriai' },
 ];
 
 /**

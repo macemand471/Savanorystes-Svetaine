@@ -1103,3 +1103,217 @@
     height: 340px;
   }
 }
+
+/* ---------- Savanoriai (organizacija/savanoriai.html) ---------- */
+
+/* Paieška, filtras, rikiavimas ir CSV: telefone vienas po kito, kompiuteryje vienoje eilėje */
+.vs-tools {
+  display: grid;
+  gap: 12px;
+  align-items: end;
+  margin-bottom: 16px;
+  padding: 16px;
+  border-radius: var(--radius-card);
+  background: var(--color-butter);
+}
+
+.vs-tools[hidden] {
+  display: none;
+}
+
+.vs-tools input,
+.vs-tools select,
+.vs-tools .c-select-button {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1.5px solid var(--color-text);
+  border-radius: 999px;
+  background: var(--color-white);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 500;
+}
+
+.vs-export {
+  min-height: 48px;
+}
+
+@media (min-width: 900px) {
+  .vs-tools {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1.3fr) minmax(0, 1fr) auto;
+  }
+}
+
+.vs-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.vs-list.is-entering .vs-card {
+  animation: vh-card-in 0.45s calc(var(--i, 0) * 50ms) cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
+.vs-card {
+  background: var(--color-white);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  box-shadow: 0 1px 0 rgb(16 41 29 / 6%);
+}
+
+/* Kiek savanorių rodoma po paieškos */
+.vs-count {
+  margin: 0 0 8px;
+  font-size: 14px;
+  color: var(--color-muted);
+}
+
+.vs-count:empty {
+  display: none;
+}
+
+.vs-avatar {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+/* Visa eilutė – <summary>: paspaudus atsiveria veiklų istorija */
+.vs-summary {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 8px 14px;
+  align-items: center;
+  min-height: 44px;
+  padding: 14px 16px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.vs-summary::-webkit-details-marker {
+  display: none;
+}
+
+.vs-summary:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: -3px;
+  border-radius: var(--radius-card);
+}
+
+.vs-who {
+  display: grid;
+  gap: 2px;
+}
+
+.vs-name {
+  font-size: 17px;
+}
+
+.vs-meta {
+  font-size: 14px;
+  color: var(--color-muted);
+}
+
+.vs-last {
+  grid-column: 2;
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  font-size: 14px;
+}
+
+.vs-badges {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.vs-badges:empty {
+  display: none;
+}
+
+@media (min-width: 820px) {
+  .vs-summary {
+    grid-template-columns: 40px minmax(0, 1fr) 170px 220px;
+    padding: 14px 24px;
+    gap: 20px;
+  }
+
+  .vs-last {
+    grid-column: auto;
+    display: grid;
+    gap: 2px;
+  }
+
+  .vs-badges {
+    grid-column: auto;
+    justify-content: flex-end;
+  }
+}
+
+/* Veiklų istorija atidarius eilutę */
+.vs-history {
+  list-style: none;
+  margin: 0;
+  padding: 4px 16px 14px;
+  border-top: 1px solid var(--color-line-light);
+}
+
+.vs-history-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-line-light);
+  font-size: 14px;
+}
+
+.vs-history-item:last-child {
+  border-bottom: 0;
+}
+
+.vs-history-date {
+  color: var(--color-muted);
+}
+
+.vs-history-title {
+  grid-column: 1;
+  font-weight: 600;
+}
+
+.vs-history-hours {
+  grid-column: 2;
+  grid-row: 1;
+  font-weight: 700;
+}
+
+.vs-history-item .p-badge {
+  grid-column: 2;
+  justify-self: end;
+}
+
+@media (min-width: 820px) {
+  .vs-history {
+    padding: 4px 24px 16px 84px;
+  }
+
+  .vs-history-item {
+    grid-template-columns: 190px minmax(0, 1fr) 170px 70px;
+    gap: 16px;
+  }
+
+  .vs-history-title,
+  .vs-history-hours,
+  .vs-history-item .p-badge {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  .vs-history-hours {
+    text-align: right;
+  }
+}

@@ -54,7 +54,11 @@ kur logika nėra akivaizdi. Kai baigi užduotį, trumpai lietuviškai paaiškink
 - Organizacijos erdvė (`organizacija/`): `/organizacija` (skydelis: skaičiai, kur laukia valandų patvirtinimas,
   veiklų sąrašas), `/organizacija/nauja-veikla` (forma iš 3 žingsnių su gyva bilieto peržiūra; `?id=5` – redagavimas)
   ir `/organizacija/valandos` (įvykusios veiklos su dalyviais: „Patvirtinti“, „Atmesti“, „Patvirtinti visus“).
-  Meniu ten „Skydelis“, „Nauja veikla“ ir „Patvirtinti valandas“. Puslapiai pažymėti `<body data-area="organization">`,
+  ir `/organizacija/savanoriai` (savanorių CRM: mokiniai, dalyvavę organizacijos veiklose per paskutinius 12 mėn.,
+  su paieška, filtrais ir CSV; API `organizacija/savanoriai.php`). CRM sąmoningai siaura (BDAR): tik platformos duomenys
+  (vardas, klasė, dalyvavimas, valandos), be kontaktų, laisvų pastabų ir organizacijos sukurtų laukų – kitaip
+  organizacija taptų duomenų valdytoja ir reikėtų duomenų tvarkymo sutarčių.
+  Meniu ten „Skydelis“, „Nauja veikla“, „Patvirtinti valandas“ ir „Savanoriai“. Puslapiai pažymėti `<body data-area="organization">`,
   turinį mato tik prisijungusi organizacija, ji čia patenka iškart po prisijungimo. Veiklos saugomos duomenų bazėje
   (migracija `006_veiklos.sql`), registracijos ir patvirtintos valandos – lentelėje `activity_registrations`
   (migracija `007_valandos.sql`); API – `public/api/organizacija/`.
