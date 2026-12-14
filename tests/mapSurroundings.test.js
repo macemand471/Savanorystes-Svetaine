@@ -10,10 +10,10 @@ const city = outline.coordinates[0];
 describe('Žemėlapio apylinkės', () => {
   const surroundings = buildSurroundings(outline);
 
-  it('yra miškų, laukų, upių ir kelių', () => {
+  it('yra miškų, laukų ir kelių, bet nėra upių', () => {
     const kinds = new Set(surroundings.areas.features.map((f) => f.properties.kind));
     expect([...kinds].sort()).toEqual(['field', 'forest', 'village']);
-    expect(surroundings.rivers.features).toHaveLength(3);
+    expect(surroundings.rivers).toBeUndefined();
     expect(surroundings.roads.features.length).toBeGreaterThan(3);
   });
 

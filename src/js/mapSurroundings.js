@@ -1,6 +1,6 @@
 // Apylinkės aplink Vilnių žemėlapyje. Už miesto ribos neturime (ir nerodome) tikrų detalių,
 // todėl vietoj tuščio tamsaus ploto nupiešiame supaprastintą „kraštovaizdį“: miškų ir laukų dėmes,
-// tolyn tekančias upes, pagrindinius kelius ir kaimų dėmeles. Viskas blankiau nei mieste,
+// pagrindinius kelius ir kaimų dėmeles (upių už miesto nepiešiame). Viskas blankiau nei mieste,
 // be pavadinimų ir pastatų, kad būtų aišku: tai tik fonas, o veiklos – mieste.
 // Dėmės sugeneruojamos iš fiksuoto „sėklos“ skaičiaus, todėl kiekvieną kartą atrodo vienodai.
 import { pointInRing, ringBounds } from './cityData.js';
@@ -10,18 +10,8 @@ const SURROUNDINGS_COLORS = {
   field: '#1f2914',
   forest: '#243019',
   village: '#2c3523',
-  water: '#2a4249',
   road: '#414d30',
 };
-
-// Kur upės išteka iš miesto ir kuria kryptimi teka toliau (laipsniais: 0 – į rytus, 90 – į šiaurę).
-// Taškai ir `start` (kryptis ties miesto riba) – upių galai faile vilnius-3d.json, kad upė tęstųsi sklandžiai.
-// `width` – plotis, palyginus su Nerimi mieste.
-const RIVER_EXITS = [
-  { at: [25.3693, 54.8281], start: 44, heading: 40, width: 1 }, // Neris atiteka nuo Nemenčinės
-  { at: [25.0706, 54.6931], start: 95, heading: 190, width: 1 }, // Neris teka link Vievio
-  { at: [25.486, 54.6881], start: -8, heading: -10, width: 0.35 }, // Vilnia atiteka iš rytų
-];
 
 // Pagrindiniai keliai iš miesto (apytiksliai: kur kerta miesto ribą ir kuria kryptimi eina).
 const ROAD_EXITS = [
@@ -94,13 +84,10 @@ function blobOutsideCity(center, radius, random, city, box) {
   return null;
 }
 
-/**
- * Vingiuota linija (upė ar kelias) nuo `start` kryptimi `heading`.
- * `startHeading` – kryptis pradžioje: linija pamažu pasisuka į `heading`.
- */
-function wanderingLine(start, heading, length, turn, random, startHeading = heading) {
+/** Vingiuota linija (kelias) nuo `start` kryptimi `heading`. */
+function wanderingLine(start, heading, length, turn, random) {
   const line = [start];
-  let direction = startHeading;
+  let direction = heading;
   let point = start;
   for (let travelled = 0; travelled < length; travelled += 0.01) {
     direction += (random() - 0.5) * turn;
@@ -128,15 +115,15 @@ const polygon = (ring, kind) => ({
   properties: { kind },
   geometry: { type: 'Polygon', coordinates: [ring] },
 });
-const lineFeature = (coordinates, width = 1) => ({
+const lineFeature = (coordinates) => ({
   type: 'Feature',
-  properties: { width },
+  properties: {},
   geometry: { type: 'LineString', coordinates },
 });
 
 /**
  * Sugeneruoja apylinkių duomenis (GeoJSON) aplink miesto ribą `outline`:
- * { areas: miškai, laukai ir kaimai, rivers: upės, roads: keliai }.
+ * { areas: miškai, laukai ir kaimai, roads: keliai }.
  */
 export function buildSurroundings(outline) {
   const city = outline.coordinates[0];
@@ -169,13 +156,8 @@ export function buildSurroundings(outline) {
     return lineFeature(line);
   });
 
-  const rivers = RIVER_EXITS.map(({ at, start, heading, width }) =>
-    lineFeature(wanderingLine(at, heading, 0.6, 40, random, start), width),
-  );
-
   return {
     areas: featureCollection(areas),
-    rivers: featureCollection(rivers),
     roads: featureCollection(roads),
   };
 }
@@ -197,32 +179,12 @@ export function surroundingsStyle(outline) {
   return {
     sources: {
       'surroundings-areas': source(data.areas),
-      'surroundings-rivers': source(data.rivers),
       'surroundings-roads': source(data.roads),
     },
     layers: [
       area('field'),
       area('forest'),
       area('village'),
-      {
-        id: 'surroundings-rivers',
-        type: 'line',
-        source: 'surroundings-rivers',
-        layout: { 'line-cap': 'round', 'line-join': 'round' },
-        // Tokio pat pločio kaip Neris mieste (cityMap.js), kad upė nesusiaurėtų ties riba.
-        paint: {
-          'line-color': SURROUNDINGS_COLORS.water,
-          'line-width': [
-            'interpolate',
-            ['linear'],
-            ['zoom'],
-            10,
-            ['*', ['get', 'width'], 3],
-            16,
-            ['*', ['get', 'width'], 60],
-          ],
-        },
-      },
       {
         id: 'surroundings-roads',
         type: 'line',
