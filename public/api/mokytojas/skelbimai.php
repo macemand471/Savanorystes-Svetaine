@@ -62,6 +62,6 @@ try {
 
     json_response(['ok' => false], 422);
 } catch (Throwable $error) {
-    error_log('mokytojas/skelbimai.php: ' . $error->getCode());
+    log_error('mokytojas/skelbimai.php: ' . $error->getCode());
     json_response(['ok' => false], 500);
 }

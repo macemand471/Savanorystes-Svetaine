@@ -64,7 +64,7 @@ try {
     notify_hours_decided([$registrationId]); // „undo“ atveju laiško nėra
     json_response(['ok' => true]);
 } catch (Throwable $error) {
-    error_log('organizacija/valanda.php: ' . $error->getCode());
+    log_error('organizacija/valanda.php: ' . $error->getCode());
     json_response(['ok' => false], 500);
 }
 

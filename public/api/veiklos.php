@@ -39,6 +39,6 @@ try {
     );
     json_response(['ok' => true, 'activities' => $activities]);
 } catch (Throwable $error) {
-    error_log('veiklos.php: ' . $error->getCode());
+    log_error('veiklos.php: ' . $error->getCode());
     json_response(['ok' => false], 503);
 }

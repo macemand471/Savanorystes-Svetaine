@@ -49,7 +49,7 @@ try {
     db()->prepare('INSERT INTO questions (email, message) VALUES (:email, :message)')
         ->execute(['email' => mb_strtolower($email), 'message' => $message]);
 } catch (Throwable $error) {
-    error_log('klausimas.php: ' . $error->getCode()); // be vartotojo duomenų
+    log_error('klausimas.php: ' . $error->getCode()); // be vartotojo duomenų
     json_response(['ok' => false], 500);
 }
 

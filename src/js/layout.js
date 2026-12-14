@@ -60,12 +60,13 @@ const SCHOOL_NAV_LINKS = [
 ];
 
 /**
- * Administratoriaus erdvės meniu (admin/): skydelis, vartotojai ir klausimai.
+ * Administratoriaus erdvės meniu (admin/): skydelis, vartotojai, klausimai ir būsena.
  */
 const ADMIN_NAV_LINKS = [
   { href: '/admin', key: 'nav.admin', page: 'admin' },
   { href: '/admin#vartotojai', key: 'nav.users', page: 'vartotojai' },
   { href: '/admin#klausimai', key: 'nav.questions', page: 'klausimai' },
+  { href: '/admin#busena', key: 'nav.status', page: 'busena' },
 ];
 
 /**

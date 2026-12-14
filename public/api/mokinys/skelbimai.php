@@ -15,6 +15,6 @@ try {
     }
     json_response(['ok' => true, 'announcements' => student_announcements((int) $user['id'])]);
 } catch (Throwable $error) {
-    error_log('mokinys/skelbimai.php: ' . $error->getCode());
+    log_error('mokinys/skelbimai.php: ' . $error->getCode());
     json_response(['ok' => false], 500);
 }

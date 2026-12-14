@@ -47,7 +47,7 @@ try {
     usort($activities, fn (array $a, array $b) => strcmp($b['date'] . $b['time'], $a['date'] . $a['time']));
     json_response(['ok' => true, 'activities' => $activities]);
 } catch (Throwable $error) {
-    error_log('mokinys/veiklos.php: ' . $error->getCode());
+    log_error('mokinys/veiklos.php: ' . $error->getCode());
     json_response(['ok' => false], 500);
 }
 

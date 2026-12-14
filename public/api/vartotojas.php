@@ -24,6 +24,6 @@ try {
         'user' => $user ? public_user($user) + $details : null,
     ]);
 } catch (Throwable $error) {
-    error_log('vartotojas.php: ' . $error->getCode());
+    log_error('vartotojas.php: ' . $error->getCode());
     json_response(['ok' => false], 503);
 }

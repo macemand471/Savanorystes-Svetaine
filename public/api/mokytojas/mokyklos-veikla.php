@@ -77,6 +77,6 @@ try {
     if (isset($pdo) && $pdo->inTransaction()) {
         $pdo->rollBack();
     }
-    error_log('mokytojas/mokyklos-veikla.php: ' . $error->getCode());
+    log_error('mokytojas/mokyklos-veikla.php: ' . $error->getCode());
     json_response(['ok' => false], 500);
 }

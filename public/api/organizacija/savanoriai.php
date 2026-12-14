@@ -51,7 +51,7 @@ try {
         'volunteers' => group_volunteers($stmt->fetchAll(), date('Y-m-d')),
     ]);
 } catch (Throwable $error) {
-    error_log('organizacija/savanoriai.php: ' . $error->getCode());
+    log_error('organizacija/savanoriai.php: ' . $error->getCode());
     json_response(['ok' => false], 500);
 }
 

@@ -29,6 +29,6 @@ try {
     }
     json_response(['ok' => true]);
 } catch (Throwable $error) {
-    error_log('mokykla/mokytojas.php: ' . $error->getCode());
+    log_error('mokykla/mokytojas.php: ' . $error->getCode());
     json_response(['ok' => false], 500);
 }

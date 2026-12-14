@@ -27,6 +27,6 @@ try {
     );
     json_response(['ok' => true, 'activities' => $activities]);
 } catch (Throwable $error) {
-    error_log('organizacija/veiklos.php: ' . $error->getCode());
+    log_error('organizacija/veiklos.php: ' . $error->getCode());
     json_response(['ok' => false], 500);
 }

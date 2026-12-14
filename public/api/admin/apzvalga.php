@@ -113,6 +113,6 @@ try {
         'questions' => $questions,
     ]);
 } catch (Throwable $error) {
-    error_log('admin/apzvalga.php: ' . $error->getCode());
+    log_error('admin/apzvalga.php: ' . $error->getCode());
     json_response(['ok' => false], 500);
 }

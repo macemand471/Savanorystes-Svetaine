@@ -23,6 +23,6 @@ try {
     }
     json_response(['ok' => true]);
 } catch (Throwable $error) {
-    error_log('admin/trinti-klausima.php: ' . $error->getCode());
+    log_error('admin/trinti-klausima.php: ' . $error->getCode());
     json_response(['ok' => false], 500);
 }

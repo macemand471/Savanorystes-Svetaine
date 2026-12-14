@@ -111,7 +111,7 @@ try {
     if ($parentPending && !$testing) {
         $childName = text_value($input, 'firstName') . ' ' . text_value($input, 'lastName');
         if (!send_parent_consent($pdo, $userId, $childName, $parentEmail, $lang)) {
-            error_log('registracija.php: tėvų laiško išsiųsti nepavyko');
+            log_error('registracija.php: tėvų laiško išsiųsti nepavyko');
         }
     }
     // Pasisveikinimo laiškas (tik kai paskyra tikrai išsaugota).
@@ -137,6 +137,6 @@ try {
         $key = $field === 'email' ? 'register.errorEmailTaken' : 'register.errorCodeTaken';
         json_response(['ok' => false, 'errors' => [$field => $key]], 422);
     }
-    error_log('registracija.php: ' . $error->getCode()); // be vartotojo duomenų
+    log_error('registracija.php: ' . $error->getCode()); // be vartotojo duomenų
     json_response(['ok' => false], 500);
 }

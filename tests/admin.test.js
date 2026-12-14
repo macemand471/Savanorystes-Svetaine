@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   adminSummary,
+  agoText,
+  cronHealth,
+  errorsHealth,
+  mailHealth,
   pickActiveSection,
   filterUsers,
   missingMigrations,
@@ -138,5 +142,44 @@ describe('administratoriaus skydelis', () => {
     // Viešame puslapyje antro „Valdymo skydelis“ mygtuko nebereikia, skydelyje – „Į svetainę“.
     expect(areaSwitchLink(admin, false)).toBeNull();
     expect(areaSwitchLink(admin, true)).toEqual({ href: '/', key: 'nav.toSite' });
+  });
+});
+
+describe('būsena: cron, laiškų eilė, klaidos', () => {
+  const run = (ok, minutesAgo) => ({ ok, minutesAgo, sent: 0, seconds: 1 });
+
+  it('cron: nepaleista migracija, dar nė karto, gerai, seniai, klaida', () => {
+    expect(cronHealth(null)).toBe('missing');
+    expect(cronHealth({ last: null, lastOkMinutesAgo: null })).toBe('never');
+    expect(cronHealth({ last: run(true, 30), lastOkMinutesAgo: 30 })).toBe('ok');
+    expect(cronHealth({ last: run(true, 300), lastOkMinutesAgo: 300 })).toBe('late');
+    expect(cronHealth({ last: run(false, 5), lastOkMinutesAgo: 65 })).toBe('failed');
+  });
+
+  it('cron: nebaigtas paleidimas – klaida tik po 10 min.', () => {
+    expect(cronHealth({ last: run(null, 2), lastOkMinutesAgo: 62 })).toBe('ok');
+    expect(cronHealth({ last: run(null, 30), lastOkMinutesAgo: 90 })).toBe('failed');
+  });
+
+  it('laiškai: nepavykę ir per ilgai laukiantys – įspėjimas', () => {
+    const mail = { waiting: 0, retrying: 0, failed: 0, sent24h: 3, oldestMinutes: null };
+    expect(mailHealth(null)).toBe('missing');
+    expect(mailHealth(mail)).toBe('ok');
+    expect(mailHealth({ ...mail, oldestMinutes: 5 })).toBe('ok');
+    expect(mailHealth({ ...mail, oldestMinutes: 500 })).toBe('late');
+    expect(mailHealth({ ...mail, failed: 1 })).toBe('failed');
+  });
+
+  it('klaidos: įspėjame, jei buvo per paskutinę parą', () => {
+    expect(errorsHealth(null)).toBe('missing');
+    expect(errorsHealth({ day: 0, week: 4, recent: [] })).toBe('ok');
+    expect(errorsHealth({ day: 2, week: 4, recent: [] })).toBe('failed');
+  });
+
+  it('„prieš kiek laiko“ tekstas', () => {
+    expect(agoText(0, 'lt')).toBe('ką tik');
+    expect(agoText(5, 'lt')).toBe('prieš 5 min.');
+    expect(agoText(150, 'lt')).toBe('prieš 2 val.');
+    expect(agoText(60 * 24 * 3, 'en')).toBe('3 d ago');
   });
 });

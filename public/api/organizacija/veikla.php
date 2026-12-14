@@ -46,7 +46,7 @@ try {
         'activity' => $row === null ? null : org_activity_json($row, $registered),
     ]);
 } catch (Throwable $error) {
-    error_log('organizacija/veikla.php: ' . $error->getCode());
+    log_error('organizacija/veikla.php: ' . $error->getCode());
     json_response(['ok' => false], 500);
 }
 
