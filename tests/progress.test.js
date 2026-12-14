@@ -1,7 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   classStatus,
   classToCsv,
+  downloadCsv,
+  REVOKE_DELAY_MS,
   filterClasses,
   generateClassCode,
   progressPercent,
@@ -94,5 +96,27 @@ describe('classToCsv', () => {
   it('norma su puse valandos irgi su kableliu (kitaip Excel ją paverstų data)', () => {
     const half = classToCsv({ ...klass, requiredHours: 12.5 }, ['M', 'K', 'V', 'N', 'P']);
     expect(half.split('\r\n')[1]).toBe('Jonas;10A;4,5;12,5;36%');
+  });
+});
+
+describe('downloadCsv', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it('nuorodą panaikina ne iškart, o po pauzės (kitaip Safari nutraukia atsisiuntimą)', () => {
+    vi.useFakeTimers();
+    URL.createObjectURL = vi.fn(() => 'blob:test');
+    URL.revokeObjectURL = vi.fn();
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+
+    downloadCsv('voluntis-8b.csv', 'a;b');
+
+    expect(click).toHaveBeenCalledTimes(1);
+    expect(document.querySelector('a[download]')).toBeNull();
+    expect(URL.revokeObjectURL).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(REVOKE_DELAY_MS);
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:test');
   });
 });

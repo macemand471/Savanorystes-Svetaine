@@ -106,12 +106,23 @@ export function hoursBySource(records = []) {
   return totals;
 }
 
+/**
+ * Kiek laukti, kol panaikinsime laikiną failo nuorodą. Safari (ir iPhone) failą pradeda skaityti
+ * tik po paspaudimo, todėl iškart panaikinta nuoroda nutraukia atsisiuntimą.
+ */
+export const REVOKE_DELAY_MS = 40_000;
+
 /** Atsisiunčia CSV failą naršyklėje. BOM – kad Excel teisingai rodytų lietuviškas raides. */
 export function downloadCsv(filename, csv) {
   const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
-  link.href = URL.createObjectURL(blob);
+  link.href = url;
   link.download = filename;
+  link.hidden = true;
+  // Kai kurios naršyklės (senesnis Firefox) paspaudimą vykdo tik nuorodai, esančiai puslapyje.
+  document.body.append(link);
   link.click();
-  URL.revokeObjectURL(link.href);
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), REVOKE_DELAY_MS);
 }
