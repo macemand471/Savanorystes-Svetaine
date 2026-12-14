@@ -86,6 +86,8 @@ export function validateSchoolActivity(values = {}, today = '2000-01-01') {
   if (text(values.title).length < 5) errors.title = 'orgs.errorTitle';
   if (!/^\d{4}-\d{2}-\d{2}$/.test(values.date ?? '') || values.date < today)
     errors.date = 'orgs.errorDate';
+  // Pradžios laikas „HH:MM“, pvz. „14:30“ (tokį duoda <input type="time">).
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(values.time ?? '')) errors.time = 'orgs.errorTime';
   if (!(hours > 0) || hours > ACTIVITY_LIMITS.maxHours || (hours * 2) % 1 !== 0)
     errors.hours = 'orgs.errorHours';
   if (!Number.isInteger(spots) || spots < 1 || spots > ACTIVITY_LIMITS.maxSpots)

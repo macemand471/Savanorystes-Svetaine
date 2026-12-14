@@ -63,7 +63,7 @@ export async function joinClass(code, post = postJson) {
 
 /**
  * Būsimos mokytojo veiklos mokinio klasei (artimiausios pirmos):
- * [{ id, title, date, hours, spotsLeft, registered }]. Nepavykus – tuščias sąrašas.
+ * [{ id, title, date, time, hours, spotsLeft, registered }]. time – „14:30“ arba null. Nepavykus – tuščias sąrašas.
  */
 export async function fetchClassActivities(fetcher = globalThis.fetch) {
   try {
