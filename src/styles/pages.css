@@ -709,6 +709,29 @@
   font-size: 17px;
 }
 
+/* Privatumo politika: skyriai po įžanga, siauru stulpeliu (lengviau skaityti). */
+.pv-section {
+  padding-block: 8px 24px;
+  gap: 12px;
+}
+
+.pv-section h2 {
+  margin: 0;
+  font-size: clamp(22px, 4vw, 28px);
+  line-height: 1.2;
+}
+
+.pv-section p {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.pv-updated {
+  margin: 0;
+  color: var(--color-muted);
+}
+
 .p-count[hidden] {
   display: none;
 }
