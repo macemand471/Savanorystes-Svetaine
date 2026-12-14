@@ -20,4 +20,7 @@ return [
     'site_url' => 'https://voluntis.lt',
     // Tik kompiuteryje: true – laiškai nesiunčiami, o įrašomi į PHP klaidų žurnalą (terminale).
     'mail_debug' => false,
+    // Vyriausiojo administratoriaus el. paštas: tik jis gali ištrinti kitus administratorius.
+    // Tuščia – kitų administratorių ištrinti negali niekas.
+    'super_admin_email' => '',
 ];

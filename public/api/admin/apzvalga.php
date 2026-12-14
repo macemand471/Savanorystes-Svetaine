@@ -97,6 +97,8 @@ try {
     json_response([
         'ok' => true,
         'meId' => (int) $admin['id'], // kad skydelis nesiūlytų ištrinti savęs
+        // Tik vyriausiajam administratoriui skydelis siūlo ištrinti kitus administratorius.
+        'canDeleteAdmins' => is_super_admin($admin),
         'system' => [
             'testMode' => test_mode(),
         'canReject' => $canReject,

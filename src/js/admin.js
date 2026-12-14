@@ -515,6 +515,9 @@ function renderUsers(language) {
       row.append(main, actions);
       if (user.id === data.meId) {
         actions.append(el('span', 'p-badge p-badge-confirmed', t('adm.you', language)));
+      } else if (user.role === 'admin' && !data.canDeleteAdmins) {
+        // Kitą administratorių ištrinti gali tik vyriausiasis (tą patį tikrina ir serveris).
+        actions.append(el('span', 'p-small', t('adm.adminProtected', language)));
       } else {
         row.append(...deleteControls(user, actions, language));
       }

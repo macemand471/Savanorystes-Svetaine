@@ -138,6 +138,20 @@ function require_role(string ...$roles): array
     return $user;
 }
 
+/**
+ * Ar šis administratorius yra vyriausiasis (tik jis gali ištrinti kitus administratorius).
+ * Jo el. paštas įrašomas config.php: 'super_admin_email'. Laikome config.php, ne duomenų bazėje,
+ * kad net ir kitas adminas negalėtų savęs paskirti vyriausiuoju. Jei įrašo nėra – vyriausiojo nėra,
+ * ir kitų administratorių ištrinti negali niekas.
+ */
+function is_super_admin(array $user): bool
+{
+    $email = trim((string) (config()['super_admin_email'] ?? ''));
+    return $user['role'] === 'admin'
+        && $email !== ''
+        && strcasecmp($email, (string) $user['email']) === 0;
+}
+
 /** Prijungia vartotoją: nauja sesijos ID (apsauga nuo sesijos „pakišimo“) ir švarūs duomenys. */
 function log_in(array $user): void
 {
