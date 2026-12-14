@@ -9,7 +9,6 @@ import { setupFaq, setupPage } from './layout.js';
 import { setupAsk } from './ask.js';
 import { setupPageMotion } from './motion.js';
 import { renderGuide, setupGuideReveal } from './guide.js';
-import { setupScrollProgress } from './scroll-progress.js';
 
 /**
  * Instrukcijos etapai: sekcijos id faile organizacijoms.html ir kiek jame žingsnių.
@@ -64,8 +63,6 @@ function render(language) {
 }
 
 setupPage({ page: 'organizacijoms', render });
-// Slinkimo juosta kairėje, kaip pagrindiniame puslapyje (matoma tik plačiame ekrane).
-setupScrollProgress(document.querySelector('[data-site-header]'));
 setupPageMotion({ repeat: true });
 // Žingsniai atsiranda slenkant, kiekvieno etapo – iš eilės.
 setupGuideReveal({ repeat: true });
