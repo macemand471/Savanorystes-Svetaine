@@ -781,6 +781,25 @@ grep -q '"status":"confirmed","classes":\[{"id":'"$t_class"',"name":"6c"' <<<"$o
 grep -q '"name":"Rokas Svetimas","grade":8,"hours":0' <<<"$out" || fail "nėra mokinio valandų: $out"
 grep -q 'birthYear\|joinCode' <<<"$out" && fail "mokyklai rodoma per daug duomenų: $out"
 curl -sf -b "$JMT" "$BASE/vartotojas.php" | grep -q '"schoolConfirmed":true' || fail "mokytojas nemato, kad mokykla patvirtino"
+# Veiklos formoje mokytojas ir mokykla mato visas mokyklos klases (ir kitų mokytojų), kita mokykla – ne.
+out=$(curl -sf -b "$JMT" "$BASE/mokytojas/mokyklos-veiklos.php")
+grep -q '"id":'"$t_class"',"name":"6c","owner":null' <<<"$out" || fail "mokytojas nemato savo klasės formoje: $out"
+grep -q '"id":'"$sch_class"',"name":"8a","owner":"Bandymų progimnazija"' <<<"$out" || fail "mokytojas nemato mokyklos klasės: $out"
+out=$(curl -sf -b "$JM" "$BASE/mokytojas/mokyklos-veiklos.php")
+grep -q '"id":'"$t_class"',"name":"6c","owner":"Ona Mokytoja"' <<<"$out" || fail "mokykla nemato mokytojo klasės formoje: $out"
+curl -sf -b "$JMT2" "$BASE/mokytojas/mokyklos-veiklos.php" | grep -q '"6c"\|"8a"' && fail "kitos mokyklos mokytojas mato klases"
+# Mokykla skiria veiklą visoms klasėms; valandas tvirtina mokinio klasės mokytojas, ne veiklos kūrėjas.
+out=$(api mokytojas/mokyklos-veikla.php "{\"action\":\"create\",\"title\":\"Bendra talka\",\"date\":\"$(date +%F)\",\"hours\":1,\"spots\":30,\"classIds\":[$sch_class,$t_class]}" "$JM")
+[ "$(status "$out")" = 200 ] || fail "mokykla neskyrė veiklos mokytojo klasei: $out"
+shared=$(sed -nE 's/.*"activity":\{"id":([0-9]+).*/\1/p' <<<"$out")
+out=$(api mokinys/mokyklos-registracija.php "{\"action\":\"register\",\"activityId\":$shared}" "$JMX")
+grep -q '"spotsLeft":29' <<<"$out" || fail "mokytojo klasės mokinys neužsirašė: $out"
+reg=$(sql "SELECT id FROM school_activity_registrations WHERE activity_id = $shared;")
+out=$(api mokytojas/mokyklos-valanda.php "{\"action\":\"confirm\",\"id\":$reg}" "$JM")
+[ "$(status "$out")" = 404 ] || fail "ne klasės mokytojas patvirtino valandas: $out"
+curl -sf -b "$JMT" "$BASE/mokytojas/klases.php" | grep -q '"pending":\[{"id":'"$reg"',' || fail "klasės mokytojas nemato laukiančių valandų"
+out=$(api mokytojas/mokyklos-valanda.php "{\"action\":\"confirm\",\"id\":$reg}" "$JMT")
+[ "$(status "$out")" = 200 ] || fail "klasės mokytojas nepatvirtino valandų: $out"
 # Atšaukus mokykla nebemato klasių ir mokytojas nebeatsiranda laukiančiųjų sąraše.
 out=$(api mokykla/mokytojas.php "{\"action\":\"reject\",\"teacherId\":$sch_teacher}" "$JM")
 [ "$(status "$out")" = 200 ] || fail "mokykla neatšaukė mokytojo: $out"

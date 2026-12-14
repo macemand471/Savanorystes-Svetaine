@@ -232,6 +232,21 @@
   accent-color: var(--color-primary);
 }
 
+/* Kieno klasė (kito mokytojo ar mokyklos) – mažesniu, plonesniu šriftu šalia pavadinimo */
+.m-check-owner {
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+/* Mygtukas „Visoms klasėms“ virš varnelių */
+.m-check-all {
+  margin-bottom: 8px;
+}
+
+.m-check-all[hidden] {
+  display: none;
+}
+
 .m-check:has(input:checked) {
   background: var(--color-butter);
   border-color: var(--color-text);

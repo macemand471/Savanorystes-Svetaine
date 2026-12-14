@@ -98,23 +98,26 @@ function remind_organizations_about_hours(DateTimeImmutable $now): void
     }
 }
 
-/** Mokytojams (ir mokykloms): jų mokyklos veikla įvyko, bet dar yra nepatvirtintų valandų. */
+/** Mokytojams (ir mokykloms): jų klasių mokiniai dalyvavo įvykusioje mokyklos veikloje, bet valandos dar nepatvirtintos. */
 function remind_teachers_about_hours(DateTimeImmutable $now): void
 {
     if ((int) $now->format('G') < HOURS_REMINDER_HOUR) {
         return;
     }
+    // Valandas tvirtina mokinio klasės mokytojas, todėl priminimą gauna jis (ne būtinai veiklos kūrėjas).
     $stmt = db()->prepare(
-        "SELECT a.id, a.title, a.activity_date, a.teacher_id, u.role, COUNT(*) AS waiting
+        "SELECT a.id, a.title, a.activity_date, c.teacher_id, u.role, COUNT(*) AS waiting
          FROM school_activities a
-         JOIN users u ON u.id = a.teacher_id
          JOIN school_activity_registrations r ON r.activity_id = a.id AND r.status = 'registered'
+         JOIN students s ON s.user_id = r.student_id
+         JOIN classes c ON c.id = s.class_id
+         JOIN users u ON u.id = c.teacher_id
          WHERE a.cancelled_at IS NULL AND a.activity_date BETWEEN ? AND ?
-         GROUP BY a.id, a.title, a.activity_date, a.teacher_id, u.role"
+         GROUP BY a.id, a.title, a.activity_date, c.teacher_id, u.role"
     );
     $stmt->execute(hours_reminder_dates($now));
     foreach ($stmt->fetchAll() as $row) {
-        queue_mail((int) $row['teacher_id'], "remind-hours:s{$row['id']}", 'remind_hours', [
+        queue_mail((int) $row['teacher_id'], "remind-hours:s{$row['id']}:u{$row['teacher_id']}", 'remind_hours', [
             'title' => $row['title'],
             'when' => $row['activity_date'],
             'count' => $row['waiting'],

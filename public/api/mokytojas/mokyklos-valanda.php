@@ -1,6 +1,6 @@
 <?php
-// POST /api/mokytojas/mokyklos-valanda.php – mokytojas patvirtina arba atmeta mokinio valandas
-// už savo mokyklos veiklą:  { action: 'confirm' | 'reject', id: 7 }  (id – registracijos ID).
+// POST /api/mokytojas/mokyklos-valanda.php – mokytojas patvirtina arba atmeta savo klasės mokinio valandas
+// už mokyklos veiklą (nesvarbu, kas ją sukūrė):  { action: 'confirm' | 'reject', id: 7 }  (id – registracijos ID).
 // Galima tik nuo veiklos dienos, tik neatšauktai veiklai ir tik dar nepatvirtintai registracijai.
 // Patvirtinus valandos nukopijuojamos iš veiklos – mokytojas jų pakeisti negali.
 declare(strict_types=1);
@@ -21,13 +21,15 @@ try {
         json_response(['ok' => false], 422);
     }
 
-    // Vienu UPDATE patikriname viską: veikla šio mokytojo, jau įvyko (ar vyksta šiandien),
+    // Vienu UPDATE patikriname viską: mokinys šio mokytojo klasėje, veikla jau įvyko (ar vyksta šiandien),
     // neatšaukta, o registracija dar laukia sprendimo.
     $stmt = db()->prepare(
         "UPDATE school_activity_registrations r
          JOIN school_activities a ON a.id = r.activity_id
+         JOIN students s ON s.user_id = r.student_id
+         JOIN classes c ON c.id = s.class_id
          SET r.status = ?, r.hours = IF(? = 'confirmed', a.hours, NULL), r.decided_at = NOW()
-         WHERE r.id = ? AND a.teacher_id = ? AND r.status = 'registered'
+         WHERE r.id = ? AND c.teacher_id = ? AND r.status = 'registered'
            AND a.cancelled_at IS NULL AND a.activity_date <= ?"
     );
     $status = $action === 'confirm' ? 'confirmed' : 'rejected';

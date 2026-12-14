@@ -1,7 +1,7 @@
 <?php
-// Mokyklos veiklos (migracija 011): mokytojas jas kuria savo klasėms, mokiniai užsirašo,
-// o po veiklos mokytojas pats patvirtina valandas.
-// Mokytojas mato ir keičia tik savo veiklas, mokinys mato tik savo klasės veiklas.
+// Mokyklos veiklos (migracija 011): mokytojas ar mokykla jas kuria savo mokyklos klasėms
+// (ir kitų tos mokyklos mokytojų klasėms), mokiniai užsirašo, o po veiklos valandas patvirtina
+// mokinio klasės mokytojas. Mokytojas mato ir keičia tik savo veiklas, mokinys mato tik savo klasės veiklas.
 declare(strict_types=1);
 
 require_once __DIR__ . '/classes.php';
@@ -24,9 +24,9 @@ function require_school_activities_table(): void
 /**
  * Patikrina mokyklos veiklos formą. Grąžina [klaidos, švarūs laukai].
  * Taisyklės kaip validateSchoolActivity faile src/js/validate.js.
- * Klasės turi būti šio mokytojo – svetimos klasės ID laikomas klaida.
+ * Klasės turi būti iš $allowedIds (žr. activity_class_choices) – kitos klasės ID laikomas klaida.
  */
-function validate_school_activity(array $input, int $teacherId): array
+function validate_school_activity(array $input, array $allowedIds): array
 {
     $errors = [];
     $title = text_value($input, 'title');
@@ -49,11 +49,9 @@ function validate_school_activity(array $input, int $teacherId): array
     }
 
     $classIds = $input['classIds'] ?? null;
-    $own = array_column(teacher_class_rows($teacherId), 'id');
-    $own = array_map('intval', $own);
     $valid = is_array($classIds) && $classIds !== [] && count($classIds) <= 50;
     foreach ($valid ? $classIds : [] as $id) {
-        if (!is_int($id) || !in_array($id, $own, true)) {
+        if (!is_int($id) || !in_array($id, $allowedIds, true)) {
             $valid = false;
         }
     }
@@ -71,12 +69,65 @@ function validate_school_activity(array $input, int $teacherId): array
     return [$errors, $fields];
 }
 
-/** Mokytojo klasių ID ir pavadinimai. */
-function teacher_class_rows(int $teacherId): array
+/**
+ * Kurios mokyklos (schools.id) klases vartotojas mato veiklos formoje:
+ * mokyklai – jos pačios, mokytojui – tos, kuri jį patvirtino. null – mokyklos nėra.
+ */
+function user_school_id(array $user): ?int
 {
-    $stmt = db()->prepare('SELECT id, name FROM classes WHERE teacher_id = ?');
-    $stmt->execute([$teacherId]);
-    return $stmt->fetchAll();
+    if (!has_migration('015_mokytoju_mokyklos')) {
+        return null; // dar nėra ryšio tarp mokytojų ir mokyklų
+    }
+    if ($user['role'] === 'school') {
+        $stmt = db()->prepare('SELECT id FROM schools WHERE user_id = ?');
+    } else {
+        $stmt = db()->prepare("SELECT school_id FROM teachers WHERE user_id = ? AND school_status = 'confirmed'");
+    }
+    $stmt->execute([$user['id']]);
+    $id = $stmt->fetchColumn();
+    return $id === false || $id === null ? null : (int) $id;
+}
+
+/**
+ * Klasės, kurioms vartotojas gali skirti mokyklos veiklą: savo klasės ir visos jo mokyklos klasės
+ * (mokyklos paskyros ir mokyklos patvirtintų mokytojų). Pirma savos, paskui kitos pagal pavadinimą.
+ * Grąžina [{ id, name, owner }]: owner – kieno klasė (mokytojo vardas ar mokyklos pavadinimas), savai – null.
+ * Rodome tik klasės pavadinimą ir savininką, jokių mokinių duomenų.
+ */
+function activity_class_choices(array $user): array
+{
+    $me = (int) $user['id'];
+    $schoolId = user_school_id($user);
+    if ($schoolId === null) {
+        $stmt = db()->prepare('SELECT id, name, teacher_id FROM classes WHERE teacher_id = ?');
+        $stmt->execute([$me]);
+    } else {
+        $stmt = db()->prepare(
+            "SELECT c.id, c.name, c.teacher_id, u.first_name, u.last_name, s.name AS school_name
+             FROM classes c
+             JOIN users u ON u.id = c.teacher_id
+             LEFT JOIN schools s ON s.user_id = c.teacher_id
+             LEFT JOIN teachers t ON t.user_id = c.teacher_id
+             WHERE c.teacher_id = ? OR s.id = ? OR (t.school_id = ? AND t.school_status = 'confirmed')"
+        );
+        $stmt->execute([$me, $schoolId, $schoolId]);
+    }
+    $choices = array_map(function (array $row) use ($me) {
+        $mine = (int) $row['teacher_id'] === $me;
+        return [
+            'id' => (int) $row['id'],
+            'name' => $row['name'],
+            'owner' => $mine ? null : class_owner_name($row),
+        ];
+    }, $stmt->fetchAll());
+    usort($choices, fn ($a, $b) => [$a['owner'] !== null, $a['name']] <=> [$b['owner'] !== null, $b['name']]);
+    return $choices;
+}
+
+/** Tik klasių ID iš activity_class_choices (serverio patikrai). */
+function activity_class_ids(array $user): array
+{
+    return array_column(activity_class_choices($user), 'id');
 }
 
 /** Mokytojo veikla pagal ID arba null, jei jos nėra ar ji ne šio mokytojo. */
