@@ -6,7 +6,6 @@ export default {
     'privacy.lead':
       'Voluntis naudoja ir vaikai, todėl renkame tik tai, ko reikia valandoms apskaityti, ir paaiškiname viską paprastai.',
     'privacy.updated': 'Atnaujinta 2026 m. gruodžio 14 d.',
-    'privacy.draft': 'Šį tekstą dar peržiūrės duomenų apsaugos specialistas.',
     'privacy.who.title': 'Kas atsakingas už duomenis',
     'privacy.who.1':
       'Voluntis kuria mokiniai – mokinių mokomoji bendrovė (MMB). MMB nėra juridinis asmuo, todėl už duomenis atsakingas (duomenų valdytojas) yra suaugęs komandos mentorius: [mentoriaus vardas ir pavardė].',
@@ -74,7 +73,7 @@ export default {
     'privacy.rights.4': 'Atšaukti sutikimą – tada paskyrą ištriname.',
     'privacy.rights.5': 'Apriboti duomenų naudojimą arba jam nesutikti.',
     'privacy.rights.6':
-      'Parašyk privatumas@voluntis.lt. Atsakysime per 1 mėnesį. Jei manai, kad duomenis tvarkome netinkamai, gali skųstis Valstybinei duomenų apsaugos inspekcijai (vdai.lrv.lt).',
+      'Parašyk privatumas@voluntis.lt. Atsakysime per savaitę. Jei manai, kad duomenis tvarkome netinkamai, gali skųstis Valstybinei duomenų apsaugos inspekcijai (vdai.lrv.lt).',
     'privacy.safe.title': 'Kaip saugome',
     'privacy.safe.1':
       'Svetainė veikia tik per šifruotą ryšį (HTTPS). Slaptažodžius saugome tik kaip neatkuriamą maišą, ne atviru tekstu. Kas ką gali matyti, tikrina serveris, ne naršyklė. Jei duomenys nutekėtų, per 72 valandas praneštume inspekcijai, o jei grėstų pavojus – ir jums.',
@@ -84,7 +83,6 @@ export default {
     'privacy.lead':
       'Children use Voluntis too, so we collect only what hour tracking needs and explain it all simply.',
     'privacy.updated': 'Updated 14 December 2026.',
-    'privacy.draft': 'A data protection specialist will still review this text.',
     'privacy.who.title': 'Who is responsible for the data',
     'privacy.who.1':
       'Voluntis is built by students as a student company (MMB). A student company is not a legal entity, so the person responsible for the data (the data controller) is the team’s adult mentor: [mentor’s name].',
@@ -153,7 +151,7 @@ export default {
     'privacy.rights.4': 'Withdraw consent – we then delete the account.',
     'privacy.rights.5': 'Restrict or object to how we use your data.',
     'privacy.rights.6':
-      'Write to privatumas@voluntis.lt. We will reply within one month. If you think we handle data wrongly, you can complain to the State Data Protection Inspectorate (vdai.lrv.lt).',
+      'Write to privatumas@voluntis.lt. We will reply within a week. If you think we handle data wrongly, you can complain to the State Data Protection Inspectorate (vdai.lrv.lt).',
     'privacy.safe.title': 'How we keep it safe',
     'privacy.safe.1':
       'The site works only over an encrypted connection (HTTPS). Passwords are stored only as a one-way hash, never as plain text. The server, not the browser, checks who can see what. If data ever leaked, we would tell the inspectorate within 72 hours, and you too if you were at risk.',
