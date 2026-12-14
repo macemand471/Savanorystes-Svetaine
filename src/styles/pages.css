@@ -491,6 +491,21 @@
   display: none; /* kitaip inline-flex nugali „hidden“ ir užrašas lieka matomas */
 }
 
+/* Užrašas „Prisijungsi prie klasės K7B4QX“, kai mokinys atėjo per QR kodą */
+.p-class-note {
+  margin: 0;
+  padding: 12px 16px;
+  border-left: 4px solid var(--color-primary);
+  border-radius: 8px;
+  background: var(--color-butter);
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.p-class-note[hidden] {
+  display: none;
+}
+
 .p-demo-note::before {
   content: '';
   width: 8px;

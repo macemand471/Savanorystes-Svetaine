@@ -302,3 +302,50 @@ export function qrSvg(text, label, doc = globalThis.document) {
   svg.append(background, path);
   return svg;
 }
+
+/** PNG paveikslėlio matmenys: kiek pikselių vienam langeliui ir vietos užrašui apačioje. */
+export const QR_PNG = { cell: 24, quiet: 4, captionHeight: 120 };
+
+/**
+ * QR kodas kaip PNG failas (Blob) spausdinti ar įdėti į skaidrę, Word ar Google dokumentą
+ * (SVG ten dažnai neįsideda). Po kodu – užrašas, pvz. „7A · kodas K7B4QX“,
+ * kad mokiniai be kameros galėtų kodą įvesti ranka.
+ */
+export function qrPngBlob(text, caption, doc = globalThis.document) {
+  const modules = qrMatrix(text);
+  const { cell, quiet, captionHeight } = QR_PNG;
+  const size = (modules.length + quiet * 2) * cell;
+  const canvas = doc.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size + captionHeight;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#000';
+  modules.forEach((row, r) => {
+    row.forEach((dark, c) => {
+      if (dark) ctx.fillRect((c + quiet) * cell, (r + quiet) * cell, cell, cell);
+    });
+  });
+  ctx.font = `700 ${Math.round(captionHeight * 0.4)}px sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(caption, size / 2, size + captionHeight * 0.35, size - cell * 2);
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(
+      (blob) => (blob ? resolve(blob) : reject(new Error('PNG nepavyko'))),
+      'image/png',
+    );
+  });
+}
+
+/** Failo pavadinimas be tarpų ir keistų simbolių: „7 A klasė“ -> „voluntis-7-a-klase-qr.png“. */
+export function qrFileName(className) {
+  const safe = String(className ?? '')
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return `voluntis-${safe || 'klase'}-qr.png`;
+}

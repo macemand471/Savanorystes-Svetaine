@@ -3,7 +3,7 @@
 import '../styles/base.css';
 import '../styles/pages.css';
 import '../styles/register.css';
-import { homeFor, postJson } from './auth.js';
+import { afterRegisterPath, classCodeFromNext, postJson } from './auth.js';
 import { getLang, t } from './i18n.js';
 import { el, icon, setupPage, showFormErrors } from './layout.js';
 import { setupPasswordField, shake } from './password-field.js';
@@ -45,6 +45,17 @@ function roleFromUrl() {
 
 let selectedRole = roleFromUrl();
 
+// Mokinys, atėjęs per klasės QR kodą: po registracijos grįžta į /mokinys?kodas=..., kad kodas nepasimestų.
+const next = new URLSearchParams(window.location.search).get('next');
+const classCode = classCodeFromNext(next);
+
+/** Užrašas „Užsiregistravęs grįši prie klasės K7B4QX“ (tik mokiniui, atėjusiam per QR). */
+function renderClassNote(lang) {
+  const note = document.querySelector('[data-class-note]');
+  note.hidden = !classCode || selectedRole !== 'student';
+  if (!note.hidden) note.textContent = t('register.classNote', lang).replace('{code}', classCode);
+}
+
 // ---------- Rolės ----------
 
 /** Keturios rolių kortelės – tikri radio laukai, todėl veikia ir su klaviatūra. */
@@ -74,6 +85,7 @@ function selectRole(role) {
   selectedRole = role;
   const lang = getLang();
   updateRoleFields(lang);
+  renderClassNote(lang);
   // Jei rolės klaida buvo rodoma, ją paslepiame.
   form.querySelector('[data-error="role"]').textContent = '';
 }
@@ -252,6 +264,7 @@ function resetForm() {
   const lang = getLang();
   renderRoles(lang);
   updateRoleFields(lang);
+  renderClassNote(lang);
   success.hidden = true;
   form.hidden = false;
   form.querySelector('input[name=role]')?.focus();
@@ -281,7 +294,7 @@ function setupForm() {
       if (data.ok && data.loggedIn) {
         // Paskyra sukurta ir jau prijungta – iškart į savo erdvę (mokinys – į profilį).
         leaving = true;
-        globalThis.location.assign(homeFor({ role: values.role }));
+        globalThis.location.assign(afterRegisterPath(values.role, next));
         return;
       }
       if (data.ok) {
@@ -327,6 +340,7 @@ function render(lang) {
   document.title = t('register.pageTitle', lang);
   renderRoles(lang);
   updateRoleFields(lang);
+  renderClassNote(lang);
   renderGrades(lang);
   renderBirthYears(lang);
   if (!success.hidden)

@@ -61,7 +61,7 @@ import {
   waitingText,
 } from './teacherClasses.js';
 import { postJson } from './auth.js';
-import { qrSvg } from './qr.js';
+import { qrFileName, qrPngBlob, qrSvg } from './qr.js';
 
 const TABS = ['students', 'requests', 'pending', 'announcements', 'export'];
 
@@ -833,14 +833,30 @@ function setupQr() {
       .replaceChildren(qrSvg(joinLink(klass.joinCode), label));
     openDialog(dialog);
   });
-  document.querySelector('[data-qr-download]').addEventListener('click', () => {
+  // PNG su užrašu apačioje: tinka spausdinti, įdėti į skaidrę ar dokumentą.
+  const download = document.querySelector('[data-qr-download]');
+  download.addEventListener('click', async () => {
+    if (download.disabled) return;
+    const language = lang();
     const klass = selectedClass();
-    const svg = document.querySelector('[data-qr-image] svg').outerHTML;
-    const link = el('a');
-    link.href = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
-    link.download = `voluntis-${klass.name}-qr.svg`;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    const caption = t('tch.qrCaption', language)
+      .replace('{name}', klass.name)
+      .replace('{code}', klass.joinCode);
+    download.disabled = true;
+    try {
+      const blob = await qrPngBlob(joinLink(klass.joinCode), caption);
+      const link = el('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = qrFileName(klass.name);
+      document.body.append(link); // Firefox ir Safari spaudžia tik puslapyje esančią nuorodą
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    } catch {
+      flashStatus(document.querySelector('[data-qr-status]'), t('tch.qrDownloadFailed', language));
+    } finally {
+      download.disabled = false;
+    }
   });
 }
 

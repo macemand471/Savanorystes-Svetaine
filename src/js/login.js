@@ -4,13 +4,23 @@ import '../styles/base.css';
 import '../styles/pages.css';
 import '../styles/register.css';
 import '../styles/auth.css';
-import { homeFor, logOut, postJson, safeNextPath } from './auth.js';
+import {
+  classCodeFromNext,
+  homeFor,
+  logOut,
+  postJson,
+  registerHref,
+  safeNextPath,
+} from './auth.js';
 import { getLang, t } from './i18n.js';
 import { getCurrentUser, setupPage, showFormErrors } from './layout.js';
 import { setLoading, setupPasswordField, shake } from './password-field.js';
 import { validateLogin } from './validate.js';
 
 const FIELDS = ['email', 'password'];
+// Kur grįžti po prisijungimo (pvz. /mokinys?kodas=K7B4QX, kai mokinys nuskaitė klasės QR kodą).
+const next = new URLSearchParams(globalThis.location.search).get('next');
+const classCode = classCodeFromNext(next);
 
 const form = document.querySelector('[data-login]');
 const failed = form.querySelector('[data-form-failed]');
@@ -45,7 +55,6 @@ function setupForm() {
     try {
       const { status, data } = await postJson('/api/prisijungti.php', values);
       if (data.ok) {
-        const next = new URLSearchParams(globalThis.location.search).get('next');
         globalThis.location.assign(next ? safeNextPath(next) : homeFor(data.user));
         return; // mygtukas lieka išjungtas, kol atsidaro kitas puslapis
       }
@@ -94,8 +103,20 @@ async function showTestNote() {
   }
 }
 
+/**
+ * Atėjus per klasės QR kodą: užrašas, kad kodas neprapuls, ir „Registruokis“ nuoroda,
+ * kuri perduoda tą patį kodą registracijai (po jos mokinys iškart grįžta prie klasės).
+ */
+function renderClassNote(lang) {
+  document.querySelector('[data-login] a[href^="/registracija"]').href = registerHref(next);
+  const note = document.querySelector('[data-class-note]');
+  note.hidden = !classCode;
+  if (classCode) note.textContent = t('login.classNote', lang).replace('{code}', classCode);
+}
+
 function render(lang) {
   document.title = t('login.pageTitle', lang);
+  renderClassNote(lang);
   showFailed(failedKey, lang);
   if (form.querySelector('[aria-invalid=true]'))
     showFormErrors(form, FIELDS, validateLogin(formValues()), lang);
