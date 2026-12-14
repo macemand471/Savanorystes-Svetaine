@@ -17,6 +17,7 @@ import consent from './messages/consent.js';
 import signup from './messages/signup.js';
 import studentMap from './messages/studentMap.js';
 import privacy from './messages/privacy.js';
+import cookies from './messages/cookies.js';
 
 export const LANGS = ['lt', 'en'];
 const STORAGE_KEY = 'voluntis-lang';
@@ -271,6 +272,7 @@ for (const part of [
   signup,
   studentMap,
   privacy,
+  cookies,
 ]) {
   Object.assign(messages.lt, part.lt);
   Object.assign(messages.en, part.en);

@@ -65,7 +65,7 @@ export default {
       'Tėvai bet kada gali atšaukti sutikimą ar paprašyti ištrinti vaiko paskyrą parašę privatumas@voluntis.lt.',
     'privacy.cookies.title': 'Slapukai',
     'privacy.cookies.1':
-      'Naudojame tik vieną slapuką – prisijungimo. Jis ištrinamas uždarius naršyklę. Naršyklės atmintyje dar įsimename pasirinktą kalbą ir veiklas, kurias pažymėjai. Sekimo ir reklamos slapukų nėra, todėl sutikimo juostos nerodome.',
+      'Naudojame tik vieną slapuką – prisijungimo. Jis ištrinamas uždarius naršyklę. Naršyklės atmintyje dar įsimename pasirinktą kalbą ir veiklas, kurias pažymėjai. Taip pat įsimename, kad paspaudei „Supratau“ ant pranešimo apie slapukus. Sekimo ir reklamos slapukų nėra, todėl sutikimo neklausiame – tik pranešame.',
     'privacy.rights.title': 'Tavo teisės',
     'privacy.rights.1': 'Sužinoti, kokius duomenis apie tave turime, ir gauti jų kopiją.',
     'privacy.rights.2': 'Ištaisyti neteisingus duomenis.',
@@ -143,7 +143,7 @@ export default {
       'Parents can withdraw consent or ask us to delete the account at any time by writing to privatumas@voluntis.lt.',
     'privacy.cookies.title': 'Cookies',
     'privacy.cookies.1':
-      'We use only one cookie – for signing in. It is removed when you close the browser. Your browser also remembers your language and the activities you saved. There are no tracking or advertising cookies, so we show no cookie banner.',
+      'We use only one cookie – for signing in. It is removed when you close the browser. Your browser also remembers your language and the activities you saved. It also remembers that you clicked “Got it” on the cookie notice. There are no tracking or advertising cookies, so we do not ask for consent – we only let you know.',
     'privacy.rights.title': 'Your rights',
     'privacy.rights.1': 'Find out what data we have about you and get a copy.',
     'privacy.rights.2': 'Correct wrong data.',
