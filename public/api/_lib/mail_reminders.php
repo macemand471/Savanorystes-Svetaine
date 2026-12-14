@@ -1,12 +1,14 @@
 <?php
 // Priminimai, kuriuos kas valandą įrašo cron (public/api/cron/laiskai.php):
 //   - mokiniui: likus mažiau nei parai iki organizacijos veiklos (ir dieną prieš mokyklos veiklą, nuo 16 val.);
-//   - organizacijai ir mokytojui: kitą dieną po veiklos (nuo 10 val.), jei dar liko nepatvirtintų valandų.
+//   - organizacijai ir mokytojui: kitą dieną po veiklos (nuo 10 val.), jei dar liko nepatvirtintų valandų;
+//   - mokytojui ir mokyklai: 2 mėn. prieš vasaros atostogas – kas dar nesurinko valandų (_lib/lagging_reminders.php).
 // Kiekvienas priminimas turi savo raktą, todėl net kas valandą paleistas cron jo nesiunčia antrą kartą.
 declare(strict_types=1);
 
 require_once __DIR__ . '/mail_queue.php';
 require_once __DIR__ . '/school_activities.php';
+require_once __DIR__ . '/lagging_reminders.php';
 
 const REMINDER_TIME_ZONE = 'Europe/Vilnius'; // veiklų laikai įvesti Vilniaus laiku
 const SCHOOL_REMINDER_HOUR = 16;            // mokyklos veiklas primename išvakarėse po pamokų
@@ -28,6 +30,7 @@ function queue_reminders(?DateTimeImmutable $now = null): void
         remind_students_about_school_activities($now);
         remind_teachers_about_hours($now);
     }
+    queue_lagging_reminders($now);
 }
 
 /** Mokiniams: organizacijos veikla prasideda per artimiausią parą. */

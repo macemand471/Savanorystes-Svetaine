@@ -68,6 +68,15 @@ const MAIL_TEMPLATES = [
         'lt' => ['Tavo Voluntis paskyra bus ištrinta', "Labas, {name},\n\nĮ tavo Voluntis paskyrą niekas neprisijungė beveik metus. Nenaudojamų paskyrų nelaikome, todėl po {days} d. ji bus ištrinta kartu su veiklomis ir valandomis.\n\nJei paskyros dar reikia, tiesiog prisijunk: {link}\n\nJei nebereikia, nieko daryti nereikia."],
         'en' => ['Your Voluntis account will be deleted', "Hi {name},\n\nNobody has signed in to your Voluntis account for almost a year. We don't keep unused accounts, so in {days} days it will be deleted together with its activities and hours.\n\nIf you still need it, just sign in: {link}\n\nIf not, you don't need to do anything."],
     ],
+    // Įspėjimai prieš vasaros atostogas (_lib/lagging_reminders.php). {classes} – eilutės „klasė: X / Y, 0 h – Z“.
+    'remind_lagging_teacher' => [
+        'lt' => ['Kai kurie mokiniai dar nesurinko valandų', "Sveiki, {name},\n\nIki mokslo metų pabaigos ({date}) liko {days} d. Kai kurie jūsų klasių mokiniai dar neįvykdė socialinės-pilietinės veiklos valandų normos.\n\nKlasė: neįvykdė normos / visi mokiniai, 0 h – dar neturi nė vienos patvirtintos valandos.\n{classes}\n\nKas tiksliai atsilieka, matysite savo erdvėje. Dar spėsite paskatinti juos užsirašyti į veiklas: {link}"],
+        'en' => ['Some students have not collected their hours yet', "Hello {name},\n\nThere are {days} days left until the end of the school year ({date}). Some students in your classes have not reached the required community service hours yet.\n\nClass: below the requirement / all students, 0 h – no confirmed hours yet.\n{classes}\n\nYou can see exactly who is behind in your space. There is still time to encourage them to sign up for activities: {link}"],
+    ],
+    'remind_lagging_school' => [
+        'lt' => ['Kai kurios klasės dar nesurinko valandų', "Sveiki, {name},\n\nIki mokslo metų pabaigos ({date}) liko {days} d. Šiose mokyklos klasėse dar yra mokinių, neįvykdžiusių socialinės-pilietinės veiklos valandų normos.\n\nKlasė (mokytojas): neįvykdė normos / visi mokiniai, 0 h – dar neturi nė vienos patvirtintos valandos.\n{classes}\n\nVisa suvestinė – mokyklos analitikoje: {link}"],
+        'en' => ['Some classes have not collected their hours yet', "Hello {name},\n\nThere are {days} days left until the end of the school year ({date}). These classes still have students below the required community service hours.\n\nClass (teacher): below the requirement / all students, 0 h – no confirmed hours yet.\n{classes}\n\nFull overview in your school analytics: {link}"],
+    ],
     'remind_hours' => [
         'lt' => ['Laukia valandų patvirtinimas', "Sveiki, {name},\n\nVeikla „{title}“ ({when}) jau įvyko. {count} mok. laukia, kol patvirtinsite arba atmesite jų valandas. Be patvirtinimo valandos neįskaitomos.\n\nPatvirtinti: {link}"],
         'en' => ['Hours are waiting for your confirmation', "Hello {name},\n\n\"{title}\" ({when}) has taken place. {count} student(s) are waiting for you to confirm or reject their hours. Hours only count once confirmed.\n\nConfirm: {link}"],

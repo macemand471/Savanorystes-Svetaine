@@ -2,7 +2,7 @@
 # PHP API patikra: paleisk `npm run api` (ar php -S) ir duomenų bazę su migracijomis, tada:
 #   bash tests/api.sh            (numatytas adresas http://localhost:8000)
 # Tikrina /api/busena.php, CSRF apsaugą, registraciją bandomajame režime, klausimų siuntimą,
-# prisijungimą, atsijungimą, slaptažodžio atkūrimą, administratoriaus API (ir būseną), klasių skelbimus, mokyklos erdvę, jos mokytojus ir automatinius laiškus (priminimus).
+# prisijungimą, atsijungimą, slaptažodžio atkūrimą, administratoriaus API (ir būseną), klasių skelbimus, mokyklos erdvę, jos mokytojus ir automatinius laiškus (priminimus, įspėjimus prieš vasaros atostogas).
 # Prisijungimo testams reikia tiesioginės prieigos prie bazės (MYSQL – komanda, kuri skaito SQL iš stdin):
 #   MYSQL="docker exec -i db mariadb -uvoluntis -pvietinis voluntis" bash tests/api.sh
 set -euo pipefail
@@ -886,5 +886,44 @@ else
   [ "$org_mail" = 0 ] || fail "valandų priminimas išsiųstas per anksti"
 fi
 sql "DELETE FROM users WHERE email IN ('laiskai-org@pvz.lt', 'laiskai-mokinys@pvz.lt');"
+echo "27. įspėjimai prieš vasaros atostogas: mokytojui ir mokyklai vienas laiškas, ne įspėjimo laikotarpiu – nieko"
+YEAR=$(date +%Y)
+sql "DELETE FROM users WHERE email IN ('atsilieka-mokykla@pvz.lt', 'atsilieka-mokytojas@pvz.lt',
+                                       'atsilieka-1@pvz.lt', 'atsilieka-2@pvz.lt');
+     INSERT INTO users (email, password_hash, role, first_name, last_name) VALUES
+       ('atsilieka-mokykla@pvz.lt', '$hash', 'school', 'Rūta', 'Mokyklienė'),
+       ('atsilieka-mokytojas@pvz.lt', '$hash', 'teacher', 'Jonas', 'Mokytojas'),
+       ('atsilieka-1@pvz.lt', '$hash', 'student', 'Ada', 'Pirmoji'),
+       ('atsilieka-2@pvz.lt', '$hash', 'student', 'Bea', 'Antroji');
+     INSERT INTO schools (user_id, name, legal_code, approved_at)
+       SELECT id, 'Atsiliekančių gimnazija', '777777777', NOW() FROM users WHERE email = 'atsilieka-mokykla@pvz.lt';
+     INSERT INTO teachers (user_id, school_name, school_id, school_status, approved_at)
+       SELECT u.id, s.name, s.id, 'confirmed', NOW() FROM users u
+       JOIN schools s ON s.legal_code = '777777777' WHERE u.email = 'atsilieka-mokytojas@pvz.lt';
+     INSERT INTO classes (teacher_id, name, join_code, required_hours)
+       SELECT id, '8z', 'ZZZ8ZZ', 10 FROM users WHERE email = 'atsilieka-mokytojas@pvz.lt';
+     INSERT INTO students (user_id, school_name, grade, consent_by, consent_at, class_id)
+       SELECT u.id, 'Atsiliekančių gimnazija', 8, 'self', NOW(), c.id FROM users u
+       JOIN classes c ON c.join_code = 'ZZZ8ZZ' WHERE u.email IN ('atsilieka-1@pvz.lt', 'atsilieka-2@pvz.lt');"
+lagging() {
+  php -r 'require "public/api/_lib/mail_reminders.php";
+          queue_lagging_reminders(new DateTimeImmutable($argv[1], new DateTimeZone("Europe/Vilnius")));' "$1"
+}
+lagging_mail() {
+  sql "SELECT COUNT(*) FROM email_queue q JOIN users u ON u.id = q.user_id
+       WHERE u.email = '$1' AND q.dedupe_key LIKE 'lagging:%';"
+}
+lagging "$YEAR-03-01 12:00" # daugiau nei 2 mėn. iki birželio 19 d. – dar per anksti
+[ "$(lagging_mail atsilieka-mokytojas@pvz.lt)" = 0 ] || fail "įspėjimas išsiųstas per anksti"
+lagging "$YEAR-05-02 12:00"
+lagging "$YEAR-05-03 12:00" # antrą kartą tais pačiais metais nekartojame
+[ "$(lagging_mail atsilieka-mokytojas@pvz.lt)" = 1 ] || fail "mokytojas negavo vieno įspėjimo"
+[ "$(lagging_mail atsilieka-mokykla@pvz.lt)" = 1 ] || fail "mokykla negavo vieno įspėjimo"
+body=$(sql "SELECT q.body FROM email_queue q JOIN users u ON u.id = q.user_id
+            WHERE u.email = 'atsilieka-mokykla@pvz.lt' AND q.dedupe_key LIKE 'lagging:%';")
+grep -q '8z (Jonas Mokytojas): 2 / 2, 0 h – 2' <<<"$body" || fail "mokyklos laiške nėra klasės eilutės: $body"
+grep -q 'Ada\|Bea' <<<"$body" && fail "mokyklos laiške yra mokinių vardai"
+sql "DELETE FROM users WHERE email IN ('atsilieka-mokykla@pvz.lt', 'atsilieka-mokytojas@pvz.lt',
+                                       'atsilieka-1@pvz.lt', 'atsilieka-2@pvz.lt');"
 
 echo "Viskas gerai."

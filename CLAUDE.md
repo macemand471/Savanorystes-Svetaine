@@ -32,7 +32,9 @@ kur logika nėra akivaizdi. Kai baigi užduotį, trumpai lietuviškai paaiškink
   kai atsakymas jau grąžintas naršyklei. Patvirtinimai: pasisveikinimas po registracijos, organizacija/mokykla/mokytojas
   patvirtinti, mokinys užsirašė į veiklą, veikla atšaukta, valandos patvirtintos ar atmestos (`_lib/mail_events.php`).
   Priminimai (`_lib/mail_reminders.php`): mokiniui – parą prieš veiklą, organizacijai ir mokytojui – kitą dieną po
-  veiklos, jei liko nepatvirtintų valandų. Juos ir nepavykusius laiškus kas valandą siunčia cron
+  veiklos, jei liko nepatvirtintų valandų; mokytojui ir patvirtintai mokyklai – 2 mėn. prieš vasaros atostogas (`config.php`
+  `school_year_end`, pvz. `'06-19'`) vienas laiškas per metus, kurios klasės ir kiek mokinių dar neįvykdė normos
+  (`_lib/lagging_reminders.php`, tik skaičiai, be vardų). Juos ir nepavykusius laiškus kas valandą siunčia cron
   `public/api/cron/laiskai.php` (tik komandinė eilutė; Hostinger: hPanel -> Cron darbai). Tas pats laiškas
   (`dedupe_key`) siunčiamas tik kartą, eilė išvaloma po 30 d.
 - Privatumo politika `/privatumas` (tekstai `src/js/messages/privacy.js`). Duomenų valdytojas – komandos mentorius
