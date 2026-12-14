@@ -109,15 +109,19 @@ function user_school_id(array $user): ?int
 /**
  * Klasės, kurioms vartotojas gali skirti mokyklos veiklą: savo klasės ir visos jo mokyklos klasės
  * (mokyklos paskyros ir mokyklos patvirtintų mokytojų). Pirma savos, paskui kitos pagal pavadinimą.
- * Grąžina [{ id, name, initials }]: klasės pavadinimas ir kito mokytojo inicialai (pvz. „JB“), kad dvi „11d“
- * būtų galima atskirti. Savai ir mokyklos klasei initials – null. Jokių mokinių duomenų.
+ * Grąžina [{ id, name, initials }]: klasės pavadinimas ir jos mokytojo inicialai (pvz. „J M“), kad dvi „11d“
+ * būtų galima atskirti. Mokyklos sukurtai klasei initials – null. Jokių mokinių duomenų.
  */
 function activity_class_choices(array $user): array
 {
     $me = (int) $user['id'];
     $schoolId = user_school_id($user);
     if ($schoolId === null) {
-        $stmt = db()->prepare('SELECT id, name, teacher_id FROM classes WHERE teacher_id = ?');
+        $stmt = db()->prepare(
+            'SELECT c.id, c.name, c.teacher_id, u.first_name, u.last_name, NULL AS school_id
+             FROM classes c JOIN users u ON u.id = c.teacher_id
+             WHERE c.teacher_id = ?'
+        );
         $stmt->execute([$me]);
     } else {
         $stmt = db()->prepare(
@@ -136,16 +140,16 @@ function activity_class_choices(array $user): array
     return array_map(fn (array $row) => [
         'id' => (int) $row['id'],
         'name' => $row['name'],
-        'initials' => (int) $row['teacher_id'] === $me || ($row['school_id'] ?? null) !== null
+        'initials' => ($row['school_id'] ?? null) !== null
             ? null
             : teacher_initials($row['first_name'], $row['last_name']),
     ], $rows);
 }
 
-/** Vardo ir pavardės pirmosios raidės: „Jonas Basanavičius“ -> „JB“. */
+/** Vardo ir pavardės pirmosios raidės su tarpu: „Jonas Matulis“ -> „J M“. */
 function teacher_initials(string $firstName, string $lastName): string
 {
-    return mb_strtoupper(mb_substr(trim($firstName), 0, 1) . mb_substr(trim($lastName), 0, 1));
+    return mb_strtoupper(mb_substr(trim($firstName), 0, 1) . ' ' . mb_substr(trim($lastName), 0, 1));
 }
 
 /** Tik klasių ID iš activity_class_choices (serverio patikrai). */
