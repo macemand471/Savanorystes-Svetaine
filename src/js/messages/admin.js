@@ -85,6 +85,7 @@ export default {
     'adm.missing': 'Trūksta migracijų',
     'adm.none': 'Nėra',
     'adm.you': 'Tai jūs',
+    'adm.adminProtected': 'Ištrinti gali tik vyriausiasis administratorius',
     'adm.delete': 'Ištrinti',
     'adm.deleteAsk': 'Ištrinti {name} paskyrą? To atšaukti negalėsite.',
     'adm.deleteAskPlace':
@@ -178,6 +179,7 @@ export default {
     'adm.missing': 'Missing migrations',
     'adm.none': 'None',
     'adm.you': 'This is you',
+    'adm.adminProtected': 'Only the head administrator can delete',
     'adm.delete': 'Delete',
     'adm.deleteAsk': 'Delete the account of {name}? You cannot undo this.',
     'adm.deleteAskPlace':

@@ -50,7 +50,10 @@ jobs:
           done
       - name: /api/busena.php atsako ok
         run: |
-          sed "s/'localhost'/'127.0.0.1'/" config.example.php > config.php
+          # Bandymuose vyriausiasis administratorius – tests/api.sh admin-testas@pvz.lt.
+          sed -e "s/'localhost'/'127.0.0.1'/" \
+            -e "s/'super_admin_email' => ''/'super_admin_email' => 'admin-testas@pvz.lt'/" \
+            config.example.php > config.php
           php -S localhost:8000 -t public &
           sleep 1
           curl -sf localhost:8000/api/busena.php | tee /dev/stderr | grep -q '"ok":true'

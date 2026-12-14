@@ -85,7 +85,7 @@ EMAIL='prisijungimas@pvz.lt'
 JAR2="$(mktemp)"
 ADMIN_EMAIL='admin-testas@pvz.lt'
 ORG_EMAIL='org-testas@pvz.lt'
-trap 'rm -f "$JAR" "$JAR2"; sql "DELETE FROM users WHERE email IN ('"'$EMAIL', '$ADMIN_EMAIL', '$ORG_EMAIL'"'); DELETE FROM login_attempts WHERE email IN ('"'$EMAIL', '$ADMIN_EMAIL'"');" || true' EXIT
+trap 'rm -f "$JAR" "$JAR2"; sql "DELETE FROM users WHERE email IN ('"'$EMAIL', '$ADMIN_EMAIL', '$ORG_EMAIL', 'admin-antras@pvz.lt'"'); DELETE FROM login_attempts WHERE email IN ('"'$EMAIL', '$ADMIN_EMAIL'"');" || true' EXIT
 hash=$(php -r 'echo password_hash("senas-slaptazodis", PASSWORD_DEFAULT);')
 sql "DELETE FROM users WHERE email = '$EMAIL'; DELETE FROM login_attempts WHERE email = '$EMAIL';
      INSERT INTO users (email, password_hash, role, first_name, last_name)
@@ -222,6 +222,30 @@ out=$(api admin/trinti-vartotoja.php "{\"id\":$org_user_id}" "$JAR3")
 [ "$(sql "SELECT COUNT(*) FROM organizations WHERE id = $org_id;")" = 0 ] || fail "organizacija liko be paskyros"
 out=$(api admin/trinti-vartotoja.php "{\"id\":$org_user_id}" "$JAR3")
 [ "$(status "$out")" = 404 ] || fail "antras trynimas: $out"
+echo "15a. kito administratoriaus ištrinti negali eilinis adminas, gali tik vyriausiasis"
+ADMIN2_EMAIL='admin-antras@pvz.lt'
+sql "DELETE FROM users WHERE email = '$ADMIN2_EMAIL';
+     INSERT INTO users (email, password_hash, role, first_name, last_name)
+     VALUES ('$ADMIN2_EMAIL', '$hash', 'admin', 'Antanas', 'Admin');"
+admin2_id=$(sql "SELECT id FROM users WHERE email = '$ADMIN2_EMAIL';")
+JAR4="$(mktemp)"
+out=$(api prisijungti.php "{\"email\":\"$ADMIN2_EMAIL\",\"password\":\"admin-slaptazodis\"}" "$JAR4")
+[ "$(status "$out")" = 200 ] || fail "antro admino prisijungimas: $out"
+curl -sf -b "$JAR4" "$BASE/admin/apzvalga.php" | grep -q '"canDeleteAdmins":false' ||
+  fail "eiliniam adminui siūloma trinti administratorius"
+out=$(api admin/trinti-vartotoja.php "{\"id\":$admin_id}" "$JAR4")
+[ "$(status "$out")" = 403 ] || fail "eilinis adminas ištrynė kitą administratorių: $out"
+[ "$(sql "SELECT COUNT(*) FROM users WHERE id = $admin_id;")" = 1 ] || fail "administratorius ištrintas"
+rm -f "$JAR4"
+# Vyriausiasis – tas, kurio el. paštas config.php 'super_admin_email' (CI: admin-testas@pvz.lt).
+if curl -sf -b "$JAR3" "$BASE/admin/apzvalga.php" | grep -q '"canDeleteAdmins":true'; then
+  out=$(api admin/trinti-vartotoja.php "{\"id\":$admin2_id}" "$JAR3")
+  [ "$(status "$out")" = 200 ] || fail "vyriausiasis neištrynė administratoriaus: $out"
+  [ "$(sql "SELECT COUNT(*) FROM users WHERE id = $admin2_id;")" = 0 ] || fail "administratorius neištrintas"
+else
+  echo "   (config.php nėra 'super_admin_email' => '$ADMIN_EMAIL', vyriausiojo patikra praleista)"
+  sql "DELETE FROM users WHERE id = $admin2_id;"
+fi
 # Atmesta organizacija ištrinama kartu su paskyra.
 sql "INSERT INTO users (email, password_hash, role, first_name, last_name)
      VALUES ('$ORG_EMAIL', '$hash', 'organization', 'Olga', 'Org');
