@@ -70,7 +70,8 @@ export function hoursFromActivities(activities) {
   let confirmed = 0;
   let pending = 0;
   for (const a of activities ?? []) {
-    if (a.status === 'confirmed') confirmed += a.hours;
+    // Į normą – tik einamųjų mokslo metų valandos (serveris pažymi currentYear: false senesnes).
+    if (a.status === 'confirmed' && a.currentYear !== false) confirmed += a.hours;
     else if (a.status === 'registered' && !a.upcoming && !a.cancelled) pending += a.hours;
   }
   return { confirmed, pending };

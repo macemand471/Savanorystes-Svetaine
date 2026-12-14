@@ -6,6 +6,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/school_year.php';
 
 const CLASS_CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const CLASS_CODE_LENGTH = 6;
@@ -133,6 +134,7 @@ function class_json(array $row): array
 /**
  * Visos mokytojo klasės su mokiniais ir jų patvirtintomis valandomis.
  * Mokytojas mato tik savo klasių mokinius: filtruojame pagal teacher_id.
+ * Patvirtintos valandos – tik einamųjų mokslo metų (school_year_start()), nes norma galioja metams.
  */
 function teacher_classes(int $teacherId): array
 {
@@ -187,9 +189,9 @@ function teacher_classes(int $teacherId): array
              JOIN organizations o ON o.id = a.organization_id
              JOIN students s ON s.user_id = r.student_id
              JOIN classes c ON c.id = s.class_id
-             WHERE c.teacher_id = ? AND r.status = 'confirmed'"
+             WHERE c.teacher_id = ? AND r.status = 'confirmed' AND a.activity_date >= ?"
         );
-        $stmt->execute([$teacherId]);
+        $stmt->execute([$teacherId, school_year_start()]); // norma – tik už einamuosius mokslo metus
         foreach ($stmt->fetchAll() as $row) {
             $studentId = (int) $row['student_id'];
             $classes[$students[$studentId]]['students'][$studentId]['confirmed'][] = [
@@ -268,10 +270,12 @@ function add_school_hours(array &$classes, array $students, int $teacherId): voi
          JOIN school_activities a ON a.id = r.activity_id
          JOIN students s ON s.user_id = r.student_id
          JOIN classes c ON c.id = s.class_id
-         WHERE c.teacher_id = ? AND r.status IN ('confirmed', 'registered')
+         WHERE c.teacher_id = ?
+           AND (r.status = 'registered' OR (r.status = 'confirmed' AND a.activity_date >= ?))
          ORDER BY a.activity_date, r.id"
     );
-    $stmt->execute([$teacherId]);
+    // Patvirtintos – tik einamųjų mokslo metų; laukiančios patvirtinimo – visos.
+    $stmt->execute([$teacherId, school_year_start()]);
     $today = date('Y-m-d');
     foreach ($stmt->fetchAll() as $row) {
         $studentId = (int) $row['student_id'];

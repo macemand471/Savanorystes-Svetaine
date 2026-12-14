@@ -3,11 +3,13 @@
 // Atsakymas: { ok: true, activities: [{ id, title, organization, date, time, address, district,
 //   hours, status: 'registered' | 'confirmed' | 'rejected', upcoming: true | false, source }] }.
 // source: 'organization' – organizacijos veikla, 'school' – mokytojo mokyklos veikla (migracija 011).
+// currentYear: ar veikla vyko einamaisiais mokslo metais (tik tokios valandos skaičiuojamos į normą).
 // Mokinys mato tik savo registracijas.
 declare(strict_types=1);
 
 require __DIR__ . '/../_lib/student.php';
 require __DIR__ . '/../_lib/school_activities.php';
+require_once __DIR__ . '/../_lib/school_year.php';
 
 require_method('GET');
 
@@ -43,6 +45,11 @@ try {
         'source' => 'organization',
     ], $stmt->fetchAll());
     $activities = array_merge($activities, school_registrations((int) $user['id']));
+    $yearStart = school_year_start();
+    foreach ($activities as &$activity) {
+        $activity['currentYear'] = $activity['date'] >= $yearStart;
+    }
+    unset($activity);
     // Naujausios viršuje (organizacijų ir mokyklos veiklos kartu).
     usort($activities, fn (array $a, array $b) => strcmp($b['date'] . $b['time'], $a['date'] . $a['time']));
     json_response(['ok' => true, 'activities' => $activities]);

@@ -23,7 +23,9 @@ return [
     // Vyriausiojo administratoriaus el. paštas: tik jis gali ištrinti kitus administratorius.
     // Tuščia – kitų administratorių ištrinti negali niekas.
     'super_admin_email' => '',
-    // Mokslo metų pabaiga (mėnuo-diena). Likus 2 mėn. iki jos mokytojai ir mokyklos gauna laišką,
-    // kurie mokiniai ir klasės dar nesurinko valandų. Komanda turi patikrinti datą kiekvienais metais.
+    // Mokslo metai (mėnuo-diena). Į valandų normą skaičiuojamos tik veiklos nuo pradžios datos.
+    // Likus 2 mėn. iki pabaigos mokytojai ir mokyklos gauna laišką, kurie mokiniai ir klasės dar nesurinko valandų.
+    // Komanda turi patikrinti datas kiekvienais metais.
+    'school_year_start' => '09-01',
     'school_year_end' => '06-19',
 ];

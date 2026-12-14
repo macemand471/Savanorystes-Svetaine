@@ -40,9 +40,10 @@ describe('mokinio veiklos', () => {
     { id: 3, status: 'registered', hours: 3, upcoming: true },
     { id: 4, status: 'rejected', hours: 2, upcoming: false },
     { id: 5, status: 'registered', hours: 4, upcoming: false, cancelled: true },
+    { id: 6, status: 'confirmed', hours: 5, upcoming: false, currentYear: false },
   ];
 
-  it('valandos: patvirtintos ir laukiančios (būsimos, atmestos ir atšauktos neskaičiuojamos)', () => {
+  it('valandos: patvirtintos ir laukiančios (būsimos, atmestos, atšauktos ir praėjusių mokslo metų neskaičiuojamos)', () => {
     expect(hoursFromActivities(activities)).toEqual({ confirmed: 2, pending: 1.5 });
     expect(hoursFromActivities(null)).toEqual({ confirmed: 0, pending: 0 });
   });
