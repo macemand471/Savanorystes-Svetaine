@@ -1,13 +1,11 @@
-// Mokytojo klasės: pavyzdinės (src/data/sampleTeacher.js) ir mokytojo naujai sukurtos.
-// Kol klasių nesaugome duomenų bazėje, naujos klasės laikomos šioje naršyklėje (localStorage),
-// kad neišnyktų perkrovus puslapį ir kad mokinys galėtų prie jų prisijungti su kodu.
-import { sampleTeacher } from '../data/sampleTeacher.js';
+// Mokytojo klasės: iš duomenų bazės arba, kol serveris nepasiruošęs, sukurtos šioje naršyklėje.
+// Naršyklėje naujos klasės laikomos localStorage, kad neišnyktų perkrovus puslapį.
+// Pavyzdinių klasių nebėra: naujas mokytojas mato tuščią sąrašą ir kvietimą sukurti klasę.
 import { countText } from './i18n.js';
 import { hoursBySource } from './progress.js';
 
 const STORAGE_KEY = 'voluntis.teacherClasses';
 // Mokytojo pakeitimai klasėms (pavadinimas, norma, aprašymas): { [klasės id]: { ... } }.
-// Atskirai, kad galėtume redaguoti ir pavyzdines klases, kurių nėra STORAGE_KEY sąraše.
 const EDITS_KEY = 'voluntis.teacherClassEdits';
 
 /** Visi išsaugoti klasių pakeitimai arba tuščias objektas. */
@@ -54,24 +52,19 @@ export function saveCreatedClass(klass, storage = globalThis.localStorage) {
 }
 
 /**
- * Visos klasės: pirmiausia pavyzdinės, po jų – sukurtos, su mokytojo pakeitimais.
- * Kiekviena turi students ir pending sąrašus ir description (gali būti tuščias).
- * Kiekvienas mokinys turi confirmed (patvirtintų valandų sąrašą) ir confirmedHours (jų suma).
+ * Visos šioje naršyklėje sukurtos klasės su mokytojo pakeitimais (be pavyzdinių).
+ * Kiekviena turi tuščius students, pending ir requests sąrašus ir description (gali būti tuščias):
+ * mokiniai prisijungia tik prie duomenų bazėje saugomų klasių.
  */
 export function loadAllClasses(storage = globalThis.localStorage) {
-  const created = loadCreatedClasses(storage).map((c) => ({
-    ...c,
-    students: [],
-    pending: [],
-    requests: [],
-  }));
   const edits = loadClassEdits(storage);
-  return [...sampleTeacher.classes, ...created].map((c) => ({
+  return loadCreatedClasses(storage).map((c) => ({
     description: '',
     ...c,
     ...edits[c.id],
-    students: c.students.map(withTotal),
-    requests: c.requests ?? [],
+    students: [],
+    pending: [],
+    requests: [],
   }));
 }
 
@@ -85,7 +78,7 @@ function withTotal(student) {
 
 /**
  * Mokytojo klasės iš serverio. Grąžina { ready: true, classes } arba { ready: false },
- * jei migracija dar nepaleista ar serveris nepasiekiamas (tada rodome pavyzdines klases).
+ * jei migracija dar nepaleista ar serveris nepasiekiamas (tada rodome tik naršyklėje sukurtas).
  */
 export async function fetchTeacherClasses(fetcher = globalThis.fetch) {
   try {
@@ -100,7 +93,7 @@ export async function fetchTeacherClasses(fetcher = globalThis.fetch) {
 }
 
 /**
- * Serverio klasė -> tokia pati forma kaip pavyzdinės. pending – mokyklos veiklų valandos,
+ * Serverio klasė -> tokia pati forma kaip naršyklėje sukurtos. pending – mokyklos veiklų valandos,
  * laukiančios mokytojo patvirtinimo (be migracijos 011 – tuščias sąrašas).
  * requests – mokinių prašymai prisijungti prie klasės (be migracijos 012 – tuščias sąrašas).
  */

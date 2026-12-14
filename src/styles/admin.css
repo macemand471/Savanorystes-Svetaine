@@ -112,6 +112,7 @@
 
 .adm-system div {
   display: grid;
+  align-content: start; /* plačiame ekrane trumpa reikšmė lieka viršuje, ne per vidurį */
   gap: 2px;
   padding: 12px 16px;
   border-radius: 16px;
@@ -136,6 +137,68 @@
 
 .adm-system .is-warning dt {
   color: inherit;
+}
+
+/* Skiltis „Būsena“: poskyriai, trumpas sakinys (viskas gerai / kas negerai), klaidų sąrašas */
+[data-status-refresh] {
+  min-height: 44px;
+}
+
+.adm-subtitle {
+  margin: 28px 0 8px;
+  font-size: 18px;
+}
+
+.adm-subtitle:first-of-type {
+  margin-top: 8px;
+}
+
+.adm-health {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-weight: 700;
+}
+
+.adm-health.is-ok {
+  background: var(--badge-good-bg);
+  color: var(--badge-good-text);
+}
+
+.adm-health.is-warning {
+  background: var(--badge-behind-bg);
+  color: var(--badge-behind-text);
+}
+
+.adm-errors {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.adm-errors-summary {
+  font-weight: 700;
+}
+
+.adm-error {
+  display: grid;
+  gap: 2px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--color-cream);
+}
+
+.adm-error-message {
+  overflow-wrap: anywhere;
+}
+
+/* Platesniame ekrane būsenos skaičiai dviem stulpeliais */
+@media (min-width: 720px) {
+  .adm-system {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 /* Vartotojo trynimo patvirtinimas */

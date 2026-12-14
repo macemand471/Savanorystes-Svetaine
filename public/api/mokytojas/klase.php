@@ -43,6 +43,6 @@ try {
 
     json_response(['ok' => true, 'class' => class_json(find_teacher_class($id, $teacherId))]);
 } catch (Throwable $error) {
-    error_log('mokytojas/klase.php: ' . $error->getCode());
+    log_error('mokytojas/klase.php: ' . $error->getCode());
     json_response(['ok' => false], 500);
 }

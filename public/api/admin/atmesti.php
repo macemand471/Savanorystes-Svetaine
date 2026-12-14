@@ -55,7 +55,7 @@ try {
         rejection_body($place['first_name'], $place['name'], $reason)
     );
     if (!$emailSent) {
-        error_log('admin/atmesti.php: laiško išsiųsti nepavyko'); // be adreso ir turinio
+        log_error('admin/atmesti.php: laiško išsiųsti nepavyko'); // be adreso ir turinio
     }
 
     $saved = db()->prepare("SELECT rejected_at FROM $table WHERE id = ?");
@@ -67,7 +67,7 @@ try {
         'emailSent' => $emailSent,
     ]);
 } catch (Throwable $error) {
-    error_log('admin/atmesti.php: ' . $error->getCode());
+    log_error('admin/atmesti.php: ' . $error->getCode());
     json_response(['ok' => false], 500);
 }
 

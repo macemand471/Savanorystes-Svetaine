@@ -54,7 +54,7 @@ try {
     }
     json_response(['ok' => true, 'approvedAt' => $row['approved_at']]);
 } catch (Throwable $error) {
-    error_log('admin/patvirtinti.php: ' . $error->getCode());
+    log_error('admin/patvirtinti.php: ' . $error->getCode());
     json_response(['ok' => false], 500);
 }
 

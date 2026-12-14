@@ -39,6 +39,6 @@ export const footerColumns = [
 export const footerLegal = [
   { key: 'nav.privacy', href: '/privatumas' },
   { key: 'footer.sample.terms' },
-  { key: 'footer.sample.cookies' },
+  { key: 'footer.cookies', href: '/privatumas#slapukai' },
   { key: 'footer.sample.accessibility' },
 ];

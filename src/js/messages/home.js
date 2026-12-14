@@ -70,7 +70,7 @@ export default {
     'footer.sample.address': '[Adresas]',
     'footer.sample.hours': '[Darbo laikas]',
     'footer.sample.terms': '[Naudojimo taisyklės]',
-    'footer.sample.cookies': '[Slapukai]',
+    'footer.cookies': 'Slapukai',
     'footer.sample.accessibility': '[Prieinamumas]',
   },
   en: {
@@ -135,7 +135,7 @@ export default {
     'footer.sample.address': '[Address]',
     'footer.sample.hours': '[Opening hours]',
     'footer.sample.terms': '[Terms of use]',
-    'footer.sample.cookies': '[Cookies]',
+    'footer.cookies': 'Cookies',
     'footer.sample.accessibility': '[Accessibility]',
   },
 };

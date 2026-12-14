@@ -15,6 +15,6 @@ try {
     require_school_activities_table();
     json_response(['ok' => true, 'activities' => teacher_school_activities((int) $user['id'])]);
 } catch (Throwable $error) {
-    error_log('mokytojas/mokyklos-veiklos.php: ' . $error->getCode());
+    log_error('mokytojas/mokyklos-veiklos.php: ' . $error->getCode());
     json_response(['ok' => false], 500);
 }

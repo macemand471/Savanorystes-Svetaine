@@ -1,5 +1,5 @@
 // Administratoriaus skydelis (admin/index.html): organizacijų ir mokyklų patvirtinimas,
-// vartotojai, klausimai, sistemos būsena ir nuorodos į visas kitas erdves.
+// vartotojai, klausimai, būsena (cron, laiškų eilė, klaidos) ir nuorodos į visas kitas erdves.
 // Puslapį mato tik rolė „admin“ (guardArea faile layout.js), o duomenis serveris duoda
 // tik administratoriui (public/api/admin/, require_role('admin')).
 import '../styles/base.css';
@@ -31,7 +31,8 @@ export const EXPECTED_MIGRATIONS = [
   '016_saugumas',
   '017_laiskai',
   '018_saugojimas',
-  '019_mokyklos_veiklu_laikas',
+  '019_busena',
+  '020_mokyklos_veiklu_laikas',
 ];
 
 /** Atmetimo priežasties ilgis (toks pat kaip serveryje, public/api/admin/atmesti.php). */
@@ -144,6 +145,50 @@ export function adminSummary(data) {
   };
 }
 
+// ---------- Būsena: cron, laiškų eilė, klaidos ----------
+
+/** Cron paleidžiamas kas valandą. Jei sėkmingo paleidimo nebuvo ilgiau nei tiek minučių – įspėjame. */
+export const CRON_LATE_MINUTES = 120;
+/** Jei neišsiųstas laiškas laukia ilgiau nei tiek minučių – įspėjame (cron turėjo jį išsiųsti). */
+export const MAIL_LATE_MINUTES = 120;
+
+/**
+ * Ar cron veikia: 'missing' (migracija 019 nepaleista), 'never' (dar nė karto nepaleistas),
+ * 'failed' (paskutinis paleidimas su klaida), 'late' (seniai nebuvo sėkmingo) arba 'ok'.
+ * Paskutinis paleidimas, kuris dar nebaigtas (ok: null), laikomas klaida tik jei jis senesnis nei 10 min.
+ */
+export function cronHealth(cron) {
+  if (!cron) return 'missing';
+  if (!cron.last) return 'never';
+  const stuck = cron.last.ok === null && cron.last.minutesAgo > 10;
+  if (cron.last.ok === false || stuck) return 'failed';
+  if (cron.lastOkMinutesAgo === null || cron.lastOkMinutesAgo > CRON_LATE_MINUTES) return 'late';
+  return 'ok';
+}
+
+/** Laiškų eilė: 'missing' (migracija 017), 'failed' (yra neišsiųstų visai), 'late' (laukia per ilgai) arba 'ok'. */
+export function mailHealth(mail) {
+  if (!mail) return 'missing';
+  if (mail.failed > 0) return 'failed';
+  if (mail.oldestMinutes !== null && mail.oldestMinutes > MAIL_LATE_MINUTES) return 'late';
+  return 'ok';
+}
+
+/** Klaidos: 'missing' (migracija 019), 'failed' (buvo per paskutinę parą), 'ok'. */
+export function errorsHealth(errors) {
+  if (!errors) return 'missing';
+  return errors.day > 0 ? 'failed' : 'ok';
+}
+
+/** „Prieš kiek laiko“ tekstas: ką tik, prieš 5 min., prieš 3 val., prieš 2 d. */
+export function agoText(minutes, language) {
+  if (minutes < 1) return t('adm.agoNow', language);
+  if (minutes < 60) return t('adm.agoMinutes', language).replace('{n}', minutes);
+  if (minutes < 60 * 24)
+    return t('adm.agoHours', language).replace('{n}', Math.floor(minutes / 60));
+  return t('adm.agoDays', language).replace('{n}', Math.floor(minutes / (60 * 24)));
+}
+
 let data = null; // serverio atsakymas (/api/admin/apzvalga.php)
 let refreshActiveSection = () => {}; // perskaičiuoja aktyvų meniu punktą (žr. setupSectionNav)
 let confirmDeleteId = null; // kurio vartotojo trynimą dabar reikia patvirtinti
@@ -152,6 +197,8 @@ let rejectKey = null; // kurios organizacijos ar mokyklos atmetimo forma atidary
 let rejectDraft = '';
 let mailNotice = null; // organizacijos pavadinimas, jei atmetimo laiško išsiųsti nepavyko // ką administratorius jau parašė priežasties laukelyje (kad neprarastų perpiešiant)
 let loadFailed = false;
+let status = null; // „Būsenos“ atsakymas (/api/admin/busena.php)
+let statusState = 'loading'; // 'loading' | 'ready' | 'failed'
 const lang = () => document.documentElement.lang;
 
 /** Data iš duomenų bazės („2026-12-09 19:22:30“) gražiu formatu. */
@@ -660,6 +707,137 @@ function renderSystem(language) {
   );
 }
 
+/** Atsisiunčia „Būsenos“ duomenis (atskirai nuo apžvalgos, kad mygtukas „Atnaujinti“ krautų tik juos). */
+async function loadStatus() {
+  const button = document.querySelector('[data-status-refresh]');
+  button.disabled = true;
+  statusState = 'loading';
+  renderStatus(lang());
+  try {
+    const response = await fetch('/api/admin/busena.php', { credentials: 'same-origin' });
+    const body = await response.json();
+    if (!response.ok || !body.ok) throw new Error(String(response.status));
+    status = body;
+    statusState = 'ready';
+  } catch {
+    statusState = 'failed';
+  }
+  button.disabled = false;
+  renderStatus(lang());
+}
+
+/** Viena eilutė „pavadinimas – reikšmė“ (dt/dd). warn – geltonas įspėjimo fonas. */
+function statusItem(labelKey, value, language, warn = false) {
+  const wrap = el('div', warn ? 'is-warning' : '');
+  wrap.append(el('dt', '', t(labelKey, language)), el('dd', '', String(value)));
+  return wrap;
+}
+
+/** Trumpas sakinys virš skilties: viskas gerai arba kas negerai. */
+function renderHealth(name, health, language) {
+  const line = document.querySelector(`[data-health="${name}"]`);
+  line.textContent = statusState === 'ready' ? t(`adm.${name}.${health}`, language) : '';
+  line.className = `adm-health is-${health === 'ok' ? 'ok' : 'warning'}`;
+  line.hidden = statusState !== 'ready';
+}
+
+function renderCron(language) {
+  const box = document.querySelector('[data-status="cron"]');
+  const cron = status?.cron;
+  renderHealth('cron', cronHealth(cron), language);
+  if (!cron) return box.replaceChildren();
+  const { last } = cron;
+  const lastResult = !last
+    ? t('adm.none', language)
+    : last.ok === null
+      ? t('adm.cronUnfinished', language)
+      : t(last.ok ? 'adm.cronOk' : 'adm.cronError', language);
+  box.replaceChildren(
+    statusItem(
+      'adm.cronLast',
+      last ? agoText(last.minutesAgo, language) : t('adm.none', language),
+      language,
+    ),
+    statusItem('adm.cronResult', lastResult, language, last?.ok === false),
+    statusItem(
+      'adm.cronLastOk',
+      cron.lastOkMinutesAgo === null
+        ? t('adm.none', language)
+        : agoText(cron.lastOkMinutesAgo, language),
+      language,
+    ),
+    statusItem('adm.cronSent', last?.sent ?? 0, language),
+    statusItem('adm.cronRuns', cron.runs24h, language),
+    statusItem('adm.cronFailed', cron.failed24h, language, cron.failed24h > 0),
+  );
+}
+
+function renderMail(language) {
+  const box = document.querySelector('[data-status="mail"]');
+  const mail = status?.mail;
+  renderHealth('mail', mailHealth(mail), language);
+  if (!mail) return box.replaceChildren();
+  box.replaceChildren(
+    statusItem('adm.mailWaiting', mail.waiting, language),
+    statusItem('adm.mailRetrying', mail.retrying, language, mail.retrying > 0),
+    statusItem('adm.mailFailed', mail.failed, language, mail.failed > 0),
+    statusItem('adm.mailSent', mail.sent24h, language),
+    statusItem(
+      'adm.mailOldest',
+      mail.oldestMinutes === null ? t('adm.none', language) : agoText(mail.oldestMinutes, language),
+      language,
+      mailHealth(mail) === 'late',
+    ),
+    statusItem(
+      'adm.smtp',
+      t(status.smtp ? 'adm.smtpOn' : 'adm.smtpOff', language),
+      language,
+      !status.smtp,
+    ),
+  );
+}
+
+function renderErrors(language) {
+  const list = document.querySelector('[data-status="errors"]');
+  const errors = status?.errors;
+  renderHealth('errors', errorsHealth(errors), language);
+  if (!errors) return list.replaceChildren();
+  const summary = el(
+    'li',
+    'adm-errors-summary',
+    t('adm.errorsCount', language).replace('{day}', errors.day).replace('{week}', errors.week),
+  );
+  // Klaidos tekstas iš serverio – tik per textContent (el()).
+  const rows = errors.recent.map((item) => {
+    const row = el('li', 'adm-error');
+    row.append(
+      el('code', 'adm-error-message', item.message),
+      el(
+        'span',
+        'p-small',
+        t('adm.errorTimes', language)
+          .replace('{n}', item.count)
+          .replace('{ago}', agoText(item.minutesAgo, language)),
+      ),
+    );
+    return row;
+  });
+  list.replaceChildren(summary, ...rows);
+}
+
+function renderStatus(language) {
+  const message = document.querySelector('[data-status-load]');
+  message.textContent =
+    statusState === 'failed'
+      ? t('adm.loadError', language)
+      : statusState === 'loading'
+        ? t('adm.loading', language)
+        : '';
+  renderCron(language);
+  renderMail(language);
+  renderErrors(language);
+}
+
 function render(language) {
   document.title = t('adm.pageTitle', language);
   renderSummary(language);
@@ -669,6 +847,7 @@ function render(language) {
   renderUsers(language);
   renderQuestions(language);
   renderSystem(language);
+  renderStatus(language);
 }
 
 // Paieška ir rolės filtras perpiešia tik vartotojų sąrašą.
@@ -769,5 +948,7 @@ if (document.querySelector('.page-admin')) {
   setupPage({ page: 'admin', render });
   setupSectionNav();
   setupFilters();
+  document.querySelector('[data-status-refresh]').addEventListener('click', loadStatus);
   load();
+  loadStatus();
 }

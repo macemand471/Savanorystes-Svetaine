@@ -49,6 +49,6 @@ try {
     }, $activities);
     json_response(['ok' => true, 'activities' => $result]);
 } catch (Throwable $error) {
-    error_log('organizacija/valandos.php: ' . $error->getCode());
+    log_error('organizacija/valandos.php: ' . $error->getCode());
     json_response(['ok' => false], 500);
 }

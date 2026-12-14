@@ -81,6 +81,6 @@ try {
     if (isset($pdo) && $pdo->inTransaction()) {
         $pdo->rollBack();
     }
-    error_log('mokinys/mokyklos-registracija.php: ' . $error->getCode()); // be mokinio duomenų
+    log_error('mokinys/mokyklos-registracija.php: ' . $error->getCode()); // be mokinio duomenų
     json_response(['ok' => false], 500);
 }

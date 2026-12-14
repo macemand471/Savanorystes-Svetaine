@@ -2,7 +2,7 @@
 # PHP API patikra: paleisk `npm run api` (ar php -S) ir duomenų bazę su migracijomis, tada:
 #   bash tests/api.sh            (numatytas adresas http://localhost:8000)
 # Tikrina /api/busena.php, CSRF apsaugą, registraciją bandomajame režime, klausimų siuntimą,
-# prisijungimą, atsijungimą, slaptažodžio atkūrimą, administratoriaus API, klasių skelbimus, mokyklos erdvę, jos mokytojus ir automatinius laiškus (priminimus).
+# prisijungimą, atsijungimą, slaptažodžio atkūrimą, administratoriaus API (ir būseną), klasių skelbimus, mokyklos erdvę, jos mokytojus ir automatinius laiškus (priminimus).
 # Prisijungimo testams reikia tiesioginės prieigos prie bazės (MYSQL – komanda, kuri skaito SQL iš stdin):
 #   MYSQL="docker exec -i db mariadb -uvoluntis -pvietinis voluntis" bash tests/api.sh
 set -euo pipefail
@@ -180,6 +180,14 @@ overview=$(curl -sf -b "$JAR3" "$BASE/admin/apzvalga.php") || fail "admin apžva
 grep -q '"Bandymų organizacija"' <<<"$overview" || fail "apžvalgoje nėra organizacijos"
 grep -q '"004_slaptazodzio_atkurimas"' <<<"$overview" || fail "apžvalgoje nėra migracijų"
 grep -q 'password' <<<"$overview" && fail "apžvalgoje neturi būti slaptažodžių"
+echo "13a. admin būsena: tik administratoriui; cron, laiškų eilė ir klaidos be el. pašto adresų"
+code=$(curl -s -o /dev/null -w '%{http_code}' -b "$JAR" "$BASE/admin/busena.php")
+[ "$code" = 403 ] || fail "būsena kaip mokytojas: tikėtasi 403, gauta $code"
+status_out=$(curl -sf -b "$JAR3" "$BASE/admin/busena.php") || fail "būsena nepasiekiama"
+grep -q '"ok":true' <<<"$status_out" || fail "būsena: $status_out"
+grep -q '"cron":{' <<<"$status_out" || fail "būsenoje nėra cron: $status_out"
+grep -q '"mail":{' <<<"$status_out" || fail "būsenoje nėra laiškų eilės: $status_out"
+grep -q '@' <<<"$status_out" && fail "būsenoje neturi būti el. pašto adresų: $status_out"
 out=$(api admin/patvirtinti.php '{"type":"users","id":1,"approve":true}' "$JAR3")
 [ "$(status "$out")" = 422 ] || fail "netinkamas tipas: $out"
 out=$(api admin/patvirtinti.php "{\"type\":\"organization\",\"id\":$org_id,\"approve\":true}" "$JAR3")
@@ -842,6 +850,8 @@ sql "DELETE FROM users WHERE email IN ('laiskai-org@pvz.lt', 'laiskai-mokinys@pv
        JOIN users u ON u.email = 'laiskai-mokinys@pvz.lt';"
 php public/api/cron/laiskai.php >/dev/null || fail "cron nepasileido"
 php public/api/cron/laiskai.php >/dev/null || fail "cron nepasileido antrą kartą"
+runs=$(sql "SELECT COUNT(*) FROM cron_runs WHERE job = 'laiskai' AND ok = 1 AND finished_at IS NOT NULL;")
+[ "$runs" -ge 2 ] || fail "cron paleidimai neįrašyti į cron_runs: $runs"
 student_mail=$(sql "SELECT COUNT(*) FROM email_queue q JOIN users u ON u.id = q.user_id
                     WHERE u.email = 'laiskai-mokinys@pvz.lt' AND q.dedupe_key LIKE 'remind:a%';")
 [ "$student_mail" = 1 ] || fail "mokinys gavo priminimų: $student_mail (tikėtasi 1)"

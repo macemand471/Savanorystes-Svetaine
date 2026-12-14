@@ -62,6 +62,6 @@ try {
     if (isset($pdo) && $pdo->inTransaction()) {
         $pdo->rollBack();
     }
-    error_log('admin/trinti-atmesta.php: ' . $error->getCode());
+    log_error('admin/trinti-atmesta.php: ' . $error->getCode());
     json_response(['ok' => false], 500);
 }

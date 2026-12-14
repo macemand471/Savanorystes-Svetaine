@@ -36,6 +36,6 @@ try {
     ], $stmt->fetchAll());
     json_response(['ok' => true, 'activities' => $activities]);
 } catch (Throwable $error) {
-    error_log('mokinys/mokyklos-veiklos.php: ' . $error->getCode());
+    log_error('mokinys/mokyklos-veiklos.php: ' . $error->getCode());
     json_response(['ok' => false], 500);
 }

@@ -40,7 +40,7 @@ function send_mail(string $to, string $subject, string $body): bool
         );
         return true;
     } catch (Throwable $error) {
-        error_log('mail.php SMTP: ' . $error->getMessage()); // be gavėjo adreso ir turinio
+        log_error('mail.php SMTP: ' . $error->getMessage()); // be gavėjo adreso ir turinio
         return false;
     }
 }

@@ -13,13 +13,13 @@ function school_activities_ready(): bool
     return classes_ready() && has_migration('011_mokyklos_veiklos');
 }
 
-/** Ar jau paleista migracija 019 (veiklos pradžios laikas). Iki tol laikas tiesiog neišsaugomas. */
+/** Ar jau paleista migracija 020 (veiklos pradžios laikas). Iki tol laikas tiesiog neišsaugomas. */
 function school_activity_time_ready(): bool
 {
-    return has_migration('019_mokyklos_veiklu_laikas');
+    return has_migration('020_mokyklos_veiklu_laikas');
 }
 
-/** SQL stulpelis laikui: tikras start_time arba NULL, kol migracija 019 nepaleista. */
+/** SQL stulpelis laikui: tikras start_time arba NULL, kol migracija 020 nepaleista. */
 function school_activity_time_column(): string
 {
     return school_activity_time_ready() ? 'a.start_time' : 'NULL AS start_time';

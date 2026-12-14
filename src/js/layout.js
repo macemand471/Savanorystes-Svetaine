@@ -2,6 +2,7 @@
 // dažnų klausimų blokas ir mažos pagalbinės funkcijos (el, icon, dialogai).
 import { footerColumns, footerLegal } from '../data/footer.js';
 import { fetchCurrentUser, homeFor, logOut } from './auth.js';
+import { setupCookieNotice } from './cookieNotice.js';
 import { applyTranslations, getLang, setLang, t } from './i18n.js';
 import { enhanceSelects } from './select.js';
 import '../styles/settings.css';
@@ -60,12 +61,13 @@ const SCHOOL_NAV_LINKS = [
 ];
 
 /**
- * Administratoriaus erdvės meniu (admin/): skydelis, vartotojai ir klausimai.
+ * Administratoriaus erdvės meniu (admin/): skydelis, vartotojai, klausimai ir būsena.
  */
 const ADMIN_NAV_LINKS = [
   { href: '/admin', key: 'nav.admin', page: 'admin' },
   { href: '/admin#vartotojai', key: 'nav.users', page: 'vartotojai' },
   { href: '/admin#klausimai', key: 'nav.questions', page: 'klausimai' },
+  { href: '/admin#busena', key: 'nav.status', page: 'busena' },
 ];
 
 /**
@@ -833,6 +835,7 @@ export function setupPage({ page, render, mapCredit = false }) {
   if (area) guardArea(area);
   if (footer) buildFooter(footer, { mapCredit });
   setupBackToTop();
+  setupCookieNotice();
 
   const draw = () => {
     const lang = getLang();

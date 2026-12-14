@@ -47,7 +47,7 @@ try {
                  WHERE id = ? AND teacher_id = ?'
             )->execute([...$values, $id, $teacherId]);
         }
-        // Pradžios laikas – atskirai, nes stulpelis atsiranda tik po migracijos 019.
+        // Pradžios laikas – atskirai, nes stulpelis atsiranda tik po migracijos 020.
         if (school_activity_time_ready()) {
             $pdo->prepare('UPDATE school_activities SET start_time = ? WHERE id = ? AND teacher_id = ?')
                 ->execute([$fields['start_time'], $id, $teacherId]);
@@ -82,6 +82,6 @@ try {
     if (isset($pdo) && $pdo->inTransaction()) {
         $pdo->rollBack();
     }
-    error_log('mokytojas/mokyklos-veikla.php: ' . $error->getCode());
+    log_error('mokytojas/mokyklos-veikla.php: ' . $error->getCode());
     json_response(['ok' => false], 500);
 }
