@@ -97,7 +97,8 @@ kur logika nėra akivaizdi. Kai baigi užduotį, trumpai lietuviškai paaiškink
   „Mokyklos veiklos“, puslapiai pažymėti `<body data-area="school">`, juos mato tik prisijungusi mokykla (rolė `school`),
   ji čia patenka iškart po prisijungimo. Puslapiai naudoja tuos pačius skriptus ir API kaip mokytojo erdvė
   (`teacher.js`, `teacherActivities.js`, `public/api/mokytojas/`). Naujas klases kuria TIK mokytojai: mokykla mygtuko
-  „Nauja klasė“ neturi, serveris jai grąžina 403 `classes.teacherOnly`. Anksčiau sukurtose savo klasėse mokykla priima mokinius,
+  „Nauja klasė“ neturi, serveris jai grąžina 403 `classes.teacherOnly`. Mokykla gali ištrinti savo ir patvirtintų savo mokytojų klases (`/api/mokykla/klase-trinti.php`,
+  `src/js/classDelete.js`; mokiniai lieka su paskyromis ir valandomis, tik be klasės). Anksčiau sukurtose savo klasėse mokykla priima mokinius,
   kuria veiklas, kurias mato tik jos klasių mokiniai, ir tvirtina jų valandas. Klasės savininkas – `classes.teacher_id`
   (mokytojo arba mokyklos paskyra). Kurti ir keisti gali tik komandos patvirtinta mokykla (`require_class_owner()`
   faile `_lib/auth.php`), kol nepatvirtinta – rodomas pranešimas. Mokinys savo klasėje mato mokyklos pavadinimą.

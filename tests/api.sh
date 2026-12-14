@@ -801,6 +801,23 @@ out=$(api mokytojas/mokyklos-valanda.php "{\"action\":\"confirm\",\"id\":$reg}" 
 curl -sf -b "$JMT" "$BASE/mokytojas/klases.php" | grep -q '"pending":\[{"id":'"$reg"',' || fail "klasės mokytojas nemato laukiančių valandų"
 out=$(api mokytojas/mokyklos-valanda.php "{\"action\":\"confirm\",\"id\":$reg}" "$JMT")
 [ "$(status "$out")" = 200 ] || fail "klasės mokytojas nepatvirtino valandų: $out"
+# Mokykla gali ištrinti savo ir patvirtinto savo mokytojo klasę, bet ne kitos mokyklos mokytojo.
+sql "INSERT INTO classes (teacher_id, name, join_code) SELECT id, '9z', 'TRAAA3' FROM users WHERE email = '$SCH_T2';"
+foreign_class=$(sql "SELECT id FROM classes WHERE join_code = 'TRAAA3';")
+out=$(api mokykla/klase-trinti.php "{\"classId\":$foreign_class}" "$JM")
+[ "$(status "$out")" = 404 ] || fail "mokykla ištrynė kitos mokyklos mokytojo klasę: $out"
+out=$(api mokykla/klase-trinti.php "{\"classId\":$t_class}" "$JMT")
+[ "$(status "$out")" = 403 ] || fail "mokytojas pasiekė mokyklos trynimą: $out"
+out=$(api mokykla/klase-trinti.php "{\"classId\":$t_class}" "$JM")
+[ "$(status "$out")" = 200 ] || fail "mokykla neištrynė mokytojo klasės: $out"
+[ "$(sql "SELECT COUNT(*) FROM classes WHERE id = $t_class;")" = 0 ] || fail "mokytojo klasė neištrinta"
+# Mokinys lieka be klasės, bet su paskyra ir patvirtintomis valandomis.
+[ "$(sql "SELECT COUNT(*) FROM school_activity_registrations WHERE id = $reg;")" = 1 ] || fail "dingo mokinio valandos"
+[ "$(sql "SELECT class_id IS NULL FROM students s JOIN users u ON u.id = s.user_id WHERE u.email = '$SCH_X';")" = 1 ] ||
+  fail "mokinys vis dar ištrintoje klasėje"
+out=$(api mokykla/klase-trinti.php "{\"classId\":$sch_class}" "$JM")
+[ "$(status "$out")" = 200 ] || fail "mokykla neištrynė savo klasės: $out"
+sql "DELETE FROM classes WHERE id = $foreign_class;"
 # Atšaukus mokykla nebemato klasių ir mokytojas nebeatsiranda laukiančiųjų sąraše.
 out=$(api mokykla/mokytojas.php "{\"action\":\"reject\",\"teacherId\":$sch_teacher}" "$JM")
 [ "$(status "$out")" = 200 ] || fail "mokykla neatšaukė mokytojo: $out"

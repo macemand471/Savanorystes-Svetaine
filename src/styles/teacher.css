@@ -595,3 +595,11 @@
   font-weight: 600;
   text-align: left;
 }
+
+/* Mokyklos erdvė: „Ištrinti klasę?“ (src/js/classDelete.js) – geltonas langelis po mygtuku */
+.sc-delete-ask {
+  margin: 8px 0 12px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--color-butter);
+}

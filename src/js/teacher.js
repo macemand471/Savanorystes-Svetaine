@@ -54,6 +54,7 @@ import {
   showSchoolApproval,
 } from './schoolActivities.js';
 import { loadSchoolTeachers, renderSchoolTeachers } from './schoolTeachers.js';
+import { askDeleteClass } from './classDelete.js';
 import {
   fetchTeacherClasses,
   fromServer,
@@ -248,6 +249,9 @@ function renderClassHead(klass, language) {
     `${countText(klass.students.length, 'teachers.students', language)} · ${t('teachers.norm', language)}: ${hoursText(klass.requiredHours, language)}`;
   document.querySelector('[data-class-code]').textContent = klass.joinCode;
   document.querySelector('[data-class-desc]').textContent = klass.description;
+  // „Ištrinti klasę“ – tik mokyklos erdvėje ir tik tikroms (duomenų bazės) klasėms.
+  const remove = document.querySelector('[data-delete-class]');
+  if (remove) remove.hidden = !(inSchool && fromDatabase);
 }
 
 /**
@@ -1040,6 +1044,36 @@ function setupEditClass() {
   });
 }
 
+// ---------- Klasės trynimas (tik mokyklos erdvėje) ----------
+
+function setupDeleteClass() {
+  const button = document.querySelector('[data-delete-class]');
+  if (!button) return; // mokytojo erdvėje šio mygtuko nėra
+  button.addEventListener('click', () => {
+    const klass = selectedClass();
+    if (!klass) return;
+    askDeleteClass(button, klass, lang(), (ok) => {
+      const status = document.querySelector('[data-class-status]');
+      if (!ok) {
+        flashStatus(status, t('tch.saveFailed', lang()), 8000);
+      }
+      // Klausimą „Ištrinti klasę?“ paslepiame bet kuriuo atveju.
+      if (button.nextElementSibling?.classList.contains('sc-delete-ask')) {
+        button.nextElementSibling.remove();
+      }
+      if (!ok) {
+        button.focus();
+        return;
+      }
+      classes = classes.filter((c) => c.id !== klass.id);
+      selectedId = classes[0]?.id;
+      render(lang());
+      flashStatus(status, `${t('sch.classDeleted', lang())}: ${klass.name}`);
+      document.getElementById('klases').focus();
+    });
+  });
+}
+
 // ---------- Nauja mokyklos veikla ----------
 
 /** Po sukūrimo: „Veikla sukurta: …“ ir nuoroda į mokyklos veiklų puslapį. */
@@ -1082,6 +1116,7 @@ setupNewClass();
 setupQr();
 setupDialog(document.getElementById('mokinio-valandos'));
 setupEditClass();
+setupDeleteClass();
 setupAnnouncements();
 // Veiklos lange – ir kitų mokyklos mokytojų klasės (jas atsiunčia serveris). Kol neatsiuntė – savos.
 let activityClasses = null;
