@@ -255,7 +255,8 @@ function add_class_requests(array &$classes, int $teacherId): void
 /**
  * Mokyklos veiklų valandos (migracija 011):
  *  - confirmed: mokytojo jau patvirtintos mokinio valandos (source 'school');
- *  - pending: šio mokytojo įvykusių veiklų dalyviai, kurių valandos dar laukia patvirtinimo.
+ *  - pending: šio mokytojo klasių mokiniai, dalyvavę įvykusiose mokyklos veiklose (bet kurio mokyklos
+ *    mokytojo ar mokyklos sukurtose), kurių valandos dar laukia patvirtinimo. Tvirtina klasės mokytojas.
  * $students – mokinio ID => klasės ID (tik šio mokytojo klasių mokiniai).
  */
 function add_school_hours(array &$classes, array $students, int $teacherId): void
@@ -283,8 +284,7 @@ function add_school_hours(array &$classes, array $students, int $teacherId): voi
         ];
         if ($row['status'] === 'confirmed') {
             $classes[$classId]['students'][$studentId]['confirmed'][] = ['source' => 'school'] + $record;
-        } elseif ((int) $row['teacher_id'] === $teacherId && $row['cancelled_at'] === null
-            && $row['activity_date'] <= $today) {
+        } elseif ($row['cancelled_at'] === null && $row['activity_date'] <= $today) {
             $classes[$classId]['pending'][] = ['id' => (int) $row['id'], 'studentId' => $studentId] + $record;
         }
     }

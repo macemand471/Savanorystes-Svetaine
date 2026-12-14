@@ -4,7 +4,8 @@
 //   { action: 'update', id: 5, title, date, time, hours, spots, classIds }
 //   { action: 'cancel', id: 5 }    { action: 'restore', id: 5 }
 // Atsakymas: { ok: true, activity: {...} } arba { ok: false, errors: { laukas: 'i18n raktas' } }.
-// Mokytojas gali keisti tik savo veiklas ir skirti jas tik savo klasėms.
+// Mokytojas gali keisti tik savo veiklas. Skirti jas gali savo ir kitoms savo mokyklos klasėms
+// (activity_class_choices faile _lib/school_activities.php).
 declare(strict_types=1);
 
 require __DIR__ . '/../_lib/school_activities.php';
@@ -29,7 +30,7 @@ try {
                 json_response(['ok' => false], 404); // nėra arba ne šio mokytojo
             }
         }
-        [$errors, $fields] = validate_school_activity($input, $teacherId);
+        [$errors, $fields] = validate_school_activity($input, activity_class_ids($user));
         if ($errors) {
             json_response(['ok' => false, 'errors' => $errors], 422);
         }

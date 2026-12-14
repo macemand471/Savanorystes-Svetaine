@@ -17,7 +17,7 @@ import {
 import { fetchTeacherClasses } from './teacherClasses.js';
 
 const lang = () => document.documentElement.lang;
-// Mokytojo klasės (varnelėms lange ir pavadinimams sąraše) ir jo veiklos. Užpildoma iš serverio.
+// Klasės, kurioms galima skirti veiklą (varnelėms lange ir pavadinimams sąraše), ir mokytojo veiklos. Užpildoma iš serverio.
 let classes = [];
 let activities = [];
 // Klaida, jei veiklų gauti nepavyko (pvz. dar nepaleista migracija 011).
@@ -80,7 +80,8 @@ function render(language) {
 setupPage({ page: 'mokyklos-veiklos', render });
 getCurrentUser().then(showSchoolApproval);
 Promise.all([fetchTeacherClasses(), fetchSchoolActivities()]).then(([classResult, result]) => {
-  classes = classResult.ready ? classResult.classes : [];
+  // Varnelėms – ir kitų mokyklos mokytojų klasės (serveris jas atsiunčia kartu su veiklomis).
+  classes = result.classes ?? (classResult.ready ? classResult.classes : []);
   activities = result.ready ? result.activities : [];
   loadError = result.ready ? null : result.error;
   render(lang());

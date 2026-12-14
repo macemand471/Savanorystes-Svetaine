@@ -48,7 +48,11 @@ import {
   studentStatus,
 } from './progress.js';
 import { parseNumber, validateClassEdit, validateNewClass } from './validate.js';
-import { setupActivityDialog, showSchoolApproval } from './schoolActivities.js';
+import {
+  fetchSchoolActivities,
+  setupActivityDialog,
+  showSchoolApproval,
+} from './schoolActivities.js';
 import { loadSchoolTeachers, renderSchoolTeachers } from './schoolTeachers.js';
 import {
   fetchTeacherClasses,
@@ -1074,8 +1078,13 @@ setupQr();
 setupDialog(document.getElementById('mokinio-valandos'));
 setupEditClass();
 setupAnnouncements();
+// Veiklos lange – ir kitų mokyklos mokytojų klasės (jas atsiunčia serveris). Kol neatsiuntė – savos.
+let activityClasses = null;
+fetchSchoolActivities().then((result) => {
+  activityClasses = result.classes ?? null;
+});
 setupActivityDialog({
-  getClasses: () => classes,
+  getClasses: () => activityClasses ?? classes,
   getLanguage: lang,
   onCreated: (activity) => showCreated(activity),
 });

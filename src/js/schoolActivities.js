@@ -9,8 +9,10 @@ import { validateSchoolActivity } from './validate.js';
 import { postJson } from './auth.js';
 
 /**
- * Mokytojo veiklos iš serverio. Grąžina { ready: true, activities } arba { ready: false, error },
+ * Mokytojo veiklos iš serverio. Grąžina { ready: true, activities, classes } arba { ready: false, error },
  * kai migracija 011 dar nepaleista ('tch.needsMigration') ar serveris nepasiekiamas.
+ * classes – klasės, kurioms galima skirti veiklą: savos ir kitų tos pačios mokyklos mokytojų
+ * ([{ id, name, owner }], owner – kieno klasė, savai null). Senesnis serveris jų nesiunčia – tada null.
  */
 export async function fetchSchoolActivities(fetcher = globalThis.fetch) {
   try {
@@ -19,7 +21,8 @@ export async function fetchSchoolActivities(fetcher = globalThis.fetch) {
     });
     const data = await response.json().catch(() => ({}));
     if (response.ok && Array.isArray(data.activities)) {
-      return { ready: true, activities: data.activities };
+      const classes = Array.isArray(data.classes) ? data.classes : null;
+      return { ready: true, activities: data.activities, ...(classes && { classes }) };
     }
     return {
       ready: false,
@@ -233,9 +236,36 @@ function renderClassChecks(box, classes) {
       input.value = String(klass.id);
       input.checked = checked.has(klass.id);
       label.append(input, el('span', '', klass.name));
+      // Kito mokytojo (ar mokyklos) klasė – prirašome, kieno ji, kad nesupainiotų su sava „8a“.
+      if (klass.owner) label.append(el('span', 'm-check-owner', klass.owner));
       return label;
     }),
   );
+}
+
+/**
+ * Mygtukas „Visoms klasėms“: vienu paspaudimu pažymi visas klases, o kai visos pažymėtos –
+ * „Nuimti visas“. Kai klasė tik viena, mygtuko nerodome.
+ */
+function setupCheckAll(checks, getLanguage) {
+  const button = el('button', 'h-btn h-btn-line h-btn-small m-check-all');
+  button.type = 'button';
+  checks.before(button);
+  const inputs = () => [...checks.querySelectorAll('input')];
+  const update = () => {
+    const all = inputs();
+    const allChecked = all.length > 0 && all.every((input) => input.checked);
+    button.hidden = all.length < 2;
+    button.textContent = t(allChecked ? 'tch.uncheckAll' : 'tch.checkAll', getLanguage());
+  };
+  button.addEventListener('click', () => {
+    const all = inputs();
+    const check = !all.every((input) => input.checked);
+    for (const input of all) input.checked = check;
+    update();
+  });
+  checks.addEventListener('change', update);
+  return update;
 }
 
 /** Rodo arba išvalo klaidą prie klasių varnelių (jų kelios, todėl ne per showFormErrors). */
@@ -285,6 +315,7 @@ export function setupActivityDialog({ getClasses, getLanguage, onCreated, onEdit
   const form = dialog.querySelector('[data-new-activity]');
   const checks = form.querySelector('[data-class-checks]');
   setupDialog(dialog);
+  const updateCheckAll = setupCheckAll(checks, getLanguage);
   form.elements.date.min = todayIso();
   let editingId = null; // null – kuriama nauja veikla
 
@@ -294,6 +325,7 @@ export function setupActivityDialog({ getClasses, getLanguage, onCreated, onEdit
     formError.textContent = '';
     setDialogMode(dialog, false, getLanguage());
     renderClassChecks(checks, getClasses());
+    updateCheckAll();
   };
   const open = () => {
     startNew();
@@ -315,6 +347,7 @@ export function setupActivityDialog({ getClasses, getLanguage, onCreated, onEdit
     for (const input of checks.querySelectorAll('input')) {
       input.checked = activity.classIds.includes(Number(input.value));
     }
+    updateCheckAll();
     openDialog(dialog);
   };
   // Mygtukai su data-open="nauja-veikla" atidaro tuščią langą naujai veiklai.
