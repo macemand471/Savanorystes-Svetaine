@@ -49,6 +49,7 @@ export async function saveSchoolActivity(values, id = null, post = postJson) {
     ...(id === null ? {} : { id }),
     title: values.title.trim(),
     date: values.date,
+    time: values.time,
     hours: String(values.hours),
     spots: Number(values.spots),
     classIds: values.classIds,
@@ -92,7 +93,8 @@ export function sortActivities(items, today = todayIso()) {
   const order = { upcoming: 0, past: 1, cancelled: 2 };
   return [...items].sort(
     (a, b) =>
-      order[listStatus(a, today)] - order[listStatus(b, today)] || a.date.localeCompare(b.date),
+      order[listStatus(a, today)] - order[listStatus(b, today)] ||
+      `${a.date}${a.time ?? ''}`.localeCompare(`${b.date}${b.time ?? ''}`),
   );
 }
 
@@ -101,6 +103,12 @@ const STATUS_BADGE = { upcoming: 'progress', past: 'done', cancelled: 'rejected'
 
 const hoursText = (n, language) =>
   `${n.toLocaleString(language === 'en' ? 'en-GB' : 'lt-LT')} ${t('teachers.hoursShort', language)}`;
+
+/** Data ir pradžios laikas, pvz. „sausio 20 d., 14:30“. Senos veiklos be laiko – tik data. */
+export function whenText(item, language) {
+  const date = formatDate(item.date, language);
+  return item.time ? `${date}, ${item.time}` : date;
+}
 
 /** Mažas mygtukas veiklos eilutėje (pvz. „Redaguoti“). Ekrano skaitytuvui – su veiklos pavadinimu. */
 function rowButton(className, label, title, onClick) {
@@ -192,7 +200,7 @@ export function renderActivityList(
         el(
           'p',
           'p-small m-row-meta',
-          `${formatDate(item.date, language)} · ${hoursText(item.hours, language)} · ${t('tch.forClasses', language)}: ${names}`,
+          `${whenText(item, language)} · ${hoursText(item.hours, language)} · ${t('tch.forClasses', language)}: ${names}`,
         ),
       );
       const spots = el(
@@ -271,7 +279,7 @@ function showClassError(form, errors, language) {
 
 /** Parodo klaidas prie laukų ir perkelia fokusą į pirmą klaidingą. Grąžina, ar buvo klaidų. */
 function showErrors(form, checks, errors, language) {
-  const first = showFormErrors(form, ['title', 'date', 'hours', 'spots'], errors, language);
+  const first = showFormErrors(form, ['title', 'date', 'time', 'hours', 'spots'], errors, language);
   showClassError(form, errors, language);
   if (first) {
     form.elements[first].focus();
@@ -330,6 +338,7 @@ export function setupActivityDialog({ getClasses, getLanguage, onCreated, onEdit
     setDialogMode(dialog, true, language);
     form.elements.title.value = activity.title;
     form.elements.date.value = activity.date;
+    form.elements.time.value = activity.time ?? ''; // senos veiklos gali būti be laiko
     form.elements.hours.value = activity.hours.toLocaleString(
       language === 'en' ? 'en-GB' : 'lt-LT',
     );

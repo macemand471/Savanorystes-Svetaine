@@ -91,6 +91,7 @@ export default {
     'tch.fieldTitle': 'Pavadinimas',
     'tch.fieldTitleHint': 'Pvz. Mokyklos kiemo talka',
     'tch.fieldDate': 'Data',
+    'tch.fieldTime': 'Pradžios laikas',
     'tch.fieldHours': 'Valandos',
     'tch.fieldHoursHint': 'Pvz. 2 arba 1,5',
     'tch.fieldSpots': 'Vietų skaičius',
@@ -146,6 +147,8 @@ export default {
       'Jūsų mokyklą dar tikrina Voluntis komanda. Kai ją patvirtinsime, galėsite kurti veiklas.',
     // Skiltis „Jūsų mokytojai“ (src/js/schoolTeachers.js).
     // Mokyklos erdvėje klasių nekuriama: jas kuria mokytojai.
+    // Serverio klaida, jei klasę bandytų kurti ne mokytojas (public/api/mokytojas/klase.php).
+    'classes.teacherOnly': 'Klases gali kurti tik mokytojai.',
     'sch.noClassesTitle': 'Klases kuria mokytojai',
     'sch.noClassesText':
       'Mokykla klasių nekuria. Kai patvirtinsite savo mokytojus, jų klases matysite skiltyje „Jūsų mokytojai“.',
@@ -257,6 +260,7 @@ export default {
     'tch.fieldTitle': 'Title',
     'tch.fieldTitleHint': 'E.g. School yard clean-up',
     'tch.fieldDate': 'Date',
+    'tch.fieldTime': 'Start time',
     'tch.fieldHours': 'Hours',
     'tch.fieldHoursHint': 'E.g. 2 or 1.5',
     'tch.fieldSpots': 'Number of spots',
@@ -308,6 +312,7 @@ export default {
       'Your account still needs to be approved by your school on Voluntis or by the Voluntis team. Until then you see sample classes and cannot create classes or see students.',
     'sch.notApproved':
       'The Voluntis team is still checking your school. Once it is approved, you can create activities.',
+    'classes.teacherOnly': 'Only teachers can create classes.',
     'sch.noClassesTitle': 'Teachers create classes',
     'sch.noClassesText':
       'Schools do not create classes. Once you confirm your teachers, you will see their classes in “Your teachers”.',

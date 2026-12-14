@@ -660,12 +660,13 @@ c2=$(sql "SELECT id FROM classes WHERE join_code = 'MVBBB2';")
 for pair in "$T1:$JT1" "$T2:$JT2" "$S1:$JS1" "$S2:$JS2"; do
   api prisijungti.php "{\"email\":\"${pair%%:*}\",\"password\":\"mv-slaptazodis\"}" "${pair#*:}" >/dev/null
 done
-out=$(api mokytojas/mokyklos-veikla.php "{\"action\":\"create\",\"title\":\"Kiemo talka\",\"date\":\"$today\",\"hours\":\"1,5\",\"spots\":1,\"classIds\":[$c2]}" "$JT1")
+out=$(api mokytojas/mokyklos-veikla.php "{\"action\":\"create\",\"title\":\"Kiemo talka\",\"date\":\"$today\",\"time\":\"14:30\",\"hours\":\"1,5\",\"spots\":1,\"classIds\":[$c2]}" "$JT1")
 grep -q '"classIds":"tch.errorClasses"' <<<"$out" || fail "mokytojas skyrė veiklą svetimai klasei: $out"
-out=$(api mokytojas/mokyklos-veikla.php "{\"action\":\"create\",\"title\":\"Kiemo talka\",\"date\":\"$today\",\"hours\":\"1,5\",\"spots\":1,\"classIds\":[$c1]}" "$JS1")
+out=$(api mokytojas/mokyklos-veikla.php "{\"action\":\"create\",\"title\":\"Kiemo talka\",\"date\":\"$today\",\"time\":\"14:30\",\"hours\":\"1,5\",\"spots\":1,\"classIds\":[$c1]}" "$JS1")
 [ "$(status "$out")" = 403 ] || fail "mokinys sukūrė mokyklos veiklą: $out"
-out=$(api mokytojas/mokyklos-veikla.php "{\"action\":\"create\",\"title\":\"Kiemo talka\",\"date\":\"$today\",\"hours\":\"1,5\",\"spots\":1,\"classIds\":[$c1]}" "$JT1")
+out=$(api mokytojas/mokyklos-veikla.php "{\"action\":\"create\",\"title\":\"Kiemo talka\",\"date\":\"$today\",\"time\":\"14:30\",\"hours\":\"1,5\",\"spots\":1,\"classIds\":[$c1]}" "$JT1")
 [ "$(status "$out")" = 200 ] || fail "mokyklos veiklos kūrimas: $out"
+grep -q '"time":"14:30"' <<<"$out" || fail "mokyklos veiklos laikas neišsaugotas: $out"
 act=$(sed -nE 's/.*"activity":\{"id":([0-9]+).*/\1/p' <<<"$out")
 out=$(api mokytojas/mokyklos-veikla.php "{\"action\":\"cancel\",\"id\":$act}" "$JT2")
 [ "$(status "$out")" = 404 ] || fail "kitas mokytojas atšaukė svetimą veiklą: $out"
@@ -695,7 +696,7 @@ grep -q '"pending":\[\]' <<<"$out" || fail "patvirtinta liko laukiančiose: $out
 out=$(api mokinys/mokyklos-registracija.php "{\"action\":\"cancel\",\"activityId\":$act}" "$JS1")
 [ "$(sql "SELECT status FROM school_activity_registrations WHERE id = $reg;")" = confirmed ] || fail "patvirtinta registracija atšaukta"
 # Būsimos veiklos valandų dar tvirtinti negalima; praėjusios datos veiklos sukurti negalima.
-out=$(api mokytojas/mokyklos-veikla.php "{\"action\":\"create\",\"title\":\"Vakar buvusi\",\"date\":\"$yesterday\",\"hours\":1,\"spots\":5,\"classIds\":[$c1]}" "$JT1")
+out=$(api mokytojas/mokyklos-veikla.php "{\"action\":\"create\",\"title\":\"Vakar buvusi\",\"date\":\"$yesterday\",\"time\":\"14:30\",\"hours\":1,\"spots\":5,\"classIds\":[$c1]}" "$JT1")
 grep -q '"date":"orgs.errorDate"' <<<"$out" || fail "sukurta praeities veikla: $out"
 sql "DELETE FROM users WHERE email IN ('$T1', '$T2', '$S1', '$S2');"
 rm -f "$JT1" "$JT2" "$JS1" "$JS2"
@@ -739,7 +740,7 @@ grep -q '"teacher":"Bandymų progimnazija"' <<<"$out" || fail "mokinys nemato mo
 sch_student=$(sql "SELECT id FROM users WHERE email = '$SCH_S';")
 out=$(api mokytojas/mokinys.php "{\"action\":\"approve\",\"studentId\":$sch_student}" "$JM")
 [ "$(status "$out")" = 200 ] || fail "mokykla nepriėmė mokinio: $out"
-out=$(api mokytojas/mokyklos-veikla.php "{\"action\":\"create\",\"title\":\"Mokyklos talka\",\"date\":\"$(date +%F)\",\"hours\":2,\"spots\":30,\"classIds\":[$sch_class]}" "$JM")
+out=$(api mokytojas/mokyklos-veikla.php "{\"action\":\"create\",\"title\":\"Mokyklos talka\",\"date\":\"$(date +%F)\",\"time\":\"14:30\",\"hours\":2,\"spots\":30,\"classIds\":[$sch_class]}" "$JM")
 [ "$(status "$out")" = 200 ] || fail "mokykla nesukūrė veiklos: $out"
 curl -sf -b "$JMS" "$BASE/mokinys/mokyklos-veiklos.php" | grep -q 'Mokyklos talka' || fail "mokyklos mokinys nemato veiklos"
 curl -sf -b "$JMX" "$BASE/mokinys/mokyklos-veiklos.php" | grep -q 'Mokyklos talka' && fail "svetimas mokinys mato mokyklos veiklą"

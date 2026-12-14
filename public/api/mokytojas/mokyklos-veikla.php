@@ -1,7 +1,7 @@
 <?php
 // POST /api/mokytojas/mokyklos-veikla.php – mokytojas kuria, keičia, atšaukia ar atkuria mokyklos veiklą:
-//   { action: 'create', title, date, hours, spots, classIds: [1, 2] }
-//   { action: 'update', id: 5, title, date, hours, spots, classIds }
+//   { action: 'create', title, date, time, hours, spots, classIds: [1, 2] }
+//   { action: 'update', id: 5, title, date, time, hours, spots, classIds }
 //   { action: 'cancel', id: 5 }    { action: 'restore', id: 5 }
 // Atsakymas: { ok: true, activity: {...} } arba { ok: false, errors: { laukas: 'i18n raktas' } }.
 // Mokytojas gali keisti tik savo veiklas. Skirti jas gali savo ir kitoms savo mokyklos klasėms
@@ -47,6 +47,11 @@ try {
                 'UPDATE school_activities SET title = ?, activity_date = ?, hours = ?, spots = ?
                  WHERE id = ? AND teacher_id = ?'
             )->execute([...$values, $id, $teacherId]);
+        }
+        // Pradžios laikas – atskirai, nes stulpelis atsiranda tik po migracijos 020.
+        if (school_activity_time_ready()) {
+            $pdo->prepare('UPDATE school_activities SET start_time = ? WHERE id = ? AND teacher_id = ?')
+                ->execute([$fields['start_time'], $id, $teacherId]);
         }
         save_activity_classes($id, $fields['classIds']);
         $pdo->commit();

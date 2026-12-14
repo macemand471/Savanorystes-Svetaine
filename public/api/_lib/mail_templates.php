@@ -27,8 +27,8 @@ const MAIL_TEMPLATES = [
         'en' => ['Your organisation is approved', "Hello {name},\n\n\"{place}\" is now approved on Voluntis. Students can see your published activities, and after each activity you can confirm their hours.\n\nYour space: {link}"],
     ],
     'approved_school' => [
-        'lt' => ['Jūsų mokykla patvirtinta', "Sveiki, {name},\n\n„{place}“ patvirtinta Voluntis platformoje. Dabar galite kurti klases, mokyklos veiklas ir patvirtinti savo mokytojus.\n\nJūsų erdvė: {link}"],
-        'en' => ['Your school is approved', "Hello {name},\n\n\"{place}\" is now approved on Voluntis. You can create classes and school activities, and approve your teachers.\n\nYour space: {link}"],
+        'lt' => ['Jūsų mokykla patvirtinta', "Sveiki, {name},\n\n„{place}“ patvirtinta Voluntis platformoje. Dabar galite kurti mokyklos veiklas ir patvirtinti savo mokytojus. Klases kuria patys mokytojai.\n\nJūsų erdvė: {link}"],
+        'en' => ['Your school is approved', "Hello {name},\n\n\"{place}\" is now approved on Voluntis. You can create school activities and approve your teachers. Classes are created by the teachers themselves.\n\nYour space: {link}"],
     ],
     'approved_teacher' => [
         'lt' => ['Jūsų mokytojo paskyra patvirtinta', "Sveiki, {name},\n\nJūsų mokytojo paskyra patvirtinta. Dabar galite kurti klases, priimti mokinius ir matyti jų valandas.\n\nJūsų erdvė: {link}"],
