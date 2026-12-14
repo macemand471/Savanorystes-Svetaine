@@ -110,7 +110,8 @@ function class_owner_approved(int $userId, string $role): bool
 
 /**
  * Klasių ir mokyklos veiklų savininkas: mokytojas arba mokykla (mokyklos atstovas).
- * Mokykla klases ir veiklas kurti ar keisti gali tik tada, kai ją patvirtino komanda
+ * Naujas klases kuria tik mokytojai (žr. mokytojas/klase.php). Mokykla veiklas kurti ir anksčiau
+ * sukurtas savo klases keisti gali tik tada, kai ją patvirtino komanda
  * (kaip ir organizacija valandas). Kitaip – 403 { error: 'sch.notApproved' }.
  * Mokytojas – tik tada, kai jį patvirtino mokykla arba komanda. Kitaip – 403 { error: 'tch.notApproved' }.
  * Visi duomenys toliau filtruojami pagal classes.teacher_id = šio vartotojo ID, todėl mokykla

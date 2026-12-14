@@ -8,7 +8,7 @@
 // jie laikomi tik naršyklėje.
 // Mokinių prašymai prisijungti prie klasės (migracija 012) ir mokinio šalinimas – /api/mokytojas/mokinys.php.
 // Tas pats skriptas veikia ir mokyklos erdvėje (mokykla/index.html, <body data-area="school">):
-// mokykla kuria savo klases ir veiklas tik savo mokiniams, serveris filtruoja pagal prisijungusį vartotoją.
+// mokykla kuria veiklas tik savo mokiniams (klases kuria tik mokytojai), serveris filtruoja pagal prisijungusį vartotoją.
 import '../styles/base.css';
 import '../styles/pages.css';
 import '../styles/teachers.css';
