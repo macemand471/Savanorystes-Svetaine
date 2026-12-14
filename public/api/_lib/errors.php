@@ -1,6 +1,6 @@
 <?php
 // Serverio klaidų žurnalas. log_error() rašo į PHP klaidų žurnalą (kaip error_log) ir, jei paleista
-// migracija 018, dar į lentelę error_events, kad komanda klaidas matytų /admin skiltyje „Būsena“.
+// migracija 019, dar į lentelę error_events, kad komanda klaidas matytų /admin skiltyje „Būsena“.
 // Šis failas įkeliamas per config.php, todėl log_error() galima kviesti iš bet kurio api/ failo.
 declare(strict_types=1);
 
@@ -16,7 +16,7 @@ function log_error(string $message): void
     error_log($message);
     try {
         require_once __DIR__ . '/db.php';
-        if (!has_migration('018_busena')) {
+        if (!has_migration('019_busena')) {
             return;
         }
         db()->prepare('INSERT INTO error_events (message) VALUES (?)')

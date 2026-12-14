@@ -162,6 +162,20 @@ function log_in(array $user): void
         'user_id' => (int) $user['id'],
         'pw' => password_fingerprint($user['password_hash']),
     ];
+    mark_login((int) $user['id']);
+}
+
+/**
+ * Įrašo prisijungimo laiką ir atšaukia įspėjimą apie trynimą (migracija 018).
+ * Pagal šį laiką nenaudojamos mokinių paskyros ištrinamos po 12 mėn. (_lib/retention.php).
+ */
+function mark_login(int $userId): void
+{
+    if (!has_migration('018_saugojimas')) {
+        return;
+    }
+    db()->prepare('UPDATE users SET last_login_at = NOW(), deletion_warned_at = NULL WHERE id = ?')
+        ->execute([$userId]);
 }
 
 /** Atjungia: ištrina sesijos duomenis ir slapuką. */

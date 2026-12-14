@@ -16,6 +16,7 @@ import settings from './messages/settings.js';
 import consent from './messages/consent.js';
 import signup from './messages/signup.js';
 import studentMap from './messages/studentMap.js';
+import privacy from './messages/privacy.js';
 
 export const LANGS = ['lt', 'en'];
 const STORAGE_KEY = 'voluntis-lang';
@@ -133,18 +134,6 @@ export const messages = {
     'footer.mapData': 'Žemėlapio duomenys © OpenStreetMap bendraautoriai',
     'filters.searchPlaceholder': 'Pvz. vaikai, parkas…',
     'filters.district': 'Rajonas',
-    'privacy.title': 'Privatumas ir BDAR',
-    'privacy.lead':
-      'Platformą naudoja nepilnamečiai, todėl renkame tik būtinus duomenis ir juos saugome atsakingai.',
-    'privacy.p1':
-      'Renkame tik tai, ko reikia valandoms apskaityti: vardą, klasę, veiklas ir valandas.',
-    'privacy.p2':
-      'Mokinio duomenis mato tik jo mokytojas ir organizacija, kurios veikloje jis dalyvavo.',
-    'privacy.p3': 'Duomenys ištrinami pasibaigus mokslo metams arba paprašius.',
-    'privacy.p4':
-      'Jaunesniam nei 14 metų mokiniui sutikimą duoda tėvai el. laišku. Klasės mokytojas mato, kokiu adresu atėjo sutikimas, ir gali jį panaikinti, jei adresas atrodo ne tėvų. Į veiklas toks mokinys užsirašo tik būdamas patvirtinto mokytojo klasėje.',
-    'privacy.draft':
-      'Tai juodraštis. Prieš paleidžiant platformą tekstą turi peržiūrėti duomenų apsaugos specialistas.',
   },
   en: {
     'nav.home': 'Home',
@@ -259,16 +248,6 @@ export const messages = {
     'footer.mapData': 'Map data © OpenStreetMap contributors',
     'filters.searchPlaceholder': 'e.g. children, park…',
     'filters.district': 'District',
-    'privacy.title': 'Privacy and GDPR',
-    'privacy.lead':
-      'The platform is used by minors, so we collect only what is necessary and keep it safe.',
-    'privacy.p1': 'We collect only what hour tracking needs: name, class, activities and hours.',
-    'privacy.p2':
-      "A student's data is visible only to their teacher and to organisations whose activity they joined.",
-    'privacy.p3': 'Data is deleted at the end of the school year or on request.',
-    'privacy.p4':
-      'For students under 14, parents give consent by email. The class teacher sees which address the consent came from and can revoke it if it does not look like a parent’s. Such a student can sign up for activities only once they are in an approved teacher’s class.',
-    'privacy.draft': 'This is a draft. A data protection specialist must review it before launch.',
   },
 };
 
@@ -291,6 +270,7 @@ for (const part of [
   consent,
   signup,
   studentMap,
+  privacy,
 ]) {
   Object.assign(messages.lt, part.lt);
   Object.assign(messages.en, part.en);

@@ -35,6 +35,11 @@ kur logika nėra akivaizdi. Kai baigi užduotį, trumpai lietuviškai paaiškink
   veiklos, jei liko nepatvirtintų valandų. Juos ir nepavykusius laiškus kas valandą siunčia cron
   `public/api/cron/laiskai.php` (tik komandinė eilutė; Hostinger: hPanel -> Cron darbai). Tas pats laiškas
   (`dedupe_key`) siunčiamas tik kartą, eilė išvaloma po 30 d.
+- Privatumo politika `/privatumas` (tekstai `src/js/messages/privacy.js`). Duomenų valdytojas – komandos mentorius
+  (komanda veikia kaip MMB, ne juridinis asmuo; vėliau – MB). Saugojimo terminus vykdo `public/api/_lib/retention.php`
+  per tą patį cron (migracija `018_saugojimas.sql`: `users.last_login_at`, `deletion_warned_at`): mokinio paskyra be
+  prisijungimo 12 mėn. ištrinama (įspėjimas prieš 30 d.), klausimai – po 12 mėn. Pakeitus terminą ar pridėjus
+  naują duomenį ar išorinę paslaugą, pakeisk ir politikos tekstą.
 - Talpinimas: **Hostinger** (domenas voluntis.lt). Kiekvienas sujungimas į `main` paleidžia
   `.github/workflows/deploy-hostinger.yml`: jis sukuria `dist/` ir įkelia per FTP į `public_html`.
   `public/.htaccess` tvarko švarius adresus (`/veiklos` vietoj `/veiklos.html`) ir HTTPS.
@@ -99,7 +104,7 @@ kur logika nėra akivaizdi. Kai baigi užduotį, trumpai lietuviškai paaiškink
   klasė ir patvirtintų valandų suma (be gimimo metų, sutikimo ir klasės kodo). Mokytojas savo erdvėje mato, kad mokykla mato jo klases.
 - Administratoriaus erdvė (`admin/`): `/admin` (organizacijų ir mokyklų patvirtinimas, vartotojai su paieška,
   klausimai, nuorodos į visas erdves) ir skiltis „Būsena“ (`/admin#busena`, `/api/admin/busena.php`, migracija
-  `018_busena.sql`): ar veikia cron (kiekvienas paleidimas įrašomas į `cron_runs`), laiškų eilė (laukia, kartojami,
+  `019_busena.sql`): ar veikia cron (kiekvienas paleidimas įrašomas į `cron_runs`), laiškų eilė (laukia, kartojami,
   nepavykę, išsiųsta per parą, ar nustatytas SMTP), serverio klaidos per 7 d. (`error_events`) ir sistema (bandomasis
   režimas, PHP, trūkstamos migracijos). Serverio klaidas rašyk per `log_error()` (`_lib/errors.php`, įkeliamas per
   `config.php`), ne `error_log()`: tik failas ir klaidos kodas, be asmens duomenų (el. paštas užmaskuojamas). Puslapis pažymėtas

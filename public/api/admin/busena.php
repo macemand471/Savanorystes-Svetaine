@@ -18,7 +18,7 @@ try {
 
     json_response([
         'ok' => true,
-        'cron' => status_ready() ? cron_status($pdo) : null,          // null – migracija 018 nepaleista
+        'cron' => status_ready() ? cron_status($pdo) : null,          // null – migracija 019 nepaleista
         'mail' => mail_queue_ready() ? mail_status($pdo) : null,      // null – migracija 017 nepaleista
         'errors' => status_ready() ? error_status($pdo) : null,
         'smtp' => (string) (config()['smtp_password'] ?? '') !== '', // ar nustatytas Hostinger paštas

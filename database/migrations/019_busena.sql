@@ -1,4 +1,4 @@
--- 018: administratoriaus skiltis „Būsena“ (/admin#busena): ar veikia cron ir kokios buvo serverio klaidos.
+-- 019: administratoriaus skiltis „Būsena“ (/admin#busena): ar veikia cron ir kokios buvo serverio klaidos.
 -- Paleisti vieną kartą po 017: hPanel -> Duomenų bazės -> phpMyAdmin -> pasirinkti bazę -> SQL -> įklijuoti -> Vykdyti.
 -- Abi lentelės be asmens duomenų ir valomos automatiškai po 30 d. (cron public/api/cron/laiskai.php).
 
@@ -22,4 +22,4 @@ CREATE TABLE error_events (
   KEY error_events_time (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-INSERT INTO migrations (name) VALUES ('018_busena');
+INSERT INTO migrations (name) VALUES ('019_busena');

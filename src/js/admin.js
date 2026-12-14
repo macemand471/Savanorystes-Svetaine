@@ -30,7 +30,8 @@ export const EXPECTED_MIGRATIONS = [
   '015_mokytoju_mokyklos',
   '016_saugumas',
   '017_laiskai',
-  '018_busena',
+  '018_saugojimas',
+  '019_busena',
 ];
 
 /** Atmetimo priežasties ilgis (toks pat kaip serveryje, public/api/admin/atmesti.php). */
@@ -151,7 +152,7 @@ export const CRON_LATE_MINUTES = 120;
 export const MAIL_LATE_MINUTES = 120;
 
 /**
- * Ar cron veikia: 'missing' (migracija 018 nepaleista), 'never' (dar nė karto nepaleistas),
+ * Ar cron veikia: 'missing' (migracija 019 nepaleista), 'never' (dar nė karto nepaleistas),
  * 'failed' (paskutinis paleidimas su klaida), 'late' (seniai nebuvo sėkmingo) arba 'ok'.
  * Paskutinis paleidimas, kuris dar nebaigtas (ok: null), laikomas klaida tik jei jis senesnis nei 10 min.
  */
@@ -172,7 +173,7 @@ export function mailHealth(mail) {
   return 'ok';
 }
 
-/** Klaidos: 'missing' (migracija 018), 'failed' (buvo per paskutinę parą), 'ok'. */
+/** Klaidos: 'missing' (migracija 019), 'failed' (buvo per paskutinę parą), 'ok'. */
 export function errorsHealth(errors) {
   if (!errors) return 'missing';
   return errors.day > 0 ? 'failed' : 'ok';

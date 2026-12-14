@@ -1,5 +1,5 @@
 <?php
-// Sistemos būsena (migracija 018): cron paleidimų įrašai ir senų įrašų valymas.
+// Sistemos būsena (migracija 019): cron paleidimų įrašai ir senų įrašų valymas.
 // Skaito ir rodo – public/api/admin/busena.php.
 declare(strict_types=1);
 
@@ -9,10 +9,10 @@ const STATUS_KEEP_DAYS = 30; // cron paleidimai ir klaidos laikomi tiek dienų
 
 function status_ready(): bool
 {
-    return has_migration('018_busena');
+    return has_migration('019_busena');
 }
 
-/** Įrašo, kad cron pradėjo darbą. Grąžina įrašo id (null – migracija 018 dar nepaleista). */
+/** Įrašo, kad cron pradėjo darbą. Grąžina įrašo id (null – migracija 019 dar nepaleista). */
 function cron_run_start(string $job): ?int
 {
     if (!status_ready()) {
