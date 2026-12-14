@@ -1,6 +1,6 @@
 // Puslapio apačios stulpeliai (src/js/layout.js -> buildFooter).
 // `key` – teksto raktas i18n, `href` – nuoroda. Be `href` rodomas paprastas tekstas.
-// TODO: komanda turi įrašyti tikrus kontaktus ir socialinių tinklų nuorodas.
+// TODO: komanda turi įrašyti adresą, darbo laiką ir socialinių tinklų nuorodas.
 export const footerColumns = [
   {
     titleKey: 'footer.col.platform',
@@ -23,8 +23,8 @@ export const footerColumns = [
   {
     titleKey: 'footer.col.contact',
     items: [
-      { key: 'footer.sample.email' },
-      { key: 'footer.sample.phone' },
+      { text: 'info@voluntis.lt', href: 'mailto:info@voluntis.lt' },
+      { text: '+370 615 87724', href: 'tel:+37061587724' },
       { key: 'footer.sample.address' },
       { key: 'footer.sample.hours' },
     ],
