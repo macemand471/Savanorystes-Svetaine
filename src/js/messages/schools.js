@@ -83,7 +83,7 @@ export default {
       'Patikrintos organizacijos – po savo veiklų. Mokyklos organizuotų veiklų valandas patvirtina mokytojai.',
     'schools.faq4.q': 'Kaip valandos patenka į el. dienyną?',
     'schools.faq4.a':
-      'Mokytojas atsisiunčia klasės valandų failą (CSV) ir perkelia jį į elektroninį dienyną.',
+      'Mokytojas atsisiunčia klasės valandų failą (Excel arba Word) ir perkelia jį į elektroninį dienyną.',
     'schools.dialogTitle': 'Prijungti mokyklą',
     'schools.dialogText': 'Palikite kontaktus, ir mes su jumis susisieksime.',
     'schools.schoolName': 'Mokyklos pavadinimas',
@@ -174,7 +174,7 @@ export default {
       'Verified organisations confirm hours after their activities. Teachers confirm hours for activities run by the school.',
     'schools.faq4.q': 'How do hours get into the e-diary?',
     'schools.faq4.a':
-      'The teacher downloads the class hours file (CSV) and moves it into the electronic diary.',
+      'The teacher downloads the class hours file (Excel or Word) and moves it into the electronic diary.',
     'schools.dialogTitle': 'Connect your school',
     'schools.dialogText': 'Leave your details and we will get in touch.',
     'schools.schoolName': 'School name',

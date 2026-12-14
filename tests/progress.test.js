@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   classStatus,
-  classToCsv,
+  classToDocx,
   classToXlsxSheet,
   downloadCsv,
   REVOKE_DELAY_MS,
@@ -73,37 +73,37 @@ describe('generateClassCode', () => {
   });
 });
 
-describe('classToCsv', () => {
+describe('classToDocx', () => {
   const klass = {
     name: '10A',
     requiredHours: 10,
     students: [
       { name: 'Jonas', confirmedHours: 4.5 },
-      { name: '=HYPERLINK("x")', confirmedHours: 10 },
+      { name: 'Austėja', confirmedHours: 10 },
     ],
   };
-  const csv = classToCsv(klass, ['Mokinys', 'Klasė', 'Val.', 'Norma', 'Pažanga']);
-  const lines = csv.split('\r\n');
+  const text = new TextDecoder().decode(
+    classToDocx(klass, {
+      title: 'Socialinė-pilietinė veikla',
+      dateLabel: 'Atsisiųsta',
+      date: '2026-12-14',
+      headers: ['Mokinys', 'Klasė', 'Val.', 'Norma', 'Pažanga', 'Būsena'],
+      status: { done: 'Įvykdyta', progress: 'Vyksta', notStarted: 'Nepradėta' },
+      doneLabel: 'Normą įvykdė',
+      of: 'iš',
+      formatNumber: (n) => String(n).replace('.', ','),
+    }),
+  );
 
-  it('naudoja „;“ skirtuką ir lietuvišką dešimtainį kablelį', () => {
-    expect(lines[0]).toBe('Mokinys;Klasė;Val.;Norma;Pažanga');
-    expect(lines[1]).toBe('Jonas;10A;4,5;10;45%');
+  it('Word dokumente – mokiniai, valandos su kableliu ir suvestinė', () => {
+    expect(text).toContain('word/document.xml');
+    expect(text).toContain('Socialinė-pilietinė veikla · 10A');
+    expect(text).toContain('>4,5<');
+    expect(text).toContain('Normą įvykdė: 1 iš 2');
   });
 
-  it('apsaugo nuo formulių įterpimo', () => {
-    expect(lines[2].startsWith(`"'=HYPERLINK(""x"")"`)).toBe(true);
-  });
-
-  it('prideda būsenos stulpelį, kai duoti būsenų tekstai', () => {
-    const labels = { done: 'Įvykdyta', progress: 'Vyksta', notStarted: 'Nepradėta' };
-    const withStatus = classToCsv(klass, ['M', 'K', 'V', 'N', 'P', 'B'], labels).split('\r\n');
-    expect(withStatus[1]).toBe('Jonas;10A;4,5;10;45%;Vyksta');
-    expect(withStatus[2].endsWith(';Įvykdyta')).toBe(true);
-  });
-
-  it('norma su puse valandos irgi su kableliu (kitaip Excel ją paverstų data)', () => {
-    const half = classToCsv({ ...klass, requiredHours: 12.5 }, ['M', 'K', 'V', 'N', 'P']);
-    expect(half.split('\r\n')[1]).toBe('Jonas;10A;4,5;12,5;36%');
+  it('mokiniai surikiuoti pagal abėcėlę', () => {
+    expect(text.indexOf('Austėja')).toBeLessThan(text.indexOf('Jonas'));
   });
 });
 

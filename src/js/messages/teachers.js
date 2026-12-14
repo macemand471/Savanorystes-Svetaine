@@ -38,11 +38,11 @@ export default {
     'teachers.pendingText': 'Mokyklos veiklos, kurių valandas patvirtinate jūs.',
     'teachers.pendingEmpty': 'Viskas patvirtinta. Naujų prašymų nėra.',
     'teachers.exportText':
-      'Atsisiųskite klasės valandas Excel failu: tvarkinga lentelė, kurią patogu peržiūrėti ir spausdinti. Jei el. dienynas prašo CSV, rinkitės CSV.',
+      'Atsisiųskite klasės valandas: Excel – lentelė, kurią patogu peržiūrėti ir skaičiuoti, Word – dokumentas, kurį patogu spausdinti ar siųsti.',
     'teachers.exportColumns': 'Faile bus stulpeliai:',
     'teachers.exportClass': 'Klasė',
     'teachers.exportProgress': 'Pažanga',
-    'teachers.download': 'Atsisiųsti CSV',
+    'teachers.downloadWord': 'Atsisiųsti Word',
     'teachers.downloadExcel': 'Atsisiųsti Excel',
     'teachers.exportTitle': 'Socialinė-pilietinė veikla',
     'teachers.exportDate': 'Atsisiųsta',
@@ -87,7 +87,7 @@ export default {
       'Po veiklos atidarykite „Laukia patvirtinimo“ ir spauskite „Patvirtinti“.',
     'teachers.guide11.title': 'Perkelkite į el. dienyną',
     'teachers.guide11.text':
-      'Skiltyje „Eksportas“ paspauskite „Atsisiųsti Excel“ (arba CSV, jei jo prašo el. dienynas) ir perkelkite valandas į el. dienyną.',
+      'Skiltyje „Eksportas“ paspauskite „Atsisiųsti Excel“ arba „Atsisiųsti Word“ ir perkelkite valandas į el. dienyną.',
     'teachers.faqEyebrow': 'Dažni klausimai',
     'teachers.faqTitle': 'Mokytojų klausimai',
     'teachers.faq1.q': 'Kaip mokiniai prisijungia prie klasės?',
@@ -101,7 +101,7 @@ export default {
       'Organizacija, kurios veikloje mokinys dalyvavo. Jei veiklą organizavo mokykla, valandas patvirtinate jūs skiltyje „Laukia patvirtinimo“.',
     'teachers.faq4.q': 'Kaip perkelti valandas į el. dienyną?',
     'teachers.faq4.a':
-      'Skiltyje „Eksportas“ atsisiųskite Excel arba CSV failą ir perkelkite valandas į dienyną.',
+      'Skiltyje „Eksportas“ atsisiųskite Excel arba Word failą ir perkelkite valandas į dienyną.',
     'teachers.dialogTitle': 'Nauja klasė',
     'teachers.dialogText': 'Įrašykite klasę ir mokyklą. Gausite naują klasės kodą.',
     'teachers.className': 'Klasė',
@@ -154,11 +154,11 @@ export default {
     'teachers.pendingText': 'School activities whose hours you confirm.',
     'teachers.pendingEmpty': 'Everything is confirmed. No new requests.',
     'teachers.exportText':
-      'Download the class hours as an Excel file: a tidy table that is easy to read and print. If the electronic diary asks for CSV, choose CSV.',
+      'Download the class hours: Excel is a table that is easy to read and calculate, Word is a document that is easy to print or send.',
     'teachers.exportColumns': 'The file has these columns:',
     'teachers.exportClass': 'Class',
     'teachers.exportProgress': 'Progress',
-    'teachers.download': 'Download CSV',
+    'teachers.downloadWord': 'Download Word',
     'teachers.downloadExcel': 'Download Excel',
     'teachers.exportTitle': 'Social and civic activity',
     'teachers.exportDate': 'Downloaded',
@@ -201,7 +201,7 @@ export default {
     'teachers.guide10.text': 'After the activity, open “Waiting for approval” and press “Confirm”.',
     'teachers.guide11.title': 'Move them to the e-diary',
     'teachers.guide11.text':
-      'Under “Export”, press “Download Excel” (or CSV if the e-diary asks for it) and add the hours to the e-diary.',
+      'Under “Export”, press “Download Excel” or “Download Word” and add the hours to the e-diary.',
     'teachers.faqEyebrow': 'FAQ',
     'teachers.faqTitle': 'Teachers’ questions',
     'teachers.faq1.q': 'How do students join a class?',
@@ -214,7 +214,7 @@ export default {
       'The organisation whose activity the student joined. If the school ran the activity, you confirm the hours under “Waiting for approval”.',
     'teachers.faq4.q': 'How do I move hours to the e-diary?',
     'teachers.faq4.a':
-      'Download the Excel or CSV file under “Export” and add the hours to the diary.',
+      'Download the Excel or Word file under “Export” and add the hours to the diary.',
     'teachers.dialogTitle': 'New class',
     'teachers.dialogText': 'Enter the class and school. You will get a new class code.',
     'teachers.className': 'Class',

@@ -28,7 +28,8 @@ export default {
     'home.help.teachers.p2.text':
       'Valandas patvirtina organizacija arba jūs, jei veiklą organizavo mokykla.',
     'home.help.teachers.p3.title': 'Perkėlimas į el. dienyną',
-    'home.help.teachers.p3.text': 'Valandas atsisiunčiate CSV failu ir perkeliate į el. dienyną.',
+    'home.help.teachers.p3.text':
+      'Valandas atsisiunčiate Excel arba Word failu ir perkeliate į el. dienyną.',
     'home.help.teachers.cta': 'Daugiau mokytojams',
 
     // 5. Mokykloms
@@ -96,7 +97,8 @@ export default {
     'home.help.teachers.p2.text':
       'Hours are confirmed by the organisation, or by you if the school ran the activity.',
     'home.help.teachers.p3.title': 'Move hours to the e-diary',
-    'home.help.teachers.p3.text': 'Download the hours as a CSV file and move them to the e-diary.',
+    'home.help.teachers.p3.text':
+      'Download the hours as an Excel or Word file and move them to the e-diary.',
     'home.help.teachers.cta': 'More for teachers',
 
     'home.help.schools.title': 'Voluntis for schools',

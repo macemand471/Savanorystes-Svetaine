@@ -51,6 +51,11 @@ function cellXml(value, { fill = '', center = false, ...textStyle } = {}) {
   );
 }
 
+/** Ar langelyje skaičius (pvz. 12, „4,5“, „45%“)? Tokius centruojame. */
+function isNumberLike(value) {
+  return typeof value === 'number' || /^\d[\d.,]*\s?%?$/.test(String(value));
+}
+
 /**
  * Lentelė per visą puslapio plotį: stulpelių pavadinimai balti ant žalios, kitos eilutės su
  * plonais rėmeliais. Skaičiai centruojami. highlight(row) – ar eilutę paryškinti šviesiai žaliai.
@@ -67,7 +72,7 @@ function tableXml(headers, rows, highlight) {
     .map((row) => {
       const fill = highlight(row) ? LIGHT_GREEN : '';
       const cells = row
-        .map((value) => cellXml(value, { fill, center: typeof value === 'number' }))
+        .map((value) => cellXml(value, { fill, center: isNumberLike(value) }))
         .join('');
       return `<w:tr>${cells}</w:tr>`;
     })
