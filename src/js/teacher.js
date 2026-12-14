@@ -55,6 +55,7 @@ import {
 } from './schoolActivities.js';
 import { loadSchoolTeachers, renderSchoolTeachers } from './schoolTeachers.js';
 import { askDeleteClass } from './classDelete.js';
+import { loadSchoolClasses, renderSchoolClasses } from './schoolClasses.js';
 import {
   fetchTeacherClasses,
   fromServer,
@@ -1069,6 +1070,7 @@ function setupDeleteClass() {
       selectedId = classes[0]?.id;
       render(lang());
       flashStatus(status, `${t('sch.classDeleted', lang())}: ${klass.name}`);
+      loadSchoolClasses(lang());
       document.getElementById('klases').focus();
     });
   });
@@ -1093,10 +1095,14 @@ function render(language) {
   renderHead(language);
   document.getElementById('klases').hidden = !classesLoaded;
   // Mokyklos erdvėje – dar ir skiltis „Jūsų mokytojai“ (ji nepriklauso nuo pasirinktos klasės).
-  if (inSchool) renderSchoolTeachers(language);
+  if (inSchool) {
+    renderSchoolClasses(language);
+    renderSchoolTeachers(language);
+  }
   renderClassCards(language);
   // Dar nėra nė vienos klasės: vietoj klasės suvestinės – kvietimas sukurti pirmą.
-  document.querySelector('[data-no-classes]').hidden = Boolean(klass);
+  // Mokyklos erdvėje tuščią sąrašą paaiškina „Visos klasės“ (schoolClasses.js).
+  document.querySelector('[data-no-classes]').hidden = Boolean(klass) || inSchool;
   document.querySelector('[data-class-block]').hidden = !klass;
   if (!klass) return;
   renderClassHead(klass, language);
@@ -1148,7 +1154,15 @@ fetchTeacherClasses().then(async (result) => {
   render(lang());
 });
 // Mokyklos erdvėje – mokytojai, nurodę šią mokyklą, ir patvirtintų mokytojų klasės.
-if (inSchool) loadSchoolTeachers();
+// Ir „Visos klasės“ kortelės: paspaudus mokyklos pačios klasę, ji pasirenkama ir parodoma žemiau.
+if (inSchool) {
+  loadSchoolTeachers();
+  loadSchoolClasses(lang(), (id) => {
+    if (!classes.some((c) => c.id === id)) return;
+    selectClass(id);
+    document.querySelector('[data-class-block]').scrollIntoView({ behavior: 'smooth' });
+  });
+}
 getCurrentUser().then((user) => {
   showSchoolApproval(user);
   if (!user?.schoolName) return;

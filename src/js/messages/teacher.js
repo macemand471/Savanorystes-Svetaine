@@ -149,6 +149,11 @@ export default {
     // Mokyklos erdvėje klasių nekuriama: jas kuria mokytojai.
     // Serverio klaida, jei klasę bandytų kurti ne mokytojas (public/api/mokytojas/klase.php).
     'classes.teacherOnly': 'Klases gali kurti tik mokytojai.',
+    // Mokyklos skiltis „Klasės“ (src/js/schoolClasses.js).
+    'sch.allClassesTitle': 'Visos klasės',
+    'sch.noStudents': 'Nėra mokinių',
+    'sch.allClassesText':
+      'Jūsų mokytojų ir mokyklos klasės. Paspauskite klasę ir pamatysite jos mokinius ir valandas.',
     // Klasės trynimas mokyklos erdvėje (src/js/classDelete.js).
     'sch.deleteClass': 'Ištrinti klasę',
     'sch.deleteClassAsk':
@@ -157,7 +162,7 @@ export default {
     'sch.classDeleted': 'Klasė ištrinta',
     'sch.noClassesTitle': 'Klases kuria mokytojai',
     'sch.noClassesText':
-      'Mokykla klasių nekuria. Kai patvirtinsite savo mokytojus, jų klases matysite skiltyje „Jūsų mokytojai“.',
+      'Klasių dar nėra. Klases kuria mokytojai: kai patvirtinsite savo mokytojus, jų klases matysite čia.',
     'sch.teachersTitle': 'Jūsų mokytojai',
     'sch.teachersText':
       'Mokytojai, kurie registruodamiesi nurodė jūsų mokyklą. Kai mokytoją patvirtinsite, matysite jo klases ir mokinių valandas.',
@@ -319,6 +324,10 @@ export default {
     'sch.notApproved':
       'The Voluntis team is still checking your school. Once it is approved, you can create activities.',
     'classes.teacherOnly': 'Only teachers can create classes.',
+    'sch.allClassesTitle': 'All classes',
+    'sch.noStudents': 'No students',
+    'sch.allClassesText':
+      'Classes of your teachers and your school. Select a class to see its students and hours.',
     'sch.deleteClass': 'Delete class',
     'sch.deleteClassAsk':
       'Delete class {name}? Students keep their accounts and confirmed hours, but will no longer be in this class. The class code and announcements will be removed.',
@@ -326,7 +335,7 @@ export default {
     'sch.classDeleted': 'Class deleted',
     'sch.noClassesTitle': 'Teachers create classes',
     'sch.noClassesText':
-      'Schools do not create classes. Once you confirm your teachers, you will see their classes in “Your teachers”.',
+      'No classes yet. Teachers create classes: once you confirm your teachers, you will see their classes here.',
     'sch.teachersTitle': 'Your teachers',
     'sch.teachersText':
       'Teachers who named your school when they signed up. Once you confirm a teacher, you will see their classes and students’ hours.',

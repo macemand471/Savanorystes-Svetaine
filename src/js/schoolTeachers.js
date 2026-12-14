@@ -10,6 +10,7 @@ import { el, flashStatus } from './layout.js';
 import { postJson } from './auth.js';
 import { studentStatus } from './progress.js';
 import { deleteClassButton } from './classDelete.js';
+import { loadSchoolClasses } from './schoolClasses.js';
 
 // Skilties būsena: 'loading', 'ready', 'needsMigration', 'notApproved' arba 'error'.
 let state = 'loading';
@@ -80,6 +81,9 @@ function renderWaiting(list, language) {
 /** Vienos klasės lentelė: mokinys, valandos iš normos ir būsena (tik peržiūrai). */
 function classTable(klass, language) {
   const wrap = el('div', 't-table-wrap');
+  // Į šią lentelę veda klasės kortelė skiltyje „Klasės“ (schoolClasses.js).
+  wrap.id = `sc-class-${klass.id}`;
+  wrap.tabIndex = -1;
   const table = el('table', 't-table');
   table.append(
     el(
@@ -169,7 +173,7 @@ function classDeleted(klass) {
       `${t(key, currentLanguage)}${ok ? `: ${klass.name}` : ''}`,
       ok ? 4000 : 8000,
     );
-    await loadSchoolTeachers();
+    await Promise.all([loadSchoolTeachers(), loadSchoolClasses(currentLanguage)]);
     document.querySelector('#mokytojai h2')?.focus();
   };
 }
@@ -225,6 +229,7 @@ async function decide(teacher, action) {
       ? 'sch.teacherConfirmed'
       : 'sch.teacherRemoved';
   flashStatus(status, `${t(key, currentLanguage)}${ok ? `: ${teacher.name}` : ''}`);
-  await loadSchoolTeachers();
+  // Patvirtinus ar atmetus mokytoją keičiasi ir „Visos klasės“.
+  await Promise.all([loadSchoolTeachers(), loadSchoolClasses(currentLanguage)]);
   document.querySelector('#mokytojai h2')?.focus();
 }

@@ -1,6 +1,6 @@
 <?php
 // GET /api/mokykla/analitika.php – mokyklos analitika: visų mokyklos klasių valandų suvestinė.
-// Atsakymas: { ok: true, classes: [{ name, owner, requiredHours, students, done, inProgress,
+// Atsakymas: { ok: true, classes: [{ id, name, owner, requiredHours, students, done, inProgress,
 //   notStarted, hours }] }. owner – mokytojo vardas arba null (klasę sukūrė pati mokykla).
 // Tik skaičiai, be mokinių vardų. Mato tik komandos patvirtinta mokykla (kitaip 403 sch.notApproved).
 // Administratorius gali atidaryti mokyklos erdvę – jam sąrašas tuščias.
