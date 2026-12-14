@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   classStatus,
   classToCsv,
+  classToXlsxSheet,
   downloadCsv,
   REVOKE_DELAY_MS,
   filterClasses,
@@ -93,6 +94,13 @@ describe('classToCsv', () => {
     expect(lines[2].startsWith(`"'=HYPERLINK(""x"")"`)).toBe(true);
   });
 
+  it('prideda būsenos stulpelį, kai duoti būsenų tekstai', () => {
+    const labels = { done: 'Įvykdyta', progress: 'Vyksta', notStarted: 'Nepradėta' };
+    const withStatus = classToCsv(klass, ['M', 'K', 'V', 'N', 'P', 'B'], labels).split('\r\n');
+    expect(withStatus[1]).toBe('Jonas;10A;4,5;10;45%;Vyksta');
+    expect(withStatus[2].endsWith(';Įvykdyta')).toBe(true);
+  });
+
   it('norma su puse valandos irgi su kableliu (kitaip Excel ją paverstų data)', () => {
     const half = classToCsv({ ...klass, requiredHours: 12.5 }, ['M', 'K', 'V', 'N', 'P']);
     expect(half.split('\r\n')[1]).toBe('Jonas;10A;4,5;12,5;36%');
@@ -118,5 +126,49 @@ describe('downloadCsv', () => {
     expect(URL.revokeObjectURL).not.toHaveBeenCalled();
     vi.advanceTimersByTime(REVOKE_DELAY_MS);
     expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:test');
+  });
+});
+
+describe('classToXlsxSheet', () => {
+  const klass = {
+    name: '8B',
+    requiredHours: 10,
+    students: [
+      { name: 'Žygimantas', confirmedHours: 0 },
+      { name: 'Austėja', confirmedHours: 12 },
+      { name: 'Jonas', confirmedHours: 4.5 },
+    ],
+  };
+  const sheet = classToXlsxSheet(klass, {
+    title: 'Socialinė-pilietinė veikla',
+    dateLabel: 'Atsisiųsta',
+    date: '2026-12-14',
+    headers: ['Mokinys', 'Klasė', 'Valandos', 'Norma', 'Pažanga', 'Būsena'],
+    status: { done: 'Įvykdyta', progress: 'Vyksta', notStarted: 'Nepradėta' },
+    doneLabel: 'Normą įvykdė',
+    of: 'iš',
+  });
+  const values = (row) => row.map((cell) => cell.value);
+
+  it('viršuje pavadinimas su klase, po jo stulpelių pavadinimai', () => {
+    expect(sheet.rows[0][0].value).toBe('Socialinė-pilietinė veikla · 8B');
+    expect(values(sheet.rows[3])).toEqual([
+      'Mokinys',
+      'Klasė',
+      'Valandos',
+      'Norma',
+      'Pažanga',
+      'Būsena',
+    ]);
+  });
+
+  it('mokiniai surikiuoti pagal abėcėlę, valandos ir pažanga – skaičiai', () => {
+    expect(values(sheet.rows[4])).toEqual(['Austėja', '8B', 12, 10, 1, 'Įvykdyta']);
+    expect(values(sheet.rows[5])).toEqual(['Jonas', '8B', 4.5, 10, 0.45, 'Vyksta']);
+    expect(values(sheet.rows[6])).toEqual(['Žygimantas', '8B', 0, 10, 0, 'Nepradėta']);
+  });
+
+  it('apačioje suvestinė', () => {
+    expect(sheet.rows.at(-1)[0].value).toBe('Normą įvykdė: 1 iš 3');
   });
 });
