@@ -32,12 +32,6 @@
                 data-open="nauja-veikla"
                 data-i18n="tch.newActivity"
               ></button>
-              <button
-                class="h-btn h-btn-line"
-                type="button"
-                data-open="nauja-klase"
-                data-i18n="tch.newClass"
-              ></button>
             </div>
             <p class="p-status m-created" role="status" data-activity-status></p>
           </div>
@@ -65,16 +59,10 @@
           <!-- Klasių kortelės: paspaudus parodoma tos klasės suvestinė -->
           <ul class="m-classes" data-classes></ul>
 
-          <!-- Kol nėra nė vienos klasės – kvietimas sukurti pirmą -->
+          <!-- Klases kuria tik mokytojai, todėl mokykla mygtuko „Nauja klasė“ neturi -->
           <div class="m-no-classes" data-no-classes hidden>
-            <h3 data-i18n="tch.noClassesTitle"></h3>
-            <p data-i18n="tch.noClassesText"></p>
-            <button
-              class="h-btn h-btn-green"
-              type="button"
-              data-open="nauja-klase"
-              data-i18n="tch.newClass"
-            ></button>
+            <h3 data-i18n="sch.noClassesTitle"></h3>
+            <p data-i18n="sch.noClassesText"></p>
           </div>
 
           <div class="m-class" data-class-block>
@@ -298,32 +286,6 @@
         ></button>
         <p class="p-status" role="status" data-qr-status></p>
       </div>
-    </dialog>
-
-    <!-- Langas „Nauja klasė“ -->
-    <dialog class="p-dialog" id="nauja-klase" aria-labelledby="nauja-klase-pavadinimas">
-      <form class="p-dialog-inner p-form" data-new-class novalidate>
-        <div class="p-dialog-head">
-          <h2 id="nauja-klase-pavadinimas" data-i18n="teachers.dialogTitle"></h2>
-          <button class="p-close" type="button" data-close data-i18n-label="common.close">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-          </button>
-        </div>
-        <p data-i18n="tch.classDialogText"></p>
-        <label class="h-field">
-          <span data-i18n="teachers.className"></span>
-          <input
-            type="text"
-            name="className"
-            maxlength="10"
-            required
-            data-i18n-placeholder="teachers.classHint"
-            aria-describedby="klaida-className"
-          />
-          <span class="h-error" id="klaida-className" data-error="className"></span>
-        </label>
-        <button class="h-btn h-btn-green" type="submit" data-i18n="teachers.createButton"></button>
-      </form>
     </dialog>
 
     <!-- Langas „Redaguoti klasę“: pavadinimas, valandų norma, aprašymas -->

@@ -770,6 +770,7 @@ async function createClass(name) {
 
 function setupNewClass() {
   const dialog = document.getElementById('nauja-klase');
+  if (!dialog) return; // mokyklos erdvėje klasių nekuriama – ten šio lango nėra
   setupDialog(dialog);
   const form = document.querySelector('[data-new-class]');
   const submit = form.querySelector('[type="submit"]');
