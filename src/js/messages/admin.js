@@ -1,6 +1,7 @@
 // Administratoriaus erdvės (admin/) tekstai (lt ir en). Skydelį naudoja tik komanda.
 export default {
   lt: {
+    'adm.pageTitle': 'Administratoriaus skydelis – Voluntis',
     'nav.admin': 'Skydelis',
     'nav.users': 'Vartotojai',
     'nav.questions': 'Klausimai',
@@ -96,6 +97,7 @@ export default {
     'adm.cancel': 'Atšaukti',
   },
   en: {
+    'adm.pageTitle': 'Admin dashboard – Voluntis',
     'nav.admin': 'Dashboard',
     'nav.users': 'Users',
     'nav.questions': 'Questions',

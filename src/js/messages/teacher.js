@@ -81,7 +81,7 @@ export default {
     'tch.emptyText': 'Sukurkite pirmąją mokyklos veiklą, pvz. talką ar renginį.',
     'tch.activitiesPageTitle': 'Mokyklos veiklos – Voluntis',
     'tch.yourActivities': 'Jūsų sukurtos veiklos',
-    'tch.savedLocally': 'Kol kas veiklos išsaugomos tik šioje naršyklėje. Mokiniai jų dar nemato.',
+    'tch.onlyChosenClasses': 'Šias veiklas mato tik pažymėtų klasių mokiniai.',
     'tch.seeActivities': 'Peržiūrėti mokyklos veiklas',
     'tch.activityDialogTitle': 'Nauja mokyklos veikla',
     'tch.activityDialogText':
@@ -239,8 +239,7 @@ export default {
     'tch.emptyText': 'Create your first school activity, for example a clean-up or an event.',
     'tch.activitiesPageTitle': 'School activities – Voluntis',
     'tch.yourActivities': 'Activities you created',
-    'tch.savedLocally':
-      'For now, activities are saved only in this browser. Students cannot see them yet.',
+    'tch.onlyChosenClasses': 'Only students in the classes you chose can see these activities.',
     'tch.seeActivities': 'See school activities',
     'tch.activityDialogTitle': 'New school activity',
     'tch.activityDialogText':

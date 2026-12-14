@@ -2,6 +2,7 @@
 // Mokiniams kreipiamės „tu“, mokytojams, mokykloms ir organizacijoms – „jūs“.
 export default {
   lt: {
+    'home.pageTitle': 'Voluntis – savanorystė Vilniaus mokiniams',
     // 3. Mokiniams
     'home.help.students.title': 'Voluntis mokiniams',
     'home.help.students.lead':
@@ -75,6 +76,7 @@ export default {
     'footer.sample.accessibility': '[Prieinamumas]',
   },
   en: {
+    'home.pageTitle': 'Voluntis – volunteering for Vilnius students',
     'home.help.students.title': 'Voluntis for students',
     'home.help.students.lead':
       'Find an activity close to home, sign up and see how many hours you already have.',

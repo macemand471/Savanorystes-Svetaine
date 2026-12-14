@@ -25,8 +25,13 @@
 }
 
 /* Eilutė: kairėje informacija, apačioje (plačiau – dešinėje) būsena ir mygtukai */
-.adm-row {
+.g-row.adm-row {
   grid-template-columns: 1fr;
+}
+
+/* Telefone informacija per visą plotį (bendroje .g-row ji pradedama 2 stulpelyje, po data) */
+.adm-row .g-row-main {
+  grid-column: 1 / -1;
 }
 
 .adm-actions {
@@ -57,7 +62,7 @@
 }
 
 @media (min-width: 720px) {
-  .adm-row {
+  .g-row.adm-row {
     grid-template-columns: 1fr auto;
   }
 

@@ -318,7 +318,9 @@ function renderClass(lang) {
 
   if (!klass) {
     title.textContent = t('join.noClassTitle', lang);
-    text.textContent = t('join.noClassText', lang);
+    // Jei prašymas jau išsiųstas, „Prisijungti prie klasės“ mygtuko nebėra – apie prašymą
+    // pasakoja pranešimas žemiau (renderRequest), todėl šio teksto nerodome.
+    text.textContent = myRequest ? '' : t('join.noClassText', lang);
     list.replaceChildren();
     return;
   }
