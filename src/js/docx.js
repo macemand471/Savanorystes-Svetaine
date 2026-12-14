@@ -9,6 +9,11 @@ const LIGHT_GREEN = 'EAF4EE';
 const GREY = '5F6B66';
 const BORDER = 'D5DCD8';
 
+// A4 plotis be 2 cm paraščių kairėje ir dešinėje (Word matuoja 1/20 taško: 1 cm = 567).
+const PAGE_WIDTH = 11906;
+const MARGIN = 1134;
+const TABLE_WIDTH = PAGE_WIDTH - 2 * MARGIN;
+
 const CONTENT_TYPES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
 <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
@@ -41,11 +46,11 @@ function paragraphXml(text, style = {}, after = 120) {
 }
 
 /** Vienas lentelės langelis. fill – fono spalva, center – centruoti tekstą. */
-function cellXml(value, { fill = '', center = false, ...textStyle } = {}) {
+function cellXml(value, width, { fill = '', center = false, ...textStyle } = {}) {
   const shading = fill ? `<w:shd w:val="clear" w:color="auto" w:fill="${fill}"/>` : '';
   const align = center ? '<w:jc w:val="center"/>' : '';
   return (
-    `<w:tc><w:tcPr>${shading}</w:tcPr>` +
+    `<w:tc><w:tcPr><w:tcW w:w="${width}" w:type="dxa"/>${shading}</w:tcPr>` +
     `<w:p><w:pPr><w:spacing w:after="0"/>${align}</w:pPr>${runXml(String(value), textStyle)}</w:p>` +
     '</w:tc>'
   );
@@ -57,6 +62,18 @@ function isNumberLike(value) {
 }
 
 /**
+ * Stulpelių pločiai: kuo ilgesnis ilgiausias tekstas stulpelyje, tuo platesnis stulpelis.
+ * Word būtinai reikia tikslių pločių, kitaip jis stulpelius suspaudžia iki vienos raidės.
+ */
+export function columnWidths(headers, rows) {
+  const lengths = headers.map((header, column) =>
+    Math.max(6, String(header).length, ...rows.map((row) => String(row[column] ?? '').length)),
+  );
+  const total = lengths.reduce((sum, length) => sum + length, 0);
+  return lengths.map((length) => Math.floor((length / total) * TABLE_WIDTH));
+}
+
+/**
  * Lentelė per visą puslapio plotį: stulpelių pavadinimai balti ant žalios, kitos eilutės su
  * plonais rėmeliais. Skaičiai centruojami. highlight(row) – ar eilutę paryškinti šviesiai žaliai.
  */
@@ -65,23 +82,26 @@ function tableXml(headers, rows, highlight) {
   const borders = ['top', 'left', 'bottom', 'right', 'insideH', 'insideV']
     .map((side) => `<w:${side} ${border}/>`)
     .join('');
+  const widths = columnWidths(headers, rows);
+  const grid = widths.map((width) => `<w:gridCol w:w="${width}"/>`).join('');
   const head = headers
-    .map((name) => cellXml(name, { fill: GREEN, color: 'FFFFFF', bold: true }))
+    .map((name, i) => cellXml(name, widths[i], { fill: GREEN, color: 'FFFFFF', bold: true }))
     .join('');
   const body = rows
     .map((row) => {
       const fill = highlight(row) ? LIGHT_GREEN : '';
       const cells = row
-        .map((value) => cellXml(value, { fill, center: isNumberLike(value) }))
+        .map((value, i) => cellXml(value, widths[i], { fill, center: isNumberLike(value) }))
         .join('');
       return `<w:tr>${cells}</w:tr>`;
     })
     .join('');
   return (
-    '<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/>' +
+    `<w:tbl><w:tblPr><w:tblW w:w="${TABLE_WIDTH}" w:type="dxa"/>` +
+    '<w:tblLayout w:type="fixed"/>' +
     `<w:tblBorders>${borders}</w:tblBorders>` +
     '<w:tblCellMar><w:left w:w="100" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar>' +
-    '</w:tblPr>' +
+    `</w:tblPr><w:tblGrid>${grid}</w:tblGrid>` +
     // Stulpelių pavadinimų eilutė kartojasi kiekvieno puslapio viršuje.
     `<w:tr><w:trPr><w:tblHeader/></w:trPr>${head}</w:tr>${body}</w:tbl>`
   );
@@ -109,8 +129,8 @@ export function buildDocx({
       ? `<w:p><w:pPr><w:spacing w:before="240"/></w:pPr>${runXml(summary, { bold: true })}</w:p>`
       : '',
     // A4 puslapis su 2 cm paraštėmis (1 cm = 567 vienetai).
-    '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/>' +
-      '<w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/>' +
+    `<w:sectPr><w:pgSz w:w="${PAGE_WIDTH}" w:h="16838"/>` +
+      `<w:pgMar w:top="${MARGIN}" w:right="${MARGIN}" w:bottom="${MARGIN}" w:left="${MARGIN}" w:header="567" w:footer="567" w:gutter="0"/>` +
       '</w:sectPr>',
   ].join('');
 

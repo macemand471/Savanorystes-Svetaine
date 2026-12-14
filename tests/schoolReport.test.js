@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildDocx } from '../src/js/docx.js';
+import { buildDocx, columnWidths } from '../src/js/docx.js';
 import { schoolReportData, schoolReportDocx, schoolReportXlsx } from '../src/js/schoolReport.js';
 
 const classes = [
@@ -52,5 +52,22 @@ describe('mokyklos ataskaita', () => {
   it('Word tekste specialūs simboliai pakeičiami', () => {
     const bytes = buildDocx({ title: 'A & <B>', headers: ['x'], rows: [['1']] });
     expect(text(bytes)).toContain('A &amp; &lt;B&gt;');
+  });
+});
+
+describe('Word lentelės stulpeliai', () => {
+  it('kiekvienas stulpelis turi plotį (kitaip Word juos suspaudžia)', () => {
+    const content = new TextDecoder().decode(
+      buildDocx({ title: 'T', headers: ['Klasė', 'Klasės vadovas'], rows: [['5a', 'Rasa K.']] }),
+    );
+    expect(content).toContain('<w:tblGrid><w:gridCol');
+    expect(content).toContain('<w:tblLayout w:type="fixed"/>');
+    expect(content).toContain('<w:tcW w:w=');
+  });
+
+  it('platesnis tekstas – platesnis stulpelis, kartu ne platesni už puslapį', () => {
+    const widths = columnWidths(['Klasė', 'Klasės vadovas'], [['5a', 'Andrius Š.']]);
+    expect(widths[1]).toBeGreaterThan(widths[0]);
+    expect(widths[0] + widths[1]).toBeLessThanOrEqual(9638);
   });
 });
