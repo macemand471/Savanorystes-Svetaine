@@ -149,6 +149,12 @@ export default {
     // Mokyklos erdvėje klasių nekuriama: jas kuria mokytojai.
     // Serverio klaida, jei klasę bandytų kurti ne mokytojas (public/api/mokytojas/klase.php).
     'classes.teacherOnly': 'Klases gali kurti tik mokytojai.',
+    // Klasės trynimas mokyklos erdvėje (src/js/classDelete.js).
+    'sch.deleteClass': 'Ištrinti klasę',
+    'sch.deleteClassAsk':
+      'Ištrinti klasę {name}? Mokiniai liks su savo paskyromis ir patvirtintomis valandomis, bet nebebus šioje klasėje. Klasės kodas ir skelbimai dings.',
+    'sch.deleteClassYes': 'Taip, ištrinti',
+    'sch.classDeleted': 'Klasė ištrinta',
     'sch.noClassesTitle': 'Klases kuria mokytojai',
     'sch.noClassesText':
       'Mokykla klasių nekuria. Kai patvirtinsite savo mokytojus, jų klases matysite skiltyje „Jūsų mokytojai“.',
@@ -313,6 +319,11 @@ export default {
     'sch.notApproved':
       'The Voluntis team is still checking your school. Once it is approved, you can create activities.',
     'classes.teacherOnly': 'Only teachers can create classes.',
+    'sch.deleteClass': 'Delete class',
+    'sch.deleteClassAsk':
+      'Delete class {name}? Students keep their accounts and confirmed hours, but will no longer be in this class. The class code and announcements will be removed.',
+    'sch.deleteClassYes': 'Yes, delete',
+    'sch.classDeleted': 'Class deleted',
     'sch.noClassesTitle': 'Teachers create classes',
     'sch.noClassesText':
       'Schools do not create classes. Once you confirm your teachers, you will see their classes in “Your teachers”.',

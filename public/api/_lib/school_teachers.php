@@ -170,3 +170,31 @@ function class_analytics(string $name, ?string $owner, float $requiredHours, arr
         'hours' => (float) array_sum($hours),
     ];
 }
+
+/**
+ * Ar mokykla gali ištrinti šią klasę: savo pačios klasę (sukurtą anksčiau, kai mokyklos dar galėjo
+ * kurti klases) arba patvirtinto savo mokytojo klasę. Kitos mokyklos ar nepatvirtinto mokytojo – ne.
+ */
+function school_can_delete_class(array $school, int $schoolUserId, int $classId): bool
+{
+    $sql = 'SELECT 1 FROM classes c WHERE c.id = :class AND (c.teacher_id = :own';
+    $params = ['class' => $classId, 'own' => $schoolUserId];
+    if (school_teachers_ready()) {
+        $sql .= " OR c.teacher_id IN (SELECT user_id FROM teachers
+                                      WHERE school_id = :sid AND school_status = 'confirmed')";
+        $params['sid'] = $school['id'];
+    }
+    $stmt = db()->prepare($sql . ')');
+    $stmt->execute($params);
+    return $stmt->fetchColumn() !== false;
+}
+
+/**
+ * Ištrina klasę. Duomenų bazė pati: mokiniams nuima klasę ir prašymus (SET NULL), ištrina klasės
+ * skelbimus ir klasės priskyrimą mokyklos veikloms (CASCADE). Mokinių paskyros ir patvirtintos
+ * valandos lieka – jos susietos su mokiniu, ne su klase.
+ */
+function delete_class(int $classId): void
+{
+    db()->prepare('DELETE FROM classes WHERE id = ?')->execute([$classId]);
+}

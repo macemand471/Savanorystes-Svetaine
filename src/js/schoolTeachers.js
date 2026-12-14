@@ -2,13 +2,14 @@
 //
 // Mokytojai, kurie registruodamiesi įrašė šios mokyklos pavadinimą, pirmiausia laukia patvirtinimo.
 // Mokykla juos patvirtina arba atmeta. Tik patvirtintų mokytojų klases (mokinius ir jų valandas)
-// mokykla mato – tik peržiūrai, keisti jas gali pats mokytojas.
+// mokykla mato peržiūrai (keisti jas gali pats mokytojas), o nereikalingą klasę mokykla gali ištrinti.
 // Duomenys – iš /api/mokykla/mokytojai.php, sprendimas – /api/mokykla/mokytojas.php.
 // Serveris pats tikrina, kad tai patvirtinta mokykla ir kad mokytojas tikrai jos.
 import { t } from './i18n.js';
 import { el, flashStatus } from './layout.js';
 import { postJson } from './auth.js';
 import { studentStatus } from './progress.js';
+import { deleteClassButton } from './classDelete.js';
 
 // Skilties būsena: 'loading', 'ready', 'needsMigration', 'notApproved' arba 'error'.
 let state = 'loading';
@@ -142,7 +143,12 @@ function renderConfirmed(list, language) {
       if (teacher.classes.length === 0) {
         details.append(el('p', 'p-small', t('sch.teacherNoClasses', language)));
       }
-      for (const klass of teacher.classes) details.append(classTable(klass, language));
+      for (const klass of teacher.classes) {
+        details.append(
+          classTable(klass, language),
+          deleteClassButton(klass, language, classDeleted(klass)),
+        );
+      }
       const remove = el('button', 'm-edit-class', t('sch.teacherRemove', language));
       remove.type = 'button';
       remove.setAttribute('aria-label', `${t('sch.teacherRemove', language)}: ${teacher.name}`);
@@ -151,6 +157,21 @@ function renderConfirmed(list, language) {
       return details;
     }),
   );
+}
+
+/** Po klasės trynimo: pranešimas ir sąrašas iš naujo. */
+function classDeleted(klass) {
+  return async (ok) => {
+    const status = document.querySelector('[data-teachers-status]');
+    const key = ok ? 'sch.classDeleted' : 'tch.saveFailed';
+    flashStatus(
+      status,
+      `${t(key, currentLanguage)}${ok ? `: ${klass.name}` : ''}`,
+      ok ? 4000 : 8000,
+    );
+    await loadSchoolTeachers();
+    document.querySelector('#mokytojai h2')?.focus();
+  };
 }
 
 /** Piešia visą skiltį pagal dabartinę būseną. Kviečiama ir pakeitus kalbą. */
