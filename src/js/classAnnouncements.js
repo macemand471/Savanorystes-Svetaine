@@ -1,8 +1,8 @@
 // Mokytojo skelbimai klasei: rašo tik mokytojas, klasės mokiniai skaito (/mokinys).
 // Tai ne pokalbis: mokiniai atsakyti negali, todėl nereikia moderuoti vaikų žinučių.
 // Tikri skelbimai saugomi duomenų bazėje (migracija 014, /api/mokytojas/skelbimai.php ir
-// /api/mokinys/skelbimai.php). Kol mokytojo erdvėje rodomos pavyzdinės klasės (nepaleista
-// migracija 010), skelbimai pavyzdinėms klasėms laikomi tik šioje naršyklėje (localStorage).
+// /api/mokinys/skelbimai.php). Kol klasės laikomos tik naršyklėje (nepaleista
+// migracija 010), jų skelbimai laikomi tik šioje naršyklėje (localStorage).
 import { postJson } from './auth.js';
 
 const STORAGE_KEY = 'voluntis.classAnnouncements';

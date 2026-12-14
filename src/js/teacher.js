@@ -1,10 +1,11 @@
 // Mokytojo erdvė (mokytojas/index.html): kelios klasės, mokinių valandos, mokyklos veiklų
 // valandų tvirtinimas, organizacijų patvirtintų valandų peržiūra, eksportas ir naujos mokyklos veiklos kūrimas (veiklų sąrašas – mokytojas/veiklos.html).
 // Puslapį mato tik prisijungęs mokytojas (žr. guardArea faile layout.js).
-// Klasės ir jų mokiniai – iš duomenų bazės (/api/mokytojas/klases.php). Kol serveryje nepaleista
-// migracija 010, rodomos pavyzdinės klasės (src/data/sampleTeacher.js). Mokyklos veiklų valandos,
-// laukiančios patvirtinimo, irgi ateina su klasėmis (migracija 011). Skelbimai klasėms – /api/mokytojas/skelbimai.php
-// (migracija 014); pavyzdinėms klasėms jie laikomi tik naršyklėje.
+// Klasės ir jų mokiniai – iš duomenų bazės (/api/mokytojas/klases.php). Pavyzdinių klasių nerodome:
+// kol serveris nepasiruošęs, matomos tik šioje naršyklėje sukurtos klasės (arba „Dar neturite klasių“).
+// Mokyklos veiklų valandos, laukiančios patvirtinimo, irgi ateina su klasėmis (migracija 011).
+// Skelbimai klasėms – /api/mokytojas/skelbimai.php (migracija 014); naršyklėje sukurtoms klasėms
+// jie laikomi tik naršyklėje.
 // Mokinių prašymai prisijungti prie klasės (migracija 012) ir mokinio šalinimas – /api/mokytojas/mokinys.php.
 // Tas pats skriptas veikia ir mokyklos erdvėje (mokykla/index.html, <body data-area="school">):
 // mokykla kuria savo klases ir veiklas tik savo mokiniams, serveris filtruoja pagal prisijungusį vartotoją.
@@ -13,7 +14,6 @@ import '../styles/pages.css';
 import '../styles/teachers.css';
 import '../styles/organization.css';
 import '../styles/teacher.css';
-import { sampleTeacher } from '../data/sampleTeacher.js';
 import { countText, t } from './i18n.js';
 import {
   el,
@@ -65,9 +65,12 @@ import { qrSvg } from './qr.js';
 
 const TABS = ['students', 'requests', 'pending', 'announcements', 'export'];
 
-// Pavyzdinės klasės (kopijos, kad galėtume keisti valandas ir sąrašus). Jas rodome tik tada,
+// Mokslo metai, rodomi viršuje šalia mokyklos pavadinimo.
+const SCHOOL_YEAR = '2026–2027';
+
+// Šioje naršyklėje sukurtos klasės (kopijos, kad galėtume keisti sąrašus). Jas rodome tik tada,
 // kai serveris atsakė, kad tikrų klasių dar nėra (migracija nepaleista, mokytojas nepatvirtintas).
-function sampleClasses() {
+function localClasses() {
   return loadAllClasses().map((c) => ({
     ...c,
     students: c.students.map((s) => ({ ...s, confirmed: [...s.confirmed] })),
@@ -76,15 +79,14 @@ function sampleClasses() {
   }));
 }
 
-// Puslapio būsena. Kol serveris neatsakė, klasių sąrašas tuščias ir skiltis „Klasės“ paslėpta –
-// kitaip tikras mokytojas akimirkai pamatytų pavyzdinius mokinius („Mokinys A“...).
+// Puslapio būsena. Kol serveris neatsakė, klasių sąrašas tuščias ir skiltis „Klasės“ paslėpta.
 let classes = [];
 let classesLoaded = false;
 let selectedId;
 let activeTab = 'students';
 // true – klasės saugomos duomenų bazėje (kuriame ir keičiame per API).
 let fromDatabase = false;
-// Visų klasių skelbimai. Pavyzdinėms klasėms – iš naršyklės, tikroms – iš duomenų bazės.
+// Visų klasių skelbimai. Naršyklėje sukurtoms klasėms – iš naršyklės, tikroms – iš duomenų bazės.
 let announcements = loadAnnouncements();
 
 const lang = () => document.documentElement.lang;
@@ -100,8 +102,8 @@ function saveErrorKey(data) {
     ? data.error
     : 'tch.saveFailed';
 }
-// Mokytojo mokykla iš serverio (/api/vartotojas.php). Kol neatėjo – pavyzdinis „[Mokykla]“.
-let schoolName = sampleTeacher.school;
+// Mokytojo mokykla iš serverio (/api/vartotojas.php). Kol neatėjo – tuščia (viršuje tik mokslo metai).
+let schoolName = '';
 // true – mokykla patvirtino šį mokytoją ir mato jo klases (migracija 015). Mokytojui tai parodome viršuje.
 let schoolSeesClasses = false;
 const number = (n, language) => n.toLocaleString(language === 'en' ? 'en-GB' : 'lt-LT');
@@ -125,7 +127,7 @@ export function teacherTotals(list) {
 // ---------- Viršus ----------
 
 function renderHead(language) {
-  const meta = [schoolName, `${sampleTeacher.schoolYear} ${t('tch.schoolYear', language)}`];
+  const meta = [schoolName, `${SCHOOL_YEAR} ${t('tch.schoolYear', language)}`].filter(Boolean);
   if (schoolSeesClasses) meta.push(t('tch.schoolSees', language));
   document.querySelector('[data-teacher-meta]').textContent = meta.join(' · ');
   const { waiting } = teacherTotals(classes);
@@ -391,7 +393,7 @@ function askStudentAction(student, button, kind) {
  * Grąžina, ar pavyko.
  */
 async function saveStudentAction(action, studentId) {
-  if (!fromDatabase) return true; // pavyzdinės klasės – keičiame tik puslapyje
+  if (!fromDatabase) return true; // naršyklėje sukurtos klasės – keičiame tik puslapyje
   try {
     const { data } = await postJson('/api/mokytojas/mokinys.php', { action, studentId });
     return data.ok === true;
@@ -511,7 +513,7 @@ function renderRequests(klass, language) {
 
 /**
  * Patvirtina arba atmeta mokinio valandas už mokyklos veiklą. Su duomenų baze – pirmiausia
- * išsaugo serveryje (/api/mokytojas/mokyklos-valanda.php), su pavyzdinėmis klasėmis – tik puslapyje.
+ * išsaugo serveryje (/api/mokytojas/mokyklos-valanda.php), su naršyklėje sukurtomis klasėmis – tik puslapyje.
  */
 async function decide(item, confirmed) {
   if (fromDatabase) {
@@ -775,8 +777,9 @@ function setupNewClass() {
     event.preventDefault();
     if (submit.disabled) return; // dvigubas paspaudimas – antros klasės nekuriame
     const language = lang();
-    const values = { ...Object.fromEntries(new FormData(form)), school: sampleTeacher.school };
-    const errors = validateNewClass(values);
+    const values = Object.fromEntries(new FormData(form));
+    // Tikriname tik pavadinimą: mokyklą žino serveris (laukelio „Mokykla“ šioje formoje nėra).
+    const errors = validateNewClass({ ...values, school: '-' });
     if (showFormErrors(form, ['className'], errors, language)) {
       form.elements.className.focus();
       return;
@@ -884,7 +887,7 @@ function renderAnnouncements(klass, language) {
 }
 
 /**
- * Išsaugo naują skelbimą: tikroms klasėms – duomenų bazėje, pavyzdinėms – naršyklėje.
+ * Išsaugo naują skelbimą: tikroms klasėms – duomenų bazėje, kitoms – naršyklėje.
  * Grąžina klaidas ({} – pavyko).
  */
 async function saveAnnouncement(classId, text) {
@@ -1060,17 +1063,17 @@ setupActivityDialog({
   onCreated: (activity) => showCreated(activity),
 });
 setupPage({ page: 'klases', render });
-// Tikros klasės iš duomenų bazės. Jei migracija dar nepaleista – lieka pavyzdinės.
+// Tikros klasės iš duomenų bazės. Jei migracija dar nepaleista – tik šioje naršyklėje sukurtos.
 fetchTeacherClasses().then(async (result) => {
   classesLoaded = true;
   if (!result.ready) {
-    classes = sampleClasses();
+    classes = localClasses();
     selectedId = classes[0]?.id;
     render(lang());
     return;
   }
   fromDatabase = true;
-  // Užrašas „Tai pavyzdys…“ nebereikalingas: klasės tikros (lieka tik prie kitų pavyzdinių dalių).
+  // Užrašas „Tai pavyzdys…“ nebereikalingas: klasės tikros.
   document.querySelector('[data-demo-note]').hidden = true;
   classes = result.classes;
   // Tikrų klasių skelbimai. Kol nepaleista migracija 014 – sąrašas tuščias, o paskelbti nepavyks.
