@@ -1745,19 +1745,19 @@ html.h-menu-locked .h-header.h-header {
 }
 
 /* ---------- Pranešimas apie slapukus (cookieNotice.js) ----------
-   Telefone – per visą plotį apačioje, kompiuteryje – nedidelė kortelė kairėje apačioje,
+   Telefone – žema juosta per visą plotį apačioje (tekstas ir mygtukas vienoje eilutėje,
+   kad neuždengtų pusės ekrano), kompiuteryje – nedidelė kortelė kairėje apačioje,
    kad neuždengtų mygtuko „Į viršų“ dešinėje. */
 .h-cookies {
   position: fixed;
-  right: 12px;
-  bottom: 12px;
-  left: 12px;
+  right: 8px;
+  bottom: 8px;
+  left: 8px;
   z-index: 30;
   display: flex;
-  flex-wrap: wrap;
-  gap: 12px 16px;
+  gap: 12px;
   align-items: center;
-  padding: 16px 18px;
+  padding: 10px 10px 10px 16px;
   border: 1px solid var(--color-line-dark);
   border-radius: 20px;
   background: var(--color-forest);
@@ -1766,10 +1766,10 @@ html.h-menu-locked .h-header.h-header {
 }
 
 .h-cookies-text {
-  flex: 1 1 260px;
+  flex: 1 1 0;
   margin: 0;
-  font-size: 15px;
-  line-height: 1.5;
+  font-size: 13px;
+  line-height: 1.4;
 }
 
 .h-cookies-more {
@@ -1786,8 +1786,9 @@ html.h-menu-locked .h-header.h-header {
 }
 
 .h-cookies-ok {
+  flex: none;
   min-height: 44px;
-  padding: 0 24px;
+  padding: 0 18px;
 }
 
 @media (min-width: 720px) {
@@ -1796,5 +1797,16 @@ html.h-menu-locked .h-header.h-header {
     bottom: 20px;
     left: 20px;
     max-width: 560px;
+    gap: 16px;
+    padding: 16px 18px;
+  }
+
+  .h-cookies-text {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .h-cookies-ok {
+    padding: 0 24px;
   }
 }

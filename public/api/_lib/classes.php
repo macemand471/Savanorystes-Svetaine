@@ -303,11 +303,11 @@ function class_owner_name(array $row): string
     return $row['school_name'] ?? ($row['first_name'] . ' ' . $row['last_name']);
 }
 
-/** Mokinio klasė (pavadinimas, aprašymas, mokytojas) arba null, jei prie klasės neprisijungęs. */
+/** Mokinio klasė (pavadinimas, aprašymas, valandų norma, mokytojas) arba null, jei prie klasės neprisijungęs. */
 function student_class(int $studentId): ?array
 {
     $stmt = db()->prepare(
-        'SELECT c.id, c.name, c.description, u.first_name, u.last_name, sc.name AS school_name
+        'SELECT c.id, c.name, c.description, c.required_hours, u.first_name, u.last_name, sc.name AS school_name
          FROM students s
          JOIN classes c ON c.id = s.class_id
          JOIN users u ON u.id = c.teacher_id
@@ -323,6 +323,7 @@ function student_class(int $studentId): ?array
         'id' => (int) $row['id'],
         'name' => $row['name'],
         'description' => $row['description'],
+        'requiredHours' => (float) $row['required_hours'],
         'teacher' => class_owner_name($row),
     ];
 }

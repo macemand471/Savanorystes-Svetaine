@@ -63,6 +63,15 @@ export async function changeSignup(activityId, action) {
 }
 
 /**
+ * Kiek valandų mokiniui privaloma: klasės norma, kurią nustatė mokytojas.
+ * Kol mokinys neprisijungęs prie klasės – numatyta (fallback) norma.
+ */
+export function requiredHoursFor(klass, fallback) {
+  const hours = Number(klass?.requiredHours);
+  return hours > 0 ? hours : fallback;
+}
+
+/**
  * Mokinio valandos iš jo veiklų: patvirtintos (confirmed) ir laukiančios patvirtinimo
  * (įvykusios, bet organizacija dar nepatvirtino). Būsimos ir atmestos neskaičiuojamos.
  */

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   hoursFromActivities,
+  requiredHoursFor,
   signupState,
   upcomingRegisteredIds,
 } from '../src/js/studentSignup.js';
@@ -50,5 +51,17 @@ describe('mokinio veiklos', () => {
 
   it('pažymimos tik būsimos veiklos, į kurias užsirašyta', () => {
     expect([...upcomingRegisteredIds(activities)]).toEqual([3]);
+  });
+});
+
+describe('requiredHoursFor', () => {
+  it('klasės norma, jei mokinys klasėje', () => {
+    expect(requiredHoursFor({ requiredHours: 20 }, 10)).toBe(20);
+    expect(requiredHoursFor({ requiredHours: 7.5 }, 10)).toBe(7.5);
+  });
+
+  it('be klasės ar be normos – numatyta', () => {
+    expect(requiredHoursFor(null, 10)).toBe(10);
+    expect(requiredHoursFor({ requiredHours: 0 }, 10)).toBe(10);
   });
 });

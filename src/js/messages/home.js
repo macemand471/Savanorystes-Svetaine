@@ -60,7 +60,7 @@ export default {
       'Po veiklos patvirtinate arba atmetate valandas, ir jas iš karto mato mokytojas.',
     'home.help.orgs.cta': 'Daugiau organizacijoms',
 
-    // 7. Puslapio apačia. Kontaktai – pavyzdiniai laukeliai, komanda įrašys tikrus.
+    // 7. Puslapio apačia (stulpeliai – src/data/footer.js).
     'footer.col.platform': 'Platforma',
     'footer.col.account': 'Paskyra',
     'footer.col.contact': 'Susisiekite su mumis',
@@ -68,11 +68,8 @@ export default {
     'footer.login': 'Prisijungti',
     'footer.register': 'Registruotis',
     'footer.forgot': 'Pamiršai slaptažodį?',
-    'footer.sample.address': '[Adresas]',
-    'footer.sample.hours': '[Darbo laikas]',
-    'footer.sample.terms': '[Naudojimo taisyklės]',
+    'footer.myArea': 'Mano erdvė',
     'footer.cookies': 'Slapukai',
-    'footer.sample.accessibility': '[Prieinamumas]',
   },
   en: {
     'home.pageTitle': 'Voluntis – volunteering for Vilnius students',
@@ -134,10 +131,7 @@ export default {
     'footer.login': 'Log in',
     'footer.register': 'Sign up',
     'footer.forgot': 'Forgot your password?',
-    'footer.sample.address': '[Address]',
-    'footer.sample.hours': '[Opening hours]',
-    'footer.sample.terms': '[Terms of use]',
+    'footer.myArea': 'My space',
     'footer.cookies': 'Cookies',
-    'footer.sample.accessibility': '[Accessibility]',
   },
 };

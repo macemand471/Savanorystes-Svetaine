@@ -9,6 +9,7 @@ import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { CITY_OUTLINE_URL, DATA_URL, VILNIUS_BOUNDS, cityGeoJSON, ringBounds } from './cityData.js';
 import { detailedStyle, hasDetailedTiles } from './detailedMapStyle.js';
 import { addSurroundings } from './mapSurroundings.js';
+import { getLang, t } from './i18n.js';
 
 // Pradinis vaizdas: visas miestas, pasuktas kampu (tikslų priartinimą parenka showWholeCity).
 export const CITY_VIEW = { center: [25.262, 54.695], zoom: 11.3, pitch: 50, bearing: -12 };
@@ -257,6 +258,22 @@ export function supportsWebGL() {
 }
 
 /**
+ * MapLibre mygtukų ir pranešimų tekstai mūsų kalba (be jų ekrano skaitytuvas skaito „Zoom in“).
+ * Kalba parenkama kuriant žemėlapį.
+ */
+export function mapLocale(lang) {
+  const keys = {
+    'NavigationControl.ZoomIn': 'map.zoomIn',
+    'NavigationControl.ZoomOut': 'map.zoomOut',
+    'NavigationControl.ResetBearing': 'map.resetBearing',
+    'AttributionControl.ToggleAttribution': 'map.toggleAttribution',
+    'Map.Title': 'map.title',
+    'Marker.Title': 'map.marker',
+  };
+  return Object.fromEntries(Object.entries(keys).map(([name, key]) => [name, t(key, lang)]));
+}
+
+/**
  * Sukuria žemėlapį elemente `container`. Grąžina MapLibre žemėlapį, kai jis jau nupieštas.
  * `options` – papildomi MapLibre nustatymai (pvz. kitas pradinis vaizdas).
  * Nepavykus (nėra WebGL ar duomenų) – meta klaidą, kurią puslapis parodo kaip pranešimą.
@@ -281,6 +298,7 @@ export async function createCityMap(container, options = {}) {
     attributionControl: { compact: true, customAttribution: OSM_CREDIT },
     fadeDuration: 200, // pavadinimai atsiranda švelniai
     canvasContextAttributes: { antialias: true },
+    locale: mapLocale(getLang()),
     ...options,
   });
   map.addControl(new NavigationControl({ visualizePitch: true }), 'top-right');

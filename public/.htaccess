@@ -2,6 +2,8 @@
 
 Options -Indexes
 DirectoryIndex index.html
+# Neegzistuojantis adresas rodo mūsų puslapį „Nerasta“ (404.html), ne Hostinger numatytąjį.
+ErrorDocument 404 /404.html
 
 RewriteEngine On
 
