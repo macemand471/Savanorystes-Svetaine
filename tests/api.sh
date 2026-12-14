@@ -366,6 +366,27 @@ api prisijungti.php "{\"email\":\"$SVETIMA_EMAIL\",\"password\":\"org-slaptazodi
 out=$(api organizacija/valanda.php "{\"action\":\"reject\",\"id\":$past_reg}" "$JAR7")
 [ "$(status "$out")" = 404 ] || fail "svetima organizacija keitė valandas: $out"
 curl -sf "$BASE/organizacija/valandos.php" -b "$JAR7" | grep -q 'Mokinė' && fail "svetima organizacija mato dalyvius"
+
+echo "17b. savanoriai: organizacija mato tik savo dalyvius per 12 mėn., be kontaktų"
+# Sena (prieš 13 mėn.) veikla į sąrašą nepatenka.
+sql "INSERT INTO activities (organization_id, title, category, district, address, activity_date,
+                             start_time, spots, hours, description, status)
+     SELECT organization_id, 'Sena veikla', 'animals', 'antakalnis', 'Antakalnio g. 1',
+            '$(date -d '-13 months' +%F)', '10:00', 5, 2, 'Bandymų veikla.', 'published'
+     FROM activities WHERE id = $past_id;
+     INSERT INTO activity_registrations (activity_id, student_id)
+     SELECT a.id, u.id FROM activities a JOIN users u ON u.email = '$MOKINYS_EMAIL'
+     WHERE a.title = 'Sena veikla';"
+vol=$(curl -sf "$BASE/organizacija/savanoriai.php" -b "$JAR6") || fail "savanorių sąrašas nepasiekiamas"
+grep -q '"name":"Mokinė Bandomoji"' <<<"$vol" || fail "nėra savanorio: $vol"
+grep -q '"state":"attended"' <<<"$vol" || fail "nėra patvirtinto dalyvavimo: $vol"
+grep -q '"state":"upcoming"' <<<"$vol" || fail "nėra būsimos veiklos: $vol"
+grep -q 'Sena veikla' <<<"$vol" && fail "sąraše senesnė nei 12 mėn. veikla: $vol"
+grep -q '@pvz.lt' <<<"$vol" && fail "savanorių sąraše matyti el. paštai"
+grep -q 'student_id\|birth_year\|parent' <<<"$vol" && fail "savanorių sąraše vidiniai duomenys: $vol"
+curl -sf "$BASE/organizacija/savanoriai.php" -b "$JAR7" | grep -q 'Mokinė' && fail "svetima organizacija mato savanorius"
+[ "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/organizacija/savanoriai.php")" = 401 ] || fail "neprisijungęs mato savanorius"
+
 sql "UPDATE organizations SET approved_at = NULL WHERE name = 'Valandų NVO';"
 out=$(api organizacija/valanda.php "{\"action\":\"reject\",\"id\":$past_reg}" "$JAR6")
 [ "$(status "$out")" = 403 ] || fail "nepatvirtinta organizacija keitė valandas: $out"

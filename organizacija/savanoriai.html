@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="lt">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#232b14" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>Savanoriai – Voluntis</title>
+    <script type="module" src="/src/js/organizationVolunteers.js"></script>
+  </head>
+  <body class="page-organization" data-area="organization">
+    <a class="skip" href="#turinys" data-i18n="skip">Pereiti prie turinio</a>
+    <header data-site-header></header>
+
+    <!-- Savanorių sąrašas. Turinys parodomas tik prisijungusiai organizacijai (žr. guardArea layout.js). -->
+    <main id="turinys" hidden>
+      <!-- 1. Antraštė ir skaičiai -->
+      <section class="h-wrap p-hero">
+        <div class="p-hero-grid">
+          <div class="p-hero-text">
+            <p class="h-eyebrow" data-i18n="vol.eyebrow"></p>
+            <h1 class="h-display" data-i18n="vol.title"></h1>
+            <p class="h-lead" data-i18n="vol.lead"></p>
+          </div>
+
+          <div class="p-dark-card g-summary">
+            <p class="h-eyebrow" data-i18n="vol.summaryEyebrow"></p>
+            <p class="g-summary-big">
+              <span data-vol-total>0</span>
+              <span class="g-summary-of" data-i18n="vol.totalBig"></span>
+            </p>
+            <dl class="p-stats vh-stats">
+              <div>
+                <dt data-i18n="vol.statReturning"></dt>
+                <dd data-vol-returning>0</dd>
+              </div>
+              <div>
+                <dt data-i18n="org.statHours"></dt>
+                <dd data-vol-hours>0</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Paieška, filtrai ir sąrašas -->
+      <section class="h-wrap g-section g-last" id="sarasas" tabindex="-1">
+        <p class="p-status o-locked" data-vol-note hidden></p>
+
+        <form class="vs-tools" role="search" data-vol-tools novalidate>
+          <label class="h-field vs-search">
+            <span data-i18n="vol.searchLabel"></span>
+            <input type="search" name="query" maxlength="100" autocomplete="off" />
+          </label>
+          <label class="h-field">
+            <span data-i18n="vol.filterLabel"></span>
+            <select name="filter">
+              <option value="all" data-i18n="vol.filter.all"></option>
+              <option value="returning" data-i18n="vol.filter.returning"></option>
+              <option value="waiting" data-i18n="vol.filter.waiting"></option>
+              <option value="upcoming" data-i18n="vol.filter.upcoming"></option>
+            </select>
+          </label>
+          <label class="h-field">
+            <span data-i18n="vol.sortLabel"></span>
+            <select name="sort">
+              <option value="recent" data-i18n="vol.sort.recent"></option>
+              <option value="name" data-i18n="vol.sort.name"></option>
+              <option value="hours" data-i18n="vol.sort.hours"></option>
+            </select>
+          </label>
+          <button class="h-btn h-btn-dark vs-export" type="button" data-vol-export>
+            <span data-i18n="vol.export"></span>
+          </button>
+        </form>
+
+        <p class="vs-count" role="status" data-vol-status></p>
+        <ul class="vs-list" data-vol-list></ul>
+        <p class="p-demo-note vh-note" data-vol-privacy></p>
+      </section>
+    </main>
+
+    <footer data-site-footer></footer>
+  </body>
+</html>

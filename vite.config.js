@@ -21,6 +21,7 @@ const pages = [
   'organizacija/index',
   'organizacija/nauja-veikla',
   'organizacija/valandos',
+  'organizacija/savanoriai',
   // Mokytojo erdvė (tik prisijungusiam mokytojui)
   'mokytojas/index',
   'mokytojas/veiklos',
