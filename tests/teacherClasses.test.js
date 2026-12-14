@@ -22,12 +22,8 @@ function memoryStorage() {
 }
 
 describe('klasės redagavimas', () => {
-  it('pakeitimai pritaikomi pavyzdinei klasei', () => {
-    const storage = memoryStorage();
-    saveClassEdit(1, { name: '7c', requiredHours: 12.5, description: 'Labas' }, storage);
-    const klass = loadAllClasses(storage).find((c) => c.id === 1);
-    expect(klass).toMatchObject({ name: '7c', requiredHours: 12.5, description: 'Labas' });
-    expect(klass.students.length).toBeGreaterThan(0); // mokiniai lieka
+  it('pavyzdinių klasių nėra: be sukurtų klasių sąrašas tuščias', () => {
+    expect(loadAllClasses(memoryStorage())).toEqual([]);
   });
 
   it('pakeitimai pritaikomi ir naujai sukurtai klasei', () => {
@@ -37,8 +33,15 @@ describe('klasės redagavimas', () => {
     expect(loadAllClasses(storage).find((c) => c.id === 50).requiredHours).toBe(8);
   });
 
-  it('be pakeitimų aprašymas tuščias', () => {
-    expect(loadAllClasses(memoryStorage())[0].description).toBe('');
+  it('be pakeitimų aprašymas tuščias, mokinių ir prašymų nėra', () => {
+    const storage = memoryStorage();
+    saveCreatedClass({ id: 1, name: '7b', joinCode: 'ABC123', requiredHours: 10 }, storage);
+    expect(loadAllClasses(storage)[0]).toMatchObject({
+      description: '',
+      students: [],
+      pending: [],
+      requests: [],
+    });
   });
 
   it('tikrina pavadinimą, normą ir aprašymo ilgį', () => {
@@ -60,23 +63,24 @@ describe('klasės redagavimas', () => {
 
 describe('organizacijų patvirtintos valandos mokytojo erdvėje', () => {
   it('mokinio valandų suma = organizacijų + mokyklos veiklų valandos', () => {
-    const klass = loadAllClasses(memoryStorage()).find((c) => c.id === 1);
-    const student = klass.students.find((s) => s.name === 'Mokinys A');
+    const klass = fromServer({
+      id: 1,
+      name: '7b',
+      students: [
+        {
+          id: 1,
+          name: 'Mokinys A',
+          confirmed: [
+            { source: 'organization', hours: 4 },
+            { source: 'organization', hours: 5 },
+            { source: 'school', hours: 3 },
+          ],
+        },
+      ],
+    });
+    const student = klass.students[0];
     expect(hoursBySource(student.confirmed)).toEqual({ organization: 9, school: 3, total: 12 });
     expect(student.confirmedHours).toBe(12);
-  });
-
-  it('kiekviena organizacijos patvirtinta veikla turi organizaciją, pavadinimą ir datą', () => {
-    const records = loadAllClasses(memoryStorage())
-      .flatMap((c) => c.students)
-      .flatMap((s) => s.confirmed)
-      .filter((r) => r.source === 'organization');
-    expect(records.length).toBeGreaterThan(0);
-    for (const record of records) {
-      expect(record.organization.lt).toBeTruthy();
-      expect(record.activity.lt).toBeTruthy();
-      expect(record.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    }
   });
 
   it('naujos klasės mokiniai be valandų nesulūžta', () => {
@@ -142,10 +146,10 @@ describe('mokinių prašymai prisijungti prie klasės', () => {
     });
   });
 
-  it('pavyzdinės klasės turi prašymų sąrašą', () => {
-    for (const klass of loadAllClasses(memoryStorage())) {
-      expect(Array.isArray(klass.requests)).toBe(true);
-    }
+  it('naršyklėje sukurta klasė turi tuščią prašymų sąrašą', () => {
+    const storage = memoryStorage();
+    saveCreatedClass({ id: 2, name: '8a', joinCode: 'XYZ789', requiredHours: 10 }, storage);
+    expect(loadAllClasses(storage)[0].requests).toEqual([]);
   });
 });
 

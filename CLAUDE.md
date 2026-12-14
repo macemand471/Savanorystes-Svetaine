@@ -85,7 +85,7 @@ kur logika nėra akivaizdi. Kai baigi užduotį, trumpai lietuviškai paaiškink
   Klasėmis naudotis (kurti, matyti mokinius, rašyti skelbimus) gali tik patvirtintas mokytojas: jį patvirtina
   mokykla („Jūsų mokytojai“) arba komanda `/admin` skiltyje „Mokytojai“ (`teacher_approved()` faile `_lib/auth.php`,
   migracija `016_saugumas.sql`, `teachers.approved_at`). Nepatvirtinto mokytojo klasės kodas mokiniui „nerandamas“.
-  Kol migracija 010 nepaleista, rodomos pavyzdinės klasės (`src/data/sampleTeacher.js`). Mokyklos veiklos (migracija 011):
+  Pavyzdinių klasių nebėra: kol migracija 010 nepaleista, rodomos tik naršyklėje sukurtos klasės arba „Dar neturite klasių“. Mokyklos veiklos (migracija 011):
   mokytojas jas kuria savo klasėms, tų klasių mokiniai užsirašo `/mokinys` skiltyje „Mano klasė“
   (`/api/mokinys/mokyklos-registracija.php`, reikia sutikimo), o nuo veiklos dienos mokytojas skiltyje
   „Laukia patvirtinimo“ patvirtina arba atmeta valandas (`/api/mokytojas/mokyklos-valanda.php`). Valandų suvestinė
