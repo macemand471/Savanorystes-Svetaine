@@ -905,6 +905,18 @@ sql "DELETE FROM users WHERE email IN ('atsilieka-mokykla@pvz.lt', 'atsilieka-mo
      INSERT INTO students (user_id, school_name, grade, consent_by, consent_at, class_id)
        SELECT u.id, 'Atsiliekančių gimnazija', 8, 'self', NOW(), c.id FROM users u
        JOIN classes c ON c.join_code = 'ZZZ8ZZ' WHERE u.email IN ('atsilieka-1@pvz.lt', 'atsilieka-2@pvz.lt');"
+# Valandos tik už einamuosius mokslo metus: Ada turi 12 val. praėjusiais mokslo metais (neįskaitoma),
+# Bea – 10 val. šiais (norma įvykdyta).
+YEAR_START=$(php -r 'require "public/api/_lib/school_year.php"; echo school_year_start();')
+sql "INSERT INTO school_activities (teacher_id, title, activity_date, hours, spots)
+       SELECT id, t.title, t.d, t.h, 5 FROM users
+       JOIN (SELECT 'Pernai' AS title, '$YEAR_START' - INTERVAL 10 DAY AS d, 12 AS h
+             UNION SELECT 'Šiemet', '$YEAR_START', 10) t
+       WHERE email = 'atsilieka-mokytojas@pvz.lt';
+     INSERT INTO school_activity_registrations (activity_id, student_id, status, hours)
+       SELECT a.id, u.id, 'confirmed', a.hours FROM school_activities a
+       JOIN users m ON m.id = a.teacher_id AND m.email = 'atsilieka-mokytojas@pvz.lt'
+       JOIN users u ON u.email = IF(a.title = 'Pernai', 'atsilieka-1@pvz.lt', 'atsilieka-2@pvz.lt');"
 lagging() {
   php -r 'require "public/api/_lib/mail_reminders.php";
           queue_lagging_reminders(new DateTimeImmutable($argv[1], new DateTimeZone("Europe/Vilnius")));' "$1"
@@ -921,7 +933,7 @@ lagging "$YEAR-05-03 12:00" # antrą kartą tais pačiais metais nekartojame
 [ "$(lagging_mail atsilieka-mokykla@pvz.lt)" = 1 ] || fail "mokykla negavo vieno įspėjimo"
 body=$(sql "SELECT q.body FROM email_queue q JOIN users u ON u.id = q.user_id
             WHERE u.email = 'atsilieka-mokykla@pvz.lt' AND q.dedupe_key LIKE 'lagging:%';")
-grep -q '8z (Jonas Mokytojas): 2 / 2, 0 h – 2' <<<"$body" || fail "mokyklos laiške nėra klasės eilutės: $body"
+grep -q '8z (Jonas Mokytojas): 1 / 2, 0 h – 1' <<<"$body" || fail "mokyklos laiške nėra klasės eilutės: $body"
 grep -q 'Ada\|Bea' <<<"$body" && fail "mokyklos laiške yra mokinių vardai"
 sql "DELETE FROM users WHERE email IN ('atsilieka-mokykla@pvz.lt', 'atsilieka-mokytojas@pvz.lt',
                                        'atsilieka-1@pvz.lt', 'atsilieka-2@pvz.lt');"

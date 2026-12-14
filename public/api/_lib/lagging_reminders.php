@@ -14,10 +14,10 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/mail_queue.php';
 require_once __DIR__ . '/school_teachers.php';
+require_once __DIR__ . '/school_year.php';
 
 const LAGGING_NOTICE_MONTHS = 2;           // kiek mėnesių iki mokslo metų pabaigos įspėjame
 const LAGGING_NOTICE_HOUR = 10;            // siunčiame darbo metu, ne naktį
-const DEFAULT_SCHOOL_YEAR_END = '06-19';   // jei config.php nenurodyta (komanda turi patikrinti datą)
 
 /** Įrašo įspėjimus mokytojams ir mokykloms, jei dabar tam tinkamas laikas. */
 function queue_lagging_reminders(?DateTimeImmutable $now = null): void
@@ -48,16 +48,6 @@ function lagging_notice_year_end(DateTimeImmutable $now): ?DateTimeImmutable
     $from = $yearEnd->modify('-' . LAGGING_NOTICE_MONTHS . ' months');
     $today = $now->format('Y-m-d');
     return $today >= $from->format('Y-m-d') && $today < $yearEnd->format('Y-m-d') ? $yearEnd : null;
-}
-
-/** Šių kalendorinių metų mokslo metų pabaiga iš config.php ('MM-DD'). Netinkama reikšmė – numatytoji. */
-function school_year_end(DateTimeImmutable $now): DateTimeImmutable
-{
-    $value = (string) (config()['school_year_end'] ?? DEFAULT_SCHOOL_YEAR_END);
-    if (!preg_match('/^(\d{2})-(\d{2})$/', $value, $m) || !checkdate((int) $m[1], (int) $m[2], 2000)) {
-        $value = DEFAULT_SCHOOL_YEAR_END;
-    }
-    return new DateTimeImmutable($now->format('Y') . '-' . $value, $now->getTimezone());
 }
 
 /** Mokytojams: kiekvienas mokytojas su atsiliekančiais mokiniais gauna vieną laišką. */
