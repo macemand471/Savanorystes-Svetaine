@@ -121,3 +121,52 @@ function decide_school_teacher(array $school, int $teacherId, string $action): b
     $stmt->execute($params);
     return $stmt->rowCount() === 1;
 }
+
+/**
+ * Mokyklos analitika (/mokykla/analitika): kiekvienos klasės suvestinė be mokinių vardų.
+ * Įeina mokyklos pačios sukurtos klasės ir patvirtintų mokytojų klasės (kaip „Jūsų mokytojai“).
+ * Grąžiname tik skaičius: kiek mokinių, kiek įvykdė normą, kiek dar renka, kiek nepradėjo
+ * ir kiek iš viso patvirtintų valandų. Taip administracija mato situaciją, bet ne asmens duomenis.
+ */
+function school_analytics(array $school, int $schoolUserId): array
+{
+    $classes = [];
+    // 1. Mokyklos pačios sukurtos klasės (owner – null: svetainė parašys „Mokyklos klasė“).
+    foreach (teacher_classes($schoolUserId) as $class) {
+        $hours = array_map(
+            fn (array $student) => (float) array_sum(array_column($student['confirmed'], 'hours')),
+            $class['students']
+        );
+        $classes[] = class_analytics($class['name'], null, $class['requiredHours'], $hours);
+    }
+    // 2. Patvirtintų mokytojų klasės (tik kai paleista migracija 015).
+    if (school_teachers_ready()) {
+        foreach (school_teachers($school) as $teacher) {
+            foreach ($teacher['classes'] as $class) {
+                $hours = array_column($class['students'], 'hours');
+                $classes[] = class_analytics($class['name'], $teacher['name'], $class['requiredHours'], $hours);
+            }
+        }
+    }
+    return $classes;
+}
+
+/**
+ * Vienos klasės skaičiai. $hours – kiekvieno mokinio patvirtintų valandų suma.
+ * Būsenos tokios pat kaip studentStatus() faile src/js/progress.js.
+ */
+function class_analytics(string $name, ?string $owner, float $requiredHours, array $hours): array
+{
+    $done = count(array_filter($hours, fn (float $h) => $h >= $requiredHours));
+    $notStarted = count(array_filter($hours, fn (float $h) => $h <= 0));
+    return [
+        'name' => $name,
+        'owner' => $owner,
+        'requiredHours' => $requiredHours,
+        'students' => count($hours),
+        'done' => $done,
+        'inProgress' => count($hours) - $done - $notStarted,
+        'notStarted' => $notStarted,
+        'hours' => (float) array_sum($hours),
+    ];
+}

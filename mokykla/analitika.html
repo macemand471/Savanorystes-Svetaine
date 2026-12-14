@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="lt">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#232b14" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>Mokyklos analitika – Voluntis</title>
+    <script type="module" src="/src/js/schoolAnalytics.js"></script>
+  </head>
+  <body class="page-teacher" data-area="school">
+    <a class="skip" href="#turinys" data-i18n="skip">Pereiti prie turinio</a>
+    <header data-site-header></header>
+
+    <!-- Mokyklos erdvė: analitika administracijai. Visų mokyklos klasių (mokyklos ir patvirtintų
+         mokytojų) valandų suvestinė, tik skaičiai. Piešia src/js/schoolAnalytics.js.
+         Turinį mato tik prisijungusi mokykla (žr. guardArea layout.js). -->
+    <main id="turinys" hidden>
+      <!-- 1. Viršus: visos mokyklos skaičiai -->
+      <section class="h-wrap p-hero">
+        <div class="p-hero-grid">
+          <div class="p-hero-text">
+            <p class="h-eyebrow" data-i18n="sch.eyebrow"></p>
+            <h1 class="h-display" data-i18n="sa.title"></h1>
+            <p class="h-lead" data-i18n="sa.lead"></p>
+            <p class="p-small" data-i18n="sa.privacyNote"></p>
+            <p class="p-demo-note" role="status" data-analytics-message></p>
+          </div>
+
+          <div class="p-dark-card">
+            <p class="h-eyebrow" data-i18n="sa.cardEyebrow"></p>
+            <dl class="p-stats">
+              <div>
+                <dt data-i18n="sa.statClasses"></dt>
+                <dd data-stat="classes"></dd>
+              </div>
+              <div>
+                <dt data-i18n="sa.statStudents"></dt>
+                <dd data-stat="students"></dd>
+              </div>
+              <div>
+                <dt data-i18n="sa.statDone"></dt>
+                <dd data-stat="percent"></dd>
+              </div>
+            </dl>
+            <div
+              class="p-bar"
+              role="progressbar"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+              data-school-bar
+            >
+              <span></span>
+            </div>
+            <dl class="p-stats sa-stats-two">
+              <div>
+                <dt data-i18n="sa.statHours"></dt>
+                <dd data-stat="hours"></dd>
+              </div>
+              <div>
+                <dt data-i18n="sa.statAverage"></dt>
+                <dd data-stat="average"></dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <div data-analytics-body hidden>
+        <!-- 2. Mokinių situacija: kiek įvykdė normą, kiek dar renka, kiek neturi valandų -->
+        <section class="h-wrap g-section" aria-labelledby="sa-split-title">
+          <div class="p-panel">
+            <h2 class="p-panel-title" id="sa-split-title" data-i18n="sa.splitTitle"></h2>
+            <div class="sa-split" role="img" data-i18n-label="sa.splitLabel" data-split-bar></div>
+            <ul class="sa-legend" data-split-legend></ul>
+          </div>
+        </section>
+
+        <!-- 3. Klasių situacija: kiekvienos klasės kortelė su būsena ir valandomis -->
+        <section class="h-wrap g-section g-last" aria-labelledby="sa-classes-title">
+          <div class="p-panel">
+            <div class="p-panel-head">
+              <div>
+                <h2 class="p-panel-title" id="sa-classes-title" data-i18n="sa.classesTitle"></h2>
+                <p class="p-small" data-classes-text></p>
+              </div>
+            </div>
+            <div class="s-filters">
+              <div
+                class="p-chips"
+                role="group"
+                data-i18n-label="schools.statusLabel"
+                data-statuses
+              ></div>
+            </div>
+            <p class="p-visually-hidden" aria-live="polite" data-classes-live></p>
+            <ul class="s-classes" data-classes></ul>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer data-site-footer></footer>
+  </body>
+</html>
