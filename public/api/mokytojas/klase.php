@@ -4,6 +4,8 @@
 //   { action: 'update', id: 3, name, requiredHours: 10, description: '' }  pakeisti
 // Atsakymas: { ok: true, class: {...} } arba { ok: false, errors: { laukas: 'i18n raktas' } }.
 // Kodą sugeneruoja serveris. Mokytojas gali keisti tik savo klases.
+// Naujas klases kuria TIK mokytojai. Mokykla gali tvarkyti anksčiau sukurtas savo klases, bet naujų nekuria
+// (403 { error: 'classes.teacherOnly' }).
 declare(strict_types=1);
 
 require __DIR__ . '/../_lib/classes.php';
@@ -19,6 +21,9 @@ try {
     $action = $input['action'] ?? '';
 
     if ($action === 'create') {
+        if ($user['role'] !== 'teacher') {
+            json_response(['ok' => false, 'error' => 'classes.teacherOnly'], 403);
+        }
         [$errors, $fields] = validate_class($input, false);
         if ($errors) {
             json_response(['ok' => false, 'errors' => $errors], 422);

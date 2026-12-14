@@ -141,8 +141,12 @@ export default {
     'tch.notApproved':
       'Jūsų paskyrą dar turi patvirtinti jūsų mokykla Voluntis sistemoje arba Voluntis komanda. Iki tol matote pavyzdines klases, o kurti klasių ir matyti mokinių negalite.',
     'sch.notApproved':
-      'Jūsų mokyklą dar tikrina Voluntis komanda. Kai ją patvirtinsime, galėsite kurti klases ir veiklas.',
+      'Jūsų mokyklą dar tikrina Voluntis komanda. Kai ją patvirtinsime, galėsite kurti veiklas.',
     // Skiltis „Jūsų mokytojai“ (src/js/schoolTeachers.js).
+    // Mokyklos erdvėje klasių nekuriama: jas kuria mokytojai.
+    'sch.noClassesTitle': 'Klases kuria mokytojai',
+    'sch.noClassesText':
+      'Mokykla klasių nekuria. Kai patvirtinsite savo mokytojus, jų klases matysite skiltyje „Jūsų mokytojai“.',
     'sch.teachersTitle': 'Jūsų mokytojai',
     'sch.teachersText':
       'Mokytojai, kurie registruodamiesi nurodė jūsų mokyklą. Kai mokytoją patvirtinsite, matysite jo klases ir mokinių valandas.',
@@ -299,7 +303,10 @@ export default {
     'tch.notApproved':
       'Your account still needs to be approved by your school on Voluntis or by the Voluntis team. Until then you see sample classes and cannot create classes or see students.',
     'sch.notApproved':
-      'The Voluntis team is still checking your school. Once it is approved, you can create classes and activities.',
+      'The Voluntis team is still checking your school. Once it is approved, you can create activities.',
+    'sch.noClassesTitle': 'Teachers create classes',
+    'sch.noClassesText':
+      'Schools do not create classes. Once you confirm your teachers, you will see their classes in “Your teachers”.',
     'sch.teachersTitle': 'Your teachers',
     'sch.teachersText':
       'Teachers who named your school when they signed up. Once you confirm a teacher, you will see their classes and students’ hours.',

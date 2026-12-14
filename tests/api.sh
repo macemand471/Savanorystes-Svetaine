@@ -700,7 +700,7 @@ grep -q '"date":"orgs.errorDate"' <<<"$out" || fail "sukurta praeities veikla: $
 sql "DELETE FROM users WHERE email IN ('$T1', '$T2', '$S1', '$S2');"
 rm -f "$JT1" "$JT2" "$JS1" "$JS2"
 
-echo "22. mokyklos erdvė: nepatvirtinta mokykla nekuria, patvirtinta kuria klasę ir veiklą tik savo mokiniams"
+echo "22. mokyklos erdvė: mokykla klasių nekuria, patvirtinta kuria veiklą tik savo mokiniams"
 SCH='mokykla@pvz.lt'
 SCH_T='mokykla-mokytojas@pvz.lt'
 SCH_S='mokykla-mokinys@pvz.lt'
@@ -725,10 +725,13 @@ out=$(api mokytojas/klase.php '{"action":"create","name":"8a"}' "$JM")
 sql "UPDATE schools SET approved_at = NOW() WHERE legal_code = '190000022';"
 curl -sf -b "$JM" "$BASE/vartotojas.php" | grep -q '"schoolName":"Bandymų progimnazija","schoolApproved":true' ||
   fail "mokyklos duomenys viršuje"
+# Klases kuria tik mokytojai: net patvirtinta mokykla naujos klasės nesukuria.
 out=$(api mokytojas/klase.php '{"action":"create","name":"8a"}' "$JM")
-[ "$(status "$out")" = 200 ] || fail "patvirtinta mokykla nesukūrė klasės: $out"
-code=$(sed -nE 's/.*"joinCode":"([A-Z0-9]{6})".*/\1/p' <<<"$out")
-sch_class=$(sed -nE 's/.*"id":([0-9]+).*/\1/p' <<<"$out" | head -n1)
+[ "$(status "$out")" = 403 ] && grep -q '"error":"classes.teacherOnly"' <<<"$out" || fail "mokykla sukūrė klasę: $out"
+# Anksčiau sukurta mokyklos klasė (iki šio pakeitimo) toliau veikia.
+code='MKPAA8'
+sql "INSERT INTO classes (teacher_id, name, join_code) SELECT id, '8a', '$code' FROM users WHERE email = '$SCH';"
+sch_class=$(sql "SELECT id FROM classes WHERE join_code = '$code';")
 curl -sf -b "$JMT" "$BASE/mokytojas/klases.php" | grep -q '8a' && fail "mokytojas mato mokyklos klasę"
 # Mokinys prisijungia su kodu, mokykla priima – mokinys mato mokyklos pavadinimą, ne atstovo vardą.
 out=$(api mokinys/klase.php "{\"code\":\"$code\"}" "$JMS")
