@@ -38,9 +38,9 @@ import {
   validateAnnouncement,
 } from './classAnnouncements.js';
 import {
-  classToCsv,
+  classToDocx,
   classToXlsx,
-  downloadCsv,
+  downloadDocx,
   downloadXlsx,
   generateClassCode,
   hoursBySource,
@@ -633,11 +633,9 @@ function renderExport(language) {
     .replaceChildren(...exportHeaders(language).map((name) => el('li', '', name)));
 }
 
-/** Excel failas: tvarkinga lentelė, kurią patogu skaityti ir spausdinti. */
-function downloadClassExcel() {
-  const language = lang();
-  const klass = selectedClass();
-  const bytes = classToXlsx(klass, {
+/** Failo tekstai pasirinkta kalba (tie patys Excel ir Word failui). */
+function exportLabels(language) {
+  return {
     title: t('teachers.exportTitle', language),
     dateLabel: t('teachers.exportDate', language),
     date: todayIso(),
@@ -645,17 +643,24 @@ function downloadClassExcel() {
     status: exportStatusLabels(language),
     doneLabel: t('teachers.exportDone', language),
     of: t('teachers.exportOf', language),
-  });
-  downloadXlsx(`voluntis-${klass.name}.xlsx`, bytes);
+    // Word faile skaičiai – tekstas, todėl lietuviškai su kableliu: 4,5.
+    formatNumber: (n) => n.toLocaleString(language === 'lt' ? 'lt-LT' : 'en-GB'),
+  };
+}
+
+/** Excel failas: tvarkinga lentelė, kurią patogu skaityti ir skaičiuoti. */
+function downloadClassExcel() {
+  const language = lang();
+  const klass = selectedClass();
+  downloadXlsx(`voluntis-${klass.name}.xlsx`, classToXlsx(klass, exportLabels(language)));
   flashStatus(document.querySelector('[data-class-status]'), t('teachers.downloaded', language));
 }
 
-/** CSV failas: paprastas tekstas, jei el. dienynas prašo būtent CSV. */
-function downloadClassCsv() {
+/** Word failas: ta pati lentelė dokumente, patogu spausdinti ar siųsti. */
+function downloadClassWord() {
   const language = lang();
   const klass = selectedClass();
-  const csv = classToCsv(klass, exportHeaders(language), exportStatusLabels(language));
-  downloadCsv(`voluntis-${klass.name}.csv`, csv);
+  downloadDocx(`voluntis-${klass.name}.docx`, classToDocx(klass, exportLabels(language)));
   flashStatus(document.querySelector('[data-class-status]'), t('teachers.downloaded', language));
 }
 
@@ -1071,7 +1076,7 @@ function render(language) {
 
 document.querySelector('[data-copy]').addEventListener('click', copyCode);
 document.querySelector('[data-export]').addEventListener('click', downloadClassExcel);
-document.querySelector('[data-export-csv]').addEventListener('click', downloadClassCsv);
+document.querySelector('[data-export-word]').addEventListener('click', downloadClassWord);
 setupTabs();
 setupNewClass();
 setupQr();
