@@ -2,6 +2,7 @@
 // dažnų klausimų blokas ir mažos pagalbinės funkcijos (el, icon, dialogai).
 import { footerColumns, footerLegal } from '../data/footer.js';
 import { fetchCurrentUser, homeFor, logOut } from './auth.js';
+import { setupCookieNotice } from './cookieNotice.js';
 import { applyTranslations, getLang, setLang, t } from './i18n.js';
 import { enhanceSelects } from './select.js';
 import '../styles/settings.css';
@@ -833,6 +834,7 @@ export function setupPage({ page, render, mapCredit = false }) {
   if (area) guardArea(area);
   if (footer) buildFooter(footer, { mapCredit });
   setupBackToTop();
+  setupCookieNotice();
 
   const draw = () => {
     const lang = getLang();
