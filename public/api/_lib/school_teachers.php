@@ -47,7 +47,7 @@ function require_approved_school(array $user): array
 function school_teachers(array $school): array
 {
     $stmt = db()->prepare(
-        "SELECT u.id, u.first_name, u.last_name, t.school_status
+        "SELECT u.id, u.first_name, u.last_name, u.email, t.school_status
          FROM teachers t
          JOIN users u ON u.id = t.user_id
          WHERE (t.school_id = :id AND t.school_status = 'confirmed')
@@ -61,6 +61,8 @@ function school_teachers(array $school): array
         $teachers[] = [
             'id' => (int) $row['id'],
             'name' => $row['first_name'] . ' ' . $row['last_name'],
+            // El. paštas – kad mokykla galėtų patikrinti, ar tai tikrai jos mokytojas (pvz. pagal mokyklos domeną).
+            'email' => $row['email'],
             'status' => $confirmed ? 'confirmed' : 'waiting',
             // Klases (mokinius ir valandas) rodome tik patvirtintų mokytojų.
             'classes' => $confirmed ? school_view_classes((int) $row['id']) : [],

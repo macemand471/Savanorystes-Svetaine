@@ -195,6 +195,27 @@
   margin: 0;
 }
 
+/* Mokyklos veiklos eilutė be datos kubelio (organizacijos sąraše jis yra pirmame stulpelyje),
+   todėl pavadinimas užima visą plotį, o ne siaurą datos stulpelį. */
+.g-row-plain {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.g-row-plain .g-row-main,
+.g-row-plain .g-row-actions {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 720px) {
+  .g-row-plain {
+    grid-template-columns: minmax(0, 1fr) 160px 120px;
+  }
+
+  .g-row-plain .g-row-main {
+    grid-column: auto;
+  }
+}
+
 /* Klasių varnelės naujos veiklos lange */
 .m-checks {
   margin: 0;

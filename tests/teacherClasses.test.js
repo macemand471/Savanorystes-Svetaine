@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   fetchTeacherClasses,
   fromServer,
+  gradeFromClassName,
+  gradeMismatch,
   joinLink,
   loadAllClasses,
   saveClassEdit,
@@ -162,5 +164,25 @@ describe('laukiančių valandų prašymų tekstas', () => {
     expect(waitingText(21, 'lt')).toBe('valandų prašymas laukia jūsų');
     expect(waitingText(1, 'en')).toBe('hour request waiting for you');
     expect(waitingText(5, 'en')).toBe('hour requests waiting for you');
+  });
+});
+
+describe('klasės numeris iš pavadinimo', () => {
+  it('atpažįsta skaičius ir gimnazijos klases romėniškais skaičiais', () => {
+    expect(gradeFromClassName('7A')).toBe(7);
+    expect(gradeFromClassName(' 11 d ')).toBe(11);
+    expect(gradeFromClassName('IIIb')).toBe(11);
+    expect(gradeFromClassName('IV gimn.')).toBe(12);
+    expect(gradeFromClassName('Ia')).toBe(9);
+    expect(gradeFromClassName('Savanoriai')).toBe(null);
+    expect(gradeFromClassName('2B')).toBe(null);
+  });
+
+  it('įspėja tik tada, kai abu skaičiai žinomi ir skiriasi', () => {
+    expect(gradeMismatch('7A', 6)).toBe(true);
+    expect(gradeMismatch('7A', 7)).toBe(false);
+    expect(gradeMismatch('IIa', 10)).toBe(false);
+    expect(gradeMismatch('Būrelis', 6)).toBe(false);
+    expect(gradeMismatch('7A', null)).toBe(false);
   });
 });

@@ -38,7 +38,7 @@ export default {
     'acts.spots.few': 'vietos',
     'acts.spots.other': 'vietų',
     'acts.hoursUnit': 'val.',
-    'acts.register': 'Registruotis',
+    'acts.register': 'Užsirašyti',
     'acts.save': 'Išsaugoti veiklą',
     'acts.saved': 'Išsaugota',
     'acts.unsave': 'Pašalinti iš išsaugotų',

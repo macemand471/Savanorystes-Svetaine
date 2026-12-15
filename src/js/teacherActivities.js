@@ -20,6 +20,8 @@ const lang = () => document.documentElement.lang;
 // Klasės, kurioms galima skirti veiklą (varnelėms lange ir pavadinimams sąraše), ir mokytojo veiklos. Užpildoma iš serverio.
 let classes = [];
 let activities = [];
+// Mokyklos erdvėje: jos patvirtintų mokytojų veiklos (tik peržiūrai). Mokytojui – visada tuščia.
+let teacherActivities = [];
 // Klaida, jei veiklų gauti nepavyko (pvz. dar nepaleista migracija 011).
 let loadError = null;
 
@@ -70,11 +72,30 @@ function render(language) {
     onEdit: dialog.edit,
     onChange,
   });
+  renderTeacherActivities(language);
   // Kai veiklų nėra, mygtukas „Sukurti veiklą“ rodomas tuščioje būsenoje, todėl viršuje jo nekartojame.
   document.querySelector('[data-top-create]').hidden = count === 0;
   // Klaida lieka matoma, kol puslapis neperkrautas (ne trumpas pranešimas).
   if (loadError)
     document.querySelector('[data-activity-status]').textContent = t(loadError, language);
+}
+
+/** Mokyklos erdvė: skiltis „Jūsų mokytojų veiklos“. Kai veiklų nėra, skilties nerodome. */
+function renderTeacherActivities(language) {
+  const list = document.querySelector('[data-teacher-activity-list]');
+  if (!list) return; // mokytojo erdvėje šios skilties nėra
+  const count = renderActivityList(list, {
+    activities: teacherActivities,
+    classes,
+    language,
+    readOnly: true,
+  });
+  list.closest('section').hidden = count === 0;
+  // Didelis tarpas apačioje – tik po paskutinės matomos skilties.
+  document
+    .querySelector('[data-activity-list]')
+    .closest('section')
+    .classList.toggle('g-last', count === 0);
 }
 
 setupPage({ page: 'mokyklos-veiklos', render });
@@ -83,6 +104,7 @@ Promise.all([fetchTeacherClasses(), fetchSchoolActivities()]).then(([classResult
   // Varnelėms – ir kitų mokyklos mokytojų klasės (serveris jas atsiunčia kartu su veiklomis).
   classes = result.classes ?? (classResult.ready ? classResult.classes : []);
   activities = result.ready ? result.activities : [];
+  teacherActivities = result.ready ? result.teacherActivities : [];
   loadError = result.ready ? null : result.error;
   render(lang());
 });
