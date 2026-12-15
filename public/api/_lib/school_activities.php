@@ -25,6 +25,19 @@ function school_activity_time_column(): string
     return school_activity_time_ready() ? 'a.start_time' : 'NULL AS start_time';
 }
 
+/**
+ * SQL sąlyga „veikla dar neprasidėjo“ ir jos parametras: [sąlyga, parametras].
+ * Su pradžios laiku (migracija 020) lyginame datą ir laiką, todėl į 9:00 veiklą 10:00 jau nebeužsirašysi.
+ * Senoms veikloms be laiko (ir kol 020 nepaleista) lyginame tik datą: iki dienos pabaigos.
+ */
+function school_activity_not_started_sql(): array
+{
+    if (school_activity_time_ready()) {
+        return ["TIMESTAMP(a.activity_date, COALESCE(a.start_time, '23:59:59')) > ?", date('Y-m-d H:i:s')];
+    }
+    return ['a.activity_date >= ?', date('Y-m-d')];
+}
+
 /** Sustabdo užklausą (409), kol nepaleista migracija 011. */
 function require_school_activities_table(): void
 {

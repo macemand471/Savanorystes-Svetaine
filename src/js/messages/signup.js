@@ -13,6 +13,7 @@ export default {
     'signup.cancelled': 'Atsisakei šios veiklos.',
     'signup.full': 'Vietų nebeliko.',
     'signup.closed': 'Į šią veiklą užsirašyti nebegalima.',
+    'signup.alreadyDecided': 'Mokytojas jau įvertino tavo valandas, todėl atsisakyti nebegalima.',
     'signup.needsConsent':
       'Kad galėtum užsirašyti, tavo tėvai turi paspausti „Sutinku“ laiške. Laišką iš naujo gali išsiųsti savo profilyje.',
     'signup.needsClass':
@@ -32,6 +33,8 @@ export default {
     'signup.cancelled': 'You cancelled this activity.',
     'signup.full': 'No places left.',
     'signup.closed': 'You can no longer sign up for this activity.',
+    'signup.alreadyDecided':
+      'Your teacher has already reviewed your hours, so you can no longer cancel.',
     'signup.needsConsent':
       'To sign up, your parents need to click “I agree” in our email. You can send the email again from your profile.',
     'signup.needsClass':

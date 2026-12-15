@@ -86,7 +86,13 @@ export async function changeSchoolSignup(activityId, action, post = postJson) {
   try {
     const { data } = await post('/api/mokinys/mokyklos-registracija.php', { action, activityId });
     if (data.ok) return { ok: true, spotsLeft: data.spotsLeft };
-    const known = ['signup.full', 'signup.closed', 'signup.needsConsent', 'signup.needsClass'];
+    const known = [
+      'signup.full',
+      'signup.closed',
+      'signup.alreadyDecided',
+      'signup.needsConsent',
+      'signup.needsClass',
+    ];
     return { ok: false, error: known.includes(data.error) ? data.error : 'signup.failed' };
   } catch {
     return { ok: false, error: 'signup.failed' };
