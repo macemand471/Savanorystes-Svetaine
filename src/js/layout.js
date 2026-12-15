@@ -798,6 +798,10 @@ function buildFooter(footer, { mapCredit = false } = {}) {
     for (const item of column.items) {
       const li = el('li');
       li.append(footerItem(item));
+      if (item.auth) {
+        li.dataset.auth = item.auth;
+        li.hidden = item.auth === 'user'; // kol nežinome, kas prisijungęs – kaip svečiui
+      }
       list.append(li);
     }
     box.append(title, list);
@@ -822,6 +826,17 @@ function buildFooter(footer, { mapCredit = false } = {}) {
 }
 
 /**
+ * Apačios stulpelis „Paskyra“: svečiui – „Prisijungti“, „Registruotis“, prisijungusiam –
+ * tik „Mano erdvė“ (nuoroda į jo rolės erdvę).
+ */
+export function updateFooterAccount(footer, user) {
+  for (const node of footer.querySelectorAll('[data-auth]')) {
+    node.hidden = node.dataset.auth !== (user ? 'user' : 'guest');
+    if (user && node.dataset.auth === 'user') node.querySelector('a').href = homeFor(user);
+  }
+}
+
+/**
  * Paruošia puslapį: viršų, apačią, vertimus ir kalbos mygtuką.
  * `render(lang)` – puslapio funkcija, kuri piešia jo turinį. Ji kviečiama pradžioje
  * ir kaskart pakeitus kalbą.
@@ -835,7 +850,10 @@ export function setupPage({ page, render, mapCredit = false }) {
   }
   const area = currentArea();
   if (area) guardArea(area);
-  if (footer) buildFooter(footer, { mapCredit });
+  if (footer) {
+    buildFooter(footer, { mapCredit });
+    getCurrentUser().then((user) => updateFooterAccount(footer, user));
+  }
   setupBackToTop();
   setupCookieNotice();
 

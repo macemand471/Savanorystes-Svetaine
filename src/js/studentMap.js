@@ -1,15 +1,14 @@
 // Mokinio 3D Vilniaus žemėlapis (/mokinys/zemelapis).
 // Kiekviena veikla – smeigtukas tikroje vietoje (organizacija ją pažymi kurdama veiklą).
 // Paspaudus smeigtuką kamera priskrenda prie vietos ir atsiranda veiklos bilietas su „Registruotis“.
-// Kol tikrų veiklų nėra, rodome pavyzdines (src/data/sampleMapActivities.js).
+// Kol tikrų veiklų nėra, žemėlapis tuščias ir parašyta „Kol kas veiklų nėra“ (kaip sąraše „Veiklos“).
 import '../styles/base.css';
 import '../styles/pages.css';
 import '../styles/tickets.css';
 import '../styles/studentMap.css';
 import { categories } from '../data/catalog.js';
-import { sampleMapActivities } from '../data/sampleMapActivities.js';
 import { countText, getLang, t } from './i18n.js';
-import { el, getCurrentUser, icon, setupPage, todayIso } from './layout.js';
+import { el, getCurrentUser, icon, setupPage } from './layout.js';
 import { prefersReducedMotion } from './motion.js';
 import { createTicket } from './ticket.js';
 import { fetchPublicActivities } from './publicActivities.js';
@@ -25,7 +24,6 @@ import {
   activityPosition,
   categoryMix,
   filterByCategories,
-  sampleToActivity,
 } from './mapActivities.js';
 
 const main = document.querySelector('main');
@@ -34,8 +32,7 @@ const panel = document.querySelector('[data-map-panel]');
 
 // Būsena
 let map = null; // MapLibre žemėlapis (kai įsikelia)
-let activities = []; // visos veiklos (tikros arba pavyzdinės)
-let usingSamples = false;
+let activities = []; // visos paskelbtos veiklos
 let selectedCategories = []; // pasirinktos sritys (tuščia – visos)
 let openItem = null; // kurios veiklos bilietas atidarytas
 let user = null;
@@ -144,11 +141,11 @@ function clearMarkers() {
 function renderMarkers() {
   const language = lang();
   const visible = visibleActivities();
-  document.querySelector('[data-map-count]').textContent = countText(
-    visible.length,
-    'smap.count',
-    language,
-  );
+  // Kol nė vienos veiklos nepaskelbta – aiškiai parašome, kad jų dar nėra.
+  document.querySelector('[data-map-count]').textContent =
+    activities.length === 0
+      ? t('smap.empty', language)
+      : countText(visible.length, 'smap.count', language);
   if (!map) return;
   clearMarkers();
   // Atidaryta veikla rodoma atskirai, kad niekada nepasislėptų burbule.
@@ -245,11 +242,6 @@ const NOTE_KEYS = {
 
 /** Paspaudus „Registruotis“ ant bilieto: užsirašome arba atsisakome (tikrina serveris). */
 async function onRegister(item, button) {
-  if (item.sample) {
-    panelNote = 'smap.sampleNote';
-    renderPanel(lang());
-    return;
-  }
   const mode = signupState(item, user, registeredIds);
   if (mode !== 'open' && mode !== 'registered') {
     panelNote = NOTE_KEYS[mode] ?? 'signup.failed';
@@ -285,8 +277,7 @@ function renderPanel(language) {
     button.setAttribute('aria-label', `${button.textContent}: ${openItem.title[language]}`);
   }
   panel.querySelector('[data-panel-ticket]').replaceChildren(ticket);
-  const mode = openItem.sample ? 'sample' : signupState(openItem, user, registeredIds);
-  const key = panelNote || (mode === 'sample' ? 'smap.sampleNote' : NOTE_KEYS[mode]);
+  const key = panelNote || NOTE_KEYS[signupState(openItem, user, registeredIds)];
   panel.querySelector('[data-panel-note]').textContent = key ? t(key, language) : '';
 }
 
@@ -327,7 +318,6 @@ function render(language) {
   renderFilters(language);
   renderPanel(language);
   renderMarkers();
-  document.querySelector('[data-map-demo]').hidden = !usingSamples;
 }
 
 /** Žemėlapis piešiamas tik tada, kai turinys matomas (kol tikrinamas prisijungimas, jis paslėptas). */
@@ -369,10 +359,7 @@ setupPage({ page: 'map', render, mapCredit: true });
 startMap();
 
 fetchPublicActivities().then((list) => {
-  usingSamples = !list || list.length === 0;
-  activities = usingSamples
-    ? sampleMapActivities.map((sample) => sampleToActivity(sample, todayIso()))
-    : list;
+  activities = list ?? [];
   render(lang());
 });
 

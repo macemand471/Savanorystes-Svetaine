@@ -1082,6 +1082,12 @@
   cursor: crosshair;
 }
 
+/* Priartinimo mygtukai ne mažesni nei 44 px (WCAG), kaip mokinio žemėlapyje */
+.nv-place-map .maplibregl-ctrl-group button {
+  width: 44px;
+  height: 44px;
+}
+
 .nv-place-status {
   margin: 0;
   font-size: 14px;

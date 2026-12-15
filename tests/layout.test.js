@@ -6,6 +6,7 @@ import {
   setupFaq,
   setupPage,
   shouldShowBackToTop,
+  updateFooterAccount,
 } from '../src/js/layout.js';
 
 describe('i18n', () => {
@@ -135,5 +136,32 @@ describe('viršaus fono ryškėjimas', () => {
     expect(headerFade(0.8)).toBe(0);
     expect(headerFade(0.9)).toBeCloseTo(0.5);
     expect(headerFade(1.2)).toBe(1);
+  });
+});
+
+describe('apačia', () => {
+  it('be tarpinių tekstų [..] ir be nuorodų be adreso', () => {
+    document.body.innerHTML =
+      '<header data-site-header></header><footer data-site-footer></footer>';
+    setupPage({ page: 'veiklos', render: () => {} });
+    const footer = document.querySelector('[data-site-footer]');
+    expect(footer.textContent).not.toMatch(/\[/);
+    expect(footer.querySelectorAll('.h-footer-columns span')).toHaveLength(0);
+  });
+
+  it('prisijungusiam vietoj „Prisijungti“ – „Mano erdvė“ į jo erdvę', () => {
+    document.body.innerHTML =
+      '<header data-site-header></header><footer data-site-footer></footer>';
+    setupPage({ page: 'veiklos', render: () => {} });
+    const footer = document.querySelector('[data-site-footer]');
+    const visible = () =>
+      [...footer.querySelectorAll('[data-auth]')]
+        .filter((li) => !li.hidden)
+        .map((li) => li.querySelector('a').getAttribute('href'));
+
+    updateFooterAccount(footer, null);
+    expect(visible()).toEqual(['/prisijungti', '/registracija', '/slaptazodis']);
+    updateFooterAccount(footer, { role: 'teacher' });
+    expect(visible()).toEqual(['/mokytojas']);
   });
 });

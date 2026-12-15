@@ -15,8 +15,13 @@ export default {
     'smap.clusterLabel.other': 'veiklų čia, priartinti',
     'smap.panelTitle': 'Veikla',
     'smap.back': 'Grįžti į visą miestą',
-    'smap.sampleNote':
-      'Tai pavyzdinė veikla, todėl į ją užsirašyti negalima. Tikros veiklos atsiras, kai organizacijos jas paskelbs.',
+    'smap.empty': 'Kol kas veiklų nėra – užsuk vėliau',
+    'map.zoomIn': 'Priartinti',
+    'map.zoomOut': 'Atitolinti',
+    'map.resetBearing': 'Pasukti žemėlapį (paspausk – šiaurė viršuje)',
+    'map.toggleAttribution': 'Rodyti žemėlapio šaltinius',
+    'map.title': 'Žemėlapis',
+    'map.marker': 'Žymeklis',
     'smap.loading': 'Kraunamas žemėlapis…',
     'smap.noMap':
       'Žemėlapio nepavyko parodyti šioje naršyklėje. Visas veiklas rasi skiltyje „Veiklos“.',
@@ -36,8 +41,13 @@ export default {
     'smap.clusterLabel.other': 'activities here, zoom in',
     'smap.panelTitle': 'Activity',
     'smap.back': 'Back to the whole city',
-    'smap.sampleNote':
-      'This is a sample activity, so you can’t sign up for it. Real activities will appear once organisations publish them.',
+    'smap.empty': 'No activities yet – check back later',
+    'map.zoomIn': 'Zoom in',
+    'map.zoomOut': 'Zoom out',
+    'map.resetBearing': 'Rotate the map (click – north up)',
+    'map.toggleAttribution': 'Show map sources',
+    'map.title': 'Map',
+    'map.marker': 'Marker',
     'smap.loading': 'Loading the map…',
     'smap.noMap':
       'The map could not be shown in this browser. You can find all activities under “Activities”.',

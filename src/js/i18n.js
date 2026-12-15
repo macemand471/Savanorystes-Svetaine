@@ -19,6 +19,7 @@ import studentMap from './messages/studentMap.js';
 import privacy from './messages/privacy.js';
 import cookies from './messages/cookies.js';
 import schoolAnalytics from './messages/schoolAnalytics.js';
+import notFound from './messages/notFound.js';
 
 export const LANGS = ['lt', 'en'];
 const STORAGE_KEY = 'voluntis-lang';
@@ -275,6 +276,7 @@ for (const part of [
   privacy,
   cookies,
   schoolAnalytics,
+  notFound,
 ]) {
   Object.assign(messages.lt, part.lt);
   Object.assign(messages.en, part.en);

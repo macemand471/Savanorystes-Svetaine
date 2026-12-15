@@ -46,11 +46,14 @@ kur logika nėra akivaizdi. Kai baigi užduotį, trumpai lietuviškai paaiškink
   naują duomenį ar išorinę paslaugą, pakeisk ir politikos tekstą.
 - Talpinimas: **Hostinger** (domenas voluntis.lt). Kiekvienas sujungimas į `main` paleidžia
   `.github/workflows/deploy-hostinger.yml`: jis sukuria `dist/` ir įkelia per FTP į `public_html`.
-  `public/.htaccess` tvarko švarius adresus (`/veiklos` vietoj `/veiklos.html`) ir HTTPS.
+  `public/.htaccess` tvarko švarius adresus (`/veiklos` vietoj `/veiklos.html`) ir HTTPS, neegzistuojantis adresas
+  rodo `404.html`. Pasidalijimo paveikslėlis – `public/og.jpg` (og: žymos viešų puslapių `<head>`), `public/robots.txt`
+  ir `public/sitemap.xml` – paieškos sistemoms. Apačios stulpeliai – `src/data/footer.js` (tik tikri duomenys, be tarpinių tekstų).
 - Mokinio erdvė (`mokinys/`): `/mokinys` (profilis su valandomis), `/mokinys/veiklos`, `/mokinys/zemelapis`.
   Meniu ten tik šie trys punktai. Puslapiai pažymėti `<body data-area="student">`, turinį mato tik
   prisijungęs mokinys (`guardArea` faile `src/js/layout.js`). Profilyje – tikros mokinio veiklos ir valandos
-  (`/api/mokinys/veiklos.php`), privalomas valandų skaičius kol kas pavyzdinis (`src/data/sampleStudent.js`).
+  (`/api/mokinys/veiklos.php`), privalomas valandų skaičius – klasės norma, kurią nustato mokytojas
+  (`requiredHoursFor` faile `src/js/studentSignup.js`); kol mokinys ne klasėje – numatyta (`src/data/sampleStudent.js`).
 - Mokinių registracija (migracijos `008_mokiniai.sql` ir `009_gimimo_metai.sql`, lentelė `students`): mokinys
   nurodo mokyklą, klasę (5–12) ir gimimo metus; svetainė pati apskaičiuoja, ar jam jau 14 m. (tais metais, kai
   sueina 14, dar klausiama, ar gimtadienis jau buvo). Nuo 14 m. sutikimą duoda pats, jaunesnio tėvai gauna laišką ir puslapyje `/tevu-sutikimas`
@@ -140,7 +143,7 @@ kur logika nėra akivaizdi. Kai baigi užduotį, trumpai lietuviškai paaiškink
   smeigtukas; paspaudus kamera priskrenda ir atsiranda bilietas su „Registruotis“. Vietą organizacija pažymi formoje
   `/organizacija/nauja-veikla` (`src/js/placePicker.js`, stulpeliai `activities.lat/lng`, migracija `013_veiklu_vieta.sql`);
   be taško veikla rodoma rajono viduryje (`DISTRICT_CENTERS` faile `src/js/cityData.js`). Kol tikrų veiklų nėra,
-  rodomos pavyzdinės (`src/data/sampleMapActivities.js`). Įrašius adresą, taškas pats padedamas adreso vietoje: `findAddress` faile `placePicker.js` naudoja `src/js/geocode.js`, kuris iš naršyklės kviečia OpenStreetMap paiešką Nominatim (vienintelė išorinė paslauga, įrašyta į CSP `connect-src`; siunčiamas tik veiklos adresas). Iš Hostinger serverio Nominatim nepasiekiama, todėl ne per PHP.
+  žemėlapis tuščias ir parašyta „Kol kas veiklų nėra“ (pavyzdinių veiklų mokiniui nerodome). Įrašius adresą, taškas pats padedamas adreso vietoje: `findAddress` faile `placePicker.js` naudoja `src/js/geocode.js`, kuris iš naršyklės kviečia OpenStreetMap paiešką Nominatim (vienintelė išorinė paslauga, įrašyta į CSP `connect-src`; siunčiamas tik veiklos adresas). Iš Hostinger serverio Nominatim nepasiekiama, todėl ne per PHP.
 - Nekeisk karkaso (pvz., nepereik į Next.js ar React).
 
 ## Duomenų bazė ir prisijungimai (planas): Hostinger MySQL + PHP

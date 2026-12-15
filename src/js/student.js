@@ -1,7 +1,7 @@
 // Mokinio profilis (mokinys/index.html): vardas, surinktos valandos ir veiklų sąrašas.
 // Puslapį mato tik prisijungęs mokinys (žr. guardStudentArea faile layout.js).
-// Veiklos ir valandos – tikros, iš /api/mokinys/veiklos.php. Privalomas valandų skaičius kol kas
-// pavyzdinis (src/data/sampleStudent.js). Jaunesniam nei 14 m., kol tėvai nedavė sutikimo,
+// Veiklos ir valandos – tikros, iš /api/mokinys/veiklos.php. Privalomas valandų skaičius – klasės
+// norma (mokytojas ją nustato); kol mokinys ne klasėje – numatyta (src/data/sampleStudent.js). Jaunesniam nei 14 m., kol tėvai nedavė sutikimo,
 // rodome skiltį, kur galima dar kartą išsiųsti laišką tėvams.
 // Skiltis „Mano klasė“: prisijungimas prie mokytojo klasės su kodu ir mokytojo sukurtos veiklos.
 import '../styles/base.css';
@@ -11,7 +11,12 @@ import '../styles/student.css';
 import { sampleStudent } from '../data/sampleStudent.js';
 import { getLang, t } from './i18n.js';
 import { postJson } from './auth.js';
-import { changeSignup, fetchMyActivities, hoursFromActivities } from './studentSignup.js';
+import {
+  changeSignup,
+  fetchMyActivities,
+  hoursFromActivities,
+  requiredHoursFor,
+} from './studentSignup.js';
 import {
   el,
   flashStatus,
@@ -71,7 +76,7 @@ function renderName(user, lang) {
 }
 
 function renderHours(lang) {
-  const { requiredHours } = sampleStudent;
+  const requiredHours = requiredHoursFor(joinedClass(), sampleStudent.requiredHours);
   const { confirmed, pending } = hoursFromActivities(myActivities);
   const percent = progressPercent(confirmed, requiredHours);
 

@@ -13,6 +13,7 @@ const pages = [
   'prisijungti',
   'slaptazodis',
   'tevu-sutikimas',
+  '404', // „Puslapis nerastas“ (public/.htaccess: ErrorDocument 404)
   // Mokinio erdvė (tik prisijungusiam mokiniui)
   'mokinys/index',
   'mokinys/veiklos',

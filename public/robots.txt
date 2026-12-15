@@ -1,0 +1,11 @@
+# Paieškos sistemoms: viešus puslapius indeksuoti galima, paskyrų erdvių ir API – ne.
+User-agent: *
+Disallow: /api/
+Disallow: /admin
+Disallow: /mokinys
+Disallow: /mokytojas
+Disallow: /mokykla
+Disallow: /organizacija
+Disallow: /tevu-sutikimas
+
+Sitemap: https://voluntis.lt/sitemap.xml

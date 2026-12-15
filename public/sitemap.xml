@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Vieši puslapiai paieškos sistemoms. Pridėjus naują viešą puslapį, įrašyk jį ir čia. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://voluntis.lt/</loc></url>
+  <url><loc>https://voluntis.lt/veiklos</loc></url>
+  <url><loc>https://voluntis.lt/mokiniams</loc></url>
+  <url><loc>https://voluntis.lt/mokykloms</loc></url>
+  <url><loc>https://voluntis.lt/mokytojams</loc></url>
+  <url><loc>https://voluntis.lt/organizacijoms</loc></url>
+  <url><loc>https://voluntis.lt/privatumas</loc></url>
+</urlset>
