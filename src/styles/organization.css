@@ -495,7 +495,7 @@
   height: 40px;
   border-radius: 50%;
   background: var(--color-mint);
-  color: var(--color-forest);
+  color: var(--color-primary); /* šviesus tekstas ant tamsaus apskritimo (kontrastas ≥ 4,5:1) */
   font-weight: 800;
   font-size: 14px;
   transition:

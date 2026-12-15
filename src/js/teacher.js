@@ -59,6 +59,7 @@ import { loadSchoolClasses, renderSchoolClasses } from './schoolClasses.js';
 import {
   fetchTeacherClasses,
   fromServer,
+  gradeMismatch,
   joinLink,
   loadAllClasses,
   saveClassEdit,
@@ -502,6 +503,18 @@ function renderRequests(klass, language) {
         el('strong', '', request.name),
         el('span', '', details.filter(Boolean).join(' · ')),
       );
+      // Mokinys nurodė kitą klasę (pvz. 6, o klasė – 7A): gal suklydo kodu, gal ne jūsų mokinys.
+      if (gradeMismatch(klass.name, request.grade)) {
+        who.append(
+          el(
+            'span',
+            't-grade-warn',
+            t('tch.gradeMismatch', language)
+              .replace('{grade}', String(request.grade))
+              .replace('{class}', klass.name),
+          ),
+        );
+      }
       const actions = el('div', 'p-actions');
       const button = (className, key, approve) => {
         const node = el('button', className, t(key, language));

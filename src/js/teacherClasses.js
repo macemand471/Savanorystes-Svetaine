@@ -126,3 +126,31 @@ export function joinLink(code, origin = globalThis.location?.origin ?? 'https://
 export function waitingText(n, language) {
   return countText(n, 'tch.waiting', language).replace(/^\S+ /, '');
 }
+
+// Gimnazijos klasės romėniškais skaičiais: I gimn. = 9 klasė ... IV gimn. = 12 klasė.
+const GYMNASIUM_GRADES = { I: 9, II: 10, III: 11, IV: 12 };
+
+/**
+ * Klasės numeris (5–12) iš klasės pavadinimo, kurį įrašė mokytojas: „7A“ -> 7, „11 d“ -> 11,
+ * „IIIb“ ar „III gimn.“ -> 11. Jei numerio atpažinti nepavyksta (pvz. „Savanoriai“) – null.
+ */
+export function gradeFromClassName(name) {
+  const text = String(name ?? '').trim();
+  const digits = text.match(/^(\d{1,2})(?!\d)/);
+  if (digits) {
+    const grade = Number(digits[1]);
+    return grade >= 5 && grade <= 12 ? grade : null;
+  }
+  // Romėniškas skaičius pradžioje, po jo – ne kita romėniška raidė (kad „IVa“ nebūtų „I“).
+  const roman = text.match(/^(IV|III|II|I)(?![IVX])/i);
+  return roman ? GYMNASIUM_GRADES[roman[1].toUpperCase()] : null;
+}
+
+/**
+ * Ar mokinio nurodyta klasė (grade, 5–12) nesutampa su klase, prie kurios jis jungiasi.
+ * Jei vieno iš jų nežinome – nesakome, kad nesutampa.
+ */
+export function gradeMismatch(className, grade) {
+  const classGrade = gradeFromClassName(className);
+  return classGrade !== null && Number(grade) > 0 && classGrade !== Number(grade);
+}

@@ -60,6 +60,8 @@ function renderWaiting(list, language) {
       const row = el('li', 't-pending-row');
       const who = el('div', 't-pending-who');
       who.append(el('strong', '', teacher.name), el('span', '', t('sch.teacherWaits', language)));
+      // El. paštas padeda patikrinti, ar tai tikrai jūsų mokytojas (pvz. mokyklos pašto adresas).
+      if (teacher.email) who.append(el('span', 't-pending-email', teacher.email));
       const actions = el('div', 'p-actions');
       const button = (className, key, action) => {
         const node = el('button', className, t(key, language));

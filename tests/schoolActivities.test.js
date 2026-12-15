@@ -24,7 +24,15 @@ const jsonResponse = (status, data) => async () => ({ ok: status === 200, json: 
 describe('mokyklos veiklos', () => {
   it('veiklos gaunamos iš serverio', async () => {
     const result = await fetchSchoolActivities(jsonResponse(200, { ok: true, activities: [] }));
-    expect(result).toEqual({ ready: true, activities: [] });
+    expect(result).toEqual({ ready: true, activities: [], teacherActivities: [] });
+  });
+
+  it('mokykla gauna ir savo mokytojų veiklas (tik peržiūrai)', async () => {
+    const teacherActivities = [{ id: 3, title: 'Talka', teacher: 'Tomas Mokytojas' }];
+    const result = await fetchSchoolActivities(
+      jsonResponse(200, { ok: true, activities: [], teacherActivities }),
+    );
+    expect(result.teacherActivities).toEqual(teacherActivities);
   });
 
   it('be migracijos 011 – aiški klaida, be tinklo – bendra', async () => {

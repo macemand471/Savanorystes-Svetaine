@@ -159,6 +159,29 @@
   color: var(--color-muted);
 }
 
+/* Įspėjimas, kai mokinio nurodyta klasė nesutampa su klasės pavadinimu. Geltonas taškas – kaip kitur. */
+.t-pending-who .t-grade-warn {
+  margin-top: 4px;
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.t-grade-warn::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  vertical-align: middle;
+}
+
+/* Ilgas el. paštas telefone lūžta, o ne išlenda už krašto. */
+.t-pending-email {
+  overflow-wrap: anywhere;
+}
+
 .t-pending-hours {
   font-family: var(--font-poster);
   font-size: 22px;

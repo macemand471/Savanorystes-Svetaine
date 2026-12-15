@@ -117,6 +117,8 @@ export default {
       'Mokiniai, kurie įvedė jūsų klasės kodą. Priimkite tik savo klasės mokinius. Kol nepriimsite, mokinys klasės nematys.',
     'tch.requestsEmpty': 'Naujų prašymų nėra.',
     'tch.requestedOn': 'Prašė {date}',
+    'tch.gradeMismatch':
+      'Nurodė {grade} klasę, o ši klasė – {class}. Patikrinkite, ar tai jūsų mokinys.',
     'tch.classRequests': 'Prašymai: {n}',
     'tch.accept': 'Priimti',
     'tch.decline': 'Atmesti',
@@ -140,6 +142,10 @@ export default {
     'sch.listText':
       'Veiklos jūsų mokyklos mokiniams. Jas mato tik pasirinktų jūsų klasių mokiniai, kiti Voluntis vartotojai – ne.',
     'sch.onlyOurStudents': 'Šias veiklas mato tik jūsų mokyklos klasių mokiniai.',
+    'sch.teacherActivitiesTitle': 'Jūsų mokytojų veiklos',
+    'sch.teacherActivitiesText':
+      'Veiklos, kurias sukūrė jūsų patvirtinti mokytojai. Keisti jas ir tvirtinti valandas gali tik veiklą sukūręs mokytojas.',
+    'sch.createdBy': 'Sukūrė',
     // Mokytojas, kurio dar nepatvirtino mokykla ar komanda (require_class_owner serveryje).
     'tch.notApproved':
       'Jūsų paskyrą dar turi patvirtinti jūsų mokykla Voluntis sistemoje arba Voluntis komanda. Iki tol kurti klasių ir matyti mokinių negalite.',
@@ -297,6 +303,8 @@ export default {
       'Students who entered your class code. Accept only students from your class. Until you accept, the student does not see the class.',
     'tch.requestsEmpty': 'No new requests.',
     'tch.requestedOn': 'Asked on {date}',
+    'tch.gradeMismatch':
+      'Said they are in grade {grade}, but this class is {class}. Please check this is your student.',
     'tch.classRequests': 'Requests: {n}',
     'tch.accept': 'Accept',
     'tch.decline': 'Decline',
@@ -319,6 +327,10 @@ export default {
     'sch.listText':
       'Activities for your school’s students. Only students in the classes you choose can see them, nobody else on Voluntis.',
     'sch.onlyOurStudents': 'Only students in your school’s classes can see these activities.',
+    'sch.teacherActivitiesTitle': 'Your teachers’ activities',
+    'sch.teacherActivitiesText':
+      'Activities created by your approved teachers. Only the teacher who created an activity can change it and confirm hours.',
+    'sch.createdBy': 'Created by',
     'tch.notApproved':
       'Your account still needs to be approved by your school on Voluntis or by the Voluntis team. Until then you cannot create classes or see students.',
     'sch.notApproved':

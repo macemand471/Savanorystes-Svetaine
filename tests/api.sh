@@ -772,7 +772,7 @@ out=$(api mokytojas/klase.php '{"action":"create","name":"6c"}' "$JMT")
 t_class=$(sed -nE 's/.*"id":([0-9]+).*/\1/p' <<<"$out" | head -n1)
 sql "UPDATE students SET class_id = $t_class WHERE user_id = (SELECT id FROM users WHERE email = '$SCH_X');"
 out=$(curl -sf -b "$JM" "$BASE/mokykla/mokytojai.php")
-grep -q '"id":'"$sch_teacher"',"name":"Ona Mokytoja","status":"waiting","classes":\[\]' <<<"$out" ||
+grep -q '"id":'"$sch_teacher"',"name":"Ona Mokytoja","email":"'"$SCH_T"'","status":"waiting","classes":\[\]' <<<"$out" ||
   fail "mokykla nemato laukiančio mokytojo: $out"
 grep -q 'Svetimas' <<<"$out" && fail "mokykla mato nepatvirtinto mokytojo mokinius: $out"
 grep -q 'Jonas' <<<"$out" && fail "mokykla mato kitos mokyklos mokytoją: $out"
@@ -810,6 +810,14 @@ out=$(api mokytojas/mokyklos-valanda.php "{\"action\":\"confirm\",\"id\":$reg}" 
 curl -sf -b "$JMT" "$BASE/mokytojas/klases.php" | grep -q '"pending":\[{"id":'"$reg"',' || fail "klasės mokytojas nemato laukiančių valandų"
 out=$(api mokytojas/mokyklos-valanda.php "{\"action\":\"confirm\",\"id\":$reg}" "$JMT")
 [ "$(status "$out")" = 200 ] || fail "klasės mokytojas nepatvirtino valandų: $out"
+# Mokytojo sukurtą mokyklos veiklą mokykla mato (tik peržiūrai, su mokytojo vardu), mokytojas – kaip savo.
+out=$(api mokytojas/mokyklos-veikla.php "{\"action\":\"create\",\"title\":\"Mokytojos talka\",\"date\":\"$(date +%F)\",\"time\":\"23:59\",\"hours\":1,\"spots\":10,\"classIds\":[$t_class]}" "$JMT")
+[ "$(status "$out")" = 200 ] || fail "mokytojas nesukūrė veiklos: $out"
+out=$(curl -sf -b "$JM" "$BASE/mokytojas/mokyklos-veiklos.php")
+grep -q '"teacherActivities":\[{"id":[0-9]*,"title":"Mokytojos talka".*"teacher":"Ona Mokytoja"' <<<"$out" ||
+  fail "mokykla nemato savo mokytojo veiklos: $out"
+curl -sf -b "$JMT2" "$BASE/mokytojas/mokyklos-veiklos.php" | grep -q 'Mokytojos talka' && fail "kitos mokyklos mokytojas mato veiklą"
+curl -sf -b "$JMT" "$BASE/mokytojas/mokyklos-veiklos.php" | grep -q '"teacherActivities":\[\]' || fail "mokytojas gauna mokyklos sąrašą"
 # Mokykla gali ištrinti savo ir patvirtinto savo mokytojo klasę, bet ne kitos mokyklos mokytojo.
 sql "INSERT INTO classes (teacher_id, name, join_code) SELECT id, '9z', 'TRAAA3' FROM users WHERE email = '$SCH_T2';"
 foreign_class=$(sql "SELECT id FROM classes WHERE join_code = 'TRAAA3';")

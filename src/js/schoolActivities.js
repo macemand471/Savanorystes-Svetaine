@@ -22,7 +22,14 @@ export async function fetchSchoolActivities(fetcher = globalThis.fetch) {
     const data = await response.json().catch(() => ({}));
     if (response.ok && Array.isArray(data.activities)) {
       const classes = Array.isArray(data.classes) ? data.classes : null;
-      return { ready: true, activities: data.activities, ...(classes && { classes }) };
+      // Mokyklai serveris atsiunčia ir jos mokytojų veiklas (tik peržiūrai).
+      const teacherActivities = Array.isArray(data.teacherActivities) ? data.teacherActivities : [];
+      return {
+        ready: true,
+        activities: data.activities,
+        teacherActivities,
+        ...(classes && { classes }),
+      };
     }
     return {
       ready: false,
@@ -165,13 +172,19 @@ function rowActions(item, status, language, { onEdit, onChange }) {
  * „Sukurti veiklą“, kuris atidaro langą (onCreate). onEdit(veikla) atidaro redagavimą,
  * onChange(veikla, kas) – po atšaukimo ar atkūrimo (kas – 'cancelled', 'restored', 'kept'
  * arba klaidos i18n raktas). Grąžina veiklų skaičių.
+ * readOnly – sąrašas tik peržiūrai (mokykla mato savo mokytojų veiklas): be mygtukų ir tuščios būsenos,
+ * o prie kiekvienos veiklos parašyta, kuris mokytojas ją sukūrė (item.teacher).
  */
 export function renderActivityList(
   list,
-  { activities, classes, language, onCreate, onEdit, onChange },
+  { activities, classes, language, onCreate, onEdit, onChange, readOnly = false },
 ) {
   const items = sortActivities(activities);
 
+  if (items.length === 0 && readOnly) {
+    list.replaceChildren();
+    return 0;
+  }
   if (items.length === 0) {
     const empty = el('li', 'm-empty');
     const button = el('button', 'h-btn h-btn-yellow', t('tch.createActivity', language));
@@ -193,7 +206,7 @@ export function renderActivityList(
         .map((id) => classes.find((c) => c.id === id)?.name)
         .filter(Boolean)
         .join(', ');
-      const row = el('li', `g-row is-${status}`);
+      const row = el('li', `g-row g-row-plain is-${status}`);
       const main = el('div', 'g-row-main');
       main.append(
         el('p', 'g-row-title', item.title),
@@ -203,6 +216,11 @@ export function renderActivityList(
           `${whenText(item, language)} · ${hoursText(item.hours, language)} · ${t('tch.forClasses', language)}: ${names}`,
         ),
       );
+      if (item.teacher) {
+        main.append(
+          el('p', 'p-small m-row-meta', `${t('sch.createdBy', language)}: ${item.teacher}`),
+        );
+      }
       const spots = el(
         'p',
         'g-row-spots',
@@ -215,7 +233,8 @@ export function renderActivityList(
         `p-badge p-badge-${STATUS_BADGE[status]}`,
         t(`tch.status.${status}`, language),
       );
-      row.append(main, spots, badge, rowActions(item, status, language, { onEdit, onChange }));
+      row.append(main, spots, badge);
+      if (!readOnly) row.append(rowActions(item, status, language, { onEdit, onChange }));
       return row;
     }),
   );

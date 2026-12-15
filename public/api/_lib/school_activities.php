@@ -205,6 +205,33 @@ function teacher_school_activities(int $teacherId): array
     return array_map('school_activity_json', $stmt->fetchAll());
 }
 
+/**
+ * Mokyklos patvirtintų mokytojų sukurtos mokyklos veiklos – mokyklai tik peržiūrai (keisti ir tvirtinti
+ * valandas gali tik veiklą sukūręs mokytojas). Kaip teacher_school_activities, tik su mokytojo vardu (teacher).
+ */
+function school_teachers_activities(array $user): array
+{
+    $schoolId = $user['role'] === 'school' ? user_school_id($user) : null;
+    if ($schoolId === null) {
+        return [];
+    }
+    $stmt = db()->prepare(
+        "SELECT a.id, a.title, a.activity_date, " . school_activity_time_column() . ", a.hours, a.spots, a.cancelled_at,
+                u.first_name, u.last_name,
+                (SELECT COUNT(*) FROM school_activity_registrations r WHERE r.activity_id = a.id) AS registered,
+                (SELECT GROUP_CONCAT(ac.class_id) FROM school_activity_classes ac WHERE ac.activity_id = a.id) AS class_ids
+         FROM school_activities a
+         JOIN teachers t ON t.user_id = a.teacher_id
+         JOIN users u ON u.id = a.teacher_id
+         WHERE t.school_id = ? AND t.school_status = 'confirmed'
+         ORDER BY a.activity_date, a.id"
+    );
+    $stmt->execute([$schoolId]);
+    return array_map(fn (array $row) => school_activity_json($row) + [
+        'teacher' => $row['first_name'] . ' ' . $row['last_name'],
+    ], $stmt->fetchAll());
+}
+
 /** Duomenų bazės eilutė -> tai, ką gauna svetainė (laukai kaip src/js/schoolActivities.js). */
 function school_activity_json(array $row): array
 {
