@@ -15,7 +15,7 @@ export default {
     'org.summaryEyebrow': 'Šiuo metu',
     'org.waitingBig': 'mokiniai laukia patvirtinimo',
     'org.statActive': 'Aktyvios veiklos',
-    'org.statStudents': 'Užsiregistravę',
+    'org.statStudents': 'Užsiregistravę į būsimas',
     'org.statHours': 'Patvirtinta val.',
     'org.confirmTitle': 'Laukia patvirtinimo',
     'org.confirmText': 'Įvykusios veiklos, kuriose dar reikia patvirtinti mokinių valandas.',
@@ -138,8 +138,6 @@ export default {
     'hours.didReject': 'Atmesta',
     'hours.didUndo': 'Grąžinta į laukiančius',
     'hours.didConfirmAll': 'Patvirtinti visi dalyviai',
-    'hours.registrationNote':
-      'Mokiniai į veiklas registruotis dar negali, todėl dalyvių sąrašai kol kas tušti.',
     // Savanoriai (organizacija/savanoriai.html) – savanorių CRM be kontaktų
     'vol.pageTitle': 'Savanoriai – Voluntis',
     'vol.eyebrow': 'Jūsų savanoriai',
@@ -202,7 +200,7 @@ export default {
     'org.summaryEyebrow': 'Right now',
     'org.waitingBig': 'students waiting for confirmation',
     'org.statActive': 'Active activities',
-    'org.statStudents': 'Signed up',
+    'org.statStudents': 'Signed up for upcoming',
     'org.statHours': 'Hours confirmed',
     'org.confirmTitle': 'Waiting for confirmation',
     'org.confirmText': 'Past activities where student hours still need to be confirmed.',
@@ -328,8 +326,6 @@ export default {
     'hours.didReject': 'Rejected',
     'hours.didUndo': 'Moved back to waiting',
     'hours.didConfirmAll': 'All participants confirmed',
-    'hours.registrationNote':
-      'Students cannot sign up for activities yet, so participant lists are empty for now.',
     // Volunteers (organizacija/savanoriai.html) – volunteer CRM without contacts
     'vol.pageTitle': 'Volunteers – Voluntis',
     'vol.eyebrow': 'Your volunteers',

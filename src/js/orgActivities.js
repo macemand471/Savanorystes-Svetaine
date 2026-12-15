@@ -88,7 +88,10 @@ export function sortOrgActivities(activities) {
   );
 }
 
-/** Skydelio skaičiai: aktyvios veiklos (ne juodraščiai, dar neįvykusios) ir užsiregistravę mokiniai. */
+/**
+ * Skydelio skaičiai: aktyvios veiklos (ne juodraščiai, dar neįvykusios) ir į jas užsiregistravę mokiniai
+ * (skydelyje „Užsiregistravę į būsimas“). Įvykusių veiklų dalyviai matomi skiltyje „Laukia patvirtinimo“.
+ */
 export function orgSummary(activities) {
   const active = activities.filter((a) => a.status === 'upcoming' && !a.cancelled);
   return {

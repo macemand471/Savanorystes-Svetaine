@@ -664,9 +664,9 @@ out=$(api mokytojas/mokyklos-veikla.php "{\"action\":\"create\",\"title\":\"Kiem
 grep -q '"classIds":"tch.errorClasses"' <<<"$out" || fail "mokytojas skyrė veiklą svetimai klasei: $out"
 out=$(api mokytojas/mokyklos-veikla.php "{\"action\":\"create\",\"title\":\"Kiemo talka\",\"date\":\"$today\",\"time\":\"14:30\",\"hours\":\"1,5\",\"spots\":1,\"classIds\":[$c1]}" "$JS1")
 [ "$(status "$out")" = 403 ] || fail "mokinys sukūrė mokyklos veiklą: $out"
-out=$(api mokytojas/mokyklos-veikla.php "{\"action\":\"create\",\"title\":\"Kiemo talka\",\"date\":\"$today\",\"time\":\"14:30\",\"hours\":\"1,5\",\"spots\":1,\"classIds\":[$c1]}" "$JT1")
+out=$(api mokytojas/mokyklos-veikla.php "{\"action\":\"create\",\"title\":\"Kiemo talka\",\"date\":\"$today\",\"time\":\"23:59\",\"hours\":\"1,5\",\"spots\":1,\"classIds\":[$c1]}" "$JT1")
 [ "$(status "$out")" = 200 ] || fail "mokyklos veiklos kūrimas: $out"
-grep -q '"time":"14:30"' <<<"$out" || fail "mokyklos veiklos laikas neišsaugotas: $out"
+grep -q '"time":"23:59"' <<<"$out" || fail "mokyklos veiklos laikas neišsaugotas: $out"
 act=$(sed -nE 's/.*"activity":\{"id":([0-9]+).*/\1/p' <<<"$out")
 out=$(api mokytojas/mokyklos-veikla.php "{\"action\":\"cancel\",\"id\":$act}" "$JT2")
 [ "$(status "$out")" = 404 ] || fail "kitas mokytojas atšaukė svetimą veiklą: $out"
@@ -695,6 +695,14 @@ grep -q '"hours":1.5' <<<"$out" || fail "neteisingos valandos: $out"
 grep -q '"pending":\[\]' <<<"$out" || fail "patvirtinta liko laukiančiose: $out"
 out=$(api mokinys/mokyklos-registracija.php "{\"action\":\"cancel\",\"activityId\":$act}" "$JS1")
 [ "$(sql "SELECT status FROM school_activity_registrations WHERE id = $reg;")" = confirmed ] || fail "patvirtinta registracija atšaukta"
+grep -q '"error":"signup.alreadyDecided"' <<<"$out" || fail "atsisakius patvirtintos veiklos nepasakyta, kad nebegalima: $out"
+# Šiandien jau prasidėjusi veikla (00:00): mokinys jos nemato ir užsirašyti nebegali.
+out=$(api mokytojas/mokyklos-veikla.php "{\"action\":\"create\",\"title\":\"Rytinė talka\",\"date\":\"$today\",\"time\":\"00:00\",\"hours\":1,\"spots\":5,\"classIds\":[$c1]}" "$JT1")
+started=$(sed -nE 's/.*"activity":\{"id":([0-9]+).*/\1/p' <<<"$out")
+[ -n "$started" ] || fail "rytinės veiklos kūrimas: $out"
+curl -sf -b "$JS1" "$BASE/mokinys/mokyklos-veiklos.php" | grep -q 'Rytinė talka' && fail "mokinys mato jau prasidėjusią veiklą"
+out=$(api mokinys/mokyklos-registracija.php "{\"action\":\"register\",\"activityId\":$started}" "$JS1")
+grep -q '"error":"signup.closed"' <<<"$out" || fail "mokinys užsirašė į prasidėjusią veiklą: $out"
 # Būsimos veiklos valandų dar tvirtinti negalima; praėjusios datos veiklos sukurti negalima.
 out=$(api mokytojas/mokyklos-veikla.php "{\"action\":\"create\",\"title\":\"Vakar buvusi\",\"date\":\"$yesterday\",\"time\":\"14:30\",\"hours\":1,\"spots\":5,\"classIds\":[$c1]}" "$JT1")
 grep -q '"date":"orgs.errorDate"' <<<"$out" || fail "sukurta praeities veikla: $out"
@@ -740,7 +748,7 @@ grep -q '"teacher":"Bandymų progimnazija"' <<<"$out" || fail "mokinys nemato mo
 sch_student=$(sql "SELECT id FROM users WHERE email = '$SCH_S';")
 out=$(api mokytojas/mokinys.php "{\"action\":\"approve\",\"studentId\":$sch_student}" "$JM")
 [ "$(status "$out")" = 200 ] || fail "mokykla nepriėmė mokinio: $out"
-out=$(api mokytojas/mokyklos-veikla.php "{\"action\":\"create\",\"title\":\"Mokyklos talka\",\"date\":\"$(date +%F)\",\"time\":\"14:30\",\"hours\":2,\"spots\":30,\"classIds\":[$sch_class]}" "$JM")
+out=$(api mokytojas/mokyklos-veikla.php "{\"action\":\"create\",\"title\":\"Mokyklos talka\",\"date\":\"$(date +%F)\",\"time\":\"23:59\",\"hours\":2,\"spots\":30,\"classIds\":[$sch_class]}" "$JM")
 [ "$(status "$out")" = 200 ] || fail "mokykla nesukūrė veiklos: $out"
 curl -sf -b "$JMS" "$BASE/mokinys/mokyklos-veiklos.php" | grep -q 'Mokyklos talka' || fail "mokyklos mokinys nemato veiklos"
 curl -sf -b "$JMX" "$BASE/mokinys/mokyklos-veiklos.php" | grep -q 'Mokyklos talka' && fail "svetimas mokinys mato mokyklos veiklą"
