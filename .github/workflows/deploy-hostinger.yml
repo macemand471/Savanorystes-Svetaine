@@ -57,3 +57,7 @@ jobs:
           # paprastas FTP. Saugiau: hPanel -> FTP paskyros sukurti atskirą paskyrą tik šiam įkėlimui.
           local-dir: ./dist/
           server-dir: ${{ vars.HOSTINGER_FTP_DIR || './' }}
+          # Būsenos failas serveryje sako, kurie failai jau įkelti. Senasis (.ftp-deploy-sync-state.json)
+          # nebeatitiko serverio (aplanko assets/mokykla jau nebuvo), todėl įkėlimas krisdavo su 550.
+          # Naujas pavadinimas = kartą įkeliama viskas iš naujo, toliau vėl tik pakeisti failai.
+          state-name: .ftp-deploy-sync-state-2.json
