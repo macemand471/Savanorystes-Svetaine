@@ -1810,3 +1810,12 @@ html.h-menu-locked .h-header.h-header {
     padding: 0 24px;
   }
 }
+
+/* Žemėlapio paveikslėlio negalima pažymėti, nutempti ar išsaugoti ilgu paspaudimu telefone
+   (dešinio pelės klavišo meniu uždraudžiamas src/js/noCopy.js). */
+.no-copy {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+}
