@@ -10,6 +10,7 @@ import { CITY_OUTLINE_URL, DATA_URL, VILNIUS_BOUNDS, cityGeoJSON, ringBounds } f
 import { detailedStyle, hasDetailedTiles } from './detailedMapStyle.js';
 import { addSurroundings } from './mapSurroundings.js';
 import { getLang, t } from './i18n.js';
+import { protectFromCopy } from './noCopy.js';
 
 // Pradinis vaizdas: visas miestas, pasuktas kampu (tikslų priartinimą parenka showWholeCity).
 export const CITY_VIEW = { center: [25.262, 54.695], zoom: 11.3, pitch: 50, bearing: -12 };
@@ -302,6 +303,7 @@ export async function createCityMap(container, options = {}) {
     ...options,
   });
   map.addControl(new NavigationControl({ visualizePitch: true }), 'top-right');
+  protectFromCopy(map.getCanvas());
   map.cityOutline = outline; // kad kiti failai galėtų patikrinti, ar taškas mieste
   map.cityBounds = [
     [west, south],

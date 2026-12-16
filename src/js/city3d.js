@@ -15,6 +15,7 @@ import {
   toXZ,
 } from './cityData.js';
 import { drawDots, pickDots } from './cityDots.js';
+import { protectFromCopy } from './noCopy.js';
 
 // Rajonų (seniūnijų) pavadinimai žemėlapyje. Tikriniai vardai abiem kalbomis vienodi.
 const DISTRICT_LABELS = Object.entries(DISTRICT_CENTERS).map(([key, [lat, lon]]) => ({
@@ -479,6 +480,7 @@ function buildingGeometry(b) {
 export async function startCity(root, status) {
   const canvas = root.querySelector('[data-city-gl]');
   const labelCanvas = root.querySelector('[data-city-labels]');
+  protectFromCopy(canvas, labelCanvas);
   const say = (key) => {
     status.dataset.i18n = key;
     status.textContent = key ? t(key, getLang()) : '';
