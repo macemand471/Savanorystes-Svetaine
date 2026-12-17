@@ -4,11 +4,13 @@
 import '../styles/base.css';
 import '../styles/pages.css';
 import '../styles/guide.css';
+import '../styles/hero-demos.css';
 import { t } from './i18n.js';
 import { setupFaq, setupPage } from './layout.js';
 import { setupAsk } from './ask.js';
 import { setupPageMotion } from './motion.js';
 import { renderGuide, setupGuideReveal } from './guide.js';
+import { renderTicketDemo } from './heroDemos.js';
 
 /**
  * Instrukcijos etapai: sekcijos id faile organizacijoms.html ir kiek jame žingsnių.
@@ -60,6 +62,7 @@ function render(language) {
   document.title = t('orgs.pageTitle', language);
   renderGuide({ phases: ORG_GUIDE_PHASES, keyPrefix: 'orgs.guide', icons: STEP_ICONS, language });
   renderFaq(language);
+  renderTicketDemo(document.querySelector('[data-ticket-demo]'), language);
 }
 
 setupPage({ page: 'organizacijoms', render });
