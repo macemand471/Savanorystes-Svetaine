@@ -4,12 +4,14 @@
 import '../styles/base.css';
 import '../styles/pages.css';
 import '../styles/guide.css';
+import '../styles/hero-demos.css';
 import { t } from './i18n.js';
 import { createClassHref, logOut } from './auth.js';
 import { getCurrentUser, openDialog, setupDialog, setupFaq, setupPage } from './layout.js';
 import { setupAsk } from './ask.js';
 import { setupPageMotion } from './motion.js';
 import { renderGuide, setupGuideReveal } from './guide.js';
+import { renderClassDemo } from './heroDemos.js';
 
 /**
  * Instrukcijos etapai: sekcijos id faile mokytojams.html ir kiek jame žingsnių.
@@ -103,6 +105,7 @@ function render(language) {
   document.title = t('teachers.pageTitle', language);
   renderGuide({ phases: GUIDE_PHASES, keyPrefix: 'teachers.guide', icons: STEP_ICONS, language });
   renderFaq(language);
+  renderClassDemo(document.querySelector('[data-class-demo]'), language);
 }
 
 setupCreateClassLinks();
