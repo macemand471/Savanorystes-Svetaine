@@ -1,0 +1,69 @@
+# Puslapiai ir erdvės
+
+Uždaros erdvės puslapis pažymimas `<body data-area="...">`, meniu ir prieiga aprašyti `AREAS` faile
+`src/js/layout.js` (`guardArea`). Prisijungęs vartotojas patenka į savo erdvę, o administratorius gali atidaryti
+visas. Tai tik sąsaja: tikrąją apsaugą daro PHP.
+
+## Vieši puslapiai
+
+- `/` – viršuje 3D Vilnius (žr. [zemelapis.md](zemelapis.md)). Kairėje slinkimo juosta su lapeliais
+  (`scroll-progress.js`, nuo 1280 px).
+- `/veiklos` – tik paskelbtos, neatšauktos, neįvykusios ir patvirtintų organizacijų veiklos iš `/api/veiklos.php`.
+  Kol jų nėra, rodoma „Kol kas veiklų nėra“. `?category=animals` pažymi sritį.
+- `/mokiniams`, `/mokykloms`, `/mokytojams` (instrukcija trimis etapais), `/organizacijoms`. Mokytojų ir
+  organizacijų viršuje – pavyzdžiai su animacija: `src/js/heroDemos.js`, duomenys `src/data/heroDemos.js`.
+- `/privatumas`, `/registracija`, `/prisijungti`, `/slaptazodis`, `/tevu-sutikimas`, `404.html`.
+- Švarius adresus (`/veiklos` vietoj `/veiklos.html`) ir HTTPS tvarko `public/.htaccess`. Paieškai ir
+  pasidalijimui – `public/robots.txt`, `public/sitemap.xml`, `public/og.jpg`.
+- Meniu visur – šoninis skydelis po mygtuku „Meniu“, jo apačioje kalba (`src/js/settings.js`). Erdvių punktai
+  kompiuteryje matomi ir viršuje (`.h-area-links`).
+- Apačia – `src/data/footer.js`: tik tikri duomenys, be tarpinių tekstų.
+- Visi `<select>` automatiškai pakeičiami mūsų sąrašu (`src/js/select.js`). Animacijos – `src/js/motion.js`.
+
+## Mokinys (`/mokinys`)
+
+- Meniu tik trys punktai: veiklos, žemėlapis, profilis su valandomis.
+- Užsirašo ir atsisako per `/api/mokinys/registracija.php` (tikrinamos laisvos vietos ir sutikimas), savo veiklas
+  mato iš `/api/mokinys/veiklos.php`.
+- Valandų norma – jo klasės, kurią nustato mokytojas (`requiredHoursFor` faile `src/js/studentSignup.js`).
+  Kol mokinys ne klasėje – numatyta iš `src/data/sampleStudent.js`.
+- Prie klasės jungiasi kodu arba QR (`/mokinys?kodas=...`). Kodas tik nusiunčia prašymą, jį priima mokytojas.
+  Kodas išlieka ir registruojantis. Skiltyje „Mano klasė“ – mokyklos veiklos ir skelbimai.
+
+## Organizacija (`/organizacija`)
+
+- Skydelis, „Nauja veikla“ (3 žingsniai su bilieto peržiūra, `?id=5` – redagavimas), „Patvirtinti valandas“,
+  „Savanoriai“. API – `public/api/organizacija/`, lentelės `activities` ir `activity_registrations`.
+- Kurti veiklas gali ir nepatvirtinta organizacija, bet viešai jos rodomos ir valandas tvirtinti galima tik tada,
+  kai organizaciją patvirtina administratorius.
+- „Savanoriai“ sąmoningai siaura (BDAR): tik platformos duomenys už 12 mėn., be kontaktų, laisvų pastabų ir savų
+  laukų. Kitaip organizacija taptų duomenų valdytoja ir reikėtų duomenų tvarkymo sutarčių.
+
+## Mokytojas (`/mokytojas`)
+
+- „Klasės“, „Mokyklos veiklos“, „Kaip tai veikia“. API – `public/api/mokytojas/`.
+- Klasėmis naudojasi tik patvirtintas mokytojas (`teacher_approved()`): jį patvirtina mokykla arba komanda
+  `/admin`. Nepatvirtinto mokytojo klasės kodas mokiniui „nerandamas“.
+- Klasė: 6 simbolių kodas, QR (`src/js/qr.js`, be paketo), prašymai, mokinių šalinimas, skelbimai, tėvų sutikimo
+  būsena, valandos (organizacijų ir mokyklos veiklų kartu), eksportas į Excel arba Word (`xlsx.js`, `docx.js`).
+- Mokyklos veiklas mokytojas kuria savo klasėms ir pats tvirtina jų valandas nuo veiklos pradžios.
+
+## Mokykla (`/mokykla`)
+
+- Naudoja tuos pačius skriptus ir API kaip mokytojo erdvė (`teacher.js`, `teacherActivities.js`), prieigą tikrina
+  `require_class_owner()`. Mokyklą patvirtina komanda `/admin`.
+- Klases kuria tik mokytojai: mokyklai serveris grąžina 403 `classes.teacherOnly`. Klasės savininkas –
+  `classes.teacher_id` (senesnėse klasėse tai gali būti ir mokyklos paskyra).
+- Mokykla gali ištrinti savo ir patvirtintų savo mokytojų klases (`/api/mokykla/klase-trinti.php`). Mokiniai lieka
+  su paskyromis ir valandomis.
+- „Jūsų mokytojai“ (`schoolTeachers.js`): mokytojai, įrašę tokį patį mokyklos pavadinimą. Mokykla juos patvirtina
+  arba atmeta. Patvirtintų mokytojų klases mato tik peržiūrai: mokinio vardas, klasė, patvirtintų valandų suma.
+- „Analitika“ (`schoolAnalytics.js`): tik skaičiai, be mokinių vardų. Ribos – `CLASS_STATUS_LIMITS`
+  faile `src/js/progress.js`.
+
+## Administratorius (`/admin`)
+
+- Organizacijų, mokyklų ir mokytojų patvirtinimas, vartotojai, klausimai, „Būsena“ (cron, laiškų eilė, serverio
+  klaidos, trūkstamos migracijos). API – `public/api/admin/`, kiekvienas failas `require_role('admin')`.
+- Admin paskyra kuriama rankomis: `database/admin-paskyra.sql`. Kitą administratorių ištrinti gali tik
+  vyriausiasis (`super_admin_email` faile `config.php`).

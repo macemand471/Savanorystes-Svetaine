@@ -4,15 +4,17 @@ Socialinės-pilietinės veiklos platforma Vilniaus mokykloms. 5–12 klasių mok
 veiklas pagal rajoną ir sritį, patikrintos organizacijos jas skelbia ir patvirtina valandas, o
 mokytojai mato klasės pažangą ir eksportuoja duomenis į elektroninį dienyną.
 
-> Tai pradinė versija (baseline): statinė svetainė su pavyzdiniais duomenimis. Prisijungimų,
-> duomenų bazės ir tikro valandų tvirtinimo dar nėra.
+Svetainė veikia: https://voluntis.lt.
 
 ## Kas jau yra
 
-- Puslapiai: pradžia, veiklos (filtrai pagal rajoną, sritį ir paiešką), mokytojams (klasės
-  pavyzdys su pažanga ir CSV eksportu dienynui), organizacijoms, privatumas (BDAR juodraštis)
-- Lietuvių ir anglų kalbos (perjungiklis viršuje, pasirinkimas įsimenamas)
-- Pritaikyta telefonui, žalia pagrindinė spalva
+- Vieši puslapiai lietuvių ir anglų kalbomis, 3D Vilniaus žemėlapis
+- Registracija ir prisijungimas mokiniams, mokytojams, mokykloms ir organizacijoms, tėvų sutikimas laišku
+- Mokinio, mokytojo, mokyklos, organizacijos ir administratoriaus erdvės
+- Veiklos, klasės su kodu, valandų tvirtinimas, eksportas į Excel ir Word
+- Automatiniai laiškai ir duomenų trynimas pagal terminus
+
+Plačiau: [puslapiai ir erdvės](docs/erdves.md), [serveris](docs/serveris.md), [žemėlapiai](docs/zemelapis.md).
 
 ## Technologijos
 
@@ -45,9 +47,10 @@ docker run -d --name voluntis-db -p 3306:3306 \
   -e MARIADB_ROOT_PASSWORD=root -e MARIADB_DATABASE=voluntis \
   -e MARIADB_USER=voluntis -e MARIADB_PASSWORD=vietinis mariadb:11
 
-# migracijos – kiekvienas failas iš eilės, po vieną kartą
-docker exec -i voluntis-db mariadb -uvoluntis -pvietinis voluntis < database/migrations/001_paskyros.sql
-docker exec -i voluntis-db mariadb -uvoluntis -pvietinis voluntis < database/migrations/002_mokyklos_ir_mokytojai.sql
+# visos migracijos iš eilės (tuščiai bazei)
+for file in database/migrations/*.sql; do
+  docker exec -i voluntis-db mariadb -uvoluntis -pvietinis voluntis < "$file"
+done
 
 cp config.example.php config.php   # ir pakeisk db_host į 127.0.0.1
 npm run api                         # PHP: http://localhost:8000
@@ -59,10 +62,9 @@ patikrina CSRF apsaugą ir registraciją. Registracijos puslapis: http://localho
 
 ### Bandomasis režimas
 
-Kol svetainė nepaleista, registracija veikia bandomajame režime: duomenys patikrinami ir įrašomi,
-bet iškart atšaukiami (rollback), todėl duomenų bazėje nieko nelieka. Režimas įjungtas, kol
-`config.php` neparašyta `'test_mode' => false`. Net ir išjungus, mokinių registracija atmetama,
-kol komanda su mokyklomis nesutars dėl sutikimų.
+Kol `config.php` neparašyta `'test_mode' => false`, registracija veikia bandomajame režime: duomenys patikrinami
+ir įrašomi, bet iškart atšaukiami (rollback), todėl duomenų bazėje nieko nelieka. Taip veikia testai. Tikrame
+serveryje režimas išjungtas.
 
 ## Talpinimas Hostinger
 
@@ -83,17 +85,10 @@ Duomenų bazė serveryje (vieną kartą):
 ```
 *.html            puslapiai
 src/js/           logika: filtrai, vertimai (i18n), pažanga ir CSV, atvaizdavimas
-src/data/         rajonai, sritys ir pavyzdiniai duomenys
+src/data/         rajonai, sritys, apačios nuorodos ir pavyzdžiai
 src/styles/       stiliai
 public/api/       PHP: duomenų bazės užklausos (_lib/ – bendros funkcijos)
 database/         SQL migracijos (lentelių kūrimas ir pakeitimai)
+docs/             kaip veikia erdvės, serveris ir žemėlapiai
 tests/            testai
 ```
-
-## Kas toliau
-
-- Prisijungimas ir rolės (mokinys, mokytojas, organizacija, administratorius)
-- Lentelės veikloms, klasėms ir valandoms
-- Klasės kūrimas su prisijungimo kodu, registracija į veiklas
-- Organizacijų patikrinimas ir valandų tvirtinimas
-- BDAR: tėvų / mokyklos sutikimai, duomenų saugojimo terminai, teisininko peržiūra

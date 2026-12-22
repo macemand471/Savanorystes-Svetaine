@@ -94,7 +94,7 @@
 /* ---------- Spalvos ir dydžiai ---------- */
 
 :root {
-  /* Pagrindinės spalvos iš CLAUDE.md */
+  /* Pagrindinės spalvos (tamsios reikšmės – settings.css) */
   --color-primary: #556b2f;
   --color-primary-dark: #435523;
   --color-text: #1c2321;

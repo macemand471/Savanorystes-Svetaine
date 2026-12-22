@@ -1,0 +1,56 @@
+# Serveris: paskyros, laiškai, duomenys
+
+## `config.php`
+
+Pavyzdys su paaiškinimais – `config.example.php`. Serveryje failas guli `domains/voluntis.lt/config.php`, virš
+`public_html`. Ar serveris veikia, kiek migracijų paleista ir ar įjungtas bandomasis režimas, rodo `/api/busena.php`.
+
+`test_mode` numatyta `true`: registracija patikrinama ir atšaukiama (rollback). Taip veikia testai
+(`tests/api.sh`). Tikrame serveryje režimas išjungtas, duomenys saugomi.
+
+## Paskyros
+
+- Rolės: `student`, `teacher`, `organization`, `school`, `admin`. Prisijungimas – `public/api/prisijungti.php`,
+  teisės – `_lib/auth.php`, sesija ir CSRF – `_lib/session.php`.
+- Slaptažodžio atkūrimo nuoroda (`/slaptazodis`) vienkartinė ir galioja ribotą laiką. Pakeitus slaptažodį,
+  kitos to vartotojo sesijos atjungiamos.
+
+## Mokiniai ir tėvų sutikimas (`_lib/student.php`)
+
+- Mokinys nurodo mokyklą, klasę (5–12) ir gimimo metus. Tais metais, kai sueina 14, dar klausiama, ar gimtadienis
+  jau buvo.
+- Nuo 14 m. sutinka pats. Jaunesnio tėvai gauna laišką ir puslapyje `/tevu-sutikimas` sutinka arba nesutinka
+  (tada paskyra ištrinama).
+- `consent_state()`: `pending` – laukiama tėvų, `needsClass` – jaunesnis nei 14 m. dar ne patvirtinto mokytojo
+  klasėje, `ok` – gali užsirašyti į veiklas.
+- Mokytojas mato tėvų el. paštą ir gali sutikimą panaikinti (`revokeConsent`, `/api/mokytojas/mokinys.php`).
+
+## Laiškai
+
+- Veiksmas tik įrašo laišką į eilę: `queue_mail()` (`_lib/mail_queue.php`), o jis išsiunčiamas, kai atsakymas jau
+  grąžintas naršyklei. Tekstai lt ir en – `_lib/mail_templates.php`. `dedupe_key` neleidžia to paties laiško
+  išsiųsti du kartus.
+- Patvirtinimai – `_lib/mail_events.php`, priminimai – `_lib/mail_reminders.php`, įspėjimai prieš vasaros
+  atostogas – `_lib/lagging_reminders.php` (tik skaičiai, be mokinių vardų).
+- Atmetimo, tėvų sutikimo ir slaptažodžio laiškai siunčiami tiesiai (`send_mail()`, `_lib/mail.php`, Hostinger SMTP).
+- Cron kas valandą paleidžia `public/api/cron/laiskai.php` (tik komandinė eilutė): priminimai, nepavykę laiškai ir
+  duomenų trynimas.
+
+## Mokslo metai
+
+Į normą skaičiuojamos tik einamųjų mokslo metų valandos (`_lib/school_year.php`, `school_year_start` ir
+`school_year_end` faile `config.php`). Datas komanda tikrina kasmet.
+
+## Saugojimo terminai (`_lib/retention.php`)
+
+- Mokinio paskyra be prisijungimo 12 mėn. ištrinama, prieš 30 d. – įspėjimas. Be tėvų sutikimo – po 14 d. nuo
+  paskutinio laiško. Klausimai – po 12 mėn., laiškų eilė – po 30 d.
+- Mokytojų, mokyklų ir organizacijų paskyrų automatiškai netriname: kartu dingtų mokinių valandos.
+- Terminai pažadėti privatumo politikoje, todėl keičiami abiejose vietose. Duomenų valdytojas – suaugęs komandos
+  mentorius, nes komanda (MMB) nėra juridinis asmuo.
+
+## Klaidos ir įkėlimas
+
+- `log_error()` (`_lib/errors.php`) įrašo failą ir kodą į `error_events`, jas rodo `/admin` „Būsena“.
+- Jei FTP įkėlimas krenta su klaida 550, būsenos failas nebeatitinka serverio: pakeisk `state-name` faile
+  `deploy-hostinger.yml`, tada viskas įkeliama iš naujo (apie 30 min.).
