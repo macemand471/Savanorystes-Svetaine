@@ -1,0 +1,28 @@
+# Žemėlapiai
+
+## Pagrindinis puslapis
+
+3D Vilniaus maketas: `src/js/city3d.js` (WebGL 2, be paketų), duomenys iš OpenStreetMap –
+`public/zemelapis/vilnius-3d.json`. Kameros atstumas – `CAMERA_DISTANCE`.
+
+## Mokinio žemėlapis (`/mokinys/zemelapis`)
+
+- MapLibre GL: `src/js/cityMap.js`, puslapis – `src/js/studentMap.js`, stilius – `src/js/detailedMapStyle.js`.
+- Plytelės `/zemelapis/plyteles/{z}/{x}/{y}.pbf` guli mūsų serveryje. Jas kartą per mėnesį sukuria
+  `scripts/zemelapis.sh` GitHub Actions'e, Git'e jų nėra. Be plytelių (lokaliai) rodomas paprastesnis stilius iš
+  `vilnius-3d.json`.
+- Rodome tik Vilniaus miestą, ne rajoną. Už ribos (`public/zemelapis/vilniaus-ribos.json`, kuria
+  `scripts/miesto-ribos.mjs`) piešiamos supaprastintos apylinkės (`src/js/mapSurroundings.js`). Atsidaro visu miestu
+  (`showWholeCity`).
+- Kiekviena veikla – smeigtukas. Paspaudus kamera priskrenda ir atsiranda bilietas su registracija. Smeigtukus
+  grupuoja MapLibre, HTML žymekliai su jais sinchronizuojami (`syncMarkers`). Paties žymeklio `transform` nekeisk:
+  jį naudoja MapLibre.
+- Kol tikrų veiklų nėra, žemėlapis tuščias: pavyzdinių mokiniui nerodome.
+
+## Veiklos vieta
+
+- Organizacija pažymi tašką formoje (`src/js/placePicker.js`, tik mieste), saugoma `activities.lat` ir `lng`.
+  Be taško veikla rodoma rajono viduryje (`DISTRICT_CENTERS` faile `src/js/cityData.js`).
+- Įrašius adresą taškas padedamas pats: `src/js/geocode.js` iš naršyklės kviečia Nominatim (OpenStreetMap).
+  Tai vienintelė išorinė paslauga, siunčiamas tik veiklos adresas. Per PHP neveiktų: iš Hostinger serverio
+  Nominatim nepasiekiama.
