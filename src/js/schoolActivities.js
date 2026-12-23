@@ -299,7 +299,7 @@ function setupCheckAll(checks, getLanguage) {
 /**
  * Jungiklis „Tik mūsų mokyklos mokiniams“ (name="schoolWide"). Įjungus veiklą mato visa
  * mokykla, todėl klasių varneles paslepiame. Grąžina funkciją set(leidžiama, įjungta). Išjungtas (disabled)
- * laukas į formos duomenis nepatenka, todėl be migracijos 022 forma veikia kaip anksčiau.
+ * laukas į formos duomenis nepatenka: mokytojas be patvirtintos mokyklos tik žymi klases.
  */
 function setupSchoolWide(form) {
   const input = form.elements.schoolWide;
@@ -438,6 +438,9 @@ export function setupActivityDialog({
     const result = await saveSchoolActivity(values, editingId);
     submit.disabled = false;
     if (result.errors) {
+      // Įjungus jungiklį klasių varnelės paslėptos, todėl jų klaidą rodome virš mygtuko.
+      if (schoolWide && result.errors.classIds)
+        formError.textContent = t(result.errors.classIds, language);
       showErrors(form, checks, result.errors, language);
       return;
     }
