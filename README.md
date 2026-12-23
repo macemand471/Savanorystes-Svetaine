@@ -69,7 +69,7 @@ serveryje režimas išjungtas.
 ## Talpinimas Hostinger
 
 Kiekvienas sujungimas į `main` paleidžia `.github/workflows/deploy-hostinger.yml`: jis sukuria `dist/`
-ir per FTP įkelia į `public_html`. Kartu įkeliami ir `public/api/` PHP failai.
+ir šifruotu ryšiu (SSH) įkelia į `public_html`. Kartu įkeliami ir `public/api/` PHP failai.
 
 Duomenų bazė serveryje (vieną kartą):
 
