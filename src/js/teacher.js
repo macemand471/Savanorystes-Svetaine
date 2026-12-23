@@ -645,10 +645,17 @@ function exportStatusLabels(language) {
   };
 }
 
+/** Antros failo dalies (veiklos dienynui) stulpeliai – ta pačia eile, kaip vedama į el. dienyną. */
+function diaryHeaders(language) {
+  return ['date', 'activity', 'partner', 'hours', 'count', 'students'].map((name) =>
+    t(`teachers.diary.${name}`, language),
+  );
+}
+
 function renderExport(language) {
-  document
-    .querySelector('[data-columns]')
-    .replaceChildren(...exportHeaders(language).map((name) => el('li', '', name)));
+  const items = (names) => names.map((name) => el('li', '', name));
+  document.querySelector('[data-columns]').replaceChildren(...items(exportHeaders(language)));
+  document.querySelector('[data-diary-columns]').replaceChildren(...items(diaryHeaders(language)));
 }
 
 /** Failo tekstai pasirinkta kalba (tie patys Excel ir Word failui). */
@@ -661,6 +668,15 @@ function exportLabels(language) {
     status: exportStatusLabels(language),
     doneLabel: t('teachers.exportDone', language),
     of: t('teachers.exportOf', language),
+    language,
+    diary: {
+      sheetName: t('teachers.diary.sheet', language),
+      title: t('teachers.diary.title', language),
+      note: t('teachers.diary.note', language),
+      headers: diaryHeaders(language),
+      empty: t('teachers.diary.empty', language),
+      school: schoolName || t('teachers.diary.school', language),
+    },
     // Word faile skaičiai – tekstas, todėl lietuviškai su kableliu: 4,5.
     formatNumber: (n) => n.toLocaleString(language === 'lt' ? 'lt-LT' : 'en-GB'),
   };

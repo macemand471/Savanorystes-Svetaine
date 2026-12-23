@@ -84,7 +84,7 @@ Duomenų bazė serveryje (vieną kartą):
 
 ```
 *.html            puslapiai
-src/js/           logika: filtrai, vertimai (i18n), pažanga ir CSV, atvaizdavimas
+src/js/           logika: filtrai, vertimai (i18n), pažanga ir eksportas, atvaizdavimas
 src/data/         rajonai, sritys, apačios nuorodos ir pavyzdžiai
 src/styles/       stiliai
 public/api/       PHP: duomenų bazės užklausos (_lib/ – bendros funkcijos)

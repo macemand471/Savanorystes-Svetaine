@@ -36,6 +36,7 @@ visas. Tai tik sąsaja: tikrąją apsaugą daro PHP.
   „Savanoriai“. API – `public/api/organizacija/`, lentelės `activities` ir `activity_registrations`.
 - Kurti veiklas gali ir nepatvirtinta organizacija, bet viešai jos rodomos ir valandas tvirtinti galima tik tada,
   kai organizaciją patvirtina administratorius.
+- Savanorių sąrašas atsisiunčiamas Excel failu (tik tai, kas matoma sąraše po paieškos ir filtro).
 - „Savanoriai“ sąmoningai siaura (BDAR): tik platformos duomenys už 12 mėn., be kontaktų, laisvų pastabų ir savų
   laukų. Kitaip organizacija taptų duomenų valdytoja ir reikėtų duomenų tvarkymo sutarčių.
 
@@ -46,6 +47,9 @@ visas. Tai tik sąsaja: tikrąją apsaugą daro PHP.
   `/admin`. Nepatvirtinto mokytojo klasės kodas mokiniui „nerandamas“.
 - Klasė: 6 simbolių kodas, QR (`src/js/qr.js`, be paketo), prašymai, mokinių šalinimas, skelbimai, tėvų sutikimo
   būsena, valandos (organizacijų ir mokyklos veiklų kartu), eksportas į Excel arba Word (`xlsx.js`, `docx.js`).
+- Eksporto faile dvi dalys: mokinių suvestinė ir „Veiklos el. dienynui“ (`diaryEntries()` faile `progress.js`):
+  viena eilutė – viena veikla su organizatoriumi, data, valandomis ir mokiniais, nes taip valandas veda TAMO
+  („+Naujas įvertinimas“). Failo importo TAMO instrukcijose nėra, todėl mokytojas įrašus suveda pats.
 - Mokyklos veiklas mokytojas kuria savo klasėms ir pats tvirtina jų valandas nuo veiklos pradžios.
 
 ## Mokykla (`/mokykla`)

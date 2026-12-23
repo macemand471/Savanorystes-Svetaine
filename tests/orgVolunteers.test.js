@@ -3,7 +3,7 @@ import {
   filterVolunteers,
   sortVolunteers,
   volunteerSummary,
-  volunteersToCsv,
+  volunteersXlsxSheet,
   withTotals,
 } from '../src/js/orgVolunteers.js';
 
@@ -46,14 +46,15 @@ describe('savanorių CRM', () => {
     expect(sortVolunteers(all, 'hours')[0]).toBe(ugne);
   });
 
-  it('CSV be kontaktų, su lietuvišku kableliu', () => {
-    const csv = volunteersToCsv(
-      [ugne, aiste],
-      ['Vardas', 'Klasė', 'D', 'N', 'V', 'Data', 'Veikla'],
+  it('Excel lapas be kontaktų, valandos – skaičius', () => {
+    const headers = ['Vardas', 'Klasė', 'D', 'N', 'V', 'Data', 'Veikla'];
+    const labels = { title: 'Savanoriai', dateLabel: 'Atsisiųsta', date: '2026-12-23', headers };
+    const rows = volunteersXlsxSheet([ugne, aiste], labels).rows.map((row) =>
+      row.map((cell) => cell.value),
     );
-    const lines = csv.split('\r\n');
-    expect(lines[1]).toBe('Ugnė Petrauskaitė;7;2;1;4,5;2026-12-01;Veikla 2026-12-01');
-    expect(lines[2]).toBe('Aistė Kazlauskė;;0;0;0;2026-12-05;Veikla 2026-12-05');
-    expect(csv).not.toContain('@');
+    expect(rows[3]).toEqual(headers);
+    expect(rows[4]).toEqual(['Ugnė Petrauskaitė', 7, 2, 1, 4.5, '2026-12-01', 'Veikla 2026-12-01']);
+    expect(rows[5][1]).toBe('');
+    expect(JSON.stringify(rows)).not.toContain('@');
   });
 });

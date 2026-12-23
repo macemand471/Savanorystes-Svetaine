@@ -59,19 +59,73 @@ export function generateClassCode(random = Math.random) {
   return code;
 }
 
-function csvCell(value) {
-  const text = String(value);
-  // Apsauga nuo formulių įterpimo skaičiuoklėse ir kabučių pabėgimas.
-  const safe = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
-  return /[";\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+/**
+ * Patvirtintos klasės valandos, sugrupuotos pagal veiklą – taip, kaip jas veda į el. dienyną: viena
+ * veikla, jos partneris, data, valandos ir visi dalyvavę mokiniai. Jei toje pačioje veikloje mokiniai
+ * gavo skirtingai valandų, kiekvienam valandų skaičiui – atskira eilutė. Seniausios veiklos – pirmos.
+ * schoolName – kas įrašoma prie mokyklos veiklų, nes jos organizacijos neturi.
+ */
+export function diaryEntries(klass, language, schoolName) {
+  const entries = new Map();
+  for (const student of klass.students) {
+    for (const record of student.confirmed ?? []) {
+      const entry = {
+        date: record.date,
+        activity: record.activity[language] ?? record.activity.lt,
+        partner: record.organization
+          ? (record.organization[language] ?? record.organization.lt)
+          : schoolName,
+        hours: record.hours,
+      };
+      // Mokinys gali turėti dvi visiškai vienodas veiklas tą pačią dieną: tada antroji – kita eilutė,
+      // kad jo valandos nedingtų.
+      let copy = 0;
+      const key = () => JSON.stringify([record.source, ...Object.values(entry), copy]);
+      while (entries.get(key())?.ids.has(student.id)) copy++;
+      if (!entries.has(key())) entries.set(key(), { ...entry, ids: new Set(), students: [] });
+      const found = entries.get(key());
+      found.ids.add(student.id);
+      found.students.push(student.name);
+    }
+  }
+  return [...entries.values()]
+    .map(({ date, activity, partner, hours, students }) => ({
+      date,
+      activity,
+      partner,
+      hours,
+      students: students.sort((a, b) => a.localeCompare(b, 'lt')),
+    }))
+    .sort((a, b) => a.date.localeCompare(b.date) || a.activity.localeCompare(b.activity, 'lt'));
 }
 
 /**
- * Paverčia eilutes CSV tekstu.
- * Skirtukas „;“, nes lietuviškas Excel jį naudoja pagal nutylėjimą.
+ * Excel lapas el. dienynui: viena eilutė – viena veikla.
+ * labels.diary – { sheetName, title, note, headers, empty, school }, language – 'lt' arba 'en'.
  */
-export function toCsv(rows) {
-  return rows.map((row) => row.map(csvCell).join(';')).join('\r\n');
+export function diaryXlsxSheet(klass, labels) {
+  const { diary, language } = labels;
+  const rows = diaryEntries(klass, language, diary.school).map((entry) => [
+    { value: entry.date, style: STYLE.wrap },
+    { value: entry.activity, style: STYLE.wrap },
+    { value: entry.partner, style: STYLE.wrap },
+    { value: entry.hours, style: STYLE.number },
+    { value: entry.students.length, style: STYLE.number },
+    { value: entry.students.join(', '), style: STYLE.wrap },
+  ]);
+  return {
+    sheetName: diary.sheetName,
+    rows: [
+      [{ value: `${diary.title} · ${klass.name}`, style: STYLE.title }],
+      [{ value: diary.note, style: STYLE.note }],
+      [],
+      diary.headers.map((name) => ({ value: name, style: STYLE.header })),
+      ...(rows.length > 0 ? rows : [[{ value: diary.empty, style: STYLE.plain }]]),
+    ],
+    widths: [12, 34, 30, 11, 11, 70],
+    freezeRow: 4,
+    filterRow: 4,
+  };
 }
 
 /**
@@ -118,9 +172,9 @@ export function classToXlsxSheet(klass, labels) {
   };
 }
 
-/** Sukuria klasės Excel failo baitus. */
+/** Sukuria klasės Excel failo baitus: pirmas lapas – mokinių suvestinė, antras – veiklos dienynui. */
 export function classToXlsx(klass, labels) {
-  return buildXlsx(classToXlsxSheet(klass, labels));
+  return buildXlsx(classToXlsxSheet(klass, labels), diaryXlsxSheet(klass, labels));
 }
 
 /**
@@ -147,7 +201,27 @@ export function classToDocx(klass, labels) {
     summary: `${labels.doneLabel}: ${done} ${labels.of} ${students.length}`,
     // „Įvykdyta“ eilutės – šviesiai žaliame fone.
     highlight: (row) => row[row.length - 1] === labels.status.done,
+    second: diaryDocxTable(klass, labels, format),
   });
+}
+
+/** Antra Word lentelė – tos pačios veiklos dienynui kaip antrame Excel lape. */
+function diaryDocxTable(klass, { diary, language }, format) {
+  const entries = diaryEntries(klass, language, diary.school);
+  return {
+    title: `${diary.title} · ${klass.name}`,
+    notes: [entries.length > 0 ? diary.note : diary.empty],
+    headers: diary.headers,
+    rows: entries.map((entry) => [
+      entry.date,
+      entry.activity,
+      entry.partner,
+      format(entry.hours),
+      entry.students.length,
+      entry.students.join(', '),
+    ]),
+    shares: [0.13, 0.2, 0.19, 0.11, 0.11, 0.26],
+  };
 }
 
 /**
@@ -168,11 +242,6 @@ export function hoursBySource(records = []) {
  * tik po paspaudimo, todėl iškart panaikinta nuoroda nutraukia atsisiuntimą.
  */
 export const REVOKE_DELAY_MS = 40_000;
-
-/** Atsisiunčia CSV failą naršyklėje. BOM – kad Excel teisingai rodytų lietuviškas raides. */
-export function downloadCsv(filename, csv) {
-  downloadBlob(filename, new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' }));
-}
 
 /** Atsisiunčia Excel (.xlsx) failą naršyklėje. */
 export function downloadXlsx(filename, bytes) {

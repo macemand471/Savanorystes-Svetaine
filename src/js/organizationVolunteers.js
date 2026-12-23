@@ -7,16 +7,16 @@ import '../styles/pages.css';
 import '../styles/organizations.css';
 import '../styles/organization.css';
 import { t } from './i18n.js';
-import { el, flashStatus, setupPage } from './layout.js';
+import { el, flashStatus, setupPage, todayIso } from './layout.js';
 import { formatDate } from './filter.js';
-import { downloadCsv } from './progress.js';
+import { downloadXlsx } from './progress.js';
 import { countUp, prefersReducedMotion } from './motion.js';
 import {
   fetchVolunteers,
   filterVolunteers,
   sortVolunteers,
   volunteerSummary,
-  volunteersToCsv,
+  volunteersToXlsx,
 } from './orgVolunteers.js';
 
 const lang = () => document.documentElement.lang;
@@ -221,26 +221,32 @@ function render(language) {
 
 // ---------- Veiksmai ----------
 
-/** CSV su tuo, kas dabar matoma sąraše (po paieškos ir filtro). Be el. pašto ir kitų kontaktų. */
-function exportCsv() {
+/** Excel failas su tuo, kas dabar matoma sąraše (po paieškos ir filtro). Be el. pašto ir kitų kontaktų. */
+function exportExcel() {
   const language = lang();
   const headers = [
-    t('vol.csv.name', language),
-    t('vol.csv.grade', language),
-    t('vol.csv.attended', language),
-    t('vol.csv.missed', language),
-    t('vol.csv.hours', language),
-    t('vol.csv.lastDate', language),
-    t('vol.csv.lastTitle', language),
+    t('vol.file.name', language),
+    t('vol.file.grade', language),
+    t('vol.file.attended', language),
+    t('vol.file.missed', language),
+    t('vol.file.hours', language),
+    t('vol.file.lastDate', language),
+    t('vol.file.lastTitle', language),
   ];
-  downloadCsv('voluntis-savanoriai.csv', volunteersToCsv(visibleVolunteers(), headers));
+  const labels = {
+    title: t('vol.file.title', language),
+    dateLabel: t('vol.file.downloadedOn', language),
+    date: todayIso(),
+    headers,
+  };
+  downloadXlsx('voluntis-savanoriai.xlsx', volunteersToXlsx(visibleVolunteers(), labels));
   flashStatus(document.querySelector('[data-vol-status]'), t('vol.downloaded', language));
 }
 
 tools.addEventListener('submit', (event) => event.preventDefault());
 tools.addEventListener('input', () => renderList(lang()));
 tools.addEventListener('change', () => renderList(lang()));
-document.querySelector('[data-vol-export]').addEventListener('click', exportCsv);
+document.querySelector('[data-vol-export]').addEventListener('click', exportExcel);
 
 // ---------- Pradžia ----------
 
