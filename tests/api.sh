@@ -855,9 +855,23 @@ out=$(api mokytojas/mokyklos-veikla.php "$(wide 'Visos mokyklos mugė' true)" "$
 whole=$(sed -nE 's/.*"activity":\{"id":([0-9]+).*/\1/p' <<<"$out")
 out=$(api mokytojas/mokyklos-veikla.php "$(wide 'Be klasių' false)" "$JM")
 grep -q '"classIds":"tch.errorClasses"' <<<"$out" || fail "priimta veikla be klasių ir be jungiklio: $out"
-out=$(api mokytojas/mokyklos-veikla.php "$(wide 'Mokytojo veikla' true)" "$JMT")
-grep -q '"classIds":"tch.errorClasses"' <<<"$out" || fail "mokytojas skyrė veiklą visai mokyklai: $out"
-curl -sf -b "$JMT" "$BASE/mokytojas/mokyklos-veiklos.php" | grep -q '"canSchoolWide":false' || fail "mokytojui rodomas jungiklis"
+# Kitos mokyklos mokytojas, kurio mokykla nepatvirtino, jungiklio nemato ir visai mokyklai veiklos neskiria.
+curl -sf -b "$JMT2" "$BASE/mokytojas/mokyklos-veiklos.php" | grep -q '"canSchoolWide":false' || fail "nepatvirtintam mokytojui rodomas jungiklis"
+out=$(api mokytojas/mokyklos-veikla.php "$(wide 'Svetima veikla' true)" "$JMT2")
+[ "$(status "$out")" != 200 ] || fail "nepatvirtintas mokytojas skyrė veiklą visai mokyklai: $out"
+# Mokyklos patvirtintas mokytojas – gali: ją mato ir kitos tos pačios mokyklos klasės mokinys.
+curl -sf -b "$JMT" "$BASE/mokytojas/mokyklos-veiklos.php" | grep -q '"canSchoolWide":true' || fail "mokytojui nerodomas jungiklis"
+out=$(api mokytojas/mokyklos-veikla.php "$(wide 'Mokytojo mugė' true)" "$JMT")
+[ "$(status "$out")" = 200 ] || fail "mokytojas nesukūrė veiklos visai mokyklai: $out"
+sees_teacher() { curl -sf -b "$1" "$BASE/mokinys/mokyklos-veiklos.php" | grep -q 'Mokytojo mugė'; }
+sees_teacher "$JMS" || fail "mokyklos mokinys nemato mokytojo veiklos visai mokyklai"
+sees_teacher "$JMX" || fail "mokytojo klasės mokinys nemato mokytojo veiklos"
+# Mokyklai mokytojo nebepatvirtinus – kitos klasės nebemato, o jo paties klasė mato.
+sql "UPDATE teachers SET school_status = NULL WHERE user_id = $sch_teacher;"
+sees_teacher "$JMS" && fail "mokykla nebepatvirtino mokytojo, bet jos mokinys vis dar mato veiklą"
+sees_teacher "$JMX" || fail "mokytojo klasės mokinys nebemato savo mokytojo veiklos"
+sql "UPDATE teachers SET school_status = 'confirmed' WHERE user_id = $sch_teacher;
+     DELETE FROM school_activities WHERE title = 'Mokytojo mugė';"
 sees() { curl -sf -b "$1" "$BASE/mokinys/mokyklos-veiklos.php" | grep -q 'Visos mokyklos mugė'; }
 sees "$JMS" || fail "mokyklos klasės mokinys nemato visos mokyklos veiklos"
 sees "$JMX" || fail "mokytojo klasės mokinys nemato visos mokyklos veiklos"

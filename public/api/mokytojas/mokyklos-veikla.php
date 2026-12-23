@@ -3,7 +3,7 @@
 //   { action: 'create', title, date, time, hours, spots, classIds: [1, 2] }
 //   { action: 'update', id: 5, title, date, time, hours, spots, classIds }
 //   { action: 'cancel', id: 5 }    { action: 'restore', id: 5 }
-// Mokykla vietoj klasių gali siųsti schoolWide: true – tada veiklą mato visi jos mokiniai (migracija 022).
+// Mokykla ar jos patvirtintas mokytojas vietoj klasių gali siųsti schoolWide: true – tada veiklą mato visi mokyklos mokiniai (migracija 022).
 // Atsakymas: { ok: true, activity: {...} } arba { ok: false, errors: { laukas: 'i18n raktas' } }.
 // Mokytojas gali keisti tik savo veiklas. Skirti jas gali savo ir kitoms savo mokyklos klasėms
 // (activity_class_choices faile _lib/school_activities.php).

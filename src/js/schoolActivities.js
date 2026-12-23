@@ -13,7 +13,7 @@ import { postJson } from './auth.js';
  * kai migracija 011 dar nepaleista ('tch.needsMigration') ar serveris nepasiekiamas.
  * classes – klasės, kurioms galima skirti veiklą: savos ir kitų tos pačios mokyklos mokytojų
  * ([{ id, name, initials }], initials – klasės mokytojo inicialai, pvz. „J M“). Senesnis serveris jų nesiunčia – tada null.
- * canSchoolWide: true – mokykla gali skirti veiklą visai mokyklai (rodome jungiklį).
+ * canSchoolWide: true – mokykla ar jos mokytojas gali skirti veiklą visai mokyklai (rodome jungiklį).
  */
 export async function fetchSchoolActivities(fetcher = globalThis.fetch) {
   try {
@@ -297,13 +297,12 @@ function setupCheckAll(checks, getLanguage) {
 }
 
 /**
- * Jungiklis „Tik mūsų mokyklos mokiniams“ (tik mokyklos erdvėje, name="schoolWide"). Įjungus veiklą mato visa
+ * Jungiklis „Tik mūsų mokyklos mokiniams“ (name="schoolWide"). Įjungus veiklą mato visa
  * mokykla, todėl klasių varneles paslepiame. Grąžina funkciją set(leidžiama, įjungta). Išjungtas (disabled)
  * laukas į formos duomenis nepatenka, todėl be migracijos 022 forma veikia kaip anksčiau.
  */
 function setupSchoolWide(form) {
   const input = form.elements.schoolWide;
-  if (!input) return () => {}; // mokytojo erdvėje jungiklio nėra
   const update = () => {
     form.querySelector('.m-checks').hidden = !input.disabled && input.checked;
   };
@@ -382,7 +381,7 @@ export function setupActivityDialog({
     setDialogMode(dialog, false, getLanguage());
     renderClassChecks(checks, getClasses());
     updateCheckAll();
-    setSchoolWide(getCanSchoolWide(), true); // nauja mokyklos veikla – iš pradžių visai mokyklai
+    setSchoolWide(getCanSchoolWide(), true); // nauja veikla – iš pradžių visai mokyklai
   };
   const open = () => {
     startNew();

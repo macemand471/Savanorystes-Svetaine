@@ -22,7 +22,7 @@ let classes = [];
 let activities = [];
 // Mokyklos erdvėje: jos patvirtintų mokytojų veiklos (tik peržiūrai). Mokytojui – visada tuščia.
 let teacherActivities = [];
-// Ar mokykla gali skirti veiklą visai mokyklai (jungiklis lange).
+// Ar galima skirti veiklą visai mokyklai (jungiklis lange).
 let canSchoolWide = false;
 // Klaida, jei veiklų gauti nepavyko (pvz. dar nepaleista migracija 011).
 let loadError = null;
