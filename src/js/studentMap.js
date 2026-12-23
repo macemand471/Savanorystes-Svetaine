@@ -19,7 +19,7 @@ import {
   signupState,
   upcomingRegisteredIds,
 } from './studentSignup.js';
-import { Marker, createCityMap, showWholeCity } from './cityMap.js';
+import { Marker, createCityMap, showStartView, showWholeCity } from './cityMap.js';
 import {
   activityFeatures,
   activityPosition,
@@ -401,6 +401,7 @@ async function startMap() {
   try {
     await whenVisible(main);
     map = await createCityMap(mapBox);
+    showStartView(map);
     status.hidden = true;
     // Grupes MapLibre perskaičiuoja priartinant – tada suderiname ir HTML žymeklius.
     map.on('render', syncMarkers);

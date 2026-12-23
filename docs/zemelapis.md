@@ -12,8 +12,8 @@
   `scripts/zemelapis.sh` GitHub Actions'e, Git'e jų nėra. Be plytelių (lokaliai) rodomas paprastesnis stilius iš
   `vilnius-3d.json`.
 - Rodome tik Vilniaus miestą, ne rajoną. Už ribos (`public/zemelapis/vilniaus-ribos.json`, kuria
-  `scripts/miesto-ribos.mjs`) piešiamos supaprastintos apylinkės (`src/js/mapSurroundings.js`). Atsidaro visu miestu
-  (`showWholeCity`).
+  `scripts/miesto-ribos.mjs`) piešiamos supaprastintos apylinkės (`src/js/mapSurroundings.js`). Atsidaro šiek
+  tiek arčiau miesto centro (`showStartView`), o uždarius bilietą rodomas visas miestas (`showWholeCity`).
 - Kiekviena veikla – bilietėlis (srities ikona, valandos, data). Paspaudus kamera priskrenda ir atsiranda bilietas su
   registracija. Arti esančios veiklos – bilietų juostelė: skaičius ir po bilietėlį kiekvienai sričiai; paspaudus ji
   suplyšta ir žemėlapis priartėja. Veiklas grupuoja MapLibre, HTML žymekliai su grupėmis sinchronizuojami (`syncMarkers`).
