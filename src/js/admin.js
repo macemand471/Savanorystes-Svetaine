@@ -34,6 +34,7 @@ export const EXPECTED_MIGRATIONS = [
   '019_busena',
   '020_mokyklos_veiklu_laikas',
   '021_pasto_patvirtinimas',
+  '022_veikla_visai_mokyklai',
 ];
 
 /** Atmetimo priežasties ilgis (toks pat kaip serveryje, public/api/admin/atmesti.php). */

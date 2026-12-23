@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   activityStatus,
+  audienceText,
   fetchSchoolActivities,
   listStatus,
   saveSchoolActivity,
@@ -70,6 +71,28 @@ describe('mokyklos veiklos', () => {
     });
     await saveSchoolActivity(values, 7, post);
     expect(calls[1].body).toMatchObject({ action: 'update', id: 7 });
+  });
+
+  it('veikla visai mokyklai siunčiama su schoolWide, sąraše – „Visa mokykla“ vietoj klasių', async () => {
+    const { post, calls } = fakePost({ ok: true, activity: { id: 8 } });
+    const values = { title: 'Mokyklos mugė', date: '2027-01-20', time: '10:00', hours: '2' };
+    await saveSchoolActivity(
+      { ...values, spots: '50', classIds: [], schoolWide: true },
+      null,
+      post,
+    );
+    expect(calls[0].body).toMatchObject({ classIds: [], schoolWide: true });
+
+    const classes = [{ id: 1, name: '8a' }];
+    expect(audienceText({ classIds: [], schoolWide: true }, classes, 'lt')).toBe('Visa mokykla');
+    expect(audienceText({ classIds: [1], schoolWide: false }, classes, 'lt')).toBe('Klasės: 8a');
+  });
+
+  it('jungiklis rodomas tik tada, kai serveris leidžia', async () => {
+    const allowed = jsonResponse(200, { ok: true, activities: [], canSchoolWide: true });
+    expect((await fetchSchoolActivities(allowed)).canSchoolWide).toBe(true);
+    const denied = jsonResponse(200, { ok: true, activities: [], canSchoolWide: false });
+    expect((await fetchSchoolActivities(denied)).canSchoolWide).toBeUndefined();
   });
 
   it('serverio klaidos prie laukų grąžinamos formai', async () => {

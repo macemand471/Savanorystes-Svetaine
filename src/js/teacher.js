@@ -1155,12 +1155,15 @@ setupDeleteClass();
 setupAnnouncements();
 // Veiklos lange – ir kitų mokyklos mokytojų klasės (jas atsiunčia serveris). Kol neatsiuntė – savos.
 let activityClasses = null;
+let canSchoolWide = false; // ar mokykla gali skirti veiklą visai mokyklai (jungiklis lange)
 fetchSchoolActivities().then((result) => {
   activityClasses = result.classes ?? null;
+  canSchoolWide = result.canSchoolWide === true;
 });
 setupActivityDialog({
   getClasses: () => activityClasses ?? classes,
   getLanguage: lang,
+  getCanSchoolWide: () => canSchoolWide,
   onCreated: (activity) => showCreated(activity),
 });
 setupPage({ page: 'klases', render });
