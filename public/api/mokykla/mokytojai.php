@@ -7,6 +7,7 @@
 declare(strict_types=1);
 
 require __DIR__ . '/../_lib/school_teachers.php';
+require __DIR__ . '/../_lib/email_verification.php';
 
 require_method('GET');
 
@@ -17,7 +18,12 @@ try {
         json_response(['ok' => true, 'teachers' => []]);
     }
     $school = require_approved_school($user);
-    json_response(['ok' => true, 'teachers' => school_teachers($school)]);
+    // emailVerified: false – mokytojas dar nepaspaudė nuorodos laiške, patvirtinti jo negalima.
+    $teachers = array_map(
+        static fn (array $teacher) => $teacher + ['emailVerified' => email_verified($teacher['id'], 'teacher')],
+        school_teachers($school)
+    );
+    json_response(['ok' => true, 'teachers' => $teachers]);
 } catch (Throwable $error) {
     log_error('mokykla/mokytojai.php: ' . $error->getCode());
     json_response(['ok' => false], 500);

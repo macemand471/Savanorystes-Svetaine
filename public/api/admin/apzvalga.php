@@ -4,7 +4,7 @@
 // Tik rolei „admin“ (komanda). Kitiems – 401/403.
 declare(strict_types=1);
 
-require __DIR__ . '/../_lib/auth.php';
+require __DIR__ . '/../_lib/email_verification.php';
 require_once __DIR__ . '/../_lib/config.php';
 
 const ADMIN_LIST_LIMIT = 200; // kiek naujausių įrašų rodome sąrašuose
@@ -21,17 +21,19 @@ try {
         $roles[$row['role']] = (int) $row['n'];
     }
 
+    $verifyReady = email_verification_ready(); // be migracijos 021 emailVerified – null
+
     // Atmetimo stulpeliai atsiranda tik po migracijos 005. Kol jos nėra, jų neskaitome.
     $canReject = has_migration('005_atmetimai');
     $rejectColumns = $canReject ? 'p.rejected_at, p.rejection_reason' : 'NULL AS rejected_at, NULL AS rejection_reason';
     $rejectOrder = $canReject ? 'p.rejected_at IS NOT NULL, ' : '';
 
     // Organizacijos ir mokyklos: pirmos laukiančios, tada atmestos, tada patvirtintos; viduje – naujausios.
-    $places = static function (string $table) use ($pdo, $rejectColumns, $rejectOrder): array {
+    $places = static function (string $table) use ($pdo, $rejectColumns, $rejectOrder, $verifyReady): array {
         // $table – tik mūsų pačių reikšmė ('organizations' arba 'schools'), ne vartotojo įvestis.
         $rows = $pdo->query(
             "SELECT p.id, p.name, p.legal_code, p.created_at, p.approved_at, $rejectColumns,
-                    u.first_name, u.last_name, u.email
+                    u.first_name, u.last_name, u.email, u.email_verified_at
              FROM $table p JOIN users u ON u.id = p.user_id
              ORDER BY p.approved_at IS NOT NULL, $rejectOrder p.created_at DESC
              LIMIT " . ADMIN_LIST_LIMIT
@@ -42,6 +44,7 @@ try {
             'code' => $r['legal_code'],
             'contact' => $r['first_name'] . ' ' . $r['last_name'],
             'email' => $r['email'],
+            'emailVerified' => $verifyReady ? $r['email_verified_at'] !== null : null,
             'createdAt' => $r['created_at'],
             'approvedAt' => $r['approved_at'],
             'rejectedAt' => $r['rejected_at'],
@@ -69,6 +72,7 @@ try {
             'name' => $r['first_name'] . ' ' . $r['last_name'],
             'school' => $r['school_name'],
             'email' => $r['email'],
+            'emailVerified' => $verifyReady ? $r['email_verified_at'] !== null : null,
             'createdAt' => $r['created_at'],
             'approvedAt' => $r['approved_at'],
             'schoolConfirmed' => (bool) $r['school_confirmed'],
@@ -76,7 +80,7 @@ try {
             // Mokyklos patvirtinimas galioja tik tol, kol patvirtinta pati mokykla (kaip teacher_approved()).
             "SELECT t.user_id, t.school_name, t.approved_at,
                     t.school_status <=> 'confirmed' AND s.approved_at IS NOT NULL AS school_confirmed,
-                    u.first_name, u.last_name, u.email, u.created_at
+                    u.first_name, u.last_name, u.email, u.email_verified_at, u.created_at
              FROM teachers t JOIN users u ON u.id = t.user_id
              LEFT JOIN schools s ON s.id = t.school_id
              ORDER BY t.approved_at IS NOT NULL OR school_confirmed, u.created_at DESC

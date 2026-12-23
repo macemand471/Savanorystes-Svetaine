@@ -3,11 +3,12 @@
 // (atmesti su priežastimi – admin/atmesti.php):
 // { type: 'organization' | 'school' | 'teacher', id: 5, approve: true | false }.
 // Mokytojo id – jo vartotojo ID (teachers.user_id), mokytojų patvirtinimui reikia migracijos 016.
+// Patvirtinti galima tik paskyrą su patvirtintu el. paštu (kitaip 409 verify.notVerified).
 // Tik rolei „admin“. Valandas tvirtinti gali tik patvirtinta organizacija.
 declare(strict_types=1);
 
 require __DIR__ . '/../_lib/auth.php';
-require __DIR__ . '/../_lib/mail_queue.php';
+require __DIR__ . '/../_lib/email_verification.php';
 
 // Kuri lentelė kokiam tipui. Lentelės pavadinimas imamas tik iš šio sąrašo, ne iš užklausos.
 const APPROVE_TABLES = ['organization' => 'organizations', 'school' => 'schools'];
@@ -29,6 +30,12 @@ try {
     }
 
     if ($approve) {
+        $owner = db()->prepare("SELECT u.id, u.role FROM $table p JOIN users u ON u.id = p.user_id WHERE p.id = ?");
+        $owner->execute([$id]);
+        $account = $owner->fetch();
+        if ($account) {
+            require_verified_email((int) $account['id'], $account['role']);
+        }
         db()->prepare("UPDATE $table SET approved_at = NOW(), approved_by = ? WHERE id = ?")
             ->execute([$admin['id'], $id]);
         // Jei prašymas anksčiau buvo atmestas, patvirtinus atmetimas nuimamas.
@@ -63,6 +70,9 @@ function approve_teacher(int $userId, bool $approve, int $adminId): never
 {
     if (!has_migration('016_saugumas')) {
         json_response(['ok' => false], 409);
+    }
+    if ($approve) {
+        require_verified_email($userId, 'teacher');
     }
     db()->prepare('UPDATE teachers SET approved_at = ' . ($approve ? 'NOW()' : 'NULL') . ', approved_by = ? WHERE user_id = ?')
         ->execute([$approve ? $adminId : null, $userId]);

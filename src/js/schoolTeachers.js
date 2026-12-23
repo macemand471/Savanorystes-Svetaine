@@ -70,8 +70,11 @@ function renderWaiting(list, language) {
         node.addEventListener('click', () => decide(teacher, action), { once: true });
         return node;
       };
+      // Kol mokytojas nepaspaudė nuorodos laiške, adresas gali būti svetimas, todėl tvirtinti negalima.
       actions.append(
-        button('h-btn h-btn-green h-btn-small', 'sch.teacherConfirm', 'confirm'),
+        teacher.emailVerified === false
+          ? el('span', 'p-badge p-badge-pending', t('verify.badge', language))
+          : button('h-btn h-btn-green h-btn-small', 'sch.teacherConfirm', 'confirm'),
         button('h-btn h-btn-line h-btn-small', 'tch.decline', 'reject'),
       );
       row.append(who, actions);
