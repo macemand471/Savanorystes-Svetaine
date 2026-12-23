@@ -472,6 +472,127 @@
   padding: 16px 0 4px;
 }
 
+/* Priminimas virš dalyvių: ką organizacija patvirtina, ir nuoroda į taisykles */
+.vh-remind {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--color-butter);
+  font-size: 15px;
+}
+
+.vh-remind p {
+  margin: 0;
+}
+
+.vh-remind .h-icon,
+.vh-rules-duty .h-icon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  color: var(--color-accent);
+}
+
+.vh-remind-link {
+  /* 44 px paspaudimui, bet eilutės nepraplečia (neigiami tarpai) */
+  min-height: 44px;
+  margin: -12px 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-primary);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Taisyklių langas */
+.vh-rules-head h2 {
+  font-size: clamp(26px, 6vw, 32px);
+  line-height: 1.1;
+}
+
+.vh-rules-lead,
+.vh-rules-duty {
+  margin: 0;
+}
+
+.vh-rules {
+  list-style: none;
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+}
+
+.vh-rules li {
+  display: flex;
+  gap: 12px;
+}
+
+.vh-rules .h-icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  color: var(--color-primary);
+}
+
+.vh-rules-duty {
+  display: flex;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--color-butter);
+  font-weight: 600;
+}
+
+.vh-rules-accept {
+  display: grid;
+  gap: 12px;
+}
+
+.vh-rules-accept[hidden] {
+  display: none;
+}
+
+.vh-rules-accept .h-error {
+  margin: 0;
+}
+
+.vh-agree {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.vh-agree input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--color-primary);
+}
+
+.vh-rules-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@media (max-width: 599px) {
+  .vh-rules-actions .h-btn {
+    width: 100%;
+  }
+}
+
 .vh-none {
   margin: 0;
   padding: 18px 0 8px;

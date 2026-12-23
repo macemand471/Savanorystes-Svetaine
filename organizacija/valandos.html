@@ -59,6 +59,43 @@
       </section>
     </main>
 
+    <!-- Tvirtinimo taisyklės: prieš pirmą patvirtinimą su jomis reikia sutikti, vėliau galima tik skaityti -->
+    <dialog class="p-dialog" id="taisykles" aria-labelledby="taisykles-pavadinimas">
+      <form class="p-dialog-inner" data-rules novalidate>
+        <div class="p-dialog-head vh-rules-head">
+          <h2 id="taisykles-pavadinimas" data-i18n="rules.title"></h2>
+          <button class="p-close" type="button" data-close data-i18n-label="common.close">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </div>
+        <p class="vh-rules-lead" data-rules-lead data-i18n="rules.lead"></p>
+        <ul class="vh-rules" data-rules-list></ul>
+        <p class="vh-rules-duty">
+          <svg class="h-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 11v5M12 7.6v.1" />
+          </svg>
+          <span data-i18n="rules.duty"></span>
+        </p>
+        <div class="vh-rules-accept" data-rules-accept>
+          <label class="vh-agree">
+            <input type="checkbox" name="accept" required aria-describedby="klaida-accept" />
+            <span data-i18n="rules.agree"></span>
+          </label>
+          <p class="h-error" id="klaida-accept" role="alert" data-rules-error></p>
+          <div class="vh-rules-actions">
+            <button class="h-btn h-btn-green" type="submit" data-rules-submit></button>
+            <button
+              class="h-btn h-btn-line"
+              type="button"
+              data-close
+              data-i18n="rules.notNow"
+            ></button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
     <footer data-site-footer></footer>
   </body>
 </html>

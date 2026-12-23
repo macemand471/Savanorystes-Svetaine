@@ -8,13 +8,23 @@ import '../styles/tickets.css';
 import '../styles/organization.css';
 import { districts } from '../data/catalog.js';
 import { t } from './i18n.js';
-import { el, flashStatus, getCurrentUser, icon, setupPage } from './layout.js';
+import {
+  el,
+  flashStatus,
+  getCurrentUser,
+  icon,
+  openDialog,
+  setupDialog,
+  setupPage,
+} from './layout.js';
 import { formatDate } from './filter.js';
 import { shortMonth } from './ticket.js';
 import { countUp, prefersReducedMotion } from './motion.js';
 import {
+  acceptRules,
   activityProgress,
   applyDecision,
+  decisionTime,
   fetchHours,
   hoursSummary,
   sendHoursAction,
@@ -31,6 +41,9 @@ let listState = 'loading';
 const openCards = new Map();
 // Kuris dalyvis ką tik pakeistas – jo eilutei parodome trumpą animaciją.
 let justChanged = null;
+// Ar prieš patvirtinant dar reikia sutikti su taisyklėmis ir ką daryti sutikus (paspaustas patvirtinimas).
+let needsRules = false;
+let afterRules = null;
 let account = { approved: false, rejectionReason: null, isAdmin: false };
 
 /** Valandas tvirtinti gali tik komandos patvirtinta organizacija (serveris tikrina taip pat). */
@@ -48,6 +61,7 @@ async function load() {
     return;
   }
   activities = result.activities;
+  needsRules = result.needsRules;
   listState = result.needsMigration ? 'migration' : 'ready';
   for (const activity of activities) {
     if (!openCards.has(activity.id))
@@ -149,6 +163,13 @@ function personButton(className, key, person, onClick, language) {
   return button;
 }
 
+/** Eilutė po vardu: „Patvirtino Vida Valandaitė, 2026 m. gruodžio 23 d., 14:41“. */
+function decisionNote(person, language) {
+  const { date, time } = decisionTime(person.decision.at);
+  const key = person.status === 'confirmed' ? 'hours.confirmedBy' : 'hours.rejectedBy';
+  return `${t(key, language)} ${person.decision.by}, ${formatDate(date, language)}, ${time}`;
+}
+
 function personRow(person, activity, language) {
   const row = el('li', `o-person vh-person is-${person.status}`);
   if (justChanged === person.id) row.classList.add('is-changed');
@@ -157,6 +178,9 @@ function personRow(person, activity, language) {
   avatar.setAttribute('aria-hidden', 'true');
   const who = el('div', 'o-person-who');
   who.append(el('strong', '', person.name));
+  if (person.status !== 'registered' && person.decision) {
+    who.append(el('span', '', decisionNote(person, language)));
+  }
 
   const hours = el(
     'span',
@@ -202,7 +226,19 @@ function personRow(person, activity, language) {
   return row;
 }
 
-/** Atidaromos kortelės vidus: „Patvirtinti visus“ ir dalyvių sąrašas. */
+/** Priminimas virš dalyvių: ką organizacija patvirtina, ir nuoroda į taisykles. */
+function rulesReminder(language) {
+  const box = el('div', 'vh-remind');
+  const link = el('button', 'vh-remind-link', t('rules.link', language));
+  link.type = 'button';
+  link.addEventListener('click', () => showRules());
+  const text = el('p', '', `${t('rules.reminder', language)} `);
+  text.append(link);
+  box.append(icon('info'), text);
+  return box;
+}
+
+/** Atidaromos kortelės vidus: priminimas, „Patvirtinti visus“ ir dalyvių sąrašas. */
 function cardBody(activity, progress, language) {
   const inner = el('div', 'vh-body-inner');
   if (progress.total === 0) {
@@ -210,6 +246,7 @@ function cardBody(activity, progress, language) {
     return inner;
   }
   if (canConfirm() && progress.waiting > 0) {
+    inner.append(rulesReminder(language));
     const bar = el('div', 'vh-toolbar');
     const all = el('button', 'h-btn h-btn-dark h-btn-small', t('orgs.confirmAll', language));
     all.type = 'button';
@@ -328,7 +365,63 @@ function render(language) {
   renderSummary(language);
   renderNotes(language);
   renderList(language);
+  renderRules(language);
 }
+
+// ---------- Taisyklės ----------
+
+const rulesDialog = document.querySelector('#taisykles');
+const rulesForm = rulesDialog.querySelector('[data-rules]');
+const rulesError = rulesDialog.querySelector('[data-rules-error]');
+
+function renderRules(language) {
+  const rules = ['rules.1', 'rules.2', 'rules.3', 'rules.4'].map((key) => {
+    const item = el('li');
+    item.append(icon('check'), el('span', '', t(key, language)));
+    return item;
+  });
+  rulesDialog.querySelector('[data-rules-list]').replaceChildren(...rules);
+  rulesDialog.querySelector('[data-rules-submit]').textContent = t(
+    afterRules ? 'rules.acceptAndConfirm' : 'rules.accept',
+    language,
+  );
+}
+
+/** Atidaro taisykles. next – patvirtinimas, kurį atliksime, kai organizacija sutiks. */
+function showRules(next = null) {
+  afterRules = next;
+  rulesForm.reset();
+  rulesError.textContent = '';
+  // Jau sutikus taisykles galima tik perskaityti.
+  rulesDialog.querySelector('[data-rules-accept]').hidden = !needsRules;
+  rulesDialog.querySelector('[data-rules-lead]').hidden = !needsRules;
+  renderRules(lang());
+  if (!rulesDialog.open) openDialog(rulesDialog);
+}
+
+rulesForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const submit = rulesDialog.querySelector('[data-rules-submit]');
+  if (submit.disabled || !needsRules) return;
+  if (!rulesForm.elements.accept.checked) {
+    rulesError.textContent = t('rules.errorAgree', lang());
+    rulesForm.elements.accept.focus();
+    return;
+  }
+  rulesError.textContent = '';
+  submit.disabled = true;
+  const accepted = await acceptRules();
+  submit.disabled = false;
+  if (!accepted) {
+    rulesError.textContent = t('org.actionFailed', lang());
+    return;
+  }
+  needsRules = false;
+  // Jei laukiant atsakymo langas uždarytas („Dar ne“), valandų nebetvirtiname.
+  const next = rulesDialog.open ? afterRules : null;
+  rulesDialog.close();
+  next?.();
+});
 
 // ---------- Veiksmai ----------
 
@@ -339,12 +432,16 @@ function showError() {
 /** Patvirtina, atmeta arba grąžina į „laukia“ vieną dalyvį. */
 async function changePerson(person, status, button) {
   if (button.disabled) return;
+  if (status === 'confirmed' && needsRules) {
+    showRules(() => changePerson(person, status, button));
+    return;
+  }
   button.disabled = true;
   const action = { confirmed: 'confirm', rejected: 'reject', registered: 'undo' }[status];
   try {
-    const { status: code } = await sendHoursAction(action, { id: person.id });
+    const { status: code, data } = await sendHoursAction(action, { id: person.id });
     if (code !== 200) throw new Error(String(code));
-    activities = applyDecision(activities, person.id, status);
+    activities = applyDecision(activities, person.id, status, data.decision);
     justChanged = person.id;
     render(lang());
     // Fokusas lieka toje pačioje eilutėje (ant „Atšaukti“ arba „Patvirtinti“).
@@ -358,13 +455,17 @@ async function changePerson(person, status, button) {
 
 async function confirmAll(activity, button) {
   if (button.disabled) return;
+  if (needsRules) {
+    showRules(() => confirmAll(activity, button));
+    return;
+  }
   button.disabled = true;
   try {
-    const { status } = await sendHoursAction('confirmAll', { activityId: activity.id });
+    const { status, data } = await sendHoursAction('confirmAll', { activityId: activity.id });
     if (status !== 200) throw new Error(String(status));
     for (const person of activity.participants) {
       if (person.status === 'registered') {
-        activities = applyDecision(activities, person.id, 'confirmed');
+        activities = applyDecision(activities, person.id, 'confirmed', data.decision);
       }
     }
     justChanged = null;
@@ -395,6 +496,7 @@ function announce(kind, name) {
 // ---------- Pradžia ----------
 
 setupPage({ page: 'valandos', render });
+setupDialog(rulesDialog);
 getCurrentUser().then(async (user) => {
   account = {
     approved: user?.organizationApproved === true,

@@ -204,6 +204,10 @@ const ICONS = {
     ['circle', { cx: 12, cy: 12, r: 9, class: 'i-fill' }],
     ['path', { d: 'M8 12.3l2.7 2.7L16 9.7', class: 'i-on-fill' }],
   ],
+  info: [
+    ['circle', { cx: 12, cy: 12, r: 9 }],
+    ['path', { d: 'M12 11v5M12 7.6v.1' }],
+  ],
   // Veiklų sritys (veiklų puslapio filtras)
   'area-social': [
     [

@@ -394,14 +394,34 @@ grep -q '"name":"Mokinė Bandomoji"' <<<"$list" || fail "nėra dalyvio: $list"
 grep -q 'Būsima veikla' <<<"$list" && fail "sąraše būsima veikla: $list"
 grep -q '@pvz.lt' <<<"$list" && fail "sąraše matyti el. paštai"
 out=$(api organizacija/valanda.php "{\"action\":\"confirm\",\"id\":$future_reg}" "$JAR6")
+[ "$(status "$out")" = 409 ] && grep -q rulesRequired <<<"$out" || fail "tvirtina nesutikusi su taisyklėmis: $out"
+out=$(api organizacija/valanda.php "{\"action\":\"confirmAll\",\"activityId\":$past_id}" "$JAR6")
+[ "$(status "$out")" = 409 ] || fail "patvirtino visus nesutikusi su taisyklėmis: $out"
+grep -q '"needsRules":true' <<<"$list" || fail "sąraše nėra needsRules: $list"
+out=$(api organizacija/taisykles.php '{"accept":false}' "$JAR6")
+[ "$(status "$out")" = 422 ] || fail "taisyklės priimtos be sutikimo: $out"
+out=$(api organizacija/taisykles.php '{"accept":true}' "$JAR6")
+[ "$(status "$out")" = 200 ] || fail "sutikimas su taisyklėmis neįrašytas: $out"
+[ "$(sql "SELECT COUNT(*) FROM organizations WHERE rules_accepted_at IS NOT NULL AND name IN ('Valandų NVO', 'Svetima NVO');")" = 1 ] || fail "sutikimas įrašytas ne vienai organizacijai"
+curl -sf "$BASE/organizacija/valandos.php" -b "$JAR6" | grep -q '"needsRules":false' || fail "po sutikimo vis dar prašoma taisyklių"
+out=$(api organizacija/valanda.php "{\"action\":\"confirm\",\"id\":$future_reg}" "$JAR6")
 [ "$(status "$out")" = 404 ] || fail "patvirtintos būsimos veiklos valandos: $out"
 out=$(api organizacija/valanda.php "{\"action\":\"confirm\",\"id\":$past_reg}" "$JAR6")
 [ "$(status "$out")" = 200 ] || fail "patvirtinimas: $out"
 [ "$(sql "SELECT CONCAT(status, ' ', hours) FROM activity_registrations WHERE id = $past_reg;")" = "confirmed 2.5" ] || fail "valandos neįrašytos"
+curl -sf "$BASE/organizacija/valandos.php" -b "$JAR6" | grep -q '"by":"Vida Valandaitė"' || fail "nematyti, kas patvirtino"
 out=$(api organizacija/valanda.php "{\"action\":\"undo\",\"id\":$past_reg}" "$JAR6")
 [ "$(sql "SELECT status FROM activity_registrations WHERE id = $past_reg;")" = registered ] || fail "atšaukimas: $out"
 out=$(api organizacija/valanda.php "{\"action\":\"confirmAll\",\"activityId\":$past_id}" "$JAR6")
 [ "$(sql "SELECT status FROM activity_registrations WHERE id = $past_reg;")" = confirmed ] || fail "patvirtinti visus: $out"
+history=$(sql "SELECT GROUP_CONCAT(action ORDER BY id) FROM hours_history WHERE registration_id = $past_reg;")
+[ "$history" = "confirmed,undone,confirmed" ] || fail "neteisinga valandų istorija: $history"
+# Kol migracija 023 nepaleista, tvirtinti galima kaip anksčiau (be sutikimo ir istorijos).
+sql "UPDATE organizations SET rules_accepted_at = NULL WHERE name = 'Valandų NVO';
+     DELETE FROM migrations WHERE name = '023_tvirtinimo_taisykles';"
+out=$(api organizacija/valanda.php "{\"action\":\"confirm\",\"id\":$past_reg}" "$JAR6")
+sql "INSERT INTO migrations (name) VALUES ('023_tvirtinimo_taisykles');"
+[ "$(status "$out")" = 200 ] || fail "be migracijos 023 nepatvirtina: $out"
 # Svetima organizacija negali keisti šių registracijų, nepatvirtinta organizacija – nieko.
 api prisijungti.php "{\"email\":\"$SVETIMA_EMAIL\",\"password\":\"org-slaptazodis\"}" "$JAR7" >/dev/null
 out=$(api organizacija/valanda.php "{\"action\":\"reject\",\"id\":$past_reg}" "$JAR7")
@@ -648,6 +668,7 @@ sql "DELETE FROM users WHERE email = '$SUV_ORG';
      WHERE a.title IN ('Patvirtinta veikla', 'Nepatvirtinta veikla');"
 reg=$(sql "SELECT r.id FROM activity_registrations r JOIN activities a ON a.id = r.activity_id WHERE a.title = 'Patvirtinta veikla';")
 api prisijungti.php "{\"email\":\"$SUV_ORG\",\"password\":\"klase-slaptazodis\"}" "$JAR14" >/dev/null
+api organizacija/taisykles.php '{"accept":true}' "$JAR14" >/dev/null
 out=$(api organizacija/valanda.php "{\"action\":\"confirm\",\"id\":$reg}" "$JAR14")
 [ "$(status "$out")" = 200 ] || fail "organizacija nepatvirtino: $out"
 out=$(curl -sf -b "$JAR11" "$BASE/mokytojas/klases.php")
