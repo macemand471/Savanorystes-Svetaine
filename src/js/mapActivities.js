@@ -1,5 +1,5 @@
 // Mokinio 3D žemėlapio logika be naršyklės: kur padėti veiklos smeigtuką, kaip veiklas paversti
-// žemėlapio taškais ir kokiomis spalvomis nudažyti burbulo žiedą. Atskirai, kad būtų lengva testuoti.
+// žemėlapio taškais ir kokių sričių bilietėlius rodyti juostelėje. Atskirai, kad būtų lengva testuoti.
 import { categories } from '../data/catalog.js';
 import { DISTRICT_CENTERS, isInVilnius } from './cityData.js';
 
@@ -40,21 +40,11 @@ export function activityFeatures(entries) {
 }
 
 /**
- * Burbulo žiedo spalvos: kiekviena sritis užima tiek žiedo, kiek jos veiklų burbule.
- * `counts` – { social: 2, sport: 1, ... }. Grąžina CSS conic-gradient.
+ * Kurių sričių veiklų yra grupėje – po vieną bilietėlį juostelėje (katalogo tvarka).
+ * `counts` – { social: 2, sport: 1, ... } (MapLibre grupės savybės).
  */
-export function categoryMix(counts) {
-  const keys = Object.keys(categories).filter((key) => counts[key] > 0);
-  const total = keys.reduce((sum, key) => sum + counts[key], 0);
-  if (!total) return 'var(--color-accent)';
-  let start = 0;
-  const parts = keys.map((key) => {
-    const end = start + (counts[key] / total) * 100;
-    const part = `var(--area-${key}) ${start.toFixed(1)}% ${end.toFixed(1)}%`;
-    start = end;
-    return part;
-  });
-  return `conic-gradient(${parts.join(', ')})`;
+export function categoriesIn(counts) {
+  return Object.keys(categories).filter((key) => counts[key] > 0);
 }
 
 /** ISO data po `days` dienų nuo `today` („2026-12-12“ + 3 -> „2026-12-15“). */

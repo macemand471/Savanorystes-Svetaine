@@ -31,6 +31,22 @@ export function shortMonth(iso, lang = 'lt') {
     .toLocaleUpperCase(locale(lang));
 }
 
+/** Trumpa data žemėlapio bilietui, pvz. „sau. 9“ arba „9 Jan“. */
+export function shortDate(iso, lang = 'lt') {
+  const day = Number(iso.slice(8, 10));
+  if (lang !== 'en') return `${shortMonth(iso, lang).toLocaleLowerCase('lt-LT')}. ${day}`;
+  return new Intl.DateTimeFormat('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  }).format(new Date(`${iso}T00:00:00Z`));
+}
+
+/** Kiek valandų duoda veikla, pvz. „+1,5 val.“ arba „+1.5 h“. */
+export function hoursText(hours, lang = 'lt') {
+  return `+${String(hours).replace('.', lang === 'en' ? '.' : ',')} ${t('acts.hoursUnit', lang)}`;
+}
+
 /**
  * Sukuria bilietą. `options`:
  *  - saved: ar veikla išsaugota (žymė)
@@ -87,11 +103,7 @@ export function createTicket(item, lang = 'lt', options = {}) {
   );
 
   const foot = el('div', 'v-foot');
-  const hours = el(
-    'span',
-    'v-hours',
-    `+${String(item.hours).replace('.', lang === 'en' ? '.' : ',')} ${t('acts.hoursUnit', lang).toLocaleUpperCase(locale(lang))}`,
-  );
+  const hours = el('span', 'v-hours', hoursText(item.hours, lang).toLocaleUpperCase(locale(lang)));
   // Viešame sąraše serveris praneša, kiek vietų dar laisva (spotsLeft).
   const left = item.spotsLeft ?? item.spots;
   const spots = el(
