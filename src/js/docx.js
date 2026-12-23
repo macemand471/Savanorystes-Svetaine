@@ -77,12 +77,11 @@ export function columnWidths(headers, rows) {
  * Lentelė per visą puslapio plotį: stulpelių pavadinimai balti ant žalios, kitos eilutės su
  * plonais rėmeliais. Skaičiai centruojami. highlight(row) – ar eilutę paryškinti šviesiai žaliai.
  */
-function tableXml(headers, rows, highlight) {
+function tableXml(headers, rows, highlight, widths = columnWidths(headers, rows)) {
   const border = `w:val="single" w:sz="4" w:space="0" w:color="${BORDER}"`;
   const borders = ['top', 'left', 'bottom', 'right', 'insideH', 'insideV']
     .map((side) => `<w:${side} ${border}/>`)
     .join('');
-  const widths = columnWidths(headers, rows);
   const grid = widths.map((width) => `<w:gridCol w:w="${width}"/>`).join('');
   const head = headers
     .map((name, i) => cellXml(name, widths[i], { fill: GREEN, color: 'FFFFFF', bold: true }))
@@ -107,9 +106,32 @@ function tableXml(headers, rows, highlight) {
   );
 }
 
+/** Žalias pavadinimas ir po juo pilkos pastabos. */
+function headingXml(title, notes = []) {
+  return [
+    paragraphXml(title, { bold: true, size: 16, color: GREEN }, 80),
+    ...notes.map((note, i) =>
+      paragraphXml(note, { size: 10, color: GREY }, i === notes.length - 1 ? 240 : 0),
+    ),
+  ].join('');
+}
+
+/** Antra lentelė, prasidedanti naujame puslapyje. Po lentelės Word reikalauja bent tuščios pastraipos. */
+function secondTableXml({ title, notes, headers, rows, shares }) {
+  const widths = shares.map((share) => Math.floor(share * TABLE_WIDTH));
+  return (
+    '<w:p><w:r><w:br w:type="page"/></w:r></w:p>' +
+    headingXml(title, notes) +
+    tableXml(headers, rows, () => false, widths) +
+    '<w:p/>'
+  );
+}
+
 /**
  * Sukuria .docx failo baitus: pavadinimas, kelios pilkos pastabos, lentelė ir suvestinė apačioje.
- * report – { title, notes: [], headers: [], rows: [[...]], summary, highlight?(row) }.
+ * report – { title, notes: [], headers: [], rows: [[...]], summary, highlight?(row), second? }.
+ * second – dar viena lentelė naujame puslapyje: { title, notes, headers, rows, shares }, kur shares –
+ * stulpelių pločio dalys (kartu 1), nes labai ilgas tekstas kitus stulpelius suspaustų.
  */
 export function buildDocx({
   title,
@@ -118,16 +140,15 @@ export function buildDocx({
   rows,
   summary = '',
   highlight = () => false,
+  second = null,
 }) {
   const body = [
-    paragraphXml(title, { bold: true, size: 16, color: GREEN }, 80),
-    ...notes.map((note, i) =>
-      paragraphXml(note, { size: 10, color: GREY }, i === notes.length - 1 ? 240 : 0),
-    ),
+    headingXml(title, notes),
     tableXml(headers, rows, highlight),
     summary
       ? `<w:p><w:pPr><w:spacing w:before="240"/></w:pPr>${runXml(summary, { bold: true })}</w:p>`
       : '',
+    second ? secondTableXml(second) : '',
     // A4 puslapis su 2 cm paraštėmis (1 cm = 567 vienetai).
     `<w:sectPr><w:pgSz w:w="${PAGE_WIDTH}" w:h="16838"/>` +
       `<w:pgMar w:top="${MARGIN}" w:right="${MARGIN}" w:bottom="${MARGIN}" w:left="${MARGIN}" w:header="567" w:footer="567" w:gutter="0"/>` +

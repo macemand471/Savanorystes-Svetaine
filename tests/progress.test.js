@@ -3,7 +3,9 @@ import {
   classStatus,
   classToDocx,
   classToXlsxSheet,
-  downloadCsv,
+  diaryEntries,
+  diaryXlsxSheet,
+  downloadXlsx,
   REVOKE_DELAY_MS,
   filterClasses,
   generateClassCode,
@@ -73,6 +75,73 @@ describe('generateClassCode', () => {
   });
 });
 
+const diary = {
+  sheetName: 'Dienynui',
+  title: 'Veiklos el. dienynui',
+  note: 'Viena eilutė – vienas įrašas.',
+  headers: ['Data', 'Veikla', 'Partneris', 'Valandos', 'Mokinių', 'Mokiniai'],
+  empty: 'Patvirtintų valandų dar nėra.',
+  school: 'Pavyzdinė gimnazija',
+};
+
+describe('veiklos el. dienynui', () => {
+  const record = (title, date, hours, organization) => ({
+    source: organization ? 'organization' : 'school',
+    ...(organization && { organization: { lt: organization, en: organization } }),
+    activity: { lt: title, en: title },
+    date,
+    hours,
+  });
+  const walk = record('Šunų vedžiojimas', '2026-11-20', 2.5, 'Prieglauda');
+  const students = (...lists) =>
+    lists.map(([name, ...confirmed], id) => ({ id, name, confirmed, confirmedHours: 0 }));
+  const entries = (list) => diaryEntries({ students: list }, 'lt', diary.school);
+
+  it('viena veikla – viena eilutė su visais jos mokiniais pagal abėcėlę', () => {
+    expect(entries(students(['Jonas', walk], ['Austėja', walk], ['Žygis']))).toEqual([
+      {
+        date: '2026-11-20',
+        activity: 'Šunų vedžiojimas',
+        partner: 'Prieglauda',
+        hours: 2.5,
+        students: ['Austėja', 'Jonas'],
+      },
+    ]);
+  });
+
+  it('skirtingos valandos toje pačioje veikloje – atskiros eilutės', () => {
+    const list = entries(students(['Jonas', walk], ['Austėja', { ...walk, hours: 1 }]));
+    expect(list.map((e) => [e.hours, e.students])).toEqual([
+      [2.5, ['Jonas']],
+      [1, ['Austėja']],
+    ]);
+  });
+
+  it('dvi vienodos to paties mokinio veiklos nesusilieja, bendravardžiai – irgi', () => {
+    expect(entries(students(['Jonas', walk, walk]))).toHaveLength(2);
+    expect(entries(students(['Jonas', walk], ['Jonas', walk]))[0].students).toHaveLength(2);
+  });
+
+  it('seniausios pirmos, o mokyklos veikla – su mokyklos pavadinimu', () => {
+    const list = entries(students(['Jonas', walk, record('Talka', '2026-10-01', 3)]));
+    expect(list.map((e) => e.partner)).toEqual(['Pavyzdinė gimnazija', 'Prieglauda']);
+  });
+
+  it('Excel lape valandos – skaičius, o be valandų – paaiškinimas', () => {
+    const sheet = (list) =>
+      diaryXlsxSheet({ name: '8B', students: list }, { language: 'lt', diary });
+    expect(sheet(students(['Jonas', walk])).rows[4].map((cell) => cell.value)).toEqual([
+      '2026-11-20',
+      'Šunų vedžiojimas',
+      'Prieglauda',
+      2.5,
+      1,
+      'Jonas',
+    ]);
+    expect(sheet([]).rows[4][0].value).toBe(diary.empty);
+  });
+});
+
 describe('classToDocx', () => {
   const klass = {
     name: '10A',
@@ -92,6 +161,8 @@ describe('classToDocx', () => {
       doneLabel: 'Normą įvykdė',
       of: 'iš',
       formatNumber: (n) => String(n).replace('.', ','),
+      language: 'lt',
+      diary,
     }),
   );
 
@@ -107,7 +178,7 @@ describe('classToDocx', () => {
   });
 });
 
-describe('downloadCsv', () => {
+describe('failo atsisiuntimas', () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
@@ -119,7 +190,7 @@ describe('downloadCsv', () => {
     URL.revokeObjectURL = vi.fn();
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
 
-    downloadCsv('voluntis-8b.csv', 'a;b');
+    downloadXlsx('voluntis-8b.xlsx', new Uint8Array([1]));
 
     expect(click).toHaveBeenCalledTimes(1);
     expect(document.querySelector('a[download]')).toBeNull();

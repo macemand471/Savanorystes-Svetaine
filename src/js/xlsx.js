@@ -15,6 +15,7 @@ export const STYLE = {
   percent: 6, // procentai (0,45 rodoma kaip 45 %)
   done: 7, // „Įvykdyta“ – šviesiai žalias fonas
   bold: 8, // paryškintas tekstas (suvestinė)
+  wrap: 9, // ilgas tekstas su rėmeliu, laužomas į kelias eilutes
 };
 
 const STYLES_XML = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -37,7 +38,7 @@ const STYLES_XML = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <border><left style="thin"><color rgb="FFD5DCD8"/></left><right style="thin"><color rgb="FFD5DCD8"/></right><top style="thin"><color rgb="FFD5DCD8"/></top><bottom style="thin"><color rgb="FFD5DCD8"/></bottom><diagonal/></border>
 </borders>
 <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
-<cellXfs count="9">
+<cellXfs count="10">
 <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
 <xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
 <xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>
@@ -47,6 +48,7 @@ const STYLES_XML = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <xf numFmtId="9" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf>
 <xf numFmtId="0" fontId="0" fillId="3" borderId="1" xfId="0" applyFill="1" applyBorder="1"/>
 <xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>
 </cellXfs>
 <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
 </styleSheet>`;
@@ -127,7 +129,23 @@ export function safeSheetName(name) {
   return clean || 'Sheet1';
 }
 
-function workbookFiles(sheetName, sheet) {
+/** Lapų pavadinimai be pasikartojimų: Excel neatidaro failo, kuriame du lapai vienodu vardu. */
+function uniqueSheetNames(sheets) {
+  const used = new Set();
+  return sheets.map(({ sheetName }) => {
+    const base = safeSheetName(sheetName);
+    let name = base;
+    for (let n = 2; used.has(name.toLowerCase()); n++) name = `${base.slice(0, 27)} (${n})`;
+    used.add(name.toLowerCase());
+    return name;
+  });
+}
+
+/** Visi .xlsx failai: bendri ir po vieną kiekvienam lapui. Lapo numeris prasideda nuo 1. */
+function workbookFiles(sheets) {
+  const names = uniqueSheetNames(sheets);
+  const each = (build) => sheets.map((_, i) => build(i + 1, names[i])).join('');
+  const sheetFiles = sheets.map((sheet, i) => [`xl/worksheets/sheet${i + 1}.xml`, sheetXml(sheet)]);
   return {
     '[Content_Types].xml':
       '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
@@ -135,7 +153,10 @@ function workbookFiles(sheetName, sheet) {
       '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
       '<Default Extension="xml" ContentType="application/xml"/>' +
       '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
-      '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+      each(
+        (n) =>
+          `<Override PartName="/xl/worksheets/sheet${n}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`,
+      ) +
       '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
       '</Types>',
     '_rels/.rels':
@@ -146,15 +167,18 @@ function workbookFiles(sheetName, sheet) {
     'xl/workbook.xml':
       '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
       '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
-      `<sheets><sheet name="${escapeXml(sheetName)}" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+      `<sheets>${each((n, name) => `<sheet name="${escapeXml(name)}" sheetId="${n}" r:id="rId${n}"/>`)}</sheets></workbook>`,
     'xl/_rels/workbook.xml.rels':
       '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
       '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
-      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>' +
-      '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+      each(
+        (n) =>
+          `<Relationship Id="rId${n}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${n}.xml"/>`,
+      ) +
+      `<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>` +
       '</Relationships>',
     'xl/styles.xml': STYLES_XML,
-    'xl/worksheets/sheet1.xml': sheet,
+    ...Object.fromEntries(sheetFiles),
   };
 }
 
@@ -232,8 +256,7 @@ export function zipFiles(files) {
   return result;
 }
 
-/** Sukuria .xlsx failo baitus su vienu lapu. */
-export function buildXlsx({ sheetName, ...sheet }) {
-  const name = safeSheetName(sheetName);
-  return zipFiles(workbookFiles(name, sheetXml(sheet)));
+/** Sukuria .xlsx failo baitus. Kiekvienas lapas – { sheetName, rows, widths, ... } (žr. sheetXml). */
+export function buildXlsx(...sheets) {
+  return zipFiles(workbookFiles(sheets));
 }

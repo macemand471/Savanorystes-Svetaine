@@ -40,4 +40,12 @@ describe('xlsx', () => {
     const bytes = buildXlsx({ sheetName: '8B', rows: [['a']] });
     expect([...bytes.slice(0, 4)]).toEqual([0x50, 0x4b, 0x03, 0x04]);
   });
+
+  it('keli lapai: kiekvienas savo faile, vienodi pavadinimai atskiriami', () => {
+    const sheet = { sheetName: 'Dienynui', rows: [['a']] };
+    const content = new TextDecoder().decode(buildXlsx(sheet, sheet));
+    expect(content).toContain('xl/worksheets/sheet2.xml');
+    expect(content).toContain('name="Dienynui (2)" sheetId="2" r:id="rId2"');
+    expect(content).toContain('Id="rId3"');
+  });
 });

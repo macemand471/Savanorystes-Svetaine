@@ -1,6 +1,6 @@
 // Organizacijos savanorių sąrašas (/organizacija/savanoriai): duomenys iš serverio ir skaičiavimai.
 // Serveris grąžina tik šios organizacijos veiklų dalyvius per paskutinius 12 mėn., be kontaktų.
-import { toCsv } from './progress.js';
+import { buildXlsx, STYLE } from './xlsx.js';
 
 /**
  * Savanorių sąrašas iš serverio.
@@ -88,23 +88,37 @@ export function sortVolunteers(volunteers, sort = 'recent') {
   return [...volunteers].sort(compare ?? byName);
 }
 
-/** Skaičius su lietuvišku kableliu (12,5), kad Excel jo nepaverstų data. */
-function csvNumber(value) {
-  return String(value).replace('.', ',');
+/**
+ * Excel lapas be kontaktų: vardas, klasė, kiek kartų dalyvavo, neatėjo, valandos, paskutinė veikla.
+ * labels – { title, dateLabel, date, headers }.
+ */
+export function volunteersXlsxSheet(volunteers, labels) {
+  const text = (value) => ({ value: value ?? '', style: STYLE.text });
+  const number = (value) => ({ value: value ?? '', style: STYLE.number });
+  return {
+    sheetName: labels.title,
+    rows: [
+      [{ value: labels.title, style: STYLE.title }],
+      [{ value: `${labels.dateLabel}: ${labels.date}`, style: STYLE.note }],
+      [],
+      labels.headers.map((name) => ({ value: name, style: STYLE.header })),
+      ...volunteers.map((v) => [
+        text(v.name),
+        number(v.grade),
+        number(v.attended),
+        number(v.missed),
+        number(v.hours),
+        text(v.last?.date),
+        text(v.last?.title),
+      ]),
+    ],
+    widths: [28, 9, 17, 16, 20, 24, 40],
+    freezeRow: 4, // stulpelių pavadinimai lieka matomi slenkant
+    filterRow: 4, // ir turi filtrų rodykles
+  };
 }
 
-/** CSV be kontaktų: vardas, klasė, kiek kartų dalyvavo, neatėjo, valandos, paskutinė veikla. */
-export function volunteersToCsv(volunteers, headers) {
-  return toCsv([
-    headers,
-    ...volunteers.map((v) => [
-      v.name,
-      v.grade ?? '',
-      v.attended,
-      v.missed,
-      csvNumber(v.hours),
-      v.last?.date ?? '',
-      v.last?.title ?? '',
-    ]),
-  ]);
+/** Savanorių Excel failo baitai. */
+export function volunteersToXlsx(volunteers, labels) {
+  return buildXlsx(volunteersXlsxSheet(volunteers, labels));
 }
