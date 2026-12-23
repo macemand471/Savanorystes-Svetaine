@@ -887,6 +887,20 @@ done
 out=$(api mokinys/mokyklos-registracija.php "{\"action\":\"register\",\"activityId\":$whole}" "$JMX")
 grep -q '"spotsLeft":29' <<<"$out" || fail "mokinys neužsirašė į visos mokyklos veiklą: $out"
 sql "DELETE FROM school_activities WHERE id = $whole;"
+# Kol migracija 022 nepaleista, jungiklis irgi veikia: veikla įrašoma visoms dabartinėms mokyklos klasėms.
+sql "DELETE FROM migrations WHERE name = '022_veikla_visai_mokyklai';"
+curl -sf -b "$JMT" "$BASE/mokytojas/mokyklos-veiklos.php" | grep -q '"canSchoolWide":true' || fail "be migracijos 022 nerodomas jungiklis"
+out=$(api mokytojas/mokyklos-veikla.php "$(wide 'Visos mokyklos mugė' true)" "$JMT")
+[ "$(status "$out")" = 200 ] && grep -q '"schoolWide":true' <<<"$out" || fail "be migracijos 022 nesukurta veikla visai mokyklai: $out"
+sees "$JMS" || fail "be migracijos 022 mokyklos mokinys nemato veiklos"
+sees "$JMX" || fail "be migracijos 022 mokytojo klasės mokinys nemato veiklos"
+classes=$(sql "SELECT GROUP_CONCAT(class_id ORDER BY class_id) FROM school_activity_classes ac
+               JOIN school_activities a ON a.id = ac.activity_id WHERE a.title = 'Visos mokyklos mugė';")
+[ "$classes" = "$(printf '%s\n' "$sch_class" "$t_class" | sort -n | paste -sd,)" ] || fail "veikla skirta ne tik šios mokyklos klasėms: $classes"
+out=$(api mokytojas/mokyklos-veikla.php "$(wide 'Svetima veikla' true)" "$JMT2")
+[ "$(status "$out")" != 200 ] || fail "be migracijos 022 nepatvirtintas mokytojas skyrė veiklą visai mokyklai: $out"
+sql "DELETE FROM school_activities WHERE title = 'Visos mokyklos mugė';
+     INSERT INTO migrations (name) VALUES ('022_veikla_visai_mokyklai');"
 # Mokykla skiria veiklą visoms klasėms; valandas tvirtina mokinio klasės mokytojas, ne veiklos kūrėjas.
 out=$(api mokytojas/mokyklos-veikla.php "{\"action\":\"create\",\"title\":\"Bendra talka\",\"date\":\"$(date +%F)\",\"time\":\"23:59\",\"hours\":1,\"spots\":30,\"classIds\":[$sch_class,$t_class]}" "$JM")
 [ "$(status "$out")" = 200 ] || fail "mokykla neskyrė veiklos mokytojo klasei: $out"

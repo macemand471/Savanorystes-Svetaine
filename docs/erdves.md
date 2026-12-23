@@ -63,6 +63,7 @@ visas. Tai tik sąsaja: tikrąją apsaugą daro PHP.
 - Mokyklos veiklos lange (mokyklai ir jos patvirtintam mokytojui) – jungiklis „Tik mūsų mokyklos mokiniams“ (`school_wide`, migracija 022). Įjungus veiklą mato
   visi mokyklos ir jos patvirtintų mokytojų klasių mokiniai, išjungus – tik pažymėtos klasės. Kas ką mato, sprendžia
   serveris: `student_sees_activity_sql()` faile `_lib/school_activities.php`.
+  Kol migracija nepaleista, veikla įrašoma visoms tuo metu esančioms mokyklos klasėms (vėliau sukurtos jos nemato).
 - „Jūsų mokytojai“ (`schoolTeachers.js`): mokytojai, įrašę tokį patį mokyklos pavadinimą. Mokykla juos patvirtina
   arba atmeta. Patvirtintų mokytojų klases mato tik peržiūrai: mokinio vardas, klasė, patvirtintų valandų suma.
 - „Analitika“ (`schoolAnalytics.js`): tik skaičiai, be mokinių vardų. Ribos – `CLASS_STATUS_LIMITS`

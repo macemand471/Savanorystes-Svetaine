@@ -79,7 +79,7 @@ try {
     }
 
     $activity = null;
-    foreach (teacher_school_activities($teacherId) as $item) {
+    foreach (teacher_school_activities($user) as $item) {
         if ($item['id'] === $id) {
             $activity = $item;
         }

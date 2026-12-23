@@ -145,6 +145,8 @@ export default {
     'sch.schoolWideText':
       'Veiklą matys visi jūsų mokyklos mokiniai, kitų mokyklų – ne. Išjungę pažymėsite tik kai kurias klases.',
     'sch.wholeSchool': 'Visa mokykla',
+    'sch.errorNoClasses':
+      'Jūsų mokykloje dar nėra klasių, todėl veiklos niekas nematytų. Klases sukuria mokytojai.',
     'sch.onlyOurStudents': 'Šias veiklas mato tik jūsų mokyklos klasių mokiniai.',
     'sch.teacherActivitiesTitle': 'Jūsų mokytojų veiklos',
     'sch.teacherActivitiesText':
@@ -335,6 +337,8 @@ export default {
     'sch.schoolWideText':
       'All students of your school will see the activity, other schools will not. Turn it off to choose only some classes.',
     'sch.wholeSchool': 'Whole school',
+    'sch.errorNoClasses':
+      'Your school has no classes yet, so nobody would see the activity. Teachers create classes.',
     'sch.onlyOurStudents': 'Only students in your school’s classes can see these activities.',
     'sch.teacherActivitiesTitle': 'Your teachers’ activities',
     'sch.teacherActivitiesText':
