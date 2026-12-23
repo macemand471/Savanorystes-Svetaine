@@ -37,6 +37,7 @@ import {
   upcomingRegisteredIds,
 } from './studentSignup.js';
 import { validateEmailOnly } from './validate.js';
+import { browserStorage } from './storage.js';
 
 const PAGE_SIZE = 6;
 const WHEN = ['today', 'weekend', 'week', 'month'];
@@ -53,7 +54,7 @@ const state = {
   duration: '',
   verifiedOnly: false,
   sort: 'soonest',
-  view: localStorage.getItem(VIEW_KEY) === 'list' ? 'list' : 'tickets',
+  view: browserStorage().getItem(VIEW_KEY) === 'list' ? 'list' : 'tickets',
   shown: PAGE_SIZE,
 };
 
@@ -67,7 +68,7 @@ let loadState = 'loading';
 
 function readSaved() {
   try {
-    const ids = JSON.parse(localStorage.getItem(SAVED_KEY) ?? '[]');
+    const ids = JSON.parse(browserStorage().getItem(SAVED_KEY) ?? '[]');
     return new Set(Array.isArray(ids) ? ids.filter(Number.isInteger) : []);
   } catch {
     return new Set();
@@ -79,7 +80,7 @@ const saved = readSaved();
 function toggleSaved(item) {
   if (saved.has(item.id)) saved.delete(item.id);
   else saved.add(item.id);
-  localStorage.setItem(SAVED_KEY, JSON.stringify([...saved]));
+  browserStorage().setItem(SAVED_KEY, JSON.stringify([...saved]));
 }
 
 // ---------- Filtrai ----------
@@ -452,7 +453,7 @@ function setupEvents() {
   document.querySelectorAll('[data-view]').forEach((button) => {
     button.addEventListener('click', () => {
       state.view = button.dataset.view;
-      localStorage.setItem(VIEW_KEY, state.view);
+      browserStorage().setItem(VIEW_KEY, state.view);
       renderViewButtons();
       renderList(lang());
     });

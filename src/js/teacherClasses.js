@@ -3,13 +3,14 @@
 // Pavyzdinių klasių nebėra: naujas mokytojas mato tuščią sąrašą ir kvietimą sukurti klasę.
 import { countText } from './i18n.js';
 import { hoursBySource } from './progress.js';
+import { browserStorage } from './storage.js';
 
 const STORAGE_KEY = 'voluntis.teacherClasses';
 // Mokytojo pakeitimai klasėms (pavadinimas, norma, aprašymas): { [klasės id]: { ... } }.
 const EDITS_KEY = 'voluntis.teacherClassEdits';
 
 /** Visi išsaugoti klasių pakeitimai arba tuščias objektas. */
-export function loadClassEdits(storage = globalThis.localStorage) {
+export function loadClassEdits(storage = browserStorage()) {
   try {
     const edits = JSON.parse(storage?.getItem(EDITS_KEY) ?? '{}');
     return edits && typeof edits === 'object' && !Array.isArray(edits) ? edits : {};
@@ -22,7 +23,7 @@ export function loadClassEdits(storage = globalThis.localStorage) {
 export function saveClassEdit(
   id,
   { name, requiredHours, description },
-  storage = globalThis.localStorage,
+  storage = browserStorage(),
 ) {
   const edits = loadClassEdits(storage);
   edits[id] = { name, requiredHours, description };
@@ -30,7 +31,7 @@ export function saveClassEdit(
 }
 
 /** Mokytojo sukurtos klasės iš naršyklės arba tuščias sąrašas (jei nieko nėra ar įrašas sugadintas). */
-export function loadCreatedClasses(storage = globalThis.localStorage) {
+export function loadCreatedClasses(storage = browserStorage()) {
   try {
     const list = JSON.parse(storage?.getItem(STORAGE_KEY) ?? '[]');
     return Array.isArray(list) ? list : [];
@@ -40,7 +41,7 @@ export function loadCreatedClasses(storage = globalThis.localStorage) {
 }
 
 /** Įrašo naują klasę (be mokinių – jie prisijungs patys). */
-export function saveCreatedClass(klass, storage = globalThis.localStorage) {
+export function saveCreatedClass(klass, storage = browserStorage()) {
   const list = loadCreatedClasses(storage);
   list.push({
     id: klass.id,
@@ -56,7 +57,7 @@ export function saveCreatedClass(klass, storage = globalThis.localStorage) {
  * Kiekviena turi tuščius students, pending ir requests sąrašus ir description (gali būti tuščias):
  * mokiniai prisijungia tik prie duomenų bazėje saugomų klasių.
  */
-export function loadAllClasses(storage = globalThis.localStorage) {
+export function loadAllClasses(storage = browserStorage()) {
   const edits = loadClassEdits(storage);
   return loadCreatedClasses(storage).map((c) => ({
     description: '',
