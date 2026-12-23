@@ -2,8 +2,9 @@
 // POST /api/organizacija/valanda.php – organizacija patvirtina arba atmeta mokinio valandas. Užklausa:
 //   { action: 'confirm' | 'reject' | 'undo', id: 12 }   vienas dalyvis (registracijos id)
 //   { action: 'confirmAll', activityId: 5 }             visi dar nepatvirtinti veiklos dalyviai
-// Atsakymas: { ok: true }. Tvirtinti gali TIK komandos patvirtinta organizacija ir tik savo
-// įvykusių (ar šiandien vykstančių), neatšauktų veiklų dalyvius.
+// Atsakymas: { ok: true, decision: { at, by } | null } (kas ir kada nusprendė, „undo“ atveju null).
+// Tvirtinti gali TIK komandos patvirtinta organizacija ir tik savo įvykusių (ar šiandien vykstančių), neatšauktų veiklų dalyvius. Prieš pirmą patvirtinimą ji turi sutikti su
+// taisyklėmis (taisykles.php), kitaip – 409 rulesRequired.
 declare(strict_types=1);
 
 require __DIR__ . '/../_lib/organizacija.php';
@@ -30,6 +31,10 @@ try {
     if (!in_array($action, HOURS_ACTIONS, true)) {
         json_response(['ok' => false], 422);
     }
+    if (in_array($action, ['confirm', 'confirmAll'], true) && needs_rules($organizationId)) {
+        json_response(['ok' => false, 'error' => 'rulesRequired'], 409);
+    }
+    $decision = decision_json(time(), $user['first_name'], $user['last_name']);
 
     if ($action === 'confirmAll') {
         $activityId = $input['activityId'] ?? null;
@@ -38,8 +43,10 @@ try {
             json_response(['ok' => false], 404); // nėra, ne šios organizacijos arba dar neįvyko
         }
         // Kurie dalyviai dar laukia – jiems po patvirtinimo išsiųsime laiškus.
+        // FOR UPDATE – kad tarp šios užklausos ir patvirtinimo sąrašas nepasikeistų.
+        db()->beginTransaction();
         $waiting = db()->prepare(
-            "SELECT id FROM activity_registrations WHERE activity_id = ? AND status = 'registered'"
+            "SELECT id FROM activity_registrations WHERE activity_id = ? AND status = 'registered' FOR UPDATE"
         );
         $waiting->execute([$activityId]);
         $waitingIds = $waiting->fetchAll(PDO::FETCH_COLUMN);
@@ -48,8 +55,10 @@ try {
              SET status = 'confirmed', hours = ?, decided_at = NOW(), decided_by = ?
              WHERE activity_id = ? AND status = 'registered'"
         )->execute([$activity['hours'], $user['id'], $activityId]);
+        log_hours_decision($waitingIds, (int) $user['id'], 'confirmed', $activity['hours']);
+        db()->commit();
         notify_hours_decided($waitingIds);
-        json_response(['ok' => true]);
+        json_response(['ok' => true, 'decision' => $decision]);
     }
 
     $registrationId = $input['id'] ?? null;
@@ -60,9 +69,11 @@ try {
     if ($activity === null) {
         json_response(['ok' => false], 404);
     }
+    db()->beginTransaction();
     decide($action, $registrationId, $activity, (int) $user['id']);
+    db()->commit();
     notify_hours_decided([$registrationId]); // „undo“ atveju laiško nėra
-    json_response(['ok' => true]);
+    json_response(['ok' => true, 'decision' => $action === 'undo' ? null : $decision]);
 } catch (Throwable $error) {
     log_error('organizacija/valanda.php: ' . $error->getCode());
     json_response(['ok' => false], 500);
@@ -76,7 +87,7 @@ function find_registration(int $id): ?array
     return $row === false ? null : $row;
 }
 
-/** Patvirtina (valandos nukopijuojamos iš veiklos), atmeta arba grąžina į „laukia“. */
+/** Patvirtina (valandos nukopijuojamos iš veiklos), atmeta arba grąžina į „laukia“ ir įrašo tai į istoriją. */
 function decide(string $action, int $id, array $activity, int $userId): void
 {
     if ($action === 'undo') {
@@ -85,6 +96,7 @@ function decide(string $action, int $id, array $activity, int $userId): void
              SET status = 'registered', hours = NULL, decided_at = NULL, decided_by = NULL
              WHERE id = ?"
         )->execute([$id]);
+        log_hours_decision([$id], $userId, 'undone');
         return;
     }
     $confirmed = $action === 'confirm';
@@ -93,4 +105,10 @@ function decide(string $action, int $id, array $activity, int $userId): void
          SET status = ?, hours = ?, decided_at = NOW(), decided_by = ?
          WHERE id = ?'
     )->execute([$confirmed ? 'confirmed' : 'rejected', $confirmed ? $activity['hours'] : null, $userId, $id]);
+    log_hours_decision(
+        [$id],
+        $userId,
+        $confirmed ? 'confirmed' : 'rejected',
+        $confirmed ? $activity['hours'] : null
+    );
 }

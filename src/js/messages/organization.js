@@ -138,6 +138,25 @@ export default {
     'hours.didReject': 'Atmesta',
     'hours.didUndo': 'Grąžinta į laukiančius',
     'hours.didConfirmAll': 'Patvirtinti visi dalyviai',
+    'hours.confirmedBy': 'Patvirtino',
+    'hours.rejectedBy': 'Atmetė',
+    // Tvirtinimo taisyklės (langas ir priminimas tame pačiame puslapyje)
+    'rules.title': 'Valandų tvirtinimo taisyklės',
+    'rules.lead':
+      'Mokytojas šias valandas perkels į el. dienyną, todėl prieš pirmą patvirtinimą perskaitykite taisykles.',
+    'rules.1': 'Tvirtiname tik tuos mokinius, kurie tikrai dalyvavo.',
+    'rules.2': 'Nurodome tikrą valandų skaičių.',
+    'rules.3': 'Suklydę valandas kuo greičiau atšaukiame.',
+    'rules.4': 'Mokyklai paprašius, paaiškiname, kaip valandos buvo skirtos.',
+    'rules.duty':
+      'Už neteisingai patvirtintas valandas atsako organizacija, o jos paskyra gali būti sustabdyta.',
+    'rules.agree': 'Perskaičiau taisykles ir organizacijos vardu sutinku jų laikytis.',
+    'rules.errorAgree': 'Pažymėkite, kad sutinkate su taisyklėmis.',
+    'rules.acceptAndConfirm': 'Sutikti ir patvirtinti',
+    'rules.accept': 'Sutikti',
+    'rules.notNow': 'Dar ne',
+    'rules.reminder': 'Patvirtindami nurodote, kad mokinys tikrai dalyvavo ir valandos teisingos.',
+    'rules.link': 'Taisyklės',
     // Savanoriai (organizacija/savanoriai.html) – savanorių CRM be kontaktų
     'vol.pageTitle': 'Savanoriai – Voluntis',
     'vol.eyebrow': 'Jūsų savanoriai',
@@ -328,6 +347,26 @@ export default {
     'hours.didReject': 'Rejected',
     'hours.didUndo': 'Moved back to waiting',
     'hours.didConfirmAll': 'All participants confirmed',
+    'hours.confirmedBy': 'Confirmed by',
+    'hours.rejectedBy': 'Rejected by',
+    // Confirmation rules (dialog and reminder on the same page)
+    'rules.title': 'Rules for confirming hours',
+    'rules.lead':
+      'A teacher will copy these hours into the school e-diary, so please read the rules before you confirm for the first time.',
+    'rules.1': 'We confirm only students who really took part.',
+    'rules.2': 'We give the true number of hours.',
+    'rules.3': 'If we make a mistake, we undo the hours as soon as possible.',
+    'rules.4': 'If a school asks, we explain how the hours were given.',
+    'rules.duty':
+      'The organisation is responsible for wrongly confirmed hours, and its account may be suspended.',
+    'rules.agree': 'I have read the rules and agree to follow them on behalf of the organisation.',
+    'rules.errorAgree': 'Tick the box to agree to the rules.',
+    'rules.acceptAndConfirm': 'Agree and confirm',
+    'rules.accept': 'Agree',
+    'rules.notNow': 'Not now',
+    'rules.reminder':
+      'By confirming, you state that the student really took part and the hours are correct.',
+    'rules.link': 'Rules',
     // Volunteers (organizacija/savanoriai.html) – volunteer CRM without contacts
     'vol.pageTitle': 'Volunteers – Voluntis',
     'vol.eyebrow': 'Your volunteers',

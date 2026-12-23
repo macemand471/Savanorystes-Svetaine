@@ -18,6 +18,8 @@ export default {
       'Ką darai platformoje: į kurias veiklas užsirašei, kurioje klasėje esi ir kiek valandų tau patvirtinta.',
     'privacy.what.3':
       'Mokytojo, mokyklos ar organizacijos atstovo: vardą, pavardę, el. paštą, mokyklos ar organizacijos pavadinimą ir kodą, sukurtas klases, veiklas ir skelbimus.',
+    'privacy.what.7':
+      'Kada organizacija sutiko su valandų tvirtinimo taisyklėmis ir kas bei kada patvirtino, atmetė ar atšaukė mokinio valandas. To reikia, kad būtų aišku, kas už valandas atsako.',
     'privacy.what.4': 'Klausimus, kuriuos atsiunčiate per formą, ir el. paštą atsakymui.',
     'privacy.what.5': 'Saugumui: nesėkmingus prisijungimo bandymus su IP adresu.',
     'privacy.what.6': 'Asmens kodo, adreso, telefono ir nuotraukų neprašome.',
@@ -95,6 +97,8 @@ export default {
       'What you do on the platform: which activities you signed up for, which class you are in and how many hours were confirmed.',
     'privacy.what.3':
       'Teachers, schools and organisations: the representative’s name and email, the school or organisation name and code, and the classes, activities and announcements they create.',
+    'privacy.what.7':
+      'When an organisation agreed to the rules for confirming hours, and who confirmed, rejected or undid a student’s hours and when. This makes it clear who is responsible for the hours.',
     'privacy.what.4': 'Questions sent through the form, with an email address for the reply.',
     'privacy.what.5': 'For security: failed sign-in attempts with the IP address.',
     'privacy.what.6':
