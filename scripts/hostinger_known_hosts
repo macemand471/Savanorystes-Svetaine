@@ -1,0 +1,3 @@
+# Hostinger serverio viešas SSH raktas (ne paslaptis). Pasikeitus serveriui – žr. docs/serveris.md.
+hostinger ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINWiRt3kmDzuk7gztZowURcIEVLQIuONwvOVf/XNBq/P
+hostinger ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBEDuNBrcsMMMv+nCOyo+CQ9v9UsrBVYIf0p5LKuyVwKHbrdxn8EQWfnmCzbfX6dYj0b+pPvZr3caO7iSiVoKhHM=

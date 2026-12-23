@@ -61,5 +61,9 @@ Pavyzdys su paaiškinimais – `config.example.php`. Serveryje failas guli `doma
 ## Klaidos ir įkėlimas
 
 - `log_error()` (`_lib/errors.php`) įrašo failą ir kodą į `error_events`, jas rodo `/admin` „Būsena“.
-- Jei FTP įkėlimas krenta su klaida 550, būsenos failas nebeatitinka serverio: pakeisk `state-name` faile
-  `deploy-hostinger.yml`, tada viskas įkeliama iš naujo (apie 30 min.).
+- Įkelia `scripts/ikelti.sh` (rsync per SSH): siunčiami tik pakeisti failai, o pašalinti iš saugyklos ištrinami ir
+  serveryje, bet tik `dist/` aplankuose. Aukščiausio lygio failą (pvz., `senas.html`) ištrink ranka.
+- GitHub Secrets: `HOSTINGER_SSH_HOST`, `_PORT`, `_USER`, `_KEY` (privatus raktas; viešas – hPanel, SSH prieiga).
+- Patikrinti neįkeliant: Actions, „Įkėlimas į Hostinger“, „Run workflow“, pažymėk bandymą.
+- Klaida „Host key verification failed“ – pasikeitė serverio raktas. Pasitikrink, ar tikrai keitėsi serveris (hPanel),
+  ištrink eilutę iš `scripts/hostinger_known_hosts` ir paleisk bandymą: jis parodys naują raktą.

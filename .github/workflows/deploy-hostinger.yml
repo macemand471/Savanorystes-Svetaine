@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      bandymas:
+        description: Tik patikrinti ryšį ir parodyti pakeitimus, nieko neįkelti
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -47,19 +52,13 @@ jobs:
         continue-on-error: true
         run: bash scripts/zemelapis.sh
       - run: npm run build
-      - name: Įkelti dist/ per FTP
-        # Versija nurodyta tiksliu commit (v4.3.5): veiksmas gauna FTP slaptažodį, o žymę (tag) jo autorius
-        # ar įsilaužėlis galėtų perkelti prie kito kodo.
-        uses: SamKirkland/FTP-Deploy-Action@8e83cea8672e3fbcbb9fdafff34debf6ae4c5f65
-        with:
-          server: ${{ secrets.HOSTINGER_FTP_SERVER }}
-          username: ${{ secrets.HOSTINGER_FTP_USERNAME }}
-          password: ${{ secrets.HOSTINGER_FTP_PASSWORD }}
-          # FTPS bandėme (PR #117), bet Hostinger serveris per FTPS neatsakė (Timeout), todėl kol kas
-          # paprastas FTP. Saugiau: hPanel -> FTP paskyros sukurti atskirą paskyrą tik šiam įkėlimui.
-          local-dir: ./dist/
-          server-dir: ${{ vars.HOSTINGER_FTP_DIR || './' }}
-          # Būsenos failas serveryje sako, kurie failai jau įkelti. Senasis (.ftp-deploy-sync-state.json)
-          # nebeatitiko serverio (aplanko assets/mokykla jau nebuvo), todėl įkėlimas krisdavo su 550.
-          # Naujas pavadinimas = kartą įkeliama viskas iš naujo, toliau vėl tik pakeisti failai.
-          state-name: .ftp-deploy-sync-state-2.json
+      - name: Įkelti dist/ per SSH
+        env:
+          SSH_HOST: ${{ secrets.HOSTINGER_SSH_HOST }}
+          SSH_PORT: ${{ secrets.HOSTINGER_SSH_PORT }}
+          SSH_USER: ${{ secrets.HOSTINGER_SSH_USER }}
+          SSH_KEY: ${{ secrets.HOSTINGER_SSH_KEY }}
+          REMOTE_DIR: ${{ vars.HOSTINGER_SSH_DIR || 'domains/voluntis.lt/public_html' }}
+          # Tikrai įkeliama tik iš main. Iš kitos šakos arba pažymėjus „bandymas“ tik parodoma, kas pasikeistų.
+          TRIAL: ${{ (inputs.bandymas || github.ref != 'refs/heads/main') && '--bandymas' || '' }}
+        run: bash scripts/ikelti.sh $TRIAL

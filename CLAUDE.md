@@ -25,7 +25,7 @@ architektūrą: aiškūs pavadinimai, trumpos funkcijos, lietuviški komentarai 
   `maplibre-gl` (mokinio žemėlapis).
 - Serveris: PHP 8.2+ be karkaso (`public/api/`, atsakymai JSON) ir MySQL (MariaDB), viskas Hostinger.
   Supabase ir Vercel nenaudojame (Vercel tik sukuria PR peržiūras, be PHP).
-- `.github/workflows/deploy-hostinger.yml` po sujungimo į `main` įkelia `dist/` per FTP. Migracijų jis nepaleidžia.
+- `.github/workflows/deploy-hostinger.yml` po sujungimo į `main` įkelia `dist/` per SSH. Migracijų jis nepaleidžia.
 
 | Kur                                   | Kas                                                              |
 | ------------------------------------- | ---------------------------------------------------------------- |
