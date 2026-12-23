@@ -5,6 +5,10 @@
 3D Vilniaus maketas: `src/js/city3d.js` (WebGL 2, be paketų), duomenys iš OpenStreetMap –
 `public/zemelapis/vilnius-3d.json`. Kameros atstumas – `CAMERA_DISTANCE`.
 
+Kiekviename rajone 1–2 vietose lėtai įsižiebia ir prigęsta keli pastatai – žiburiai (`src/js/cityLights.js`).
+Vietos parenkamos pagal sėklą, todėl visada tos pačios. Tai dekoracija, ne tikros veiklos. Sumažinus judesį
+žiburiai šviečia nemirgėdami.
+
 ## Mokinio žemėlapis (`/mokinys/zemelapis`)
 
 - MapLibre GL: `src/js/cityMap.js`, puslapis – `src/js/studentMap.js`, stilius – `src/js/detailedMapStyle.js`.

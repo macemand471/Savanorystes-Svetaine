@@ -2,6 +2,7 @@
 // Pastatai, miškai, upės ir miesto riba – iš OpenStreetMap, paruošti iš anksto
 // faile public/zemelapis/vilnius-3d.json (koordinatės metrais nuo miesto centro).
 // Užvedus pelę miestas švelniai pasisuka, o pastatai po pele pakyla ir pagelsta.
+// Kiekviename rajone lėtai įsižiebia ir prigęsta keli pastatai (cityLights.js).
 // Jei naršyklė neturi WebGL 2, rodome trumpą pranešimą – tekstas ir mygtukai veikia ir be žemėlapio.
 import { getLang, t } from './i18n.js';
 import { prefersReducedMotion } from './motion.js';
@@ -14,7 +15,7 @@ import {
   readPolygons,
   toXZ,
 } from './cityData.js';
-import { drawDots, pickDots } from './cityDots.js';
+import { lightAt, pickLights } from './cityLights.js';
 import { protectFromCopy } from './noCopy.js';
 
 // Rajonų (seniūnijų) pavadinimai žemėlapyje. Tikriniai vardai abiem kalbomis vienodi.
@@ -143,15 +144,20 @@ const fade = ([from, to]) => `smoothstep(${from.toFixed(1)}, ${to.toFixed(1)}`;
 
 // Pastatai. Kiekvienas taškas: x, z, aukštis, ar viršus | sienos normalė, ar siena, eilės nr. | centras.
 // uProg – kiek pastatų jau „išaugo“ (atsiradimo animacija), uM – pelės vieta žemėje ir stiprumas.
+// aL – žiburys: stiprumas ir fazė (0…1), uLit – kiek žiburiai jau įsijungę, uStill – be mirgėjimo.
 const VS_BUILDINGS = `#version 300 es
 layout(location=0) in vec4 aP; layout(location=1) in vec4 aN; layout(location=2) in vec2 aC;
+layout(location=3) in vec2 aL;
 uniform mat4 uVP; uniform vec3 uM; uniform float uProg; uniform float uHx;
-out vec3 vN; out float vTop; out float vHov; out vec3 vW; out float vRoof; out float vG;
+uniform float uT; uniform float uLit; uniform float uStill;
+out vec3 vN; out float vTop; out float vHov; out vec3 vW; out float vRoof; out float vG; out float vLit;
 void main(){
   float ord = aN.w / 32767.0;
   float g = smoothstep(ord * 0.8, ord * 0.8 + 0.2, uProg);
   float d = distance(aC, uM.xy);
   float hov = (1.0 - smoothstep(120.0, 1400.0, d)) * uM.z;
+  float wave = max(uStill, 0.5 + 0.5 * sin(uT * (0.68 + 0.24 * aL.y) + aL.y * 12.0));
+  vLit = aL.x * uLit * (0.25 + 0.75 * wave);
   float h = aP.z * uHx * g * (1.0 + 1.6 * hov);
   vec3 p = vec3(aP.x, aP.w * h + 0.6, aP.y);
   vRoof = 1.0 - aN.z;
@@ -162,7 +168,7 @@ void main(){
 
 const FS_BUILDINGS = `#version 300 es
 precision highp float;
-in vec3 vN; in float vTop; in float vHov; in vec3 vW; in float vRoof; in float vG;
+in vec3 vN; in float vTop; in float vHov; in vec3 vW; in float vRoof; in float vG; in float vLit;
 uniform vec3 uTarget; uniform vec3 uBg;
 out vec4 o;
 void main(){
@@ -175,6 +181,7 @@ void main(){
   if (vRoof > 0.5) c = cream * (0.92 + 0.06 * vG);
   else { c = mix(sage, cream * 0.9, lam * 0.9 + 0.08); c *= mix(0.5, 1.0, vTop); }
   c = mix(c, gold, vHov * (vRoof > 0.5 ? 0.9 : 0.5));
+  c = mix(c, vRoof > 0.5 ? vec3(1.0, 0.80, 0.22) : gold * 0.85, vLit);
   c = mix(uBg * 1.6, c, 0.35 + 0.65 * vG);
   float f = ${fade(FADE_BUILDINGS)}, distance(vW.xz, uTarget.xz));
   o = vec4(mix(c, uBg, f * 0.9), 1.0);
@@ -291,7 +298,7 @@ function createMesh(gl, buffers, indices, mode) {
         a.loc,
         a.size,
         a.type ?? gl.FLOAT,
-        false,
+        a.normalized ?? false,
         a.stride ?? 0,
         a.offset ?? 0,
       );
@@ -403,7 +410,7 @@ function buildingGeometry(b) {
     indices += 3 * (n - 2) + 6 * n;
   }
   const VB = new Int16Array(vertices * 10);
-  const spots = []; // [x, z, aukštis, plotas] – pulsuojantiems taškams ant stogų
+  const spots = []; // [x, z, plotas] – iš jų parenkami žiburiai
   const IB = new Uint32Array(indices);
   let vo = 0; // kiek taškų jau įrašyta
   let io = 0; // kiek indeksų jau įrašyta
@@ -429,7 +436,7 @@ function buildingGeometry(b) {
     cx = Math.round(cx / n);
     cz = Math.round(cz / n);
     const sign = area > 0 ? 1 : -1;
-    spots.push([cx, cz, h, Math.abs(area) / 2]);
+    spots.push([cx, cz, Math.abs(area) / 2]);
 
     // Stogas
     for (let j = 0; j < n; j++) {
@@ -469,6 +476,19 @@ function buildingGeometry(b) {
     po += n;
   }
   return { VB, IB, spots };
+}
+
+/** Kiekvienam pastatų taškui – jo žiburio stiprumas ir fazė (0…255; 4 baitai, nes taip reikia WebGL). */
+function lightBuffer(cornerCounts, spots, lights) {
+  const total = cornerCounts.reduce((sum, n) => sum + 5 * n, 0); // 5 – kaip buildingGeometry
+  const out = new Uint8Array(total * 4);
+  let vertex = 0;
+  spots.forEach(([x, z], k) => {
+    const [strength, phase] = lightAt(x, z, lights);
+    const end = vertex + 5 * cornerCounts[k];
+    for (; vertex < end; vertex++) out.set([strength * 255, phase * 255], vertex * 4);
+  });
+  return out;
 }
 
 // ---------- Paleidimas ----------
@@ -522,14 +542,15 @@ function draw(root, canvas, labelCanvas, gl, data) {
 
   // Sluoksniai iš duomenų failo
   const b = data.b;
+  const cornerCounts = fromBase64(b.n, Uint8Array);
   const buildings = buildingGeometry({
     v: fromBase64(b.v, Int16Array),
-    n: fromBase64(b.n, Uint8Array),
+    n: cornerCounts,
     h: fromBase64(b.h, Uint8Array),
     f: fromBase64(b.f, Uint8Array),
     t: fromBase64(b.t, Uint8Array),
   });
-  const dots = pickDots(buildings.spots, DISTRICT_LABELS);
+  const lights = pickLights(buildings.spots, DISTRICT_LABELS);
   const S = gl.SHORT;
   const buildingMesh = createMesh(
     gl,
@@ -541,6 +562,10 @@ function draw(root, canvas, labelCanvas, gl, data) {
           { loc: 1, size: 4, type: S, stride: 20, offset: 8 },
           { loc: 2, size: 2, type: S, stride: 20, offset: 16 },
         ],
+      },
+      {
+        data: lightBuffer(cornerCounts, buildings.spots, lights),
+        attribs: [{ loc: 3, size: 2, type: gl.UNSIGNED_BYTE, normalized: true, stride: 4 }],
       },
     ],
     buildings.IB,
@@ -756,10 +781,13 @@ function draw(root, canvas, labelCanvas, gl, data) {
     const bu = pBuildings.uniforms;
     gl.uniform3f(bu.uM, cam.gx, cam.gz, cam.hover);
     gl.uniform1f(bu.uProg, grow);
+    // Žiburiai įsijungia, kai pastatai jau beveik išaugę
+    gl.uniform1f(bu.uLit, reduce ? 1 : Math.min(1, Math.max(0, (time - 2.4) / 1.4)));
+    gl.uniform1f(bu.uStill, reduce ? 1 : 0);
     gl.uniform1f(bu.uHx, BUILDING_HEIGHT);
     buildingMesh.draw();
 
-    drawLabels(ctx, VP, target, time, { W, H, DPR, wide }, { dots, reduce });
+    drawLabels(ctx, VP, target, time, { W, H, DPR, wide });
   };
 
   const step = () => {
@@ -770,7 +798,7 @@ function draw(root, canvas, labelCanvas, gl, data) {
 }
 
 /** Rajonų pavadinimai – paprastas 2D tekstas virš 3D vaizdo. */
-function drawLabels(ctx, VP, target, time, { W, H, DPR, wide }, { dots, reduce }) {
+function drawLabels(ctx, VP, target, time, { W, H, DPR, wide }) {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.clearRect(0, 0, W, H);
   const appear = Math.min(1, Math.max(0, (time - 2.2) / 1.2));
@@ -785,20 +813,6 @@ function drawLabels(ctx, VP, target, time, { W, H, DPR, wide }, { dots, reduce }
     if (x < 0 || x > W || sy < 0 || sy > H) return null;
     return [x, sy, Math.hypot(p[0] - target[0], p[1] - target[2])];
   };
-
-  // Pulsuojantys taškai (po pavadinimais). Kompiuteryje po tekstu kairėje jų nerodome,
-  // o žemiau teksto (pvz., Lazdynuose) jie blankesni, kad susilietų su fonu.
-  const projectDot = (p, y) => {
-    const s = project(p, y);
-    if (!s) return null;
-    let soft = 1;
-    if (wide && s[0] < W * 0.46) {
-      if (s[1] < H * 0.74 || (s[0] < W * 0.26 && s[1] < H * 0.84)) return null;
-      soft = 0.85;
-    }
-    return [s[0], s[1], soft * Math.max(0.55, 1 - Math.max(0, (s[2] - 7000) / 9000))];
-  };
-  drawDots(ctx, dots, projectDot, { time, appear, roofScale: BUILDING_HEIGHT, still: reduce });
 
   ctx.font = `700 ${wide ? 11 : 10}px "Plus Jakarta Sans", sans-serif`;
   const [near, far] = FADE_LABELS;
