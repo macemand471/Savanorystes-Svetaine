@@ -14,9 +14,11 @@
 - Rodome tik Vilniaus miestą, ne rajoną. Už ribos (`public/zemelapis/vilniaus-ribos.json`, kuria
   `scripts/miesto-ribos.mjs`) piešiamos supaprastintos apylinkės (`src/js/mapSurroundings.js`). Atsidaro visu miestu
   (`showWholeCity`).
-- Kiekviena veikla – smeigtukas. Paspaudus kamera priskrenda ir atsiranda bilietas su registracija. Smeigtukus
-  grupuoja MapLibre, HTML žymekliai su jais sinchronizuojami (`syncMarkers`). Paties žymeklio `transform` nekeisk:
-  jį naudoja MapLibre.
+- Kiekviena veikla – bilietėlis (srities ikona, valandos, data). Paspaudus kamera priskrenda ir atsiranda bilietas su
+  registracija. Arti esančios veiklos – bilietų juostelė: skaičius ir po bilietėlį kiekvienai sričiai; paspaudus ji
+  suplyšta ir žemėlapis priartėja. Veiklas grupuoja MapLibre, HTML žymekliai su grupėmis sinchronizuojami (`syncMarkers`).
+  Paties žymeklio `transform` nekeisk: jį naudoja MapLibre.
+- Atsiradimo animaciją parenka `animateIn`: jau matyti bilietėliai (pvz. atidarius bilietą) iš naujo neanimuojami.
 - Kol tikrų veiklų nėra, žemėlapis tuščias: pavyzdinių mokiniui nerodome.
 
 ## Veiklos vieta

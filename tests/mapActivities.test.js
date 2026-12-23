@@ -1,10 +1,10 @@
-// Mokinio 3D žemėlapis: kur padedamas smeigtukas, žemėlapio taškai ir burbulo žiedo spalvos.
+// Mokinio 3D žemėlapis: kur padedamas smeigtukas, žemėlapio taškai ir juostelės sritys.
 import { describe, expect, it } from 'vitest';
 import {
   activityFeatures,
   activityPosition,
   addDays,
-  categoryMix,
+  categoriesIn,
   filterByCategories,
   hasExactPlace,
   sampleToActivity,
@@ -50,15 +50,16 @@ describe('activityFeatures', () => {
   });
 });
 
-describe('categoryMix', () => {
-  it('žiedą dalija pagal veiklų skaičių', () => {
-    expect(categoryMix({ social: 1, sport: 3, point_count: 4 })).toBe(
-      'conic-gradient(var(--area-social) 0.0% 25.0%, var(--area-sport) 25.0% 100.0%)',
-    );
+describe('categoriesIn', () => {
+  it('grąžina tik grupėje esančias sritis, katalogo tvarka', () => {
+    expect(categoriesIn({ sport: 3, social: 1, culture: 0, point_count: 4 })).toEqual([
+      'social',
+      'sport',
+    ]);
   });
 
-  it('be sričių – geltonas', () => {
-    expect(categoryMix({})).toBe('var(--color-accent)');
+  it('be sričių – tuščias sąrašas', () => {
+    expect(categoriesIn({})).toEqual([]);
   });
 });
 
