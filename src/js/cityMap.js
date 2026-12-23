@@ -249,6 +249,14 @@ export function showWholeCity(map, options = {}) {
   return view;
 }
 
+// Kiek mokinio žemėlapis atsidaro arčiau nei visas miestas (1 – dvigubai arčiau).
+const START_ZOOM_IN = 0.6;
+
+/** Pradinis mokinio žemėlapio vaizdas: šiek tiek arčiau miesto centro. Visą miestą galima atitolinti. */
+export function showStartView(map) {
+  map.jumpTo({ center: CITY_VIEW.center, zoom: map.getZoom() + START_ZOOM_IN });
+}
+
 /** Ar naršyklė gali piešti 3D (WebGL 2). Jei ne – rodome pranešimą vietoj žemėlapio. */
 export function supportsWebGL() {
   try {
