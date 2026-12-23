@@ -4,13 +4,14 @@
 // /api/mokinys/skelbimai.php). Kol klasės laikomos tik naršyklėje (nepaleista
 // migracija 010), jų skelbimai laikomi tik šioje naršyklėje (localStorage).
 import { postJson } from './auth.js';
+import { browserStorage } from './storage.js';
 
 const STORAGE_KEY = 'voluntis.classAnnouncements';
 
 export const ANNOUNCEMENT_MAX = 500;
 
 /** Pavyzdinių klasių skelbimai šioje naršyklėje arba tuščias sąrašas (jei nieko nėra ar įrašas sugadintas). */
-export function loadAnnouncements(storage = globalThis.localStorage) {
+export function loadAnnouncements(storage = browserStorage()) {
   try {
     const list = JSON.parse(storage?.getItem(STORAGE_KEY) ?? '[]');
     return Array.isArray(list) ? list : [];
@@ -32,7 +33,7 @@ export function validateAnnouncement(text = '') {
 }
 
 /** Išsaugo naują skelbimą klasei. `date` – ISO data (YYYY-MM-DD). Grąžina skelbimą. */
-export function addAnnouncement(classId, text, date, storage = globalThis.localStorage) {
+export function addAnnouncement(classId, text, date, storage = browserStorage()) {
   const list = loadAnnouncements(storage);
   const announcement = {
     id: Math.max(0, ...list.map((a) => a.id)) + 1,
@@ -46,7 +47,7 @@ export function addAnnouncement(classId, text, date, storage = globalThis.localS
 }
 
 /** Ištrina skelbimą. */
-export function deleteAnnouncement(id, storage = globalThis.localStorage) {
+export function deleteAnnouncement(id, storage = browserStorage()) {
   saveAnnouncements(
     loadAnnouncements(storage).filter((a) => a.id !== id),
     storage,

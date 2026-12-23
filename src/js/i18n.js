@@ -22,6 +22,7 @@ import cookies from './messages/cookies.js';
 import schoolAnalytics from './messages/schoolAnalytics.js';
 import notFound from './messages/notFound.js';
 import heroDemo from './messages/heroDemo.js';
+import { browserStorage } from './storage.js';
 
 export const LANGS = ['lt', 'en'];
 const STORAGE_KEY = 'voluntis-lang';
@@ -287,12 +288,12 @@ for (const part of [
 }
 
 export function getLang() {
-  const saved = globalThis.localStorage?.getItem(STORAGE_KEY);
+  const saved = browserStorage().getItem(STORAGE_KEY);
   return LANGS.includes(saved) ? saved : 'lt';
 }
 
 export function setLang(lang) {
-  globalThis.localStorage?.setItem(STORAGE_KEY, lang);
+  browserStorage().setItem(STORAGE_KEY, lang);
 }
 
 export function t(key, lang = getLang()) {
