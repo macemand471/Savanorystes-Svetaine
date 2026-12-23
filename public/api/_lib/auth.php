@@ -15,10 +15,6 @@ const LOGIN_MAX_FAILS_EMAIL = 5;
 const LOGIN_MAX_FAILS_IP = 20;
 const LOGIN_WINDOW_MINUTES = 15;
 
-// Netikras slaptažodžio maišas: tikriname su juo, kai tokio el. pašto nėra, kad atsakymas
-// užtruktų tiek pat ir pagal laiką nebūtų galima atspėti, kurie el. paštai užregistruoti.
-const DUMMY_PASSWORD_HASH = '$2y$10$iyjfZQ7SQYjdNAXGAaljcewvdQsx0nUgkvG4mEsxlLAIOUSO4HBi6';
-
 /**
  * Trumpas slaptažodžio maišo „antspaudas“ sesijoje. Pakeitus slaptažodį jis nebesutampa,
  * todėl visos kitos to vartotojo sesijos (pvz., pavogtos) automatiškai atjungiamos.
@@ -77,21 +73,24 @@ function school_approved(int $userId): bool
  * Ar mokytojas patvirtintas: jį patvirtino jo mokykla (migracija 015) arba komanda (migracija 016).
  * Mokytoju užsiregistruoti gali bet kas, todėl nepatvirtintas mokytojas mokinių duomenų nemato,
  * klasių nekuria ir skelbimų vaikams nerašo.
+ * Mokyklos patvirtinimas galioja tik tol, kol pati mokykla patvirtinta: komandai atmetus ar ištrynus
+ * netikrą mokyklą, jos „patvirtinti“ mokytojai mokinių nebemato.
  */
 function teacher_approved(int $userId): bool
 {
     $checks = [];
     if (has_migration('015_mokytoju_mokyklos')) {
-        $checks[] = "school_status = 'confirmed'";
+        $checks[] = "(t.school_status = 'confirmed' AND EXISTS (
+            SELECT 1 FROM schools s WHERE s.id = t.school_id AND s.approved_at IS NOT NULL))";
     }
     if (has_migration('016_saugumas')) {
-        $checks[] = 'approved_at IS NOT NULL';
+        $checks[] = 't.approved_at IS NOT NULL';
     }
     if ($checks === []) {
         return false; // dar nėra kaip patvirtinti
     }
     // $checks – tik mūsų pačių tekstas, ne vartotojo įvestis.
-    $stmt = db()->prepare('SELECT ' . implode(' OR ', $checks) . ' FROM teachers WHERE user_id = ?');
+    $stmt = db()->prepare('SELECT ' . implode(' OR ', $checks) . ' FROM teachers t WHERE t.user_id = ?');
     $stmt->execute([$userId]);
     return (bool) $stmt->fetchColumn();
 }
@@ -253,40 +252,53 @@ function account_details(array $user): array
     return [];
 }
 
-/** Lankytojo IP dvejetaine forma (kaip login_attempts.ip stulpelyje). */
+/**
+ * Lankytojo IP dvejetaine forma (kaip login_attempts.ip stulpelyje), pagal kurį ribojame bandymus.
+ * IPv6 – tik pirma pusė (/64): vienas namų ar mobilus ryšys gauna visą /64 bloką, todėl kitaip
+ * ribojimą būtų galima apeiti kiekvienai užklausai pasirinkus kitą adresą.
+ */
 function client_ip(): string
 {
     $ip = inet_pton($_SERVER['REMOTE_ADDR'] ?? '');
-    return $ip === false ? inet_pton('0.0.0.0') : $ip;
+    if ($ip === false) {
+        return inet_pton('0.0.0.0');
+    }
+    $isIpv4InIpv6 = str_starts_with($ip, str_repeat("\0", 10) . "\xff\xff"); // ::ffff:1.2.3.4
+    return strlen($ip) === 16 && !$isIpv4InIpv6 ? substr($ip, 0, 8) . str_repeat("\0", 8) : $ip;
 }
 
-/** Ar per daug nesėkmingų bandymų šiam el. paštui arba iš šio IP. */
-function login_blocked(string $email): bool
+/**
+ * Užskaito prisijungimo bandymą PRIEŠ tikrinant slaptažodį ir grąžina, ar jį dar galima tikrinti.
+ * Jei bandymą įrašytume tik po patikrinimo, daug vienu metu išsiųstų užklausų spėtų patikrinti
+ * slaptažodį anksčiau, nei suveiktų riba. Pavykus prisijungti bandymai ištrinami (clear_failed_logins).
+ */
+function login_attempt_allowed(string $email): bool
 {
     $pdo = db();
     // Seni įrašai nebereikalingi – tvarkomės iš karto.
     $pdo->exec('DELETE FROM login_attempts WHERE attempted_at < NOW() - INTERVAL 1 DAY');
 
-    $byEmail = $pdo->prepare(
-        'SELECT COUNT(*) FROM login_attempts
-         WHERE email = ? AND attempted_at > NOW() - INTERVAL ' . LOGIN_WINDOW_MINUTES . ' MINUTE'
-    );
-    $byEmail->execute([$email]);
-    if ((int) $byEmail->fetchColumn() >= LOGIN_MAX_FAILS_EMAIL) {
-        return true;
+    $pdo->prepare('INSERT INTO login_attempts (email, ip) VALUES (?, ?)')->execute([$email, client_ip()]);
+    $attemptId = (int) $pdo->lastInsertId();
+
+    $allowed = recent_logins('email', $email) <= LOGIN_MAX_FAILS_EMAIL
+        && recent_logins('ip', client_ip()) <= LOGIN_MAX_FAILS_IP;
+    if (!$allowed) {
+        // Užblokuoto bandymo neskaičiuojame, kad blokavimas baigtųsi po 15 min., net jei kas nors vis bando.
+        $pdo->prepare('DELETE FROM login_attempts WHERE id = ?')->execute([$attemptId]);
     }
-    $byIp = $pdo->prepare(
-        'SELECT COUNT(*) FROM login_attempts
-         WHERE ip = ? AND attempted_at > NOW() - INTERVAL ' . LOGIN_WINDOW_MINUTES . ' MINUTE'
-    );
-    $byIp->execute([client_ip()]);
-    return (int) $byIp->fetchColumn() >= LOGIN_MAX_FAILS_IP;
+    return $allowed;
 }
 
-function record_failed_login(string $email): void
+/** Kiek bandymų per pastarąsias 15 min. $column – tik mūsų pačių reikšmė: 'email' arba 'ip'. */
+function recent_logins(string $column, string $value): int
 {
-    db()->prepare('INSERT INTO login_attempts (email, ip) VALUES (?, ?)')
-        ->execute([$email, client_ip()]);
+    $stmt = db()->prepare(
+        "SELECT COUNT(*) FROM login_attempts
+         WHERE $column = ? AND attempted_at > NOW() - INTERVAL " . LOGIN_WINDOW_MINUTES . ' MINUTE'
+    );
+    $stmt->execute([$value]);
+    return (int) $stmt->fetchColumn();
 }
 
 function clear_failed_logins(string $email): void

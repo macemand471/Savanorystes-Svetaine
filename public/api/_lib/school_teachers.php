@@ -47,7 +47,7 @@ function require_approved_school(array $user): array
 function school_teachers(array $school): array
 {
     $stmt = db()->prepare(
-        "SELECT u.id, u.first_name, u.last_name, u.email, t.school_status
+        "SELECT u.id, u.first_name, u.last_name, u.email, t.school_id, t.school_status
          FROM teachers t
          JOIN users u ON u.id = t.user_id
          WHERE (t.school_id = :id AND t.school_status = 'confirmed')
@@ -57,7 +57,8 @@ function school_teachers(array $school): array
     $stmt->execute(['id' => $school['id'], 'name' => $school['name']]);
     $teachers = [];
     foreach ($stmt->fetchAll() as $row) {
-        $confirmed = $row['school_status'] === 'confirmed';
+        // school_id tikriname irgi: ištrynus ankstesnę mokyklą lieka 'confirmed' be school_id, o tai – jau laukiantis.
+        $confirmed = $row['school_status'] === 'confirmed' && $row['school_id'] !== null;
         $teachers[] = [
             'id' => (int) $row['id'],
             'name' => $row['first_name'] . ' ' . $row['last_name'],

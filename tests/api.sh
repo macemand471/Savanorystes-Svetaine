@@ -38,31 +38,37 @@ out=$(post '{"role":"organization","email":"ne-pastas","password":"123","agree":
 [ "$(tail -n1 <<<"$out")" = 422 ] || fail "tikėtasi 422: $out"
 grep -q '"code":"register.errorCode"' <<<"$out" || fail "nėra kodo klaidos: $out"
 echo "3b. vardas su nuoroda ar skaičiais atmetamas (kad jo nebūtų galima įrašyti į tėvų laišką)"
-out=$(post '{"role":"teacher","firstName":"www evil lt 123","lastName":"Testauskas","email":"testas@pvz.lt","password":"slaptazodis1","placeName":"Gimnazija","agree":true}')
+out=$(post '{"role":"teacher","firstName":"www evil lt 123","lastName":"Testauskas","email":"testas@pvz.lt","password":"bandymu-kodas-7","placeName":"Gimnazija","agree":true}')
 grep -q '"firstName":"register.errorFirstName"' <<<"$out" || fail "priimtas vardas su skaičiais: $out"
+
+echo "3c. lengvai atspėjamas slaptažodis atmetamas"
+for weak in 12345678 Slaptazodis1 aaaaaaaaa silpnas-testas; do
+  out=$(post '{"role":"teacher","firstName":"Testas","lastName":"Testauskas","email":"silpnas-testas@pvz.lt","password":"'"$weak"'","placeName":"Gimnazija","agree":true}')
+  grep -q '"password":"register.errorPasswordWeak"' <<<"$out" || fail "priimtas silpnas slaptažodis $weak: $out"
+done
 
 # Gimimo metai: vyresnis nei 14 m. ir jaunesnis (12 m.) mokinys.
 OLDER=$(( $(date +%Y) - 16 ))
 YOUNGER=$(( $(date +%Y) - 12 ))
 echo "4. visos 4 rolės registruojasi bandomajame režime"
 for role in student teacher organization school; do
-  body=$(printf '{"role":"%s","firstName":"Testas","lastName":"Testauskas","email":"testas@pvz.lt","password":"slaptazodis1","placeName":"Bandymų gimnazija","code":"123456789","grade":"8","birthYear":"%s","agree":true}' "$role" "$OLDER")
+  body=$(printf '{"role":"%s","firstName":"Testas","lastName":"Testauskas","email":"testas@pvz.lt","password":"bandymu-kodas-7","placeName":"Bandymų gimnazija","code":"123456789","grade":"8","birthYear":"%s","agree":true}' "$role" "$OLDER")
   out=$(post "$body")
   [ "$(tail -n1 <<<"$out")" = 200 ] || fail "$role: $out"
   grep -q '"test":true' <<<"$out" || fail "$role: ne bandomasis režimas: $out"
   grep -q '"loggedIn":false' <<<"$out" || fail "$role: bandomajame režime prijungtas: $out"
 done
 echo "4b. mokinys: be klasės ir gimimo metų -> 422, jaunesniam reikia tėvų el. pašto"
-out=$(post '{"role":"student","firstName":"Testas","lastName":"Testauskas","email":"testas@pvz.lt","password":"slaptazodis1","placeName":"Gimnazija","agree":true}')
+out=$(post '{"role":"student","firstName":"Testas","lastName":"Testauskas","email":"testas@pvz.lt","password":"bandymu-kodas-7","placeName":"Gimnazija","agree":true}')
 [ "$(tail -n1 <<<"$out")" = 422 ] || fail "mokinys be klasės: $out"
 grep -q '"grade":"register.errorGrade"' <<<"$out" || fail "nėra klasės klaidos: $out"
 grep -q '"birthYear":"register.errorBirthYear"' <<<"$out" || fail "nėra gimimo metų klaidos: $out"
 # Tais metais, kai sueina 14, reikia atsakyti, ar gimtadienis jau buvo.
-out=$(post '{"role":"student","firstName":"Testas","lastName":"Testauskas","email":"testas@pvz.lt","password":"slaptazodis1","placeName":"Gimnazija","grade":8,"birthYear":'"$(( $(date +%Y) - 14 ))"',"agree":true}')
+out=$(post '{"role":"student","firstName":"Testas","lastName":"Testauskas","email":"testas@pvz.lt","password":"bandymu-kodas-7","placeName":"Gimnazija","grade":8,"birthYear":'"$(( $(date +%Y) - 14 ))"',"agree":true}')
 grep -q '"birthday":"register.errorBirthday"' <<<"$out" || fail "neklausta apie gimtadienį: $out"
-out=$(post '{"role":"student","firstName":"Testas","lastName":"Testauskas","email":"testas@pvz.lt","password":"slaptazodis1","placeName":"Gimnazija","grade":6,"birthYear":'"$YOUNGER"',"parentEmail":"testas@pvz.lt","agree":true}')
+out=$(post '{"role":"student","firstName":"Testas","lastName":"Testauskas","email":"testas@pvz.lt","password":"bandymu-kodas-7","placeName":"Gimnazija","grade":6,"birthYear":'"$YOUNGER"',"parentEmail":"testas@pvz.lt","agree":true}')
 grep -q '"parentEmail":"register.errorParentSame"' <<<"$out" || fail "tėvų el. paštas = savo: $out"
-out=$(post '{"role":"student","firstName":"Testas","lastName":"Testauskas","email":"testas@pvz.lt","password":"slaptazodis1","placeName":"Gimnazija","grade":6,"birthYear":'"$YOUNGER"',"parentEmail":"tevai@pvz.lt","agree":true}')
+out=$(post '{"role":"student","firstName":"Testas","lastName":"Testauskas","email":"testas@pvz.lt","password":"bandymu-kodas-7","placeName":"Gimnazija","grade":6,"birthYear":'"$YOUNGER"',"parentEmail":"tevai@pvz.lt","agree":true}')
 [ "$(tail -n1 <<<"$out")" = 200 ] || fail "jaunesnio mokinio registracija: $out"
 grep -q '"parentPending":true' <<<"$out" || fail "nėra parentPending: $out"
 
@@ -126,6 +132,30 @@ sql "DELETE FROM login_attempts WHERE email = '$EMAIL';"
 for i in 1 2 3 4 5; do api prisijungti.php "{\"email\":\"$EMAIL\",\"password\":\"blogas-$i-xx\"}" >/dev/null; done
 out=$(api prisijungti.php "{\"email\":\"$EMAIL\",\"password\":\"senas-slaptazodis\"}")
 [ "$(status "$out")" = 429 ] || fail "tikėtasi 429: $out"
+
+echo "9b. daug vienu metu išsiųstų spėjimų ribos neapeina: slaptažodis patikrinamas ne daugiau kaip 5 kartus"
+sql "DELETE FROM login_attempts;"
+PAR="$(mktemp -d)"
+pids=()
+for i in $(seq 1 15); do curl -s -c "$PAR/$i" "$BASE/csrf.php" >"$PAR/$i.json"; done
+for i in $(seq 1 15); do
+  curl -s -o /dev/null -w '%{http_code}\n' -b "$PAR/$i" -X POST -H 'Content-Type: application/json' \
+    -H "X-CSRF-Token: $(sed -E 's/.*"token":"([0-9a-f]+)".*/\1/' "$PAR/$i.json")" \
+    -d "{\"email\":\"$EMAIL\",\"password\":\"spejimas-$i\"}" "$BASE/prisijungti.php" >"$PAR/$i.code" &
+  pids+=($!)
+done
+wait "${pids[@]}"
+checked=$(cat "$PAR"/*.code | grep -c 401)
+[ "$checked" -le 5 ] || fail "vienu metu patikrinta slaptažodžių: $checked"
+rm -rf "$PAR"
+sql "DELETE FROM login_attempts;"
+
+echo "9c. IPv6: visi to paties /64 bloko adresai skaičiuojami kaip vienas"
+php -r 'require "public/api/_lib/auth.php";
+  $ip = function (string $a) { $_SERVER["REMOTE_ADDR"] = $a; return client_ip(); };
+  exit($ip("2001:db8:1:2:3::4") === $ip("2001:db8:1:2:ffff::9") && $ip("2001:db8:1:3::4") !== $ip("2001:db8:1:2::4")
+    && $ip("10.0.0.1") !== $ip("10.0.0.2") && $ip("::ffff:10.0.0.1") !== $ip("::ffff:10.0.0.2") ? 0 : 1);' ||
+  fail "client_ip() blogai apdoroja IPv6"
 
 echo "10. slaptažodžio atkūrimo prašymas: visada 200, nuoroda sukuriama tik esamam vartotojui"
 api slaptazodis-pamirsau.php '{"email":"nera@pvz.lt"}' >/dev/null
@@ -398,6 +428,8 @@ curl -sf "$BASE/organizacija/savanoriai.php" -b "$JAR7" | grep -q 'Mokinė' && f
 sql "UPDATE organizations SET approved_at = NULL WHERE name = 'Valandų NVO';"
 out=$(api organizacija/valanda.php "{\"action\":\"reject\",\"id\":$past_reg}" "$JAR6")
 [ "$(status "$out")" = 403 ] || fail "nepatvirtinta organizacija keitė valandas: $out"
+curl -sf "$BASE/organizacija/valandos.php" -b "$JAR6" | grep -q 'Mokinė' && fail "atmesta organizacija mato dalyvius"
+curl -sf "$BASE/organizacija/savanoriai.php" -b "$JAR6" | grep -q 'Mokinė' && fail "atmesta organizacija mato savanorius"
 sql "DELETE FROM users WHERE email IN ('$HOURS_EMAIL', '$SVETIMA_EMAIL', '$MOKINYS_EMAIL');"
 rm -f "$JAR6" "$JAR7"
 
@@ -790,6 +822,17 @@ grep -q '"status":"confirmed","classes":\[{"id":'"$t_class"',"name":"6c"' <<<"$o
 grep -q '"name":"Rokas Svetimas","grade":8,"hours":0' <<<"$out" || fail "nėra mokinio valandų: $out"
 grep -q 'birthYear\|joinCode' <<<"$out" && fail "mokyklai rodoma per daug duomenų: $out"
 curl -sf -b "$JMT" "$BASE/vartotojas.php" | grep -q '"schoolConfirmed":true' || fail "mokytojas nemato, kad mokykla patvirtino"
+# Komandai atšaukus mokyklą, jos patvirtintas mokytojas ir pati mokykla mokinių nebemato.
+sql "UPDATE teachers SET approved_at = NULL WHERE user_id = $sch_teacher;"
+curl -sf -b "$JMT" "$BASE/mokytojas/klases.php" | grep -q 'Rokas' || fail "mokyklos patvirtintas mokytojas nemato mokinių"
+school_row=$(sql "SELECT school_id FROM teachers WHERE user_id = $sch_teacher;")
+sql "UPDATE schools SET approved_at = NULL WHERE id = $school_row;"
+code=$(curl -s -o /dev/null -w '%{http_code}' -b "$JMT" "$BASE/mokytojas/klases.php")
+[ "$code" = 403 ] || fail "atšaukus mokyklą mokytojas vis dar mato klases: $code"
+curl -sf -b "$JM" "$BASE/mokytojas/klases.php" | grep -q '"classes":\[\]' || fail "atšaukta mokykla vis dar mato savo klases"
+curl -sf -b "$JM" "$BASE/mokytojas/mokyklos-veiklos.php" | grep -q '"6c"' && fail "atšaukta mokykla mato mokytojo klasę"
+sql "UPDATE schools SET approved_at = NOW() WHERE id = $school_row;
+     UPDATE teachers SET approved_at = NOW() WHERE user_id = $sch_teacher;"
 # Veiklos formoje mokytojas ir mokykla mato visas mokyklos klases (ir kitų mokytojų), kita mokykla – ne.
 out=$(curl -sf -b "$JMT" "$BASE/mokytojas/mokyklos-veiklos.php")
 grep -q '"id":'"$t_class"',"name":"6c"' <<<"$out" || fail "mokytojas nemato savo klasės formoje: $out"
@@ -919,6 +962,11 @@ if [ "$(TZ=Europe/Vilnius date +%-H)" -ge 10 ]; then
 else
   [ "$org_mail" = 0 ] || fail "valandų priminimas išsiųstas per anksti"
 fi
+# Pasisveikinimo laiškas gali nueiti svetimu adresu, todėl formoje įvesto teksto jame neturi būti.
+php -r 'require "public/api/_lib/mail_templates.php";
+  foreach (MAIL_TEMPLATES as $name => $texts) {
+    if (str_starts_with($name, "welcome_") && str_contains($texts["lt"][1] . $texts["en"][1], "{place}")) exit(1);
+  }' || fail "pasisveikinimo laiške yra formos tekstas"
 sql "DELETE FROM users WHERE email IN ('laiskai-org@pvz.lt', 'laiskai-mokinys@pvz.lt');"
 echo "27. įspėjimai prieš vasaros atostogas: mokytojui ir mokyklai vienas laiškas, ne įspėjimo laikotarpiu – nieko"
 YEAR=$(date +%Y)

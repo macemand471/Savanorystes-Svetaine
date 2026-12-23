@@ -28,7 +28,8 @@ function start_session(): void
         'httponly' => true,       // JavaScript slapuko neperskaito
         'samesite' => 'Lax',
     ]);
-    session_start();
+    // use_strict_mode: nepriimame sesijos ID, kurio nesukūrė pats serveris.
+    session_start(['use_strict_mode' => true]);
 }
 
 /** Grąžina šios sesijos CSRF žetoną (sukuria, jei dar nėra). */

@@ -116,7 +116,7 @@ try {
     }
     // Pasisveikinimo laiškas (tik kai paskyra tikrai išsaugota).
     if (!$testing) {
-        queue_mail($userId, "welcome:u$userId", 'welcome_' . $role, ['place' => $place], ROLE_HOME[$role]);
+        queue_mail($userId, "welcome:u$userId", 'welcome_' . $role, [], ROLE_HOME[$role]);
     }
     // Paskyra sukurta – iškart prijungiame, kad nereikėtų prisijungti dar kartą.
     // Bandomajame režime paskyros nėra, todėl ir prijungti nėra ko.

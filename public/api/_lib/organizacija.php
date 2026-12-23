@@ -14,6 +14,14 @@ function organization_id_for(array $user): ?int
     return $id === false ? null : (int) $id;
 }
 
+/** Ar komanda (admin) patvirtino organizaciją. Nepatvirtinta (ar atmesta) mokinių duomenų nemato. */
+function organization_is_approved(int $organizationId): bool
+{
+    $stmt = db()->prepare('SELECT approved_at IS NOT NULL FROM organizations WHERE id = ?');
+    $stmt->execute([$organizationId]);
+    return (bool) $stmt->fetchColumn();
+}
+
 /** Sustabdo užklausą (409), kol serveryje nepaleista veiklų migracija. */
 function require_activities_table(): void
 {

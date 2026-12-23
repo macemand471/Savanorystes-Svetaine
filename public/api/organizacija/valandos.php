@@ -14,7 +14,8 @@ try {
         json_response(['ok' => true, 'activities' => [], 'needsMigration' => true]);
     }
     $organizationId = organization_id_for($user);
-    if ($organizationId === null) {
+    // Atmestai ar dar nepatvirtintai organizacijai mokinių vardų nerodome.
+    if ($organizationId === null || !organization_is_approved($organizationId)) {
         json_response(['ok' => true, 'activities' => []]);
     }
 

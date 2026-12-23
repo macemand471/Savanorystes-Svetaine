@@ -13,7 +13,14 @@ Pavyzdys su paaiškinimais – `config.example.php`. Serveryje failas guli `doma
 - Rolės: `student`, `teacher`, `organization`, `school`, `admin`. Prisijungimas – `public/api/prisijungti.php`,
   teisės – `_lib/auth.php`, sesija ir CSRF – `_lib/session.php`.
 - Slaptažodžio atkūrimo nuoroda (`/slaptazodis`) vienkartinė ir galioja ribotą laiką. Pakeitus slaptažodį,
-  kitos to vartotojo sesijos atjungiamos.
+  kitos to vartotojo sesijos atjungiamos. Laiškas siunčiamas jau atsakius naršyklei, kad pagal laiką nebūtų galima
+  sužinoti, kas užsiregistravęs.
+- Prisijungimo bandymas užskaitomas prieš tikrinant slaptažodį (`login_attempt_allowed()`), kad ribos neapeitų
+  daug vienu metu išsiųstų užklausų. IPv6 adresai ribojami pagal /64 bloką (`client_ip()`).
+- Dažniausi slaptažodžiai atmetami (`weak_password()`, `_lib/validate.php`).
+- Atšaukus ar atmetus organizaciją arba mokyklą, ji mokinių nebemato. Mokyklos patvirtinti mokytojai irgi, nebent
+  juos patvirtino ir komanda (`teacher_approved()`).
+- El. pašto tikrumo netikriname: prieš tvirtinant mokyklą, organizaciją ar mokytoją reikia įsitikinti kitu būdu.
 
 ## Mokiniai ir tėvų sutikimas (`_lib/student.php`)
 

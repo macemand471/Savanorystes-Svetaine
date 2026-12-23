@@ -10,6 +10,26 @@ const PASSWORD_MAX = 72; // password_hash (bcrypt) daugiau nei 72 baitų neskait
 // negalima įrašyti nuorodos ar kito teksto. Ta pati taisyklė – src/js/validate.js (NAME_PATTERN).
 const NAME_PATTERN = "/^\\p{L}[\\p{L}\\p{M} '’-]*$/u";
 
+// Dažniausi slaptažodžiai: juos spėliotojai bando pirmiausia. Lyginame mažosiomis raidėmis.
+const COMMON_PASSWORDS = [
+    '12345678', '123456789', '1234567890', '87654321', '0987654321', '11223344', '123123123', '12341234',
+    'password', 'password1', 'password123', 'passw0rd', 'qwertyui', 'qwertyuiop', 'qwerty123', 'qwerty12345',
+    '1q2w3e4r', '1qaz2wsx', 'asdfghjk', 'asdfghjkl', 'abcd1234', 'abc12345', 'iloveyou', 'football', 'minecraft',
+    'slaptazodis', 'slaptažodis', 'slaptazodis1', 'slaptazodis123', 'mokykla1', 'mokykla123', 'lietuva1',
+    'lietuva123', 'vilnius1', 'vilnius123', 'zalgiris', 'žalgiris', 'zalgiris1', 'voluntis', 'voluntis1', 'voluntis123',
+];
+
+/** Ar slaptažodį lengva atspėti: dažnas, vienas pasikartojantis simbolis arba tas pats el. paštas. */
+function weak_password(string $password, string $email): bool
+{
+    $lower = mb_strtolower($password);
+    $email = mb_strtolower($email);
+    return in_array($lower, COMMON_PASSWORDS, true)
+        || preg_match('/^(.)\1*$/u', $lower) === 1
+        || $lower === $email
+        || $lower === strstr($email, '@', true);
+}
+
 function valid_name(string $name): bool
 {
     return mb_strlen($name) >= 2 && mb_strlen($name) <= 60 && preg_match(NAME_PATTERN, $name) === 1;
@@ -47,6 +67,8 @@ function validate_registration(array $input): array
     $password = is_string($input['password'] ?? null) ? $input['password'] : '';
     if (mb_strlen($password) < PASSWORD_MIN || strlen($password) > PASSWORD_MAX) {
         $errors['password'] = 'register.errorPassword';
+    } elseif (weak_password($password, $email)) {
+        $errors['password'] = 'register.errorPasswordWeak';
     }
 
     // Visos rolės nurodo vietą: mokinys ir mokytojas – mokyklą, organizacija – savo pavadinimą.

@@ -82,6 +82,10 @@ function send_after_response(int $id): void
 function finish_browser_response(): void
 {
     ignore_user_abort(true);
+    // Atrakiname sesiją, kitaip kita to paties žmogaus užklausa lauktų, kol išsiųsime laišką.
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        session_write_close();
+    }
     if (function_exists('litespeed_finish_request')) {
         litespeed_finish_request();
     } elseif (function_exists('fastcgi_finish_request')) {

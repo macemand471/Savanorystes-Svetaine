@@ -12,6 +12,10 @@ RewriteCond %{HTTPS} off [OR]
 RewriteCond %{HTTP_HOST} ^www\. [NC]
 RewriteRule ^ https://voluntis.lt%{REQUEST_URI} [L,R=301]
 
+# Paslėpti failai (pvz., FTP įkėlimo būsena .ftp-deploy-sync-state-2.json) nerodomi.
+# Išimtis – .well-known, jo reikia HTTPS sertifikatui.
+RewriteRule (^|/)\.(?!well-known/) - [F]
+
 # Švarūs adresai: /veiklos -> veiklos.html
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
