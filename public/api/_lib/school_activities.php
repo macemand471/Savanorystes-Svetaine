@@ -32,16 +32,17 @@ function school_wide_column(): string
     return school_wide_ready() ? 'a.school_wide' : '0 AS school_wide';
 }
 
-/** Ar vartotojas gali skirti veiklą visai mokyklai: tik komandos patvirtinta mokykla, ne mokytojas. */
+/** Ar vartotojas gali skirti veiklą visai mokyklai: patvirtinta mokykla arba jos patvirtintas mokytojas. */
 function can_create_school_wide(array $user): bool
 {
-    return $user['role'] === 'school' && school_wide_ready() && user_school_id($user) !== null;
+    return in_array($user['role'], ['school', 'teacher'], true) && school_wide_ready() && user_school_id($user) !== null;
 }
 
 /**
  * SQL sąlyga „mokinys (students s) gali matyti veiklą (school_activities a)“. Ją naudoja ir sąrašas, ir registracija.
  * Mokinys mato veiklą, jei pažymėta jo klasė arba veikla skirta visai mokyklai ir jo klasė yra tos mokyklos:
- * pačios mokyklos arba jos patvirtinto mokytojo. Mokinio įrašytu mokyklos pavadinimu nepasitikime –
+ * pačios mokyklos arba jos patvirtinto mokytojo. Veiklos mokykla – ta, kuri veiklą sukūrė arba patvirtino ją
+ * sukūrusį mokytoją. Jei mokykla mokytojo nebepatvirtina, veiklą mato tik jo paties klasės. Mokinio įrašytu mokyklos pavadinimu nepasitikime –
  * jį gali parašyti bet kas, o į klasę mokinį priima mokytojas.
  */
 function student_sees_activity_sql(): string
@@ -53,10 +54,12 @@ function student_sees_activity_sql(): string
     }
     return "($chosenClass OR (a.school_wide = 1 AND EXISTS (
                 SELECT 1 FROM classes c
-                JOIN schools sc ON sc.user_id = a.teacher_id AND sc.approved_at IS NOT NULL
-                LEFT JOIN teachers t ON t.user_id = c.teacher_id
+                LEFT JOIN teachers creator ON creator.user_id = a.teacher_id AND creator.school_status = 'confirmed'
+                LEFT JOIN schools sc ON (sc.user_id = a.teacher_id OR sc.id = creator.school_id)
+                                    AND sc.approved_at IS NOT NULL
+                LEFT JOIN teachers t ON t.user_id = c.teacher_id AND t.school_status = 'confirmed'
                 WHERE c.id = s.class_id
-                  AND (c.teacher_id = sc.user_id OR (t.school_id = sc.id AND t.school_status = 'confirmed')))))";
+                  AND (c.teacher_id = a.teacher_id OR c.teacher_id = sc.user_id OR t.school_id = sc.id))))";
 }
 
 /** SQL stulpelis laikui: tikras start_time arba NULL, kol migracija 020 nepaleista. */

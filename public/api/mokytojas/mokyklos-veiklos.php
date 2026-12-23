@@ -2,7 +2,7 @@
 // GET /api/mokytojas/mokyklos-veiklos.php – prisijungusio mokytojo sukurtos mokyklos veiklos.
 // Atsakymas: { ok: true, activities: [{ id, title, date, hours, spots, registered, classIds, schoolWide, cancelled }],
 //   classes: [{ id, name, initials }] } – klasės, kurioms galima skirti veiklą (ir kitų mokyklos mokytojų).
-// canSchoolWide – ar rodyti jungiklį „visai mokyklai“ (tik patvirtintai mokyklai, kai paleista migracija 022).
+// canSchoolWide – ar rodyti jungiklį „visai mokyklai“ (patvirtintai mokyklai ir jos mokytojui, kai paleista migracija 022).
 // Mokyklai dar teacherActivities: jos patvirtintų mokytojų veiklos (tik peržiūrai, su mokytojo vardu teacher).
 // Kol nepaleista migracija 011 – 409 { error: 'tch.needsMigration' }.
 declare(strict_types=1);

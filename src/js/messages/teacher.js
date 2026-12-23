@@ -61,7 +61,7 @@ export default {
     'tch.errorClassDescription': 'Aprašymas per ilgas (iki 300 simbolių).',
     'tch.listTitle': 'Mokyklos veiklos',
     'tch.listText':
-      'Veiklos, kurias sukūrėte jūs. Jas mato tik pažymėtų klasių mokiniai, o valandas patvirtinate jūs.',
+      'Veiklos, kurias sukūrėte jūs. Jas mato pažymėtų klasių arba visos jūsų mokyklos mokiniai, o valandas patvirtinate jūs.',
     'tch.createActivity': 'Sukurti veiklą',
     'tch.registered': '{n} iš {m} vietų',
     'tch.forClasses': 'Klasės',
@@ -83,11 +83,9 @@ export default {
     'tch.emptyText': 'Sukurkite pirmąją mokyklos veiklą, pvz. talką ar renginį.',
     'tch.activitiesPageTitle': 'Mokyklos veiklos – Voluntis',
     'tch.yourActivities': 'Jūsų sukurtos veiklos',
-    'tch.onlyChosenClasses': 'Šias veiklas mato tik pažymėtų klasių mokiniai.',
+    'tch.onlyChosenClasses': 'Šias veiklas mato pažymėtų klasių arba visos jūsų mokyklos mokiniai.',
     'tch.seeActivities': 'Peržiūrėti mokyklos veiklas',
     'tch.activityDialogTitle': 'Nauja mokyklos veikla',
-    'tch.activityDialogText':
-      'Pvz. talka, renginys ar pagalba bibliotekoje. Veiklą matys tik pažymėtų klasių mokiniai.',
     'tch.fieldTitle': 'Pavadinimas',
     'tch.fieldTitleHint': 'Pvz. Mokyklos kiemo talka',
     'tch.fieldDate': 'Data',
@@ -253,7 +251,7 @@ export default {
     'tch.errorClassDescription': 'The description is too long (up to 300 characters).',
     'tch.listTitle': 'School activities',
     'tch.listText':
-      'Activities you created. Only students in the selected classes see them, and you confirm their hours.',
+      'Activities you created. Students in the selected classes or your whole school see them, and you confirm their hours.',
     'tch.createActivity': 'Create activity',
     'tch.registered': '{n} of {m} spots',
     'tch.forClasses': 'Classes',
@@ -275,11 +273,10 @@ export default {
     'tch.emptyText': 'Create your first school activity, for example a clean-up or an event.',
     'tch.activitiesPageTitle': 'School activities – Voluntis',
     'tch.yourActivities': 'Activities you created',
-    'tch.onlyChosenClasses': 'Only students in the classes you chose can see these activities.',
+    'tch.onlyChosenClasses':
+      'Students in the classes you chose or your whole school can see these activities.',
     'tch.seeActivities': 'See school activities',
     'tch.activityDialogTitle': 'New school activity',
-    'tch.activityDialogText':
-      'For example a clean-up, an event or helping in the library. Only students in the selected classes will see it.',
     'tch.fieldTitle': 'Title',
     'tch.fieldTitleHint': 'E.g. School yard clean-up',
     'tch.fieldDate': 'Date',
