@@ -848,6 +848,31 @@ out=$(curl -sf -b "$JM" "$BASE/mokytojas/mokyklos-veiklos.php")
 grep -q '"id":'"$t_class"',"name":"6c","initials":"O M"' <<<"$out" || fail "mokykla nemato mokytojo klasės formoje: $out"
 curl -sf -b "$JMT2" "$BASE/mokytojas/mokyklos-veiklos.php" | grep -q '"6c"\|"8a"' && fail "kitos mokyklos mokytojas mato klases"
 grep -q 'Ona\|Mokytoja' <<<"$out" && fail "formoje rodomi mokytojų vardai: $out"
+# Veikla visai mokyklai (migracija 022): be klasių, ją mato ir mokyklos, ir jos patvirtinto mokytojo klasės mokinys.
+wide() { printf '{"action":"create","title":"%s","date":"%s","time":"23:59","hours":1,"spots":30,"classIds":[],"schoolWide":%s}' "$1" "$(date +%F)" "$2"; }
+out=$(api mokytojas/mokyklos-veikla.php "$(wide 'Visos mokyklos mugė' true)" "$JM")
+[ "$(status "$out")" = 200 ] && grep -q '"schoolWide":true' <<<"$out" || fail "mokykla nesukūrė veiklos visai mokyklai: $out"
+whole=$(sed -nE 's/.*"activity":\{"id":([0-9]+).*/\1/p' <<<"$out")
+out=$(api mokytojas/mokyklos-veikla.php "$(wide 'Be klasių' false)" "$JM")
+grep -q '"classIds":"tch.errorClasses"' <<<"$out" || fail "priimta veikla be klasių ir be jungiklio: $out"
+out=$(api mokytojas/mokyklos-veikla.php "$(wide 'Mokytojo veikla' true)" "$JMT")
+grep -q '"classIds":"tch.errorClasses"' <<<"$out" || fail "mokytojas skyrė veiklą visai mokyklai: $out"
+curl -sf -b "$JMT" "$BASE/mokytojas/mokyklos-veiklos.php" | grep -q '"canSchoolWide":false' || fail "mokytojui rodomas jungiklis"
+sees() { curl -sf -b "$1" "$BASE/mokinys/mokyklos-veiklos.php" | grep -q 'Visos mokyklos mugė'; }
+sees "$JMS" || fail "mokyklos klasės mokinys nemato visos mokyklos veiklos"
+sees "$JMX" || fail "mokytojo klasės mokinys nemato visos mokyklos veiklos"
+# Mokytojas nebe šios mokyklos (ar mokykla atšaukta) – jo klasės mokinys veiklos nemato ir užsirašyti negali.
+for change in "teachers SET school_status = NULL WHERE user_id = $sch_teacher" "schools SET approved_at = NULL WHERE id = $school_row"; do
+  sql "UPDATE $change;"
+  sees "$JMX" && fail "kitos mokyklos mokinys mato visos mokyklos veiklą"
+  out=$(api mokinys/mokyklos-registracija.php "{\"action\":\"register\",\"activityId\":$whole}" "$JMX")
+  [ "$(status "$out")" != 200 ] || fail "kitos mokyklos mokinys užsirašė: $out"
+  sql "UPDATE teachers SET school_status = 'confirmed' WHERE user_id = $sch_teacher;
+       UPDATE schools SET approved_at = NOW() WHERE id = $school_row;"
+done
+out=$(api mokinys/mokyklos-registracija.php "{\"action\":\"register\",\"activityId\":$whole}" "$JMX")
+grep -q '"spotsLeft":29' <<<"$out" || fail "mokinys neužsirašė į visos mokyklos veiklą: $out"
+sql "DELETE FROM school_activities WHERE id = $whole;"
 # Mokykla skiria veiklą visoms klasėms; valandas tvirtina mokinio klasės mokytojas, ne veiklos kūrėjas.
 out=$(api mokytojas/mokyklos-veikla.php "{\"action\":\"create\",\"title\":\"Bendra talka\",\"date\":\"$(date +%F)\",\"time\":\"23:59\",\"hours\":1,\"spots\":30,\"classIds\":[$sch_class,$t_class]}" "$JM")
 [ "$(status "$out")" = 200 ] || fail "mokykla neskyrė veiklos mokytojo klasei: $out"

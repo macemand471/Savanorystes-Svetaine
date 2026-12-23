@@ -376,7 +376,7 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
           </button>
         </div>
-        <p data-i18n="tch.activityDialogText" data-dialog-intro></p>
+        <p data-i18n="sch.activityDialogText" data-dialog-intro></p>
         <label class="h-field">
           <span data-i18n="tch.fieldTitle"></span>
           <input
@@ -427,6 +427,19 @@
             <span class="h-error" id="klaida-spots" data-error="spots"></span>
           </label>
         </div>
+        <label class="m-switch" data-school-wide hidden>
+          <span class="m-switch-text">
+            <span data-i18n="sch.schoolWideLabel"></span>
+            <span class="p-small" id="visai-mokyklai" data-i18n="sch.schoolWideText"></span>
+          </span>
+          <input
+            type="checkbox"
+            role="switch"
+            name="schoolWide"
+            aria-describedby="visai-mokyklai"
+            disabled
+          />
+        </label>
         <fieldset class="m-checks" aria-describedby="klaida-classIds">
           <legend data-i18n="tch.fieldClasses"></legend>
           <div class="m-checks-list" data-class-checks></div>

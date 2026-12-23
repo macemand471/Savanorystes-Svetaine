@@ -1,7 +1,7 @@
 <?php
-// POST /api/mokinys/mokyklos-registracija.php – mokinys užsirašo į savo klasės mokyklos veiklą arba atsisako:
+// POST /api/mokinys/mokyklos-registracija.php – mokinys užsirašo į savo klasės ar visos savo mokyklos veiklą arba atsisako:
 //   { action: 'register' | 'cancel', activityId: 5 }
-// Galima tik su sutikimu (kaip organizacijų veikloms), tik savo klasės, neatšauktai ir dar neprasidėjusiai veiklai.
+// Galima tik su sutikimu (kaip organizacijų veikloms), tik matomai (student_sees_activity_sql), neatšauktai ir dar neprasidėjusiai veiklai.
 // Atsisakyti galima tik tol, kol mokytojas dar nepatvirtino ir neatmetė valandų (kitaip – 409 signup.alreadyDecided).
 // Po veiklos valandas patvirtina mokytojas (/api/mokytojas/mokyklos-valanda.php).
 declare(strict_types=1);
@@ -29,11 +29,11 @@ try {
     $newSignup = false; // ar mokinys ką tik užsirašė (tada siunčiame patvirtinimo laišką)
     $pdo->beginTransaction();
     // FOR UPDATE: kol skaičiuojame vietas, kitas mokinys tos pačios veiklos neužima.
+    $visible = student_sees_activity_sql();
     [$notStarted, $now] = school_activity_not_started_sql();
     $stmt = $pdo->prepare(
         "SELECT a.id, a.spots, a.title, a.activity_date FROM school_activities a
-         JOIN school_activity_classes ac ON ac.activity_id = a.id
-         JOIN students s ON s.class_id = ac.class_id
+         JOIN students s ON $visible
          WHERE a.id = ? AND s.user_id = ? AND a.cancelled_at IS NULL AND $notStarted
          FOR UPDATE"
     );

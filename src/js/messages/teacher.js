@@ -140,7 +140,13 @@ export default {
     'sch.pageTitle': 'Mokyklos erdvė – Voluntis',
     'sch.eyebrow': 'Mokyklos erdvė',
     'sch.listText':
-      'Veiklos jūsų mokyklos mokiniams. Jas mato tik pasirinktų jūsų klasių mokiniai, kiti Voluntis vartotojai – ne.',
+      'Veiklos jūsų mokyklos mokiniams. Jas mato visa jūsų mokykla arba tik pažymėtos klasės, kiti Voluntis vartotojai – ne.',
+    'sch.activityDialogText':
+      'Pvz. talka, renginys ar pagalba bibliotekoje. Apačioje pasirinkite, kas veiklą matys.',
+    'sch.schoolWideLabel': 'Tik mūsų mokyklos mokiniams',
+    'sch.schoolWideText':
+      'Veiklą matys visi jūsų mokyklos mokiniai, kitų mokyklų – ne. Išjungę pažymėsite tik kai kurias klases.',
+    'sch.wholeSchool': 'Visa mokykla',
     'sch.onlyOurStudents': 'Šias veiklas mato tik jūsų mokyklos klasių mokiniai.',
     'sch.teacherActivitiesTitle': 'Jūsų mokytojų veiklos',
     'sch.teacherActivitiesText':
@@ -325,7 +331,13 @@ export default {
     'sch.pageTitle': 'School space – Voluntis',
     'sch.eyebrow': 'School space',
     'sch.listText':
-      'Activities for your school’s students. Only students in the classes you choose can see them, nobody else on Voluntis.',
+      'Activities for your school’s students. Your whole school or only the classes you choose can see them, nobody else on Voluntis.',
+    'sch.activityDialogText':
+      'E.g. a clean-up, an event or help in the library. Choose below who will see the activity.',
+    'sch.schoolWideLabel': 'Only for our school’s students',
+    'sch.schoolWideText':
+      'All students of your school will see the activity, other schools will not. Turn it off to choose only some classes.',
+    'sch.wholeSchool': 'Whole school',
     'sch.onlyOurStudents': 'Only students in your school’s classes can see these activities.',
     'sch.teacherActivitiesTitle': 'Your teachers’ activities',
     'sch.teacherActivitiesText':

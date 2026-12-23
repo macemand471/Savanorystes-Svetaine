@@ -1,7 +1,7 @@
 <?php
-// GET /api/mokinys/mokyklos-veiklos.php – dar neprasidėjusios mokyklos veiklos mokinio klasei.
+// GET /api/mokinys/mokyklos-veiklos.php – dar neprasidėjusios mokyklos veiklos mokinio klasei ir visai jo mokyklai.
 // Atsakymas: { ok: true, activities: [{ id, title, date, time, hours, spotsLeft, registered }] }.
-// Mokinys mato tik savo klasės veiklas. Be klasės ar kol nepaleista migracija 011 – tuščias sąrašas.
+// Kitų mokyklų veiklų mokinys nemato. Be klasės ar kol nepaleista migracija 011 – tuščias sąrašas.
 declare(strict_types=1);
 
 require __DIR__ . '/../_lib/school_activities.php';
@@ -20,8 +20,7 @@ try {
                 EXISTS (SELECT 1 FROM school_activity_registrations r
                         WHERE r.activity_id = a.id AND r.student_id = s.user_id) AS registered
          FROM students s
-         JOIN school_activity_classes ac ON ac.class_id = s.class_id
-         JOIN school_activities a ON a.id = ac.activity_id
+         JOIN school_activities a ON ' . student_sees_activity_sql() . '
          WHERE s.user_id = ? AND a.cancelled_at IS NULL AND ' . $notStarted . '
          ORDER BY a.activity_date, start_time, a.id'
     );

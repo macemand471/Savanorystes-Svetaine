@@ -1,7 +1,8 @@
 <?php
 // Mokyklos veiklos (migracija 011): mokytojas ar mokykla jas kuria savo mokyklos klasėms
 // (ir kitų tos mokyklos mokytojų klasėms), mokiniai užsirašo, o po veiklos valandas patvirtina
-// mokinio klasės mokytojas. Mokytojas mato ir keičia tik savo veiklas, mokinys mato tik savo klasės veiklas.
+// mokinio klasės mokytojas. Mokytojas mato ir keičia tik savo veiklas, mokinys mato tik savo klasės
+// ir visai jo mokyklai skirtas veiklas (migracija 022).
 declare(strict_types=1);
 
 require_once __DIR__ . '/classes.php';
@@ -17,6 +18,45 @@ function school_activities_ready(): bool
 function school_activity_time_ready(): bool
 {
     return has_migration('020_mokyklos_veiklu_laikas');
+}
+
+/** Ar jau paleista migracija 022 (veikla visai mokyklai). Iki tol galima tik žymėti klases. */
+function school_wide_ready(): bool
+{
+    return has_migration('022_veikla_visai_mokyklai');
+}
+
+/** SQL stulpelis: ar veikla skirta visai mokyklai. Kol migracija 022 nepaleista – visada 0. */
+function school_wide_column(): string
+{
+    return school_wide_ready() ? 'a.school_wide' : '0 AS school_wide';
+}
+
+/** Ar vartotojas gali skirti veiklą visai mokyklai: tik komandos patvirtinta mokykla, ne mokytojas. */
+function can_create_school_wide(array $user): bool
+{
+    return $user['role'] === 'school' && school_wide_ready() && user_school_id($user) !== null;
+}
+
+/**
+ * SQL sąlyga „mokinys (students s) gali matyti veiklą (school_activities a)“. Ją naudoja ir sąrašas, ir registracija.
+ * Mokinys mato veiklą, jei pažymėta jo klasė arba veikla skirta visai mokyklai ir jo klasė yra tos mokyklos:
+ * pačios mokyklos arba jos patvirtinto mokytojo. Mokinio įrašytu mokyklos pavadinimu nepasitikime –
+ * jį gali parašyti bet kas, o į klasę mokinį priima mokytojas.
+ */
+function student_sees_activity_sql(): string
+{
+    $chosenClass = 'EXISTS (SELECT 1 FROM school_activity_classes ac
+                            WHERE ac.activity_id = a.id AND ac.class_id = s.class_id)';
+    if (!school_wide_ready()) {
+        return $chosenClass;
+    }
+    return "($chosenClass OR (a.school_wide = 1 AND EXISTS (
+                SELECT 1 FROM classes c
+                JOIN schools sc ON sc.user_id = a.teacher_id AND sc.approved_at IS NOT NULL
+                LEFT JOIN teachers t ON t.user_id = c.teacher_id
+                WHERE c.id = s.class_id
+                  AND (c.teacher_id = sc.user_id OR (t.school_id = sc.id AND t.school_status = 'confirmed')))))";
 }
 
 /** SQL stulpelis laikui: tikras start_time arba NULL, kol migracija 020 nepaleista. */
@@ -50,8 +90,9 @@ function require_school_activities_table(): void
  * Patikrina mokyklos veiklos formą. Grąžina [klaidos, švarūs laukai].
  * Taisyklės kaip validateSchoolActivity faile src/js/validate.js.
  * Klasės turi būti iš $allowedIds (žr. activity_class_choices) – kitos klasės ID laikomas klaida.
+ * Jei veikla skirta visai mokyklai (schoolWide), klasių žymėti nereikia. $canSchoolWide – ar vartotojui tai leidžiama.
  */
-function validate_school_activity(array $input, array $allowedIds): array
+function validate_school_activity(array $input, array $allowedIds, bool $canSchoolWide): array
 {
     $errors = [];
     $title = text_value($input, 'title');
@@ -78,6 +119,7 @@ function validate_school_activity(array $input, array $allowedIds): array
         $errors['spots'] = 'orgs.errorSpots';
     }
 
+    $schoolWide = $canSchoolWide && ($input['schoolWide'] ?? false) === true;
     $classIds = $input['classIds'] ?? null;
     $valid = is_array($classIds) && $classIds !== [] && count($classIds) <= 50;
     foreach ($valid ? $classIds : [] as $id) {
@@ -85,7 +127,7 @@ function validate_school_activity(array $input, array $allowedIds): array
             $valid = false;
         }
     }
-    if (!$valid) {
+    if (!$valid && !$schoolWide) {
         $errors['classIds'] = 'tch.errorClasses';
     }
 
@@ -95,7 +137,8 @@ function validate_school_activity(array $input, array $allowedIds): array
         'start_time' => $time,
         'hours' => $hours,
         'spots' => (int) $spots,
-        'classIds' => $valid ? array_values(array_unique($classIds)) : [],
+        'school_wide' => $schoolWide,
+        'classIds' => $valid && !$schoolWide ? array_values(array_unique($classIds)) : [],
     ];
     return [$errors, $fields];
 }
@@ -198,7 +241,7 @@ function save_activity_classes(int $activityId, array $classIds): void
 function teacher_school_activities(int $teacherId): array
 {
     $stmt = db()->prepare(
-        'SELECT a.id, a.title, a.activity_date, ' . school_activity_time_column() . ', a.hours, a.spots, a.cancelled_at,
+        'SELECT a.id, a.title, a.activity_date, ' . school_activity_time_column() . ', a.hours, a.spots, ' . school_wide_column() . ', a.cancelled_at,
                 (SELECT COUNT(*) FROM school_activity_registrations r WHERE r.activity_id = a.id) AS registered,
                 (SELECT GROUP_CONCAT(ac.class_id) FROM school_activity_classes ac WHERE ac.activity_id = a.id) AS class_ids
          FROM school_activities a
@@ -220,7 +263,7 @@ function school_teachers_activities(array $user): array
         return [];
     }
     $stmt = db()->prepare(
-        "SELECT a.id, a.title, a.activity_date, " . school_activity_time_column() . ", a.hours, a.spots, a.cancelled_at,
+        "SELECT a.id, a.title, a.activity_date, " . school_activity_time_column() . ", a.hours, a.spots, " . school_wide_column() . ", a.cancelled_at,
                 u.first_name, u.last_name,
                 (SELECT COUNT(*) FROM school_activity_registrations r WHERE r.activity_id = a.id) AS registered,
                 (SELECT GROUP_CONCAT(ac.class_id) FROM school_activity_classes ac WHERE ac.activity_id = a.id) AS class_ids
@@ -249,6 +292,7 @@ function school_activity_json(array $row): array
         'spots' => (int) $row['spots'],
         'registered' => (int) ($row['registered'] ?? 0),
         'classIds' => $classIds === '' || $classIds === null ? [] : array_map('intval', explode(',', $classIds)),
+        'schoolWide' => (bool) $row['school_wide'],
         'cancelled' => $row['cancelled_at'] !== null,
     ];
 }
