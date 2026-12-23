@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   activityProgress,
   applyDecision,
+  decisionTime,
   hoursSummary,
   sortHoursActivities,
 } from '../src/js/orgHours.js';
@@ -48,10 +49,20 @@ describe('valandų tvirtinimas', () => {
 
   it('patvirtinus valandos paimamos iš veiklos, atmetus ar atšaukus – išvalomos', () => {
     let items = [activity(1, '2026-12-01', [person(7, 'registered')], 3)];
-    items = applyDecision(items, 7, 'confirmed');
-    expect(items[0].participants[0]).toMatchObject({ status: 'confirmed', hours: 3 });
+    const decision = { at: '2026-12-02T10:00:00Z', by: 'Vida Valandaitė' };
+    items = applyDecision(items, 7, 'confirmed', decision);
+    expect(items[0].participants[0]).toMatchObject({ status: 'confirmed', hours: 3, decision });
     items = applyDecision(items, 7, 'registered');
-    expect(items[0].participants[0]).toMatchObject({ status: 'registered', hours: null });
+    expect(items[0].participants[0]).toMatchObject({
+      status: 'registered',
+      hours: null,
+      decision: null,
+    });
+  });
+
+  it('sprendimo laikas – datos ir laiko tekstas vartotojo laiku', () => {
+    const local = new Date(2026, 11, 23, 9, 5); // 9:05 to kompiuterio laiku, kuriame leidžiamas testas
+    expect(decisionTime(local.toISOString())).toEqual({ date: '2026-12-23', time: '09:05' });
   });
 });
 

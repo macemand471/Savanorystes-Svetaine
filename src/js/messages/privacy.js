@@ -5,7 +5,7 @@ export default {
     'privacy.title': 'Privatumo politika',
     'privacy.lead':
       'Voluntis naudoja ir vaikai, todėl renkame tik tai, ko reikia valandoms apskaityti, ir paaiškiname viską paprastai.',
-    'privacy.updated': 'Atnaujinta 2026 m. gruodžio 14 d.',
+    'privacy.updated': 'Atnaujinta 2026 m. gruodžio 23 d.',
     'privacy.who.title': 'Kas atsakingas už duomenis',
     'privacy.who.1':
       'Voluntis kuria mokiniai – mokinių mokomoji bendrovė (MMB). MMB nėra juridinis asmuo, todėl už duomenis atsakingas (duomenų valdytojas) yra suaugęs komandos mentorius: [mentoriaus vardas ir pavardė].',
@@ -18,6 +18,8 @@ export default {
       'Ką darai platformoje: į kurias veiklas užsirašei, kurioje klasėje esi ir kiek valandų tau patvirtinta.',
     'privacy.what.3':
       'Mokytojo, mokyklos ar organizacijos atstovo: vardą, pavardę, el. paštą, mokyklos ar organizacijos pavadinimą ir kodą, sukurtas klases, veiklas ir skelbimus.',
+    'privacy.what.7':
+      'Kada organizacija sutiko su valandų tvirtinimo taisyklėmis ir kas bei kada patvirtino, atmetė ar atšaukė mokinio valandas. To reikia, kad būtų aišku, kas už valandas atsako.',
     'privacy.what.4': 'Klausimus, kuriuos atsiunčiate per formą, ir el. paštą atsakymui.',
     'privacy.what.5': 'Saugumui: nesėkmingus prisijungimo bandymus su IP adresu.',
     'privacy.what.6': 'Asmens kodo, adreso, telefono ir nuotraukų neprašome.',
@@ -65,7 +67,7 @@ export default {
       'Tėvai bet kada gali atšaukti sutikimą ar paprašyti ištrinti vaiko paskyrą parašę privatumas@voluntis.lt.',
     'privacy.cookies.title': 'Slapukai',
     'privacy.cookies.1':
-      'Naudojame tik vieną slapuką – prisijungimo. Jis ištrinamas uždarius naršyklę. Naršyklės atmintyje dar įsimename pasirinktą kalbą ir veiklas, kurias pažymėjai. Taip pat įsimename, kad paspaudei „Supratau“ ant pranešimo apie slapukus. Sekimo ir reklamos slapukų nėra, todėl sutikimo neklausiame – tik pranešame.',
+      'Naudojame tik vieną būtiną slapuką. Jis reikalingas prisijungti ir saugiai siųsti formas, pvz., registracijos ar klausimo. Paprastai jis dingsta uždarius naršyklę. Naršyklės atmintyje dar įsimename pasirinktą kalbą, veiklas, kurias pažymėjai, ir ar veiklas rodyti bilietais, ar sąrašu. Jei mokytojo klasės dar nesaugomos serveryje, jo naršyklė įsimena klases ir jų skelbimus. Taip pat įsimename, kad paspaudei „Supratau“ ant pranešimo apie slapukus. Sekimo ir reklamos slapukų nėra, todėl sutikimo neklausiame – tik pranešame.',
     'privacy.rights.title': 'Tavo teisės',
     'privacy.rights.1': 'Sužinoti, kokius duomenis apie tave turime, ir gauti jų kopiją.',
     'privacy.rights.2': 'Ištaisyti neteisingus duomenis.',
@@ -82,7 +84,7 @@ export default {
     'privacy.title': 'Privacy policy',
     'privacy.lead':
       'Children use Voluntis too, so we collect only what hour tracking needs and explain it all simply.',
-    'privacy.updated': 'Updated 14 December 2026.',
+    'privacy.updated': 'Updated 23 December 2026.',
     'privacy.who.title': 'Who is responsible for the data',
     'privacy.who.1':
       'Voluntis is built by students as a student company (MMB). A student company is not a legal entity, so the person responsible for the data (the data controller) is the team’s adult mentor: [mentor’s name].',
@@ -95,6 +97,8 @@ export default {
       'What you do on the platform: which activities you signed up for, which class you are in and how many hours were confirmed.',
     'privacy.what.3':
       'Teachers, schools and organisations: the representative’s name and email, the school or organisation name and code, and the classes, activities and announcements they create.',
+    'privacy.what.7':
+      'When an organisation agreed to the rules for confirming hours, and who confirmed, rejected or undid a student’s hours and when. This makes it clear who is responsible for the hours.',
     'privacy.what.4': 'Questions sent through the form, with an email address for the reply.',
     'privacy.what.5': 'For security: failed sign-in attempts with the IP address.',
     'privacy.what.6':
@@ -143,7 +147,7 @@ export default {
       'Parents can withdraw consent or ask us to delete the account at any time by writing to privatumas@voluntis.lt.',
     'privacy.cookies.title': 'Cookies',
     'privacy.cookies.1':
-      'We use only one cookie – for signing in. It is removed when you close the browser. Your browser also remembers your language and the activities you saved. It also remembers that you clicked “Got it” on the cookie notice. There are no tracking or advertising cookies, so we do not ask for consent – we only let you know.',
+      'We use only one essential cookie. It is needed to sign in and to send forms safely, such as registration or a question. It is usually removed when you close the browser. Your browser also remembers your language, the activities you saved and whether to show activities as tickets or a list. If a teacher’s classes are not yet stored on the server, the teacher’s browser remembers the classes and their announcements. It also remembers that you clicked “Got it” on the cookie notice. There are no tracking or advertising cookies, so we do not ask for consent – we only let you know.',
     'privacy.rights.title': 'Your rights',
     'privacy.rights.1': 'Find out what data we have about you and get a copy.',
     'privacy.rights.2': 'Correct wrong data.',

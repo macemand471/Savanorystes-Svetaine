@@ -22,6 +22,8 @@ let classes = [];
 let activities = [];
 // Mokyklos erdvėje: jos patvirtintų mokytojų veiklos (tik peržiūrai). Mokytojui – visada tuščia.
 let teacherActivities = [];
+// Ar galima skirti veiklą visai mokyklai (jungiklis lange).
+let canSchoolWide = false;
 // Klaida, jei veiklų gauti nepavyko (pvz. dar nepaleista migracija 011).
 let loadError = null;
 
@@ -45,6 +47,7 @@ function announce(key, activity) {
 const dialog = setupActivityDialog({
   getClasses: () => classes,
   getLanguage: lang,
+  getCanSchoolWide: () => canSchoolWide,
   onCreated: (activity) => announce('tch.activityCreated', activity),
   onEdited: (activity) => announce('tch.activitySaved', activity),
 });
@@ -105,6 +108,7 @@ Promise.all([fetchTeacherClasses(), fetchSchoolActivities()]).then(([classResult
   classes = result.classes ?? (classResult.ready ? classResult.classes : []);
   activities = result.ready ? result.activities : [];
   teacherActivities = result.ready ? result.teacherActivities : [];
+  canSchoolWide = result.canSchoolWide === true;
   loadError = result.ready ? null : result.error;
   render(lang());
 });

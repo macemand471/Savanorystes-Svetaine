@@ -1,6 +1,7 @@
 // Mokinio 3D Vilniaus žemėlapis (/mokinys/zemelapis).
-// Kiekviena veikla – smeigtukas tikroje vietoje (organizacija ją pažymi kurdama veiklą).
-// Paspaudus smeigtuką kamera priskrenda prie vietos ir atsiranda veiklos bilietas su „Registruotis“.
+// Kiekviena veikla – bilietėlis tikroje vietoje (organizacija ją pažymi kurdama veiklą), kelios arti
+// viena kitos – bilietų juostelė. Paspaudus bilietėlį kamera priskrenda prie vietos ir atsiranda
+// veiklos bilietas su mygtuku „Užsirašyti“.
 // Kol tikrų veiklų nėra, žemėlapis tuščias ir parašyta „Kol kas veiklų nėra“ (kaip sąraše „Veiklos“).
 import '../styles/base.css';
 import '../styles/pages.css';
@@ -10,7 +11,7 @@ import { categories } from '../data/catalog.js';
 import { countText, getLang, t } from './i18n.js';
 import { el, getCurrentUser, icon, setupPage } from './layout.js';
 import { prefersReducedMotion } from './motion.js';
-import { createTicket } from './ticket.js';
+import { createTicket, hoursText, shortDate } from './ticket.js';
 import { fetchPublicActivities } from './publicActivities.js';
 import {
   changeSignup,
@@ -18,11 +19,11 @@ import {
   signupState,
   upcomingRegisteredIds,
 } from './studentSignup.js';
-import { Marker, createCityMap, showWholeCity } from './cityMap.js';
+import { Marker, createCityMap, showStartView, showWholeCity } from './cityMap.js';
 import {
   activityFeatures,
   activityPosition,
-  categoryMix,
+  categoriesIn,
   filterByCategories,
 } from './mapActivities.js';
 
@@ -39,25 +40,33 @@ let user = null;
 let registeredIds = new Set();
 let panelNote = ''; // pranešimo po bilietu raktas
 const SOURCE = 'activities'; // žemėlapio duomenų šaltinis su veiklų taškais
-let markers = new Map(); // žemėlapyje esantys smeigtukai ir burbulai (raktas -> Marker)
-let openMarker = null; // atidarytos veiklos smeigtukas (niekada nepatenka į burbulą)
+let markers = new Map(); // esantys bilietėliai ir juostelės (raktas -> Marker)
+let openMarker = null; // atidarytos veiklos bilietėlis (niekada nepatenka į juostelę)
+const shownBefore = new Set(); // jau matyti prieš perpiešiant – jų iš naujo neanimuojame
+let tornFrom = null; // kur ką tik suplyšo juostelė: iš ten išskrenda atskiri bilietėliai
 
 const lang = () => getLang();
 
-// ---------- Smeigtukai ----------
-// Veiklas į burbulus grupuoja pats MapLibre (pagal vietą žemėlapyje, ne pagal ekraną), todėl
-// slenkant ar sukant žemėlapį burbulai nesikeičia ir nešokinėja – pasikeičia tik priartinus ar atitolinus.
-// Smeigtukai ir burbulai – HTML mygtukai, todėl veikia ir su klaviatūra (Tab + Enter).
+// ---------- Bilietėliai ir juostelės ----------
+// Veiklas į juosteles grupuoja pats MapLibre (pagal vietą žemėlapyje, ne pagal ekraną), todėl
+// slenkant ar sukant žemėlapį jos nesikeičia ir nešokinėja – pasikeičia tik priartinus ar atitolinus.
+// Bilietėliai ir juostelės – HTML mygtukai, todėl veikia ir su klaviatūra (Tab + Enter).
 
-/** Smeigtukas: apskritimas su srities ikona ir „kojele“, kuri rodo tikslią vietą. */
+/** Vienos veiklos bilietėlis: srities ikona, valandos ir data. Smaigalys rodo tikslią vietą. */
 function pinButton(item, language) {
+  const hours = hoursText(item.hours, language);
+  const date = shortDate(item.date, language);
   const button = el('button', `sm-pin sm-cat-${item.category}`);
   button.type = 'button';
-  button.setAttribute('aria-label', `${item.title[language]}, ${item.address}`);
+  button.setAttribute('aria-label', `${item.title[language]}, ${hours} ${date}, ${item.address}`);
   button.setAttribute('aria-pressed', String(openItem?.id === item.id));
   button.dataset.id = String(item.id);
+  const stub = el('span', 'sm-pin-stub');
+  stub.append(icon(`area-${item.category}`, 'sm-pin-icon'));
+  const text = el('span', 'sm-pin-text');
+  text.append(el('span', 'sm-pin-hours', hours), el('span', 'sm-pin-date', date));
   const head = el('span', 'sm-pin-head');
-  head.append(icon(`area-${item.category}`, 'sm-pin-icon'));
+  head.append(stub, text);
   button.append(head);
   button.addEventListener('click', (event) => {
     event.stopPropagation();
@@ -66,26 +75,69 @@ function pinButton(item, language) {
   return button;
 }
 
-/** Burbulas su skaičiumi; spalvotas žiedas rodo, kokių sričių veiklos jame. Paspaudus – priartiname. */
+/** Bilietų juostelė: veiklų skaičius ir po bilietėlį kiekvienai sričiai. Paspaudus suplyšta ir priartina. */
 function clusterButton(properties, coordinates, language) {
   const count = properties.point_count;
+  const areas = categoriesIn(properties);
   const button = el('button', 'sm-cluster');
   button.type = 'button';
   button.setAttribute('aria-label', countText(count, 'smap.clusterLabel', language));
-  button.style.setProperty('--mix', categoryMix(properties));
-  button.style.setProperty('--size', `${Math.min(64, 44 + count * 2)}px`);
+  button.style.setProperty('--parts', areas.length);
   button.append(el('span', 'sm-cluster-count', String(count)));
+  areas.forEach((area, index) => {
+    const part = el('span', `sm-cluster-part sm-cat-${area}`);
+    part.style.setProperty('--index', index);
+    part.append(icon(`area-${area}`, 'sm-pin-icon'));
+    button.append(part);
+  });
   button.addEventListener('click', async (event) => {
     event.stopPropagation();
     const zoom = await map.getSource(SOURCE).getClusterExpansionZoom(properties.cluster_id);
+    button.classList.add('is-torn');
+    tornFrom = coordinates;
     map.easeTo({
       center: coordinates,
       zoom: Math.min(zoom + 0.3, 17),
-      duration: prefersReducedMotion() ? 0 : 900,
+      duration: prefersReducedMotion() ? 0 : 1000,
+    });
+    // „idle“, o ne „moveend“: lėtame telefone atskiri bilietėliai atsiranda jau sustojus kamerai.
+    // Jei juostelė vis dar čia (pvz. priartinimą sustabdė pirštu), vėl ją sujungiame.
+    map.once('idle', () => {
+      tornFrom = null;
+      button.classList.remove('is-torn');
     });
   });
   return button;
 }
+
+// Toliau nuo suplyšusios juostelės (pikseliais) esantys bilietėliai atsiranda įprastai.
+const TORN_RADIUS = 260;
+
+/**
+ * Parenka, kaip žymeklis atsiranda: jau matytas – be animacijos, iš suplyšusios juostelės – išskrenda
+ * iš jos vietos, kiti – susidėlioja iš eilės nuo kairės. Pačios animacijos – studentMap.css.
+ */
+function animateIn(element, position, signature) {
+  if (shownBefore.delete(signature)) return;
+  const point = map.project(position);
+  if (tornFrom) {
+    const from = map.project(tornFrom);
+    const [dx, dy] = [from.x - point.x, from.y - point.y];
+    if (Math.hypot(dx, dy) < TORN_RADIUS) {
+      // Ne nuo pat vidurio: suplyšę bilietėliai tuo metu jau būna šiek tiek išsiskyrę.
+      element.style.setProperty('--from-x', `${dx * 0.4}px`);
+      element.style.setProperty('--from-y', `${dy * 0.4}px`);
+      element.classList.add('is-split');
+      return;
+    }
+  }
+  const share = Math.min(1, Math.max(0, point.x / map.getContainer().clientWidth));
+  element.style.setProperty('--delay', `${(share * 0.4).toFixed(2)}s`);
+  element.classList.add('is-new');
+}
+
+/** Juostelę po perpiešimo atpažįstame iš vietos ir skaičiaus (MapLibre grupių ID keičiasi). */
+const clusterSignature = (count, [lng, lat]) => `${count}:${lng.toFixed(4)},${lat.toFixed(4)}`;
 
 /** Veiklos, kurias dabar rodome (pagal pasirinktas sritis) ir kurių vieta žinoma. */
 function visibleActivities() {
@@ -100,7 +152,7 @@ function addMarker(element, position, anchor) {
 }
 
 /**
- * Suderina HTML žymeklius su tuo, ką MapLibre dabar rodo (burbulai ar pavienės veiklos).
+ * Suderina HTML žymeklius su tuo, ką MapLibre dabar rodo (juostelės ar pavienės veiklos).
  * Jau esami žymekliai paliekami vietoje – kuriami tik nauji, todėl niekas nemirkčioja.
  */
 function syncMarkers() {
@@ -116,10 +168,16 @@ function syncMarkers() {
     if (markers.has(key)) continue;
     const position = feature.geometry.coordinates;
     if (props.cluster) {
-      markers.set(key, addMarker(clusterButton(props, position, language), position, 'center'));
+      const button = clusterButton(props, position, language);
+      button.dataset.signature = clusterSignature(props.point_count, position);
+      animateIn(button, position, button.dataset.signature);
+      markers.set(key, addMarker(button, position, 'center'));
     } else if (byId.has(props.id)) {
       const item = byId.get(props.id);
-      markers.set(key, addMarker(pinButton(item, language), activityPosition(item), 'bottom'));
+      const button = pinButton(item, language);
+      button.dataset.signature = key;
+      animateIn(button, position, key);
+      markers.set(key, addMarker(button, activityPosition(item), 'bottom'));
     }
   }
   for (const [key, marker] of markers) {
@@ -131,6 +189,9 @@ function syncMarkers() {
 
 /** Pašalina visus žymeklius (pvz. pasikeitus kalbai ar filtrui) – syncMarkers juos sukurs iš naujo. */
 function clearMarkers() {
+  // Įsimename, kas buvo matoma: atidarius bilietą ar pakeitus kalbą tie patys neturi atsirasti iš naujo.
+  for (const marker of markers.values()) shownBefore.add(marker.getElement().dataset.signature);
+  if (openMarker) shownBefore.add(`a${openMarker.getElement().dataset.id}`);
   for (const marker of markers.values()) marker.remove();
   markers = new Map();
   openMarker?.remove();
@@ -148,7 +209,7 @@ function renderMarkers() {
       : countText(visible.length, 'smap.count', language);
   if (!map) return;
   clearMarkers();
-  // Atidaryta veikla rodoma atskirai, kad niekada nepasislėptų burbule.
+  // Atidaryta veikla rodoma atskirai, kad niekada nepasislėptų juostelėje.
   const others = visible.filter(({ item }) => item.id !== openItem?.id);
   const data = { type: 'FeatureCollection', features: activityFeatures(others) };
   const source = map.getSource(SOURCE);
@@ -159,13 +220,13 @@ function renderMarkers() {
   syncMarkers();
 }
 
-/** Veiklų šaltinis su burbulais. Kiekvienam burbului suskaičiuojame, kiek jame kurios srities veiklų. */
+/** Veiklų šaltinis su grupėmis. Kiekvienai grupei suskaičiuojame, kiek joje kurios srities veiklų. */
 function addActivitySource(data) {
   map.addSource(SOURCE, {
     type: 'geojson',
     data,
     cluster: true,
-    clusterRadius: 40,
+    clusterRadius: 70, // bilietėliai platūs: arti esantys sujungiami, kad neuždengtų vienas kito
     clusterMaxZoom: 16,
     clusterProperties: Object.fromEntries(
       Object.keys(categories).map((key) => [
@@ -185,7 +246,7 @@ function addActivitySource(data) {
 
 // ---------- Bilietas ----------
 
-/** Paspaudus smeigtuką: kamera priskrenda prie vietos, atsiranda bilietas. */
+/** Paspaudus bilietėlį: kamera priskrenda prie vietos, atsiranda bilietas. */
 function openActivity(item) {
   openItem = item;
   panelNote = '';
@@ -226,7 +287,7 @@ function closePanel() {
       duration: prefersReducedMotion() ? 0 : 1800,
     });
   }
-  // Grąžiname fokusą į tos veiklos smeigtuką, kad klaviatūros naudotojas nepasiklystų.
+  // Grąžiname fokusą į tos veiklos bilietėlį, kad klaviatūros naudotojas nepasiklystų.
   if (item) mapBox.querySelector(`.sm-pin[data-id="${CSS.escape(String(item.id))}"]`)?.focus();
 }
 
@@ -340,8 +401,9 @@ async function startMap() {
   try {
     await whenVisible(main);
     map = await createCityMap(mapBox);
+    showStartView(map);
     status.hidden = true;
-    // Burbulus MapLibre perskaičiuoja priartinant – tada suderiname ir HTML žymeklius.
+    // Grupes MapLibre perskaičiuoja priartinant – tada suderiname ir HTML žymeklius.
     map.on('render', syncMarkers);
     renderMarkers();
   } catch {

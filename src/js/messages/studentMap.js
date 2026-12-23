@@ -4,7 +4,7 @@ export default {
     'smap.pageTitle': 'Žemėlapis – Voluntis',
     'smap.title': 'Veiklos Vilniaus žemėlapyje',
     'smap.lead':
-      'Paspausk smeigtuką: priskrisime prie tos vietos ir parodysime veiklos bilietą. Žemėlapį gali tempti, sukti ir priartinti.',
+      'Paspausk bilietą: priskrisime prie tos vietos ir parodysime veiklos bilietą. Žemėlapį gali tempti, sukti ir priartinti.',
     'smap.mapTitle': 'Vilniaus žemėlapis su veiklomis',
     'smap.filtersLabel': 'Rodyti sritis',
     'smap.count.one': 'veikla žemėlapyje',
@@ -30,7 +30,7 @@ export default {
     'smap.pageTitle': 'Map – Voluntis',
     'smap.title': 'Activities on the Vilnius map',
     'smap.lead':
-      'Tap a pin: we will fly to that place and show the activity ticket. You can drag, rotate and zoom the map.',
+      'Tap a ticket: we will fly to that place and show the activity ticket. You can drag, rotate and zoom the map.',
     'smap.mapTitle': 'Map of Vilnius with activities',
     'smap.filtersLabel': 'Show areas',
     'smap.count.one': 'activity on the map',

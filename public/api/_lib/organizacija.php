@@ -107,5 +107,44 @@ function participant_json(array $row): array
         'name' => trim($row['first_name'] . ' ' . $row['last_name']),
         'status' => $row['status'],
         'hours' => $row['hours'] === null ? null : (float) $row['hours'],
+        'decision' => $row['decided_ts'] === null
+            ? null
+            : decision_json((int) $row['decided_ts'], $row['decider_first_name'], $row['decider_last_name']),
     ];
+}
+
+/** Kas ir kada patvirtino ar atmetė. Laikas – UTC, naršyklė parodo jį vartotojo laiku. */
+function decision_json(int $timestamp, ?string $firstName, ?string $lastName): array
+{
+    return [
+        'at' => gmdate('Y-m-d\TH:i:s\Z', $timestamp),
+        'by' => trim("$firstName $lastName"),
+    ];
+}
+
+// ---------- Tvirtinimo taisyklės ir istorija (migracija 023) ----------
+
+/** Ar organizacija dar turi sutikti su taisyklėmis. Be migracijos nėra kur įrašyti sutikimo, todėl neprašome. */
+function needs_rules(int $organizationId): bool
+{
+    if (!has_migration('023_tvirtinimo_taisykles')) {
+        return false;
+    }
+    $stmt = db()->prepare('SELECT rules_accepted_at IS NULL FROM organizations WHERE id = ?');
+    $stmt->execute([$organizationId]);
+    return (bool) $stmt->fetchColumn();
+}
+
+/** Įrašo sprendimą į istoriją: action – 'confirmed', 'rejected' arba 'undone'. */
+function log_hours_decision(array $registrationIds, int $userId, string $action, mixed $hours = null): void
+{
+    if (!has_migration('023_tvirtinimo_taisykles')) {
+        return;
+    }
+    $stmt = db()->prepare(
+        'INSERT INTO hours_history (registration_id, user_id, action, hours) VALUES (?, ?, ?, ?)'
+    );
+    foreach ($registrationIds as $id) {
+        $stmt->execute([$id, $userId, $action, $hours]);
+    }
 }

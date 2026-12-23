@@ -2,6 +2,7 @@
 // Svetainė naudoja tik būtinus slapukus (prisijungimo sesiją) ir naršyklės atmintį
 // (kalba, pažymėtos veiklos). Sekimo ir reklamos slapukų nėra, todėl sutikimo
 // klausti nereikia – tik pranešame ir leidžiame pranešimą uždaryti mygtuku „Supratau“.
+import { browserStorage } from './storage.js';
 
 /** Sukuria elementą su klase (be importo iš layout.js, kad nebūtų ciklo). */
 function el(tag, className = '') {
@@ -14,7 +15,7 @@ function el(tag, className = '') {
 export const COOKIE_NOTICE_KEY = 'voluntis-cookies-ok';
 
 /** Ar rodyti pranešimą? Taip, kol lankytojas jo neuždarė. */
-export function shouldShowCookieNotice(storage = globalThis.localStorage) {
+export function shouldShowCookieNotice(storage = browserStorage()) {
   try {
     return storage?.getItem(COOKIE_NOTICE_KEY) !== '1';
   } catch {
@@ -24,7 +25,7 @@ export function shouldShowCookieNotice(storage = globalThis.localStorage) {
 }
 
 /** Įsimena, kad pranešimas uždarytas, kad jis nebesirodytų kituose puslapiuose. */
-export function rememberCookieNotice(storage = globalThis.localStorage) {
+export function rememberCookieNotice(storage = browserStorage()) {
   try {
     storage?.setItem(COOKIE_NOTICE_KEY, '1');
   } catch {
@@ -36,7 +37,7 @@ export function rememberCookieNotice(storage = globalThis.localStorage) {
  * Prideda pranešimą į puslapio apačią. Tekstus išverčia applyTranslations (data-i18n),
  * todėl šią funkciją reikia kviesti prieš verčiant puslapį.
  */
-export function setupCookieNotice(storage = globalThis.localStorage) {
+export function setupCookieNotice(storage = browserStorage()) {
   if (!shouldShowCookieNotice(storage)) return null;
 
   const notice = el('section', 'h-cookies');

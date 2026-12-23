@@ -76,7 +76,8 @@ export function validateActivity(values = {}, today = '2000-01-01') {
 }
 
 /**
- * Mokytojo kuriama mokyklos veikla (mokytojo erdvė). `classIds` – pažymėtos klasės (masyvas).
+ * Mokytojo kuriama mokyklos veikla (mokytojo erdvė). `classIds` – pažymėtos klasės (masyvas),
+ * `schoolWide` – veikla visai mokyklai (tada klasių žymėti nereikia).
  * Klaidų tekstai tie patys kaip organizacijų veiklos formoje, išskyrus klasių pasirinkimą.
  */
 export function validateSchoolActivity(values = {}, today = '2000-01-01') {
@@ -92,8 +93,8 @@ export function validateSchoolActivity(values = {}, today = '2000-01-01') {
     errors.hours = 'orgs.errorHours';
   if (!Number.isInteger(spots) || spots < 1 || spots > ACTIVITY_LIMITS.maxSpots)
     errors.spots = 'orgs.errorSpots';
-  if (!Array.isArray(values.classIds) || values.classIds.length === 0)
-    errors.classIds = 'tch.errorClasses';
+  const noClasses = !Array.isArray(values.classIds) || values.classIds.length === 0;
+  if (!values.schoolWide && noClasses) errors.classIds = 'tch.errorClasses';
   return errors;
 }
 

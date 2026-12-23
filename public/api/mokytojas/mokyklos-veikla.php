@@ -3,6 +3,7 @@
 //   { action: 'create', title, date, time, hours, spots, classIds: [1, 2] }
 //   { action: 'update', id: 5, title, date, time, hours, spots, classIds }
 //   { action: 'cancel', id: 5 }    { action: 'restore', id: 5 }
+// Mokykla ar jos patvirtintas mokytojas vietoj klasių gali siųsti schoolWide: true – tada veiklą mato visi mokyklos mokiniai (migracija 022).
 // Atsakymas: { ok: true, activity: {...} } arba { ok: false, errors: { laukas: 'i18n raktas' } }.
 // Mokytojas gali keisti tik savo veiklas. Skirti jas gali savo ir kitoms savo mokyklos klasėms
 // (activity_class_choices faile _lib/school_activities.php).
@@ -30,7 +31,7 @@ try {
                 json_response(['ok' => false], 404); // nėra arba ne šio mokytojo
             }
         }
-        [$errors, $fields] = validate_school_activity($input, activity_class_ids($user));
+        [$errors, $fields] = validate_school_activity($input, activity_class_ids($user), can_create_school_wide($user));
         if ($errors) {
             json_response(['ok' => false, 'errors' => $errors], 422);
         }
@@ -53,6 +54,11 @@ try {
             $pdo->prepare('UPDATE school_activities SET start_time = ? WHERE id = ? AND teacher_id = ?')
                 ->execute([$fields['start_time'], $id, $teacherId]);
         }
+        // Visai mokyklai ar tik pažymėtoms klasėms – stulpelis atsiranda tik po migracijos 022.
+        if (school_wide_ready()) {
+            $pdo->prepare('UPDATE school_activities SET school_wide = ? WHERE id = ? AND teacher_id = ?')
+                ->execute([(int) $fields['school_wide'], $id, $teacherId]);
+        }
         save_activity_classes($id, $fields['classIds']);
         $pdo->commit();
     } elseif ($action === 'cancel' || $action === 'restore') {
@@ -73,7 +79,7 @@ try {
     }
 
     $activity = null;
-    foreach (teacher_school_activities($teacherId) as $item) {
+    foreach (teacher_school_activities($user) as $item) {
         if ($item['id'] === $id) {
             $activity = $item;
         }

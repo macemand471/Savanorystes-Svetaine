@@ -13,6 +13,7 @@ import { postJson } from './auth.js';
  * kai migracija 011 dar nepaleista ('tch.needsMigration') ar serveris nepasiekiamas.
  * classes – klasės, kurioms galima skirti veiklą: savos ir kitų tos pačios mokyklos mokytojų
  * ([{ id, name, initials }], initials – klasės mokytojo inicialai, pvz. „J M“). Senesnis serveris jų nesiunčia – tada null.
+ * canSchoolWide: true – mokykla ar jos mokytojas gali skirti veiklą visai mokyklai (rodome jungiklį).
  */
 export async function fetchSchoolActivities(fetcher = globalThis.fetch) {
   try {
@@ -29,6 +30,7 @@ export async function fetchSchoolActivities(fetcher = globalThis.fetch) {
         activities: data.activities,
         teacherActivities,
         ...(classes && { classes }),
+        ...(data.canSchoolWide === true && { canSchoolWide: true }),
       };
     }
     return {
@@ -60,6 +62,7 @@ export async function saveSchoolActivity(values, id = null, post = postJson) {
     hours: String(values.hours),
     spots: Number(values.spots),
     classIds: values.classIds,
+    ...(values.schoolWide && { schoolWide: true }),
   };
   try {
     const { data } = await post('/api/mokytojas/mokyklos-veikla.php', body);
@@ -115,6 +118,16 @@ const hoursText = (n, language) =>
 export function whenText(item, language) {
   const date = formatDate(item.date, language);
   return item.time ? `${date}, ${item.time}` : date;
+}
+
+/** Kas mato veiklą: „Visa mokykla“ arba „Klasės: 8a, 8b“. */
+export function audienceText(item, classes, language) {
+  if (item.schoolWide) return t('sch.wholeSchool', language);
+  const names = item.classIds
+    .map((id) => classes.find((c) => c.id === id)?.name)
+    .filter(Boolean)
+    .join(', ');
+  return `${t('tch.forClasses', language)}: ${names}`;
 }
 
 /** Mažas mygtukas veiklos eilutėje (pvz. „Redaguoti“). Ekrano skaitytuvui – su veiklos pavadinimu. */
@@ -202,10 +215,6 @@ export function renderActivityList(
   list.replaceChildren(
     ...items.map((item) => {
       const status = listStatus(item);
-      const names = item.classIds
-        .map((id) => classes.find((c) => c.id === id)?.name)
-        .filter(Boolean)
-        .join(', ');
       const row = el('li', `g-row g-row-plain is-${status}`);
       const main = el('div', 'g-row-main');
       main.append(
@@ -213,7 +222,7 @@ export function renderActivityList(
         el(
           'p',
           'p-small m-row-meta',
-          `${whenText(item, language)} · ${hoursText(item.hours, language)} · ${t('tch.forClasses', language)}: ${names}`,
+          `${whenText(item, language)} · ${hoursText(item.hours, language)} · ${audienceText(item, classes, language)}`,
         ),
       );
       if (item.teacher) {
@@ -287,6 +296,25 @@ function setupCheckAll(checks, getLanguage) {
   return update;
 }
 
+/**
+ * Jungiklis „Tik mūsų mokyklos mokiniams“ (name="schoolWide"). Įjungus veiklą mato visa
+ * mokykla, todėl klasių varneles paslepiame. Grąžina funkciją set(leidžiama, įjungta). Išjungtas (disabled)
+ * laukas į formos duomenis nepatenka: mokytojas be patvirtintos mokyklos tik žymi klases.
+ */
+function setupSchoolWide(form) {
+  const input = form.elements.schoolWide;
+  const update = () => {
+    form.querySelector('.m-checks').hidden = !input.disabled && input.checked;
+  };
+  input.addEventListener('change', update);
+  return (allowed, checked) => {
+    input.disabled = !allowed;
+    input.checked = checked;
+    input.closest('[data-school-wide]').hidden = !allowed;
+    update();
+  };
+}
+
 /** Rodo arba išvalo klaidą prie klasių varnelių (jų kelios, todėl ne per showFormErrors). */
 function showClassError(form, errors, language) {
   const fieldset = form.querySelector('.m-checks');
@@ -327,14 +355,22 @@ function setDialogMode(dialog, editing, language) {
  * Paruošia langą „Nauja mokyklos veikla“ (<dialog id="nauja-veikla">). Tas pats langas
  * naudojamas ir redaguoti. getClasses() – dabartinės klasės, onCreated(activity) – kas daroma
  * sukūrus, onEdited(activity) – kas daroma išsaugojus pakeitimus.
+ * getCanSchoolWide() – ar rodyti jungiklį „visai mokyklai“ (atsako serveris).
  * Grąžina { open, edit }: open() – nauja veikla, edit(veikla) – redaguoti esamą.
  */
-export function setupActivityDialog({ getClasses, getLanguage, onCreated, onEdited }) {
+export function setupActivityDialog({
+  getClasses,
+  getLanguage,
+  getCanSchoolWide = () => false,
+  onCreated,
+  onEdited,
+}) {
   const dialog = document.getElementById('nauja-veikla');
   const form = dialog.querySelector('[data-new-activity]');
   const checks = form.querySelector('[data-class-checks]');
   setupDialog(dialog);
   const updateCheckAll = setupCheckAll(checks, getLanguage);
+  const setSchoolWide = setupSchoolWide(form);
   form.elements.date.min = todayIso();
   let editingId = null; // null – kuriama nauja veikla
 
@@ -345,6 +381,7 @@ export function setupActivityDialog({ getClasses, getLanguage, onCreated, onEdit
     setDialogMode(dialog, false, getLanguage());
     renderClassChecks(checks, getClasses());
     updateCheckAll();
+    setSchoolWide(getCanSchoolWide(), true); // nauja veikla – iš pradžių visai mokyklai
   };
   const open = () => {
     startNew();
@@ -367,6 +404,7 @@ export function setupActivityDialog({ getClasses, getLanguage, onCreated, onEdit
       input.checked = activity.classIds.includes(Number(input.value));
     }
     updateCheckAll();
+    setSchoolWide(getCanSchoolWide(), activity.schoolWide === true);
     openDialog(dialog);
   };
   // Mygtukai su data-open="nauja-veikla" atidaro tuščią langą naujai veiklai.
@@ -386,7 +424,12 @@ export function setupActivityDialog({ getClasses, getLanguage, onCreated, onEdit
     const language = getLanguage();
     formError.textContent = '';
     const data = new FormData(form);
-    const values = { ...Object.fromEntries(data), classIds: data.getAll('classIds').map(Number) };
+    const schoolWide = data.has('schoolWide');
+    const values = {
+      ...Object.fromEntries(data),
+      schoolWide,
+      classIds: schoolWide ? [] : data.getAll('classIds').map(Number),
+    };
     const errors = validateSchoolActivity(values, todayIso());
     if (showErrors(form, checks, errors, language)) return;
 
@@ -395,6 +438,9 @@ export function setupActivityDialog({ getClasses, getLanguage, onCreated, onEdit
     const result = await saveSchoolActivity(values, editingId);
     submit.disabled = false;
     if (result.errors) {
+      // Įjungus jungiklį klasių varnelės paslėptos, todėl jų klaidą rodome virš mygtuko.
+      if (schoolWide && result.errors.classIds)
+        formError.textContent = t(result.errors.classIds, language);
       showErrors(form, checks, result.errors, language);
       return;
     }

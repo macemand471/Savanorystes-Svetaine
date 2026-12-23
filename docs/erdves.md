@@ -36,6 +36,10 @@ visas. Tai tik sąsaja: tikrąją apsaugą daro PHP.
   „Savanoriai“. API – `public/api/organizacija/`, lentelės `activities` ir `activity_registrations`.
 - Kurti veiklas gali ir nepatvirtinta organizacija, bet viešai jos rodomos ir valandas tvirtinti galima tik tada,
   kai organizaciją patvirtina administratorius.
+- Prieš pirmą patvirtinimą organizacija sutinka su tvirtinimo taisyklėmis (`organizations.rules_accepted_at`, migracija
+  023); be sutikimo serveris atsako 409 `rulesRequired`. Atmesti ir atšaukti galima ir be jo. Kiekvienas sprendimas
+  įrašomas į `hours_history`, todėl istorija lieka ir atšaukus. Kol migracija nepaleista, sutikimo neprašoma ir istorijos
+  nėra, bet priminimas, taisyklės ir „Patvirtino…“ eilutė rodomi.
 - Savanorių sąrašas atsisiunčiamas Excel failu (tik tai, kas matoma sąraše po paieškos ir filtro).
 - „Savanoriai“ sąmoningai siaura (BDAR): tik platformos duomenys už 12 mėn., be kontaktų, laisvų pastabų ir savų
   laukų. Kitaip organizacija taptų duomenų valdytoja ir reikėtų duomenų tvarkymo sutarčių.
@@ -60,6 +64,10 @@ visas. Tai tik sąsaja: tikrąją apsaugą daro PHP.
   `classes.teacher_id` (senesnėse klasėse tai gali būti ir mokyklos paskyra).
 - Mokykla gali ištrinti savo ir patvirtintų savo mokytojų klases (`/api/mokykla/klase-trinti.php`). Mokiniai lieka
   su paskyromis ir valandomis.
+- Mokyklos veiklos lange (mokyklai ir jos patvirtintam mokytojui) – jungiklis „Tik mūsų mokyklos mokiniams“ (`school_wide`, migracija 022). Įjungus veiklą mato
+  visi mokyklos ir jos patvirtintų mokytojų klasių mokiniai, išjungus – tik pažymėtos klasės. Kas ką mato, sprendžia
+  serveris: `student_sees_activity_sql()` faile `_lib/school_activities.php`.
+  Kol migracija nepaleista, veikla įrašoma visoms tuo metu esančioms mokyklos klasėms (vėliau sukurtos jos nemato).
 - „Jūsų mokytojai“ (`schoolTeachers.js`): mokytojai, įrašę tokį patį mokyklos pavadinimą. Mokykla juos patvirtina
   arba atmeta. Patvirtintų mokytojų klases mato tik peržiūrai: mokinio vardas, klasė, patvirtintų valandų suma.
 - „Analitika“ (`schoolAnalytics.js`): tik skaičiai, be mokinių vardų. Ribos – `CLASS_STATUS_LIMITS`

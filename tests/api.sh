@@ -394,14 +394,34 @@ grep -q '"name":"Mokinė Bandomoji"' <<<"$list" || fail "nėra dalyvio: $list"
 grep -q 'Būsima veikla' <<<"$list" && fail "sąraše būsima veikla: $list"
 grep -q '@pvz.lt' <<<"$list" && fail "sąraše matyti el. paštai"
 out=$(api organizacija/valanda.php "{\"action\":\"confirm\",\"id\":$future_reg}" "$JAR6")
+[ "$(status "$out")" = 409 ] && grep -q rulesRequired <<<"$out" || fail "tvirtina nesutikusi su taisyklėmis: $out"
+out=$(api organizacija/valanda.php "{\"action\":\"confirmAll\",\"activityId\":$past_id}" "$JAR6")
+[ "$(status "$out")" = 409 ] || fail "patvirtino visus nesutikusi su taisyklėmis: $out"
+grep -q '"needsRules":true' <<<"$list" || fail "sąraše nėra needsRules: $list"
+out=$(api organizacija/taisykles.php '{"accept":false}' "$JAR6")
+[ "$(status "$out")" = 422 ] || fail "taisyklės priimtos be sutikimo: $out"
+out=$(api organizacija/taisykles.php '{"accept":true}' "$JAR6")
+[ "$(status "$out")" = 200 ] || fail "sutikimas su taisyklėmis neįrašytas: $out"
+[ "$(sql "SELECT COUNT(*) FROM organizations WHERE rules_accepted_at IS NOT NULL AND name IN ('Valandų NVO', 'Svetima NVO');")" = 1 ] || fail "sutikimas įrašytas ne vienai organizacijai"
+curl -sf "$BASE/organizacija/valandos.php" -b "$JAR6" | grep -q '"needsRules":false' || fail "po sutikimo vis dar prašoma taisyklių"
+out=$(api organizacija/valanda.php "{\"action\":\"confirm\",\"id\":$future_reg}" "$JAR6")
 [ "$(status "$out")" = 404 ] || fail "patvirtintos būsimos veiklos valandos: $out"
 out=$(api organizacija/valanda.php "{\"action\":\"confirm\",\"id\":$past_reg}" "$JAR6")
 [ "$(status "$out")" = 200 ] || fail "patvirtinimas: $out"
 [ "$(sql "SELECT CONCAT(status, ' ', hours) FROM activity_registrations WHERE id = $past_reg;")" = "confirmed 2.5" ] || fail "valandos neįrašytos"
+curl -sf "$BASE/organizacija/valandos.php" -b "$JAR6" | grep -q '"by":"Vida Valandaitė"' || fail "nematyti, kas patvirtino"
 out=$(api organizacija/valanda.php "{\"action\":\"undo\",\"id\":$past_reg}" "$JAR6")
 [ "$(sql "SELECT status FROM activity_registrations WHERE id = $past_reg;")" = registered ] || fail "atšaukimas: $out"
 out=$(api organizacija/valanda.php "{\"action\":\"confirmAll\",\"activityId\":$past_id}" "$JAR6")
 [ "$(sql "SELECT status FROM activity_registrations WHERE id = $past_reg;")" = confirmed ] || fail "patvirtinti visus: $out"
+history=$(sql "SELECT GROUP_CONCAT(action ORDER BY id) FROM hours_history WHERE registration_id = $past_reg;")
+[ "$history" = "confirmed,undone,confirmed" ] || fail "neteisinga valandų istorija: $history"
+# Kol migracija 023 nepaleista, tvirtinti galima kaip anksčiau (be sutikimo ir istorijos).
+sql "UPDATE organizations SET rules_accepted_at = NULL WHERE name = 'Valandų NVO';
+     DELETE FROM migrations WHERE name = '023_tvirtinimo_taisykles';"
+out=$(api organizacija/valanda.php "{\"action\":\"confirm\",\"id\":$past_reg}" "$JAR6")
+sql "INSERT INTO migrations (name) VALUES ('023_tvirtinimo_taisykles');"
+[ "$(status "$out")" = 200 ] || fail "be migracijos 023 nepatvirtina: $out"
 # Svetima organizacija negali keisti šių registracijų, nepatvirtinta organizacija – nieko.
 api prisijungti.php "{\"email\":\"$SVETIMA_EMAIL\",\"password\":\"org-slaptazodis\"}" "$JAR7" >/dev/null
 out=$(api organizacija/valanda.php "{\"action\":\"reject\",\"id\":$past_reg}" "$JAR7")
@@ -648,6 +668,7 @@ sql "DELETE FROM users WHERE email = '$SUV_ORG';
      WHERE a.title IN ('Patvirtinta veikla', 'Nepatvirtinta veikla');"
 reg=$(sql "SELECT r.id FROM activity_registrations r JOIN activities a ON a.id = r.activity_id WHERE a.title = 'Patvirtinta veikla';")
 api prisijungti.php "{\"email\":\"$SUV_ORG\",\"password\":\"klase-slaptazodis\"}" "$JAR14" >/dev/null
+api organizacija/taisykles.php '{"accept":true}' "$JAR14" >/dev/null
 out=$(api organizacija/valanda.php "{\"action\":\"confirm\",\"id\":$reg}" "$JAR14")
 [ "$(status "$out")" = 200 ] || fail "organizacija nepatvirtino: $out"
 out=$(curl -sf -b "$JAR11" "$BASE/mokytojas/klases.php")
@@ -848,6 +869,59 @@ out=$(curl -sf -b "$JM" "$BASE/mokytojas/mokyklos-veiklos.php")
 grep -q '"id":'"$t_class"',"name":"6c","initials":"O M"' <<<"$out" || fail "mokykla nemato mokytojo klasės formoje: $out"
 curl -sf -b "$JMT2" "$BASE/mokytojas/mokyklos-veiklos.php" | grep -q '"6c"\|"8a"' && fail "kitos mokyklos mokytojas mato klases"
 grep -q 'Ona\|Mokytoja' <<<"$out" && fail "formoje rodomi mokytojų vardai: $out"
+# Veikla visai mokyklai (migracija 022): be klasių, ją mato ir mokyklos, ir jos patvirtinto mokytojo klasės mokinys.
+wide() { printf '{"action":"create","title":"%s","date":"%s","time":"23:59","hours":1,"spots":30,"classIds":[],"schoolWide":%s}' "$1" "$(date +%F)" "$2"; }
+out=$(api mokytojas/mokyklos-veikla.php "$(wide 'Visos mokyklos mugė' true)" "$JM")
+[ "$(status "$out")" = 200 ] && grep -q '"schoolWide":true' <<<"$out" || fail "mokykla nesukūrė veiklos visai mokyklai: $out"
+whole=$(sed -nE 's/.*"activity":\{"id":([0-9]+).*/\1/p' <<<"$out")
+out=$(api mokytojas/mokyklos-veikla.php "$(wide 'Be klasių' false)" "$JM")
+grep -q '"classIds":"tch.errorClasses"' <<<"$out" || fail "priimta veikla be klasių ir be jungiklio: $out"
+# Kitos mokyklos mokytojas, kurio mokykla nepatvirtino, jungiklio nemato ir visai mokyklai veiklos neskiria.
+curl -sf -b "$JMT2" "$BASE/mokytojas/mokyklos-veiklos.php" | grep -q '"canSchoolWide":false' || fail "nepatvirtintam mokytojui rodomas jungiklis"
+out=$(api mokytojas/mokyklos-veikla.php "$(wide 'Svetima veikla' true)" "$JMT2")
+[ "$(status "$out")" != 200 ] || fail "nepatvirtintas mokytojas skyrė veiklą visai mokyklai: $out"
+# Mokyklos patvirtintas mokytojas – gali: ją mato ir kitos tos pačios mokyklos klasės mokinys.
+curl -sf -b "$JMT" "$BASE/mokytojas/mokyklos-veiklos.php" | grep -q '"canSchoolWide":true' || fail "mokytojui nerodomas jungiklis"
+out=$(api mokytojas/mokyklos-veikla.php "$(wide 'Mokytojo mugė' true)" "$JMT")
+[ "$(status "$out")" = 200 ] || fail "mokytojas nesukūrė veiklos visai mokyklai: $out"
+sees_teacher() { curl -sf -b "$1" "$BASE/mokinys/mokyklos-veiklos.php" | grep -q 'Mokytojo mugė'; }
+sees_teacher "$JMS" || fail "mokyklos mokinys nemato mokytojo veiklos visai mokyklai"
+sees_teacher "$JMX" || fail "mokytojo klasės mokinys nemato mokytojo veiklos"
+# Mokyklai mokytojo nebepatvirtinus – kitos klasės nebemato, o jo paties klasė mato.
+sql "UPDATE teachers SET school_status = NULL WHERE user_id = $sch_teacher;"
+sees_teacher "$JMS" && fail "mokykla nebepatvirtino mokytojo, bet jos mokinys vis dar mato veiklą"
+sees_teacher "$JMX" || fail "mokytojo klasės mokinys nebemato savo mokytojo veiklos"
+sql "UPDATE teachers SET school_status = 'confirmed' WHERE user_id = $sch_teacher;
+     DELETE FROM school_activities WHERE title = 'Mokytojo mugė';"
+sees() { curl -sf -b "$1" "$BASE/mokinys/mokyklos-veiklos.php" | grep -q 'Visos mokyklos mugė'; }
+sees "$JMS" || fail "mokyklos klasės mokinys nemato visos mokyklos veiklos"
+sees "$JMX" || fail "mokytojo klasės mokinys nemato visos mokyklos veiklos"
+# Mokytojas nebe šios mokyklos (ar mokykla atšaukta) – jo klasės mokinys veiklos nemato ir užsirašyti negali.
+for change in "teachers SET school_status = NULL WHERE user_id = $sch_teacher" "schools SET approved_at = NULL WHERE id = $school_row"; do
+  sql "UPDATE $change;"
+  sees "$JMX" && fail "kitos mokyklos mokinys mato visos mokyklos veiklą"
+  out=$(api mokinys/mokyklos-registracija.php "{\"action\":\"register\",\"activityId\":$whole}" "$JMX")
+  [ "$(status "$out")" != 200 ] || fail "kitos mokyklos mokinys užsirašė: $out"
+  sql "UPDATE teachers SET school_status = 'confirmed' WHERE user_id = $sch_teacher;
+       UPDATE schools SET approved_at = NOW() WHERE id = $school_row;"
+done
+out=$(api mokinys/mokyklos-registracija.php "{\"action\":\"register\",\"activityId\":$whole}" "$JMX")
+grep -q '"spotsLeft":29' <<<"$out" || fail "mokinys neužsirašė į visos mokyklos veiklą: $out"
+sql "DELETE FROM school_activities WHERE id = $whole;"
+# Kol migracija 022 nepaleista, jungiklis irgi veikia: veikla įrašoma visoms dabartinėms mokyklos klasėms.
+sql "DELETE FROM migrations WHERE name = '022_veikla_visai_mokyklai';"
+curl -sf -b "$JMT" "$BASE/mokytojas/mokyklos-veiklos.php" | grep -q '"canSchoolWide":true' || fail "be migracijos 022 nerodomas jungiklis"
+out=$(api mokytojas/mokyklos-veikla.php "$(wide 'Visos mokyklos mugė' true)" "$JMT")
+[ "$(status "$out")" = 200 ] && grep -q '"schoolWide":true' <<<"$out" || fail "be migracijos 022 nesukurta veikla visai mokyklai: $out"
+sees "$JMS" || fail "be migracijos 022 mokyklos mokinys nemato veiklos"
+sees "$JMX" || fail "be migracijos 022 mokytojo klasės mokinys nemato veiklos"
+classes=$(sql "SELECT GROUP_CONCAT(class_id ORDER BY class_id) FROM school_activity_classes ac
+               JOIN school_activities a ON a.id = ac.activity_id WHERE a.title = 'Visos mokyklos mugė';")
+[ "$classes" = "$(printf '%s\n' "$sch_class" "$t_class" | sort -n | paste -sd,)" ] || fail "veikla skirta ne tik šios mokyklos klasėms: $classes"
+out=$(api mokytojas/mokyklos-veikla.php "$(wide 'Svetima veikla' true)" "$JMT2")
+[ "$(status "$out")" != 200 ] || fail "be migracijos 022 nepatvirtintas mokytojas skyrė veiklą visai mokyklai: $out"
+sql "DELETE FROM school_activities WHERE title = 'Visos mokyklos mugė';
+     INSERT INTO migrations (name) VALUES ('022_veikla_visai_mokyklai');"
 # Mokykla skiria veiklą visoms klasėms; valandas tvirtina mokinio klasės mokytojas, ne veiklos kūrėjas.
 out=$(api mokytojas/mokyklos-veikla.php "{\"action\":\"create\",\"title\":\"Bendra talka\",\"date\":\"$(date +%F)\",\"time\":\"23:59\",\"hours\":1,\"spots\":30,\"classIds\":[$sch_class,$t_class]}" "$JM")
 [ "$(status "$out")" = 200 ] || fail "mokykla neskyrė veiklos mokytojo klasei: $out"
