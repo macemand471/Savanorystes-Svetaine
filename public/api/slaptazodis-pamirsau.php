@@ -57,28 +57,15 @@ try {
             )->execute([$user['id'], hash('sha256', $token)]);
 
             $link = site_url() . '/slaptazodis?token=' . $token;
-            send_reset_after_response($user['email'], reset_subject($lang), reset_body($lang, $user['first_name'], $link));
+            // Pašto serveris atsako tik po sekundės ar kelių. Jei lauktume, pagal atsakymo laiką būtų galima
+            // sužinoti, kas užsiregistravęs.
+            send_mail_after_response($user['email'], reset_subject($lang), reset_body($lang, $user['first_name'], $link));
         }
     }
     json_response(['ok' => true]);
 } catch (Throwable $error) {
     log_error('slaptazodis-pamirsau.php: ' . $error->getCode()); // be vartotojo duomenų
     json_response(['ok' => false], 500);
-}
-
-/**
- * Išsiunčia laišką, kai naršyklė jau gavo atsakymą. Pašto serveris atsako tik po sekundės ar kelių,
- * todėl laukiant pagal atsakymo laiką būtų galima sužinoti, kas užsiregistravęs.
- * Į eilę (queue_mail) nededame, nes joje laiško tekstas su nuoroda liktų duomenų bazėje.
- */
-function send_reset_after_response(string $to, string $subject, string $body): void
-{
-    register_shutdown_function(static function () use ($to, $subject, $body): void {
-        finish_browser_response();
-        if (!send_mail($to, $subject, $body)) {
-            log_error('slaptazodis-pamirsau.php: laiško išsiųsti nepavyko');
-        }
-    });
 }
 
 function reset_subject(string $lang): string

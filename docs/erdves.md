@@ -12,7 +12,7 @@ visas. Tai tik sąsaja: tikrąją apsaugą daro PHP.
   Kol jų nėra, rodoma „Kol kas veiklų nėra“. `?category=animals` pažymi sritį.
 - `/mokiniams`, `/mokykloms`, `/mokytojams` (instrukcija trimis etapais), `/organizacijoms`. Mokytojų ir
   organizacijų viršuje – pavyzdžiai su animacija: `src/js/heroDemos.js`, duomenys `src/data/heroDemos.js`.
-- `/privatumas`, `/registracija`, `/prisijungti`, `/slaptazodis`, `/tevu-sutikimas`, `404.html`.
+- `/privatumas`, `/registracija`, `/prisijungti`, `/slaptazodis`, `/tevu-sutikimas`, `/el-pastas`, `404.html`.
 - Švarius adresus (`/veiklos` vietoj `/veiklos.html`) ir HTTPS tvarko `public/.htaccess`. Paieškai ir
   pasidalijimui – `public/robots.txt`, `public/sitemap.xml`, `public/og.jpg`.
 - Meniu visur – šoninis skydelis po mygtuku „Meniu“, jo apačioje kalba (`src/js/settings.js`). Erdvių punktai

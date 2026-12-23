@@ -33,6 +33,7 @@ export const EXPECTED_MIGRATIONS = [
   '018_saugojimas',
   '019_busena',
   '020_mokyklos_veiklu_laikas',
+  '021_pasto_patvirtinimas',
 ];
 
 /** Atmetimo priežasties ilgis (toks pat kaip serveryje, public/api/admin/atmesti.php). */
@@ -344,6 +345,9 @@ function placeRow(type, place, language) {
   if (place.schoolConfirmed && !place.approvedAt) {
     badge.textContent = t('adm.schoolConfirmed', language);
     actions.append(badge);
+  } else if (!approved && place.emailVerified === false) {
+    // Kol žmogus nepaspaudė nuorodos laiške, nežinome, ar paštas tikrai jo, todėl tvirtinti negalima.
+    actions.append(badge, el('span', 'p-badge p-badge-pending', t('verify.badge', language)));
   } else {
     actions.append(badge, approve);
   }

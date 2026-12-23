@@ -3,6 +3,7 @@
 import { footerColumns, footerLegal } from '../data/footer.js';
 import { fetchCurrentUser, homeFor, logOut } from './auth.js';
 import { setupCookieNotice } from './cookieNotice.js';
+import { showEmailNotice } from './emailNotice.js';
 import { applyTranslations, getLang, setLang, t } from './i18n.js';
 import { enhanceSelects } from './select.js';
 import '../styles/settings.css';
@@ -760,6 +761,7 @@ async function guardArea(area) {
     return false;
   }
   document.querySelector('main').hidden = false;
+  showEmailNotice(user);
   scrollToHash();
   return true;
 }

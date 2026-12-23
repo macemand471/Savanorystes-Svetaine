@@ -221,6 +221,9 @@ grep -q '@' <<<"$status_out" && fail "būsenoje neturi būti el. pašto adresų:
 out=$(api admin/patvirtinti.php '{"type":"users","id":1,"approve":true}' "$JAR3")
 [ "$(status "$out")" = 422 ] || fail "netinkamas tipas: $out"
 out=$(api admin/patvirtinti.php "{\"type\":\"organization\",\"id\":$org_id,\"approve\":true}" "$JAR3")
+[ "$(status "$out")" = 409 ] || fail "admin patvirtino organizaciją be patvirtinto el. pašto: $out"
+sql "UPDATE users SET email_verified_at = NOW() WHERE email = '$ORG_EMAIL';"
+out=$(api admin/patvirtinti.php "{\"type\":\"organization\",\"id\":$org_id,\"approve\":true}" "$JAR3")
 [ "$(status "$out")" = 200 ] || fail "patvirtinimas: $out"
 [ "$(sql "SELECT approved_at IS NOT NULL FROM organizations WHERE id = $org_id;")" = 1 ] || fail "organizacija nepatvirtinta"
 out=$(api admin/patvirtinti.php "{\"type\":\"organization\",\"id\":$org_id,\"approve\":false}" "$JAR3")
@@ -815,6 +818,10 @@ out=$(api mokykla/mokytojas.php "{\"action\":\"confirm\",\"teacherId\":$other_te
 out=$(api mokykla/mokytojas.php "{\"action\":\"confirm\",\"teacherId\":$sch_teacher}" "$JMT")
 [ "$(status "$out")" = 403 ] || fail "mokytojas pats save patvirtino: $out"
 out=$(api mokykla/mokytojas.php "{\"action\":\"confirm\",\"teacherId\":$sch_teacher}" "$JM")
+[ "$(status "$out")" = 404 ] || fail "mokykla patvirtino mokytoją be patvirtinto el. pašto: $out"
+curl -sf -b "$JM" "$BASE/mokykla/mokytojai.php" | grep -q '"emailVerified":false' || fail "mokykla nemato, kad paštas nepatvirtintas"
+sql "UPDATE users SET email_verified_at = NOW() WHERE id = $sch_teacher;"
+out=$(api mokykla/mokytojas.php "{\"action\":\"confirm\",\"teacherId\":$sch_teacher}" "$JM")
 [ "$(status "$out")" = 200 ] || fail "mokykla nepatvirtino mokytojo: $out"
 out=$(curl -sf -b "$JM" "$BASE/mokykla/mokytojai.php")
 grep -q '"status":"confirmed","classes":\[{"id":'"$t_class"',"name":"6c"' <<<"$out" ||
@@ -903,6 +910,22 @@ api prisijungti.php '{"email":"admin-mokytoju@pvz.lt","password":"mokykla-slapta
 curl -sf -b "$JA" "$BASE/admin/apzvalga.php" | grep -q '"name":"Jonas Kitas","school":"Kita gimnazija"' || fail "admin nemato mokytojų"
 out=$(api admin/patvirtinti.php "{\"type\":\"teacher\",\"id\":$other_teacher,\"approve\":true}" "$JMT2")
 [ "$(status "$out")" = 403 ] || fail "mokytojas pats save patvirtino: $out"
+out=$(api admin/patvirtinti.php "{\"type\":\"teacher\",\"id\":$other_teacher,\"approve\":true}" "$JA")
+[ "$(status "$out")" = 409 ] || fail "admin patvirtino mokytoją be patvirtinto el. pašto: $out"
+# Mokytojas patvirtina el. paštą nuoroda iš laiško; svetima ar neprisijungusi paskyra to padaryti negali.
+curl -sf -b "$JMT2" "$BASE/vartotojas.php" | grep -q '"emailVerified":false' || fail "mokytojas nemato prašymo patvirtinti paštą"
+verify=$(php -r 'echo bin2hex(random_bytes(32));')
+sql "INSERT INTO email_verifications (user_id, token_hash, expires_at)
+     VALUES ($other_teacher, SHA2('$verify', 256), NOW() + INTERVAL 1 DAY);
+     UPDATE users SET email_verified_at = NULL WHERE id = $sch_teacher;"
+confirm="{\"action\":\"confirm\",\"token\":\"$verify\"}"
+[ "$(status "$(api el-pastas.php "$confirm" "$(mktemp)")")" = 401 ] || fail "neprisijungęs patvirtino paštą"
+[ "$(status "$(api el-pastas.php "$confirm" "$JMT")")" = 403 ] || fail "svetima paskyra patvirtino paštą"
+[ "$(status "$(api el-pastas.php '{"action":"confirm","token":"blogas"}' "$JMT2")")" = 404 ] || fail "bloga nuoroda tiko"
+[ "$(status "$(api el-pastas.php "$confirm" "$JMT2")")" = 200 ] || fail "nuoroda nepatvirtino pašto"
+[ "$(sql "SELECT COUNT(*) FROM email_verifications WHERE user_id = $other_teacher;")" = 0 ] || fail "panaudota nuoroda liko"
+for i in 1 2 3; do [ "$(status "$(api el-pastas.php '{"action":"send"}' "$JMT")")" = 200 ] || fail "laiškas $i neišsiųstas"; done
+[ "$(status "$(api el-pastas.php '{"action":"send"}' "$JMT")")" = 429 ] || fail "laiškų siuntimas neribojamas"
 out=$(api admin/patvirtinti.php "{\"type\":\"teacher\",\"id\":$other_teacher,\"approve\":true}" "$JA")
 [ "$(status "$out")" = 200 ] || fail "admin nepatvirtino mokytojo: $out"
 out=$(api mokytojas/klase.php '{"action":"create","name":"5b"}' "$JMT2")

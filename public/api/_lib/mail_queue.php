@@ -78,6 +78,20 @@ function send_after_response(int $id): void
     $ids[] = $id;
 }
 
+/**
+ * Išsiunčia laišką iškart po atsakymo naršyklei, neįrašydama jo į eilę. Tinka laiškams su slapta nuoroda:
+ * eilėje jų tekstas liktų duomenų bazėje.
+ */
+function send_mail_after_response(string $to, string $subject, string $body): void
+{
+    register_shutdown_function(static function () use ($to, $subject, $body): void {
+        finish_browser_response();
+        if (!send_mail($to, $subject, $body)) {
+            log_error(basename($_SERVER['SCRIPT_NAME'] ?? '') . ': laiško išsiųsti nepavyko');
+        }
+    });
+}
+
 /** Atiduoda atsakymą naršyklei ir leidžia PHP dirbti toliau (Hostinger – LiteSpeed). */
 function finish_browser_response(): void
 {

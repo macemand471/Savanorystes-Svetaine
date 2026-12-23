@@ -20,7 +20,9 @@ Pavyzdys su paaiškinimais – `config.example.php`. Serveryje failas guli `doma
 - Dažniausi slaptažodžiai atmetami (`weak_password()`, `_lib/validate.php`).
 - Atšaukus ar atmetus organizaciją arba mokyklą, ji mokinių nebemato. Mokyklos patvirtinti mokytojai irgi, nebent
   juos patvirtino ir komanda (`teacher_approved()`).
-- El. pašto tikrumo netikriname: prieš tvirtinant mokyklą, organizaciją ar mokytoją reikia įsitikinti kitu būdu.
+- Mokytojas, mokykla ir organizacija patvirtina el. paštą nuoroda iš laiško (`/el-pastas`, migracija 021,
+  `_lib/email_verification.php`). Kol nepatvirtino, jų paskyros negali patvirtinti nei komanda, nei mokykla.
+  Patvirtinti reikia prisijungus, kad svetimo pašto savininkas netyčia nepatvirtintų ne savo paskyros.
 
 ## Mokiniai ir tėvų sutikimas (`_lib/student.php`)
 

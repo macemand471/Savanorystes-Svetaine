@@ -4,7 +4,7 @@
 // Pakeitus slaptažodį, visos senos to vartotojo sesijos atjungiamos (žr. password_fingerprint).
 declare(strict_types=1);
 
-require __DIR__ . '/_lib/auth.php';
+require __DIR__ . '/_lib/email_verification.php';
 require __DIR__ . '/_lib/validate.php';
 
 require_method('POST');
@@ -48,6 +48,7 @@ try {
         ->execute([$reset['user_id']]);
     // Nauju slaptažodžiu galima jungtis iš karto, net jei anksčiau buvo per daug bandymų.
     $pdo->prepare('DELETE FROM login_attempts WHERE email = ?')->execute([$reset['email']]);
+    mark_email_verified((int) $reset['user_id']); // nuorodą gavo laišku, vadinasi, paštas tikrai jo
     $pdo->commit();
     json_response(['ok' => true]);
 } catch (Throwable $error) {

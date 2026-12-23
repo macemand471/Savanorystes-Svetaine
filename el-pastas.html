@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="lt">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="El. pašto patvirtinimas Voluntis paskyrai." />
+    <meta name="theme-color" content="#232b14" />
+    <meta name="robots" content="noindex" />
+    <!-- Adrese yra slapta nuoroda iš laiško – jos neperduodame kitoms svetainėms -->
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" href="/favicon-lapeliai.svg" type="image/svg+xml" />
+    <title>El. pašto patvirtinimas – Voluntis</title>
+    <script type="module" src="/src/js/verifyEmail.js"></script>
+  </head>
+  <body class="page-register page-auth">
+    <a class="skip" href="#turinys" data-i18n="skip">Pereiti prie turinio</a>
+    <header data-site-header></header>
+
+    <main id="turinys">
+      <section class="h-wrap p-hero r-hero">
+        <span class="r-blob r-blob-1" aria-hidden="true"></span>
+        <span class="r-blob r-blob-2" aria-hidden="true"></span>
+        <div class="r-grid">
+          <div class="r-intro">
+            <p class="h-eyebrow h-eyebrow-dark r-rise" data-i18n="verify.eyebrow"></p>
+            <h1 class="h-display r-rise" style="--i: 1" data-i18n="verify.title"></h1>
+          </div>
+          <div class="r-side r-rise" style="--i: 2">
+            <div class="p-panel">
+              <p role="status" data-verify-text></p>
+              <div class="p-actions">
+                <a class="h-btn h-btn-green" href="/" data-verify-link hidden></a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer data-site-footer></footer>
+  </body>
+</html>

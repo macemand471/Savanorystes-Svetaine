@@ -491,6 +491,23 @@
   display: none; /* kitaip inline-flex nugali „hidden“ ir užrašas lieka matomas */
 }
 
+/* Prašymas patvirtinti el. paštą erdvės viršuje (emailNotice.js) */
+.p-email-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding-block: 16px;
+}
+
+.p-email-notice .p-demo-note::before {
+  flex-shrink: 0; /* kad ilgas tekstas nesuplotų taškelio */
+}
+
+.p-email-notice .p-small {
+  margin: 0;
+}
+
 /* Užrašas „Prisijungsi prie klasės K7B4QX“, kai mokinys atėjo per QR kodą */
 .p-class-note {
   margin: 0;

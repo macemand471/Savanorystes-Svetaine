@@ -24,6 +24,11 @@ const MAIL_TEMPLATES = [
         'lt' => ['Gavome jūsų mokyklos registraciją', "Sveiki, {name},\n\nGavome jūsų mokyklos registraciją. Voluntis komanda ją patikrins ir parašys, kai paskyra bus patvirtinta.\n\nJūsų erdvė: {link}"],
         'en' => ['We received your school registration', "Hello {name},\n\nWe received your school registration. The Voluntis team will check it and email you once it is approved.\n\nYour space: {link}"],
     ],
+    // Vietoj „welcome_“ mokytojui, mokyklai ir organizacijai, kai paleista migracija 021.
+    'verify_email' => [
+        'lt' => ['Patvirtinkite savo el. paštą', "Sveiki, {name},\n\nŠiuo el. paštu sukurta Voluntis paskyra. Kad ją galėtume patvirtinti, paspauskite nuorodą ir, jei reikės, prisijunkite:\n\n{link}\n\nNuoroda galioja {days} d. Tada paskyrą patikrins mokykla arba Voluntis komanda ir apie patvirtinimą parašysime laišku.\n\nJei paskyros nekūrėte, nieko nedarykite: be jūsų patvirtinimo ji neveiks."],
+        'en' => ['Confirm your email', "Hello {name},\n\nA Voluntis account was created with this email. So that we can approve it, open this link and sign in if asked:\n\n{link}\n\nThe link works for {days} days. Then your school or the Voluntis team will check the account and we will email you once it is approved.\n\nIf you did not create an account, do nothing: it will not work without your confirmation."],
+    ],
     'approved_organization' => [
         'lt' => ['Jūsų organizacija patvirtinta', "Sveiki, {name},\n\n„{place}“ patvirtinta Voluntis platformoje. Dabar jūsų paskelbtas veiklas mato mokiniai, o po veiklos galite patvirtinti jų valandas.\n\nJūsų erdvė: {link}"],
         'en' => ['Your organisation is approved', "Hello {name},\n\n\"{place}\" is now approved on Voluntis. Students can see your published activities, and after each activity you can confirm their hours.\n\nYour space: {link}"],
