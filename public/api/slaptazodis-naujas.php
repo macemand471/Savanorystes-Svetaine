@@ -37,6 +37,10 @@ try {
         $pdo->rollBack();
         json_response(['ok' => false, 'error' => 'reset.errorLink'], 422);
     }
+    if (weak_password($password, $reset['email'])) {
+        $pdo->rollBack(); // nuoroda lieka galioti, galima įrašyti kitą slaptažodį
+        json_response(['ok' => false, 'errors' => ['password' => 'register.errorPasswordWeak']], 422);
+    }
 
     $pdo->prepare('UPDATE users SET password_hash = ? WHERE id = ?')
         ->execute([password_hash($password, PASSWORD_DEFAULT), $reset['user_id']]);

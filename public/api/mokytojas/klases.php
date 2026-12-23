@@ -19,6 +19,10 @@ try {
     if ($user['role'] === 'teacher' && !teacher_approved((int) $user['id'])) {
         json_response(['ok' => false, 'error' => 'tch.notApproved'], 403);
     }
+    // Nepatvirtintai mokyklai (ar kai komanda patvirtinimą atšaukė) – tuščias sąrašas.
+    if ($user['role'] === 'school' && !school_approved((int) $user['id'])) {
+        json_response(['ok' => true, 'classes' => []]);
+    }
     json_response(['ok' => true, 'classes' => teacher_classes((int) $user['id'])]);
 } catch (Throwable $error) {
     log_error('mokytojas/klases.php: ' . $error->getCode());

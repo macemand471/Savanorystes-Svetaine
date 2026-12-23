@@ -48,7 +48,9 @@ jobs:
         run: bash scripts/zemelapis.sh
       - run: npm run build
       - name: Įkelti dist/ per FTP
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        # Versija nurodyta tiksliu commit (v4.3.5): veiksmas gauna FTP slaptažodį, o žymę (tag) jo autorius
+        # ar įsilaužėlis galėtų perkelti prie kito kodo.
+        uses: SamKirkland/FTP-Deploy-Action@8e83cea8672e3fbcbb9fdafff34debf6ae4c5f65
         with:
           server: ${{ secrets.HOSTINGER_FTP_SERVER }}
           username: ${{ secrets.HOSTINGER_FTP_USERNAME }}

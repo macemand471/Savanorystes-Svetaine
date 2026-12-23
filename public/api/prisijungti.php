@@ -27,7 +27,7 @@ if ($errors) {
 }
 
 try {
-    if (login_blocked($email)) {
+    if (!login_attempt_allowed($email)) {
         json_response(['ok' => false, 'error' => 'login.errorTooMany'], 429);
     }
 
@@ -37,10 +37,12 @@ try {
     $stmt->execute([$email]);
     $user = $stmt->fetch();
 
-    // password_verify kviečiame visada (net kai vartotojo nėra), kad laikas būtų vienodas.
-    $valid = password_verify($password, $user['password_hash'] ?? DUMMY_PASSWORD_HASH) && $user;
-    if (!$valid) {
-        record_failed_login($email);
+    // Kai vartotojo nėra, slaptažodį vis tiek sumaišome: atsakymas užtrunka tiek pat, todėl pagal laiką
+    // neatspėsi, kurie el. paštai užregistruoti (net jei nauja PHP versija maišo lėčiau).
+    if (!$user) {
+        password_hash($password, PASSWORD_DEFAULT);
+    }
+    if (!$user || !password_verify($password, $user['password_hash'])) {
         json_response(['ok' => false, 'error' => 'login.errorWrong'], 401);
     }
 

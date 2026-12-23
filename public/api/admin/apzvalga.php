@@ -71,12 +71,15 @@ try {
             'email' => $r['email'],
             'createdAt' => $r['created_at'],
             'approvedAt' => $r['approved_at'],
-            'schoolConfirmed' => $r['school_status'] === 'confirmed',
+            'schoolConfirmed' => (bool) $r['school_confirmed'],
         ], $pdo->query(
-            "SELECT t.user_id, t.school_name, t.approved_at, t.school_status,
+            // Mokyklos patvirtinimas galioja tik tol, kol patvirtinta pati mokykla (kaip teacher_approved()).
+            "SELECT t.user_id, t.school_name, t.approved_at,
+                    t.school_status <=> 'confirmed' AND s.approved_at IS NOT NULL AS school_confirmed,
                     u.first_name, u.last_name, u.email, u.created_at
              FROM teachers t JOIN users u ON u.id = t.user_id
-             ORDER BY t.approved_at IS NOT NULL OR t.school_status <=> 'confirmed', u.created_at DESC
+             LEFT JOIN schools s ON s.id = t.school_id
+             ORDER BY t.approved_at IS NOT NULL OR school_confirmed, u.created_at DESC
              LIMIT " . ADMIN_LIST_LIMIT
         )->fetchAll());
     }

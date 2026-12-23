@@ -68,7 +68,7 @@ function valid_class_code(string $code): bool
 function validate_class(array $input, bool $withDetails): array
 {
     $errors = [];
-    $name = trim((string) ($input['name'] ?? ''));
+    $name = is_string($input['name'] ?? null) ? trim($input['name']) : '';
     if ($name === '' || mb_strlen($name) > CLASS_NAME_MAX) {
         $errors['className'] = 'teachers.errorClass';
     }
@@ -80,7 +80,7 @@ function validate_class(array $input, bool $withDetails): array
         if (!$isNumber || $hours <= 0 || $hours > CLASS_HOURS_MAX || fmod($hours * 2, 1) !== 0.0) {
             $errors['requiredHours'] = 'tch.errorNorm';
         }
-        $description = trim((string) ($input['description'] ?? ''));
+        $description = is_string($input['description'] ?? null) ? trim($input['description']) : '';
         if (mb_strlen($description) > CLASS_DESCRIPTION_MAX) {
             $errors['description'] = 'tch.errorClassDescription';
         }

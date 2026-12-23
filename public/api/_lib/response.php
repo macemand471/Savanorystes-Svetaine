@@ -2,6 +2,10 @@
 // Bendros užklausų ir atsakymų funkcijos visiems api/ failams.
 declare(strict_types=1);
 
+// PHP klaidų naršyklei niekada nerodome (jose būna failų kelių ir duomenų bazės vartotojas), tik rašome į žurnalą.
+ini_set('display_errors', '0');
+ini_set('log_errors', '1');
+
 /** Išsiunčia JSON ir baigia darbą. */
 function json_response(array $data, int $status = 200): never
 {

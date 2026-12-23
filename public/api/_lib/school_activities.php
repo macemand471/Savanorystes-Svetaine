@@ -102,7 +102,8 @@ function validate_school_activity(array $input, array $allowedIds): array
 
 /**
  * Kurios mokyklos (schools.id) klases vartotojas mato veiklos formoje:
- * mokyklai – jos pačios, mokytojui – tos, kuri jį patvirtino. null – mokyklos nėra.
+ * mokyklai – jos pačios, mokytojui – tos, kuri jį patvirtino. null – mokyklos nėra arba komanda jos
+ * nepatvirtino (tada matomos tik savos klasės).
  */
 function user_school_id(array $user): ?int
 {
@@ -110,9 +111,12 @@ function user_school_id(array $user): ?int
         return null; // dar nėra ryšio tarp mokytojų ir mokyklų
     }
     if ($user['role'] === 'school') {
-        $stmt = db()->prepare('SELECT id FROM schools WHERE user_id = ?');
+        $stmt = db()->prepare('SELECT id FROM schools WHERE user_id = ? AND approved_at IS NOT NULL');
     } else {
-        $stmt = db()->prepare("SELECT school_id FROM teachers WHERE user_id = ? AND school_status = 'confirmed'");
+        $stmt = db()->prepare(
+            "SELECT s.id FROM teachers t JOIN schools s ON s.id = t.school_id
+             WHERE t.user_id = ? AND t.school_status = 'confirmed' AND s.approved_at IS NOT NULL"
+        );
     }
     $stmt->execute([$user['id']]);
     $id = $stmt->fetchColumn();

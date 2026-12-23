@@ -47,8 +47,14 @@ export async function logOut() {
  */
 export function safeNextPath(value) {
   if (typeof value !== 'string' || !value.startsWith('/')) return '/';
-  if (value.startsWith('//') || value.includes('\\')) return '/';
-  return value;
+  // Tikriname taip, kaip adresą supras naršyklė: „//blogas.lt“, „/\blogas.lt“ ar „/<tabuliacija>/blogas.lt“
+  // jai yra kita svetainė.
+  const home = 'https://voluntis.lt';
+  try {
+    return new URL(value, home).origin === home ? value : '/';
+  } catch {
+    return '/';
+  }
 }
 
 /**

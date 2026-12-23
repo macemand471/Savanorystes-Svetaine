@@ -6,6 +6,8 @@ declare(strict_types=1);
 
 const MAIL_TEMPLATES = [
     // --- Patvirtinimai: siunčiami iškart po veiksmo ---
+    // „welcome_“ laiškuose nerašome nieko, ką įvedė žmogus formoje (išskyrus vardą iš raidžių): registruojantis
+    // galima nurodyti svetimą el. paštą, tad kitaip Voluntis vardu būtų galima išsiųsti bet kokią nuorodą.
     'welcome_student' => [
         'lt' => ['Sveikas prisijungęs prie Voluntis', "Labas, {name},\n\nTavo Voluntis paskyra sukurta. Čia rasi socialinės-pilietinės veiklos Vilniuje, į jas užsirašysi ir matysi savo patvirtintas valandas.\n\nTavo erdvė: {link}"],
         'en' => ['Welcome to Voluntis', "Hi {name},\n\nYour Voluntis account is ready. Find community activities in Vilnius, sign up and see your confirmed hours.\n\nYour space: {link}"],
@@ -15,12 +17,12 @@ const MAIL_TEMPLATES = [
         'en' => ['Your Voluntis account is ready', "Hello {name},\n\nYour teacher account has been created. Before you can create classes, your school or the Voluntis team needs to approve it. We will email you when that happens.\n\nYour space: {link}"],
     ],
     'welcome_organization' => [
-        'lt' => ['Gavome jūsų organizacijos registraciją', "Sveiki, {name},\n\nGavome „{place}“ registraciją. Voluntis komanda patikrins organizacijos duomenis ir parašys, kai paskyra bus patvirtinta. Kol laukiate, jau galite ruošti veiklų juodraščius.\n\nJūsų erdvė: {link}"],
-        'en' => ['We received your organisation registration', "Hello {name},\n\nWe received the registration of \"{place}\". The Voluntis team will check it and email you once it is approved. Meanwhile you can already prepare activity drafts.\n\nYour space: {link}"],
+        'lt' => ['Gavome jūsų organizacijos registraciją', "Sveiki, {name},\n\nGavome jūsų organizacijos registraciją. Voluntis komanda patikrins organizacijos duomenis ir parašys, kai paskyra bus patvirtinta. Kol laukiate, jau galite ruošti veiklų juodraščius.\n\nJūsų erdvė: {link}"],
+        'en' => ['We received your organisation registration', "Hello {name},\n\nWe received your organisation registration. The Voluntis team will check it and email you once it is approved. Meanwhile you can already prepare activity drafts.\n\nYour space: {link}"],
     ],
     'welcome_school' => [
-        'lt' => ['Gavome jūsų mokyklos registraciją', "Sveiki, {name},\n\nGavome „{place}“ registraciją. Voluntis komanda ją patikrins ir parašys, kai paskyra bus patvirtinta.\n\nJūsų erdvė: {link}"],
-        'en' => ['We received your school registration', "Hello {name},\n\nWe received the registration of \"{place}\". The Voluntis team will check it and email you once it is approved.\n\nYour space: {link}"],
+        'lt' => ['Gavome jūsų mokyklos registraciją', "Sveiki, {name},\n\nGavome jūsų mokyklos registraciją. Voluntis komanda ją patikrins ir parašys, kai paskyra bus patvirtinta.\n\nJūsų erdvė: {link}"],
+        'en' => ['We received your school registration', "Hello {name},\n\nWe received your school registration. The Voluntis team will check it and email you once it is approved.\n\nYour space: {link}"],
     ],
     'approved_organization' => [
         'lt' => ['Jūsų organizacija patvirtinta', "Sveiki, {name},\n\n„{place}“ patvirtinta Voluntis platformoje. Dabar jūsų paskelbtas veiklas mato mokiniai, o po veiklos galite patvirtinti jų valandas.\n\nJūsų erdvė: {link}"],

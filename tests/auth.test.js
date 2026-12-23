@@ -38,6 +38,10 @@ describe('safeNextPath', () => {
     expect(safeNextPath('https://blogas.lt')).toBe('/');
     expect(safeNextPath('//blogas.lt')).toBe('/');
     expect(safeNextPath('/\\blogas.lt')).toBe('/');
+    // Naršyklė tabuliaciją ir naują eilutę adrese praleidžia, todėl tai – „//blogas.lt“.
+    expect(safeNextPath('/\t/blogas.lt')).toBe('/');
+    expect(safeNextPath('/\n/blogas.lt')).toBe('/');
+    expect(safeNextPath('/mokinys?kodas=K7B4QX#klase')).toBe('/mokinys?kodas=K7B4QX#klase');
   });
 });
 

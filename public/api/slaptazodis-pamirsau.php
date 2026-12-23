@@ -5,7 +5,7 @@
 declare(strict_types=1);
 
 require __DIR__ . '/_lib/auth.php';
-require __DIR__ . '/_lib/mail.php';
+require __DIR__ . '/_lib/mail_queue.php';
 require __DIR__ . '/_lib/rate_limit.php';
 require __DIR__ . '/_lib/validate.php';
 
@@ -39,7 +39,7 @@ rate_limit_record(ip_bucket('reset'));
 
 try {
     $pdo = db();
-    $stmt = $pdo->prepare('SELECT id, first_name FROM users WHERE email = ?');
+    $stmt = $pdo->prepare('SELECT id, email, first_name FROM users WHERE email = ?');
     $stmt->execute([$email]);
     $user = $stmt->fetch();
 
@@ -57,15 +57,28 @@ try {
             )->execute([$user['id'], hash('sha256', $token)]);
 
             $link = site_url() . '/slaptazodis?token=' . $token;
-            if (!send_mail($email, reset_subject($lang), reset_body($lang, $user['first_name'], $link))) {
-                log_error('slaptazodis-pamirsau.php: laiško išsiųsti nepavyko');
-            }
+            send_reset_after_response($user['email'], reset_subject($lang), reset_body($lang, $user['first_name'], $link));
         }
     }
     json_response(['ok' => true]);
 } catch (Throwable $error) {
     log_error('slaptazodis-pamirsau.php: ' . $error->getCode()); // be vartotojo duomenų
     json_response(['ok' => false], 500);
+}
+
+/**
+ * Išsiunčia laišką, kai naršyklė jau gavo atsakymą. Pašto serveris atsako tik po sekundės ar kelių,
+ * todėl laukiant pagal atsakymo laiką būtų galima sužinoti, kas užsiregistravęs.
+ * Į eilę (queue_mail) nededame, nes joje laiško tekstas su nuoroda liktų duomenų bazėje.
+ */
+function send_reset_after_response(string $to, string $subject, string $body): void
+{
+    register_shutdown_function(static function () use ($to, $subject, $body): void {
+        finish_browser_response();
+        if (!send_mail($to, $subject, $body)) {
+            log_error('slaptazodis-pamirsau.php: laiško išsiųsti nepavyko');
+        }
+    });
 }
 
 function reset_subject(string $lang): string

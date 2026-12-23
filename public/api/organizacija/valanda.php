@@ -68,13 +68,6 @@ try {
     json_response(['ok' => false], 500);
 }
 
-function organization_is_approved(int $organizationId): bool
-{
-    $stmt = db()->prepare('SELECT approved_at IS NOT NULL FROM organizations WHERE id = ?');
-    $stmt->execute([$organizationId]);
-    return (bool) $stmt->fetchColumn();
-}
-
 function find_registration(int $id): ?array
 {
     $stmt = db()->prepare('SELECT id, activity_id FROM activity_registrations WHERE id = ?');
