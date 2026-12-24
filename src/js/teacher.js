@@ -137,6 +137,8 @@ function renderHead(language) {
   const meta = [schoolName, `${SCHOOL_YEAR} ${t('tch.schoolYear', language)}`].filter(Boolean);
   if (schoolSeesClasses) meta.push(t('tch.schoolSees', language));
   document.querySelector('[data-teacher-meta]').textContent = meta.join(' · ');
+  // Mokyklai čia rodome laukiančius mokytojus – juos suskaičiuoja schoolTeachers.js.
+  if (inSchool) return;
   const { waiting } = teacherTotals(classes);
   // Kol klasės kraunasi, skaičiaus nerodome (kad nešokinėtų iš 0 į tikrą).
   document.querySelector('[data-waiting-count]').textContent = classesLoaded ? String(waiting) : '';

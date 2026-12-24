@@ -123,9 +123,10 @@ export function joinLink(code, origin = globalThis.location?.origin ?? 'https://
 /**
  * Tekstas po laukiančių valandų prašymų skaičiumi, tinkamu linksniu (be paties skaičiaus):
  * 1 – „valandų prašymas laukia jūsų“, 4 – „prašymai laukia“, 12 – „prašymų laukia“.
+ * Mokykla tą patį naudoja laukiantiems mokytojams (baseKey „sch.waiting“).
  */
-export function waitingText(n, language) {
-  return countText(n, 'tch.waiting', language).replace(/^\S+ /, '');
+export function waitingText(n, language, baseKey = 'tch.waiting') {
+  return countText(n, baseKey, language).replace(/^\S+ /, '');
 }
 
 // Gimnazijos klasės romėniškais skaičiais: I gimn. = 9 klasė ... IV gimn. = 12 klasė.

@@ -11,6 +11,7 @@ import { postJson } from './auth.js';
 import { studentStatus } from './progress.js';
 import { deleteClassButton } from './classDelete.js';
 import { loadSchoolClasses } from './schoolClasses.js';
+import { waitingText } from './teacherClasses.js';
 
 // Skilties būsena: 'loading', 'ready', 'needsMigration', 'notApproved' arba 'error'.
 let state = 'loading';
@@ -49,6 +50,19 @@ const fill = (text, values) =>
   Object.entries(values).reduce((out, [key, value]) => out.replace(`{${key}}`, value), text);
 
 // ---------- Piešimas ----------
+
+/**
+ * Kortelė „Šiuo metu“ viršuje: kiek mokytojų laukia mokyklos patvirtinimo. Kol kraunama, skaičiaus
+ * nerodome, o jei sąrašo gauti nepavyko (pvz., mokykla dar nepatvirtinta) – paslepiame visą kortelę.
+ */
+function renderWaitingCount(count, language) {
+  const ready = state === 'ready';
+  document.querySelector('[data-waiting-card]').hidden = !ready && state !== 'loading';
+  document.querySelector('[data-waiting-count]').textContent = ready ? String(count) : '';
+  document.querySelector('[data-waiting-text]').textContent = ready
+    ? waitingText(count, language, 'sch.waiting')
+    : '';
+}
 
 function renderWaiting(list, language) {
   const title = document.querySelector('[data-teachers-waiting-title]');
@@ -198,6 +212,7 @@ export function renderSchoolTeachers(language) {
   else if (teachers.length === 0) messageKey = 'sch.teachersEmpty';
   message.textContent = messageKey ? t(messageKey, language) : '';
   message.hidden = !messageKey;
+  renderWaitingCount(waiting.length, language);
   renderWaiting(state === 'ready' ? waiting : [], language);
   renderConfirmed(state === 'ready' ? confirmed : [], language);
 }

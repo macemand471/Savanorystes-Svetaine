@@ -82,7 +82,7 @@ visas. Tai tik sąsaja: tikrąją apsaugą daro PHP.
   serveris: `student_sees_activity_sql()` faile `_lib/school_activities.php`.
   Kol migracija nepaleista, veikla įrašoma visoms tuo metu esančioms mokyklos klasėms (vėliau sukurtos jos nemato).
 - „Jūsų mokytojai“ (`schoolTeachers.js`): mokytojai, įrašę tokį patį mokyklos pavadinimą. Mokykla juos patvirtina
-  arba atmeta. Patvirtintų mokytojų klases mato tik peržiūrai: mokinio vardas, klasė, patvirtintų valandų suma.
+  arba atmeta. Kiek jų laukia, rodo kortelė „Šiuo metu“ viršuje (mokytojui ten – valandų prašymai). Patvirtintų mokytojų klases mato tik peržiūrai: mokinio vardas, klasė, patvirtintų valandų suma.
 - „Analitika“ (`schoolAnalytics.js`): tik skaičiai, be mokinių vardų. Ribos – `CLASS_STATUS_LIMITS`
   faile `src/js/progress.js`.
 

@@ -165,6 +165,14 @@ describe('laukiančių valandų prašymų tekstas', () => {
     expect(waitingText(1, 'en')).toBe('hour request waiting for you');
     expect(waitingText(5, 'en')).toBe('hour requests waiting for you');
   });
+
+  it('mokyklai tas pats tekstas – apie laukiančius mokytojus', () => {
+    const text = (n, language) => waitingText(n, language, 'sch.waiting');
+    expect(text(0, 'lt')).toBe('mokytojų laukia jūsų patvirtinimo');
+    expect(text(1, 'lt')).toBe('mokytojas laukia jūsų patvirtinimo');
+    expect(text(3, 'lt')).toBe('mokytojai laukia jūsų patvirtinimo');
+    expect(text(1, 'en')).toBe('teacher waiting for your confirmation');
+  });
 });
 
 describe('klasės numeris iš pavadinimo', () => {
