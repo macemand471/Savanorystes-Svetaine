@@ -114,10 +114,14 @@
   color: var(--color-muted);
 }
 
-.v-save {
+.v-actions {
+  display: flex;
+  margin: -10px -10px -10px 0;
+}
+
+.v-action {
   width: 44px;
   height: 44px;
-  margin: -10px -10px -10px 0;
   border: 0;
   border-radius: 50%;
   background: transparent;
@@ -127,17 +131,28 @@
   justify-content: center;
 }
 
-.v-save:hover {
+.v-action:hover {
   background: var(--color-cream);
 }
 
-.v-save .h-icon {
+.v-action .h-icon {
   width: 20px;
   height: 20px;
 }
 
 .v-save[aria-pressed='true'] .h-icon {
   fill: var(--color-accent);
+}
+
+/* „Nuoroda nukopijuota“ po bilieto turiniu. Tuščia vietos neužima, bet lieka ekrano skaitytuvams. */
+.v-share-status {
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.v-share-status:empty {
+  margin-top: -8px;
 }
 
 .v-title {
