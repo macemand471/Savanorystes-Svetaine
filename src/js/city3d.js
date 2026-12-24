@@ -16,6 +16,7 @@ import {
   toXZ,
 } from './cityData.js';
 import { lightAt, pickLights } from './cityLights.js';
+import { createRetry } from './cityRetry.js';
 import { protectFromCopy } from './noCopy.js';
 
 // Rajonų (seniūnijų) pavadinimai žemėlapyje. Tikriniai vardai abiem kalbomis vienodi.
@@ -493,48 +494,89 @@ function lightBuffer(cornerCounts, spots, lights) {
 
 // ---------- Paleidimas ----------
 
+/** Miesto duomenys. Jei nepavyko, kitą kartą siunčiame iš naujo, o pavykus – laikome atmintyje. */
+let cityData = null;
+async function loadData() {
+  if (!cityData) {
+    const response = await fetch(DATA_URL);
+    if (!response.ok) throw new Error(String(response.status));
+    cityData = await response.json();
+  }
+  return cityData;
+}
+
+/** Pakeičia canvas nauju tokiu pat: sugedęs canvas liktų juodas ir WebGL jame nebeveiktų. */
+function freshCanvas(root, selector) {
+  const old = root.querySelector(selector);
+  const canvas = old.cloneNode();
+  old.replaceWith(canvas);
+  return canvas;
+}
+
 /**
  * Paleidžia 3D žemėlapį sekcijoje `root` (joje yra canvas[data-city-gl] ir canvas[data-city-labels]).
  * `status` – elementas pranešimams („Kraunamas…“ arba klaida).
+ * Sugedus (dingo WebGL kontekstas, neatsisiuntė duomenys) žemėlapis paleidžiamas iš naujo:
+ * kelis kartus po pauzės ir kaskart, kai žmogus vėl atslenka iki jo.
  */
-export async function startCity(root, status) {
-  const canvas = root.querySelector('[data-city-gl]');
-  const labelCanvas = root.querySelector('[data-city-labels]');
-  protectFromCopy(canvas, labelCanvas);
+export function startCity(root, status) {
+  let state = 'loading'; // loading | ready | failed
+  let stopDrawing = null;
+
   const say = (key) => {
     status.dataset.i18n = key;
     status.textContent = key ? t(key, getLang()) : '';
     status.hidden = !key;
   };
 
-  const gl = canvas.getContext('webgl2', { antialias: true, alpha: false });
-  if (!gl) {
-    say('home.city.noWebgl');
-    root.classList.add('is-static');
-    return;
-  }
-  say('home.city.loading');
-  let data;
-  try {
-    const response = await fetch(DATA_URL);
-    if (!response.ok) throw new Error(String(response.status));
-    data = await response.json();
-  } catch {
-    say('home.city.error');
-    root.classList.add('is-static');
-    return;
-  }
-  try {
-    draw(root, canvas, labelCanvas, gl, data);
-    say('');
-    root.classList.add('is-ready');
-  } catch (error) {
-    console.error(error);
-    say('home.city.error');
-    root.classList.add('is-static');
-  }
+  const start = async () => {
+    state = 'loading';
+    const canvas = freshCanvas(root, '[data-city-gl]');
+    const labelCanvas = freshCanvas(root, '[data-city-labels]');
+    protectFromCopy(canvas, labelCanvas);
+    // Pranešimai iš seno, jau pakeisto canvas mūsų nebedomina.
+    const isCurrent = () => canvas.isConnected;
+    canvas.addEventListener('webglcontextlost', () => {
+      if (isCurrent()) fail('home.city.error');
+    });
+
+    const gl = canvas.getContext('webgl2', { antialias: true, alpha: false });
+    if (!gl) {
+      fail('home.city.noWebgl');
+      return;
+    }
+    say('home.city.loading');
+    try {
+      const data = await loadData();
+      if (!isCurrent()) return;
+      stopDrawing = draw(root, canvas, labelCanvas, gl, data);
+      state = 'ready';
+      say('');
+    } catch (error) {
+      console.error(error);
+      if (isCurrent()) fail('home.city.error');
+    }
+  };
+  const retry = createRetry(start);
+
+  const fail = (key) => {
+    state = 'failed';
+    stopDrawing?.();
+    stopDrawing = null;
+    // Vietoj juodo stačiakampio lieka žalias sekcijos fonas.
+    freshCanvas(root, '[data-city-gl]');
+    freshCanvas(root, '[data-city-labels]');
+    const willRetry = retry.later();
+    say(willRetry && key === 'home.city.error' ? 'home.city.loading' : key);
+  };
+
+  start();
+  new IntersectionObserver((entries) => {
+    if (entries.at(-1).isIntersecting && state === 'failed') retry.now();
+  }).observe(root);
 }
 
+/** Piešia miestą, kol iškviečiama grąžinta funkcija (ji sustabdo piešimą). */
 function draw(root, canvas, labelCanvas, gl, data) {
   const reduce = prefersReducedMotion();
   const ctx = labelCanvas.getContext('2d');
@@ -636,8 +678,9 @@ function draw(root, canvas, labelCanvas, gl, data) {
     pointer.y = event.clientY - rect.top;
     pointer.inside = event.pointerType === 'mouse';
   };
+  const onLeave = () => (pointer.inside = false);
   root.addEventListener('pointermove', onMove, { passive: true });
-  root.addEventListener('pointerleave', () => (pointer.inside = false));
+  root.addEventListener('pointerleave', onLeave);
 
   // Dydis: canvas pikselių tiek, kiek ekrane (ryškiuose ekranuose – iki 2 kartų daugiau)
   let W = 1;
@@ -655,13 +698,18 @@ function draw(root, canvas, labelCanvas, gl, data) {
   resize();
   // Pakeitus canvas dydį, jo vaizdas išsivalo (tampa juodas). Todėl iškart nupiešiame iš naujo,
   // kitaip vienam kadrui sumirga juodai. `frame` aprašyta žemiau, bet čia ji kviečiama tik vėliau.
-  new ResizeObserver(() => {
+  const resizeObserver = new ResizeObserver(() => {
     resize();
     if (visible) frame((performance.now() - startTime) / 1000);
-  }).observe(root);
+  });
+  resizeObserver.observe(root);
   // Kai sekcija nematoma (nuslinkus žemyn), nepiešiame – taupome bateriją.
   let visible = true;
-  new IntersectionObserver((entries) => (visible = entries[0].isIntersecting)).observe(root);
+  // Greitai nuslinkus ir grįžus pranešimai ateina keli iš karto – galioja paskutinis.
+  const visibleObserver = new IntersectionObserver((entries) => {
+    visible = entries.at(-1).isIntersecting;
+  });
+  visibleObserver.observe(root);
 
   // Kur baigiasi tekstas (pikseliais nuo sekcijos viršaus). Telefone miestas – žemiau jo.
   const copy = root.querySelector('.h-city-copy');
@@ -790,11 +838,20 @@ function draw(root, canvas, labelCanvas, gl, data) {
     drawLabels(ctx, VP, target, time, { W, H, DPR, wide });
   };
 
+  let nextFrame = 0;
   const step = () => {
-    requestAnimationFrame(step);
+    nextFrame = requestAnimationFrame(step);
     if (visible) frame((performance.now() - startTime) / 1000);
   };
   step();
+
+  return () => {
+    cancelAnimationFrame(nextFrame);
+    resizeObserver.disconnect();
+    visibleObserver.disconnect();
+    root.removeEventListener('pointermove', onMove);
+    root.removeEventListener('pointerleave', onLeave);
+  };
 }
 
 /** Rajonų pavadinimai – paprastas 2D tekstas virš 3D vaizdo. */
