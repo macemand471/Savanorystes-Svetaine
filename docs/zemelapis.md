@@ -9,6 +9,9 @@ Kiekviename rajone 1–2 vietose lėtai įsižiebia ir prigęsta keli pastatai �
 Vietos parenkamos pagal sėklą, todėl visada tos pačios. Tai dekoracija, ne tikros veiklos. Sumažinus judesį
 žiburiai šviečia nemirgėdami.
 
+Naršyklė gali atimti WebGL kontekstą (pvz. persikrovus vaizdo tvarkyklei). Tada žemėlapis pasileidžia iš naujo:
+kelis kartus po pauzės (`src/js/cityRetry.js`) ir kaskart, kai žmogus vėl atslenka iki jo.
+
 ## Mokinio žemėlapis (`/mokinys/zemelapis`)
 
 - MapLibre GL: `src/js/cityMap.js`, puslapis – `src/js/studentMap.js`, stilius – `src/js/detailedMapStyle.js`.
