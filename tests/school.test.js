@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { homeFor } from '../src/js/auth.js';
-import { areaRedirect, areaSwitchLink } from '../src/js/layout.js';
+import { areaRedirect, areaSwitchHref } from '../src/js/layout.js';
 import { schoolWaitsApproval } from '../src/js/schoolActivities.js';
 
 describe('mokyklos erdvė', () => {
@@ -17,10 +17,7 @@ describe('mokyklos erdvė', () => {
   });
 
   it('viešame puslapyje mokyklai rodoma nuoroda „Valdymo skydelis“ į /mokykla', () => {
-    expect(areaSwitchLink({ role: 'school' }, false)).toEqual({
-      href: '/mokykla',
-      key: 'nav.controlPanel',
-    });
+    expect(areaSwitchHref({ role: 'school' }, false)).toBe('/mokykla');
   });
 
   it('pranešimas „dar tikrina komanda“ – tik nepatvirtintai mokyklai', () => {

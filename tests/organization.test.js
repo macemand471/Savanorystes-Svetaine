@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { areaRedirect, areaSwitchLink } from '../src/js/layout.js';
+import { areaRedirect, areaSwitchHref } from '../src/js/layout.js';
 
 describe('organizacijos erdvė', () => {
   it('neprisijungusį siunčia prisijungti, kitą rolę – į pradžią', () => {
@@ -12,14 +12,14 @@ describe('organizacijos erdvė', () => {
 });
 
 describe('valdymo skydelio nuoroda viršuje', () => {
-  it('viešame puslapyje veda į savo erdvę, erdvėje – į svetainę', () => {
+  it('viešame puslapyje veda į savo erdvę, erdvėje nerodoma', () => {
     const org = { role: 'organization' };
-    expect(areaSwitchLink(org, false)).toEqual({ href: '/organizacija', key: 'nav.controlPanel' });
-    expect(areaSwitchLink(org, true)).toEqual({ href: '/', key: 'nav.toSite' });
+    expect(areaSwitchHref(org, false)).toBe('/organizacija');
+    expect(areaSwitchHref(org, true)).toBeNull();
   });
 
   it('nerodoma neprisijungusiam, be erdvės ir mokinio erdvėje', () => {
-    expect(areaSwitchLink(null, false)).toBeNull();
-    expect(areaSwitchLink({ role: 'student' }, true, true)).toBeNull();
+    expect(areaSwitchHref(null, false)).toBeNull();
+    expect(areaSwitchHref({ role: 'student' }, true)).toBeNull();
   });
 });

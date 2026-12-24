@@ -14,7 +14,7 @@ import {
   withoutQuestion,
   withoutUser,
 } from '../src/js/admin.js';
-import { areaRedirect, areaSwitchLink, showAdminLink } from '../src/js/layout.js';
+import { areaRedirect, areaSwitchHref, showAdminLink } from '../src/js/layout.js';
 import { homeFor } from '../src/js/auth.js';
 
 const users = [
@@ -139,9 +139,9 @@ describe('administratoriaus skydelis', () => {
     expect(showAdminLink(admin, 'admin')).toBe(false);
     expect(showAdminLink({ role: 'teacher' }, undefined)).toBe(false);
     expect(showAdminLink(null, undefined)).toBe(false);
-    // Viešame puslapyje antro „Valdymo skydelis“ mygtuko nebereikia, skydelyje – „Į svetainę“.
-    expect(areaSwitchLink(admin, false)).toBeNull();
-    expect(areaSwitchLink(admin, true)).toEqual({ href: '/', key: 'nav.toSite' });
+    // Viešame puslapyje antro „Valdymo skydelis“ mygtuko nebereikia, skydelyje jo irgi nėra.
+    expect(areaSwitchHref(admin, false)).toBeNull();
+    expect(areaSwitchHref(admin, true)).toBeNull();
   });
 });
 

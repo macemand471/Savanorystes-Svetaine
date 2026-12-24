@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { applyTranslations, messages, setLang } from '../src/js/i18n.js';
+import { homeRedirect } from '../src/js/auth.js';
 import {
   headerFade,
   isHeaderOverMap,
@@ -111,6 +112,37 @@ describe('viršus', () => {
     expect(document.documentElement.lang).toBe('en');
     expect(header.querySelector('.h-menu-btn span').textContent).toBe(messages.en['nav.menu']);
     setLang('lt');
+  });
+});
+
+describe('erdvės meniu', () => {
+  it('paskutinis punktas – „Pagrindinis puslapis“, o viršuje jo nėra', () => {
+    document.body.innerHTML =
+      '<header data-site-header></header><main hidden></main><footer data-site-footer></footer>';
+    document.body.dataset.area = 'school';
+    setupPage({ page: 'klases', render: () => {} });
+    delete document.body.dataset.area;
+    const last = [...document.querySelectorAll('.h-nav > a:not(.h-nav-mobile)')].at(-1);
+    expect(last.getAttribute('href')).toBe('/');
+    expect(last.textContent).toBe(messages.lt['nav.mainPage']);
+    expect(document.querySelector('.h-area-links a[href="/"]')).toBeNull();
+  });
+});
+
+describe('pagrindinis puslapis prisijungusiam', () => {
+  const origin = 'https://voluntis.lt';
+
+  it('atidarius adresą ar atėjus iš kitos svetainės – į savo skydelį', () => {
+    expect(homeRedirect({ role: 'student' }, '', origin)).toBe('/mokinys');
+    expect(homeRedirect({ role: 'teacher' }, '', origin)).toBe('/mokytojas');
+    expect(homeRedirect({ role: 'school' }, 'https://www.google.com/', origin)).toBe('/mokykla');
+    expect(homeRedirect({ role: 'organization' }, '', origin)).toBe('/organizacija');
+    expect(homeRedirect({ role: 'admin' }, '', origin)).toBe('/admin');
+  });
+
+  it('paspaudus nuorodą pačioje svetainėje arba neprisijungus – lieka pagrindiniame', () => {
+    expect(homeRedirect({ role: 'school' }, `${origin}/mokykla`, origin)).toBeNull();
+    expect(homeRedirect(null, '', origin)).toBeNull();
   });
 });
 
