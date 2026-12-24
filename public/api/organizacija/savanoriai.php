@@ -10,9 +10,6 @@ declare(strict_types=1);
 
 require __DIR__ . '/../_lib/organizacija.php';
 
-/** Kiek mėnesių organizacija mato savanorį po paskutinės jo veiklos. */
-const VOLUNTEER_KEEP_MONTHS = 12;
-
 require_method('GET');
 
 try {
@@ -31,7 +28,7 @@ try {
     $gradeColumn = $hasStudents ? 's.grade' : 'NULL';
     $studentsJoin = $hasStudents ? 'LEFT JOIN students s ON s.user_id = u.id' : '';
 
-    $since = date('Y-m-d', strtotime('-' . VOLUNTEER_KEEP_MONTHS . ' months'));
+    $since = volunteers_visible_since();
     // Tik paskelbtos, neatšauktos šios organizacijos veiklos per paskutinius 12 mėn. (ir būsimos).
     $stmt = db()->prepare(
         "SELECT r.student_id, r.status, r.hours, u.first_name, u.last_name, $gradeColumn AS grade,
