@@ -1391,6 +1391,16 @@
   }
 }
 
+/* „Prisijungti“ šalia pagrindinio mygtuko: tamsus fonas, kad tekstas būtų įskaitomas ant žemėlapio */
+.h-city [data-home-login] {
+  background: color-mix(in srgb, var(--city-bg) 80%, transparent);
+}
+
+/* .h-btn turi savo display, todėl paslėptą mygtuką slepiame aiškiai */
+.h-city [data-home-login][hidden] {
+  display: none;
+}
+
 /* Pagrindinis mygtukas „Rasti veiklą rajone“: užvedus pelę arba pasiekus klaviatūra
    jis pakyla, atsiranda švelnus geltonas šešėlis, o rodyklė pasislenka į dešinę. */
 .home .h-btn-lift {

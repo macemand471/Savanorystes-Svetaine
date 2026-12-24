@@ -7,7 +7,8 @@ visas. Tai tik sąsaja: tikrąją apsaugą daro PHP.
 ## Vieši puslapiai
 
 - `/` – viršuje 3D Vilnius (žr. [zemelapis.md](zemelapis.md)). Kairėje slinkimo juosta su lapeliais
-  (`scroll-progress.js`, nuo 1280 px).
+  (`scroll-progress.js`, nuo 1280 px). Šalia „Rasti veiklą rajone“ – „Prisijungti“, matomas tik svečiui
+  (`home.js`).
 - `/veiklos` – tik paskelbtos, neatšauktos, neįvykusios ir patvirtintų organizacijų veiklos iš `/api/veiklos.php`.
   Kol jų nėra, rodoma „Kol kas veiklų nėra“. `?category=animals` pažymi sritį.
   Mygtukas „Išsaugotos“ rodo tik žyme pažymėtas veiklas; jos saugomos tik šioje naršyklėje (`voluntis-saved`).
