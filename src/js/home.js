@@ -6,7 +6,7 @@ import '../styles/home.css';
 import { districts, categories } from '../data/catalog.js';
 import { districtShapes, MAP_VIEWBOX } from '../data/vilniusMap.js';
 import { countText, getLang, t } from './i18n.js';
-import { el, icon, setupPage } from './layout.js';
+import { el, getCurrentUser, icon, setupPage } from './layout.js';
 import { filterOpportunities, formatDate, searchUrl } from './filter.js';
 import { prefersReducedMotion, replayClass, setupReveal } from './motion.js';
 import { fetchPublicActivities } from './publicActivities.js';
@@ -589,6 +589,10 @@ if (mapBox) {
 // Citatą paruošiame prieš setupPage, nes jis iškart išverčia tekstus ir kviečia render.
 setupSloganWords();
 setupPage({ page: 'map', render, mapCredit: true });
+// „Prisijungti“ prie pagrindinio mygtuko reikalingas tik svečiui.
+getCurrentUser().then((user) => {
+  document.querySelector('[data-home-login]').hidden = Boolean(user);
+});
 // Slinkimo eigos juosta kairėje – tik pagrindiniame puslapyje.
 setupScrollProgress(document.querySelector('[data-site-header]'));
 
