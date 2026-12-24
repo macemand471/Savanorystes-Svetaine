@@ -101,6 +101,19 @@ export function homeFor(user) {
 }
 
 /**
+ * Kur nukreipti prisijungusį, atidariusį pagrindinį puslapį: iškart į jo skydelį.
+ * Grąžina null (lieka pagrindiniame), jei jis neprisijungęs arba atėjo paspaudęs nuorodą pačioje
+ * svetainėje (pvz. „Pagrindinis puslapis“ meniu ar logotipą) – kitaip jo niekada nepamatytų.
+ * `referrer` – document.referrer: tuščias, kai adresas įrašytas ranka ar atidarytas iš žymelių.
+ */
+export function homeRedirect(user, referrer, origin) {
+  const home = homeFor(user);
+  if (home === '/') return null;
+  const cameFromSite = referrer !== '' && new URL(referrer).origin === origin;
+  return cameFromSite ? null : home;
+}
+
+/**
  * Klasę kuria tik prisijungęs mokytojas savo erdvėje (/mokytojas).
  * Neprisijungusį mygtukas veda į prisijungimą, o po jo – į mokytojo erdvę.
  */

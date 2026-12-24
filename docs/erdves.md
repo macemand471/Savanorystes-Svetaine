@@ -9,6 +9,8 @@ visas. Tai tik sąsaja: tikrąją apsaugą daro PHP.
 - `/` – viršuje 3D Vilnius (žr. [zemelapis.md](zemelapis.md)). Kairėje slinkimo juosta su lapeliais
   (`scroll-progress.js`, nuo 1280 px). Šalia „Rasti veiklą rajone“ – „Prisijungti“, matomas tik svečiui
   (`home.js`).
+  Prisijungęs vartotojas, atidaręs voluntis.lt, iškart nukreipiamas į savo skydelį (`homeRedirect`, `auth.js`).
+  Atėjus per nuorodą pačioje svetainėje (pagal `document.referrer`) nenukreipiama.
 - `/veiklos` – tik paskelbtos, neatšauktos, neįvykusios ir patvirtintų organizacijų veiklos iš `/api/veiklos.php`.
   Kol jų nėra, rodoma „Kol kas veiklų nėra“. `?category=animals` pažymi sritį.
   Mygtukas „Išsaugotos“ rodo tik žyme pažymėtas veiklas; jos saugomos tik šioje naršyklėje (`voluntis-saved`).
@@ -20,13 +22,14 @@ visas. Tai tik sąsaja: tikrąją apsaugą daro PHP.
 - Švarius adresus (`/veiklos` vietoj `/veiklos.html`) ir HTTPS tvarko `public/.htaccess`. Paieškai ir
   pasidalijimui – `public/robots.txt`, `public/sitemap.xml`, `public/og.jpg`.
 - Meniu visur – šoninis skydelis po mygtuku „Meniu“, jo apačioje kalba (`src/js/settings.js`). Erdvių punktai
-  kompiuteryje matomi ir viršuje (`.h-area-links`).
+  kompiuteryje matomi ir viršuje (`.h-area-links`). Paskutinis kiekvienos erdvės meniu punktas –
+  „Pagrindinis puslapis“ (tik skydelyje).
 - Apačia – `src/data/footer.js`: tik tikri duomenys, be tarpinių tekstų.
 - Visi `<select>` automatiškai pakeičiami mūsų sąrašu (`src/js/select.js`). Animacijos – `src/js/motion.js`.
 
 ## Mokinys (`/mokinys`)
 
-- Meniu tik trys punktai: veiklos, žemėlapis, profilis su valandomis.
+- Meniu tik trys erdvės punktai: veiklos, žemėlapis, profilis su valandomis (ir bendras „Pagrindinis puslapis“).
 - Užsirašo ir atsisako per `/api/mokinys/registracija.php` (tikrinamos laisvos vietos ir sutikimas), savo veiklas
   mato iš `/api/mokinys/veiklos.php`.
 - Valandų norma – jo klasės, kurią nustato mokytojas (`requiredHoursFor` faile `src/js/studentSignup.js`).

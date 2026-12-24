@@ -3,6 +3,7 @@
 import '../styles/base.css';
 import '../styles/pages.css';
 import '../styles/home.css';
+import { homeRedirect } from './auth.js';
 import { districts, categories } from '../data/catalog.js';
 import { districtShapes, MAP_VIEWBOX } from '../data/vilniusMap.js';
 import { countText, getLang, t } from './i18n.js';
@@ -591,6 +592,12 @@ setupSloganWords();
 setupPage({ page: 'map', render, mapCredit: true });
 // „Prisijungti“ prie pagrindinio mygtuko reikalingas tik svečiui.
 getCurrentUser().then((user) => {
+  // replace – kad mygtukas „Atgal“ skydelyje negrąžintų čia ir vėl nenukreiptų.
+  const dashboard = homeRedirect(user, document.referrer, globalThis.location.origin);
+  if (dashboard) {
+    globalThis.location.replace(dashboard);
+    return;
+  }
   document.querySelector('[data-home-login]').hidden = Boolean(user);
 });
 // Slinkimo eigos juosta kairėje – tik pagrindiniame puslapyje.

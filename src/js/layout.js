@@ -86,6 +86,9 @@ const AREAS = {
   admin: { role: 'admin', home: '/admin', links: ADMIN_NAV_LINKS },
 };
 
+/** Paskutinis kiekvienos erdvės meniu punktas. Pagrindinis čia nenukreipia atgal (žr. homeRedirect). */
+const MAIN_PAGE_LINK = { href: '/', key: 'nav.mainPage', page: 'pagrindinis' };
+
 /** Kurios erdvės puslapis tai yra (AREAS įrašas) arba null, jei paprastas viešas puslapis. */
 function currentArea(doc = document) {
   return AREAS[currentAreaKey(doc)] ?? null;
@@ -339,7 +342,7 @@ function buildHeader(header, activePage) {
   const nav = el('nav', 'h-nav');
   nav.id = 'meniu';
   nav.dataset.i18nLabel = 'nav.main';
-  for (const link of area ? area.links : NAV_LINKS) {
+  for (const link of area ? [...area.links, MAIN_PAGE_LINK] : NAV_LINKS) {
     const a = el('a');
     a.href = link.href;
     const text = el('span');
@@ -382,8 +385,8 @@ function buildHeader(header, activePage) {
   logout.type = 'button';
   logout.dataset.logout = '';
 
-  // „Valdymo skydelis“ (viešuose puslapiuose) arba „Į svetainę“ (savo erdvėje).
-  // Adresą ir tekstą nustato showAccount, kai žinome, kas prisijungęs.
+  // „Valdymo skydelis“ – tik viešuose puslapiuose (erdvėse į pagrindinį veda meniu punktas).
+  // Adresą nustato showAccount, kai žinome, kas prisijungęs.
   const areaSwitch = headerButton('a', 'nav.controlPanel', 'user');
   areaSwitch.classList.add('h-btn-line');
   areaSwitch.dataset.areaSwitch = '';
@@ -653,7 +656,7 @@ function navItem(tag, key, auth, href, current = false) {
   return node;
 }
 
-/** Telefono meniu punktas „Valdymo skydelis“ / „Į svetainę“ (žr. updateAreaSwitch). */
+/** Telefono meniu punktas „Valdymo skydelis“ (žr. updateAreaSwitch). */
 function areaSwitchNavItem() {
   const node = navItem('a', 'nav.controlPanel', 'user', '/');
   node.dataset.areaSwitch = '';
@@ -681,27 +684,22 @@ function updateAdminLink(header, user) {
 }
 
 /**
- * Kur veda perjungimo nuoroda: viešame puslapyje – į vartotojo erdvę („Valdymo skydelis“),
- * erdvėje – į pagrindinį puslapį („Į svetainę“). null – nuorodos nerodome
- * (vartotojas be savo erdvės arba mokinio erdvė, kur meniu tik trys punktai).
+ * Kur veda „Valdymo skydelis“ viešame puslapyje: į vartotojo erdvę. null – nuorodos nerodome
+ * (erdvėje, neprisijungusiam arba vartotojui be savo erdvės).
  */
-export function areaSwitchLink(user, inArea, inStudentArea = false) {
+export function areaSwitchHref(user, inArea) {
   const home = homeFor(user);
-  if (!user || home === '/' || inStudentArea) return null;
+  if (inArea || home === '/') return null;
   // Administratoriui viešuose puslapiuose jau rodomas „Administratoriaus skydelis“ (showAdminLink).
-  if (user.role === 'admin' && !inArea) return null;
-  return inArea ? { href: '/', key: 'nav.toSite' } : { href: home, key: 'nav.controlPanel' };
+  if (user.role === 'admin') return null;
+  return home;
 }
 
 function updateAreaSwitch(header, user) {
-  const link = areaSwitchLink(user, Boolean(currentArea()), isStudentArea());
+  const href = areaSwitchHref(user, Boolean(currentArea()));
   for (const node of header.querySelectorAll('[data-area-switch]')) {
-    node.hidden = !link;
-    if (!link) continue;
-    node.href = link.href;
-    const text = node.querySelector('[data-i18n]') ?? node;
-    text.dataset.i18n = link.key;
-    text.textContent = t(link.key, getLang());
+    node.hidden = !href;
+    if (href) node.href = href;
   }
 }
 
