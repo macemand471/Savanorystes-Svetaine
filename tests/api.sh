@@ -454,6 +454,10 @@ grep -q 'Sena veikla' <<<"$vol" && fail "sąraše senesnė nei 12 mėn. veikla: 
 grep -q '@pvz.lt' <<<"$vol" && fail "savanorių sąraše matyti el. paštai"
 grep -q 'student_id\|birth_year\|parent' <<<"$vol" && fail "savanorių sąraše vidiniai duomenys: $vol"
 old_id=$(sql "SELECT id FROM activities WHERE title = 'Sena veikla';")
+curl -sf "$BASE/organizacija/valandos.php" -b "$JAR6" | grep -q 'Sena veikla' && fail "valandų puslapyje senesnė nei 12 mėn. veikla"
+sql "UPDATE organizations SET rules_accepted_at = NOW() WHERE name = 'Valandų NVO';"
+out=$(api organizacija/valanda.php "{\"action\":\"confirmAll\",\"activityId\":$old_id}" "$JAR6")
+[ "$(status "$out")" = 404 ] || fail "patvirtintos senesnės nei 12 mėn. veiklos valandos: $out"
 people=$(curl -sf "$BASE/organizacija/dalyviai.php?id=$old_id" -b "$JAR6")
 grep -q '"hidden":"old"' <<<"$people" && ! grep -q 'Mokinė' <<<"$people" || fail "matomi senesnės nei 12 mėn. veiklos dalyviai: $people"
 sql "UPDATE activities SET cancelled_at = NOW() WHERE id = $future_id;"
