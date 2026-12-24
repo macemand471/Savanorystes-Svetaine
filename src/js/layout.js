@@ -151,6 +151,12 @@ const ICONS = {
   chevron: [['path', { d: 'M7 10l5 5 5-5' }]],
   cross: [['path', { d: 'M6 6l12 12M18 6L6 18' }]],
   bookmark: [['path', { d: 'M7 4h10v16l-5-4-5 4z' }]],
+  share: [
+    ['circle', { cx: 17.5, cy: 5.5, r: 2.5 }],
+    ['circle', { cx: 6.5, cy: 12, r: 2.5 }],
+    ['circle', { cx: 17.5, cy: 18.5, r: 2.5 }],
+    ['path', { d: 'M8.7 10.7l6.6-3.9M8.7 13.3l6.6 3.9' }],
+  ],
   // Vidurinė linija atskira, kad užvedus pelę ją būtų galima sutrumpinti (žr. .h-menu-mid CSS)
   menu: [
     ['path', { d: 'M4 7h16M4 17h16' }],

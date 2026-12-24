@@ -11,6 +11,8 @@ visas. Tai tik sąsaja: tikrąją apsaugą daro PHP.
 - `/veiklos` – tik paskelbtos, neatšauktos, neįvykusios ir patvirtintų organizacijų veiklos iš `/api/veiklos.php`.
   Kol jų nėra, rodoma „Kol kas veiklų nėra“. `?category=animals` pažymi sritį.
   Mygtukas „Išsaugotos“ rodo tik žyme pažymėtas veiklas; jos saugomos tik šioje naršyklėje (`voluntis-saved`).
+  „Dalintis“ (`src/js/share.js`, taip pat mokinio veiklose ir žemėlapyje) siunčia nuorodą `/veiklos?veikla=5`:
+  ji atidaro veiklos langą, o jei veiklos nebėra – tai parašo.
 - `/mokiniams`, `/mokykloms`, `/mokytojams` (instrukcija trimis etapais), `/organizacijoms`. Mokytojų ir
   organizacijų viršuje – pavyzdžiai su animacija: `src/js/heroDemos.js`, duomenys `src/data/heroDemos.js`.
 - `/privatumas`, `/registracija`, `/prisijungti`, `/slaptazodis`, `/tevu-sutikimas`, `/el-pastas`, `404.html`.

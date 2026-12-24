@@ -51,11 +51,12 @@ export function hoursText(hours, lang = 'lt') {
  * Sukuria bilietą. `options`:
  *  - saved: ar veikla išsaugota (žymė)
  *  - onSave(item): paspaudus žymę; jei nėra, žymė nerodoma
+ *  - onShare(item, status): paspaudus „Dalintis“; jei nėra, mygtukas nerodomas. status – vieta pranešimui
  *  - onRegister(item, button): paspaudus „Registruotis“; jei nėra, mygtukas neaktyvus
  *  - registered: ar prisijungęs mokinys jau užsirašęs (mygtukas tada „Užsirašei“)
  */
 export function createTicket(item, lang = 'lt', options = {}) {
-  const { saved = false, registered = false, onSave, onRegister } = options;
+  const { saved = false, registered = false, onSave, onShare, onRegister } = options;
   const card = el('article', `v-ticket v-cat-${item.category}`);
 
   // Kairė dalis su data. Ekrano skaitytuvams data pasakoma pilnai žemiau.
@@ -70,16 +71,29 @@ export function createTicket(item, lang = 'lt', options = {}) {
   const body = el('div', 'v-body');
   const top = el('div', 'v-top');
   top.append(el('span', 'v-area', categories[item.category]?.[lang] ?? item.category));
+  const actions = el('div', 'v-actions');
+  const shareStatus = el('div', 'v-share-status');
+  if (onShare) {
+    const share = el('button', 'v-action v-share');
+    share.type = 'button';
+    share.setAttribute('aria-label', `${t('acts.share', lang)}: ${item.title[lang]}`);
+    share.title = t('acts.share', lang);
+    share.append(icon('share'));
+    share.addEventListener('click', () => onShare(item, shareStatus));
+    shareStatus.setAttribute('role', 'status');
+    actions.append(share);
+  }
   if (onSave) {
-    const mark = el('button', 'v-save');
+    const mark = el('button', 'v-action v-save');
     mark.type = 'button';
     mark.setAttribute('aria-pressed', String(saved));
     mark.setAttribute('aria-label', `${t('acts.save', lang)}: ${item.title[lang]}`);
     mark.title = saved ? t('acts.saved', lang) : t('acts.save', lang);
     mark.append(icon('bookmark'));
     mark.addEventListener('click', () => onSave(item, mark));
-    top.append(mark);
+    actions.append(mark);
   }
+  if (actions.children.length) top.append(actions);
 
   const title = el('h3', 'v-title', item.title[lang]);
   const when = el('p', 'p-visually-hidden', `${formatDate(item.date, lang)}, ${item.time}`);
@@ -123,6 +137,7 @@ export function createTicket(item, lang = 'lt', options = {}) {
   foot.append(hours, spots, register);
 
   body.append(top, title, when, org, place, foot);
+  if (onShare) body.append(shareStatus);
   card.append(stub, body);
   return card;
 }
