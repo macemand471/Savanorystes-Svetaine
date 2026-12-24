@@ -107,6 +107,7 @@ export function durationGroup(hours) {
 /**
  * Visi veiklų puslapio filtrai kartu. Tušti filtrai nieko neatmeta.
  * `categories` – pasirinktų sričių sąrašas (bet kuri iš jų tinka).
+ * `savedIds` – išsaugotų veiklų ID (Set), kai rodomos tik jos; null – rodomos visos.
  */
 export function filterActivities(items, filters = {}, lang = 'lt', today = '2000-01-01') {
   const {
@@ -116,12 +117,14 @@ export function filterActivities(items, filters = {}, lang = 'lt', today = '2000
     when = '',
     duration = '',
     verifiedOnly = false,
+    savedIds = null,
   } = filters;
   return filterOpportunities(items, { district, query }, lang)
     .filter((item) => categories.length === 0 || categories.includes(item.category))
     .filter((item) => matchesWhen(item.date, when, today))
     .filter((item) => !duration || durationGroup(item.hours) === duration)
-    .filter((item) => !verifiedOnly || item.verified);
+    .filter((item) => !verifiedOnly || item.verified)
+    .filter((item) => !savedIds || savedIds.has(item.id));
 }
 
 /** Rikiuoja: 'soonest' – artimiausios, 'newest' – naujausiai įkeltos, 'hours' – daugiausia valandų. */
