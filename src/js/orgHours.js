@@ -25,6 +25,30 @@ export async function fetchHours() {
 }
 
 /**
+ * Viena organizacijos veikla su dalyviais (/organizacija/veikla?id=5).
+ * Grąžina { activity, hidden, canDecide, needsRules } (dalyviai – activity.participants),
+ * 'notFound', jei tokios veiklos ši organizacija neturi, arba null, jei serveris nepasiekiamas.
+ */
+export async function fetchActivityPeople(id) {
+  try {
+    const response = await fetch(`/api/organizacija/dalyviai.php?id=${id}`, {
+      credentials: 'same-origin',
+    });
+    if (response.status === 404) return 'notFound';
+    if (!response.ok) return null;
+    const data = await response.json();
+    return {
+      activity: { ...data.activity, participants: data.participants ?? [] },
+      hidden: data.hidden ?? null,
+      canDecide: data.canDecide === true,
+      needsRules: data.needsRules === true,
+    };
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Vienas veiksmas serveryje: 'confirm', 'reject', 'undo' (su { id }) arba 'confirmAll' (su { activityId }).
  * Grąžina { status, data } kaip postJson.
  */

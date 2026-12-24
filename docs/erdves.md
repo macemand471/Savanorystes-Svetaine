@@ -36,6 +36,10 @@ visas. Tai tik sąsaja: tikrąją apsaugą daro PHP.
   „Savanoriai“. API – `public/api/organizacija/`, lentelės `activities` ir `activity_registrations`.
 - Kurti veiklas gali ir nepatvirtinta organizacija, bet viešai jos rodomos ir valandas tvirtinti galima tik tada,
   kai organizaciją patvirtina administratorius.
+- Vienos veiklos puslapis `/organizacija/veikla?id=5` (`organizationActivity.js`, `/api/organizacija/dalyviai.php`),
+  atidaromas iš skydelio: informacija, užsirašę mokiniai (vardas, pavardė, klasė) ir valandų patvirtinimas nuo veiklos
+  dienos. Mokinių nerodo nepatvirtintai organizacijai, atšauktos veiklos ir praėjus 12 mėn. Dalyvių eilutės ir
+  taisyklių langas bendri su „Patvirtinti valandas“ (`orgPeople.js`).
 - Prieš pirmą patvirtinimą organizacija sutinka su tvirtinimo taisyklėmis (`organizations.rules_accepted_at`, migracija
   023); be sutikimo serveris atsako 409 `rulesRequired`. Atmesti ir atšaukti galima ir be jo. Kiekvienas sprendimas
   įrašomas į `hours_history`, todėl istorija lieka ir atšaukus. Kol migracija nepaleista, sutikimo neprašoma ir istorijos

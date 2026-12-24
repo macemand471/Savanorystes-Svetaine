@@ -1,0 +1,68 @@
+// Vienos veiklos puslapio organizacijai (organizacija/veikla.html) tekstai (lt ir en).
+export default {
+  lt: {
+    'oa.pageTitle': 'Veikla – Voluntis',
+    'oa.eyebrow': 'Jūsų veikla',
+    'oa.open': 'Žmonės ir valandos',
+    'oa.openDraft': 'Peržiūrėti',
+    'oa.registered': 'užsirašė iš {m} vietų',
+    'oa.statWaiting': 'Laukia patvirtinimo',
+    'oa.statConfirmed': 'Dalyvavo',
+    'oa.peopleTitle': 'Užsirašę mokiniai',
+    'oa.peopleUpcoming': 'Valandas galėsite patvirtinti nuo veiklos dienos.',
+    'oa.peopleDecide': 'Pažymėkite, kas dalyvavo. Mokinys gaus tik jūsų patvirtintas valandas.',
+    'oa.signedUp': 'Užsirašė',
+    'oa.nobodyYet': 'Kol kas niekas neužsirašė. Kai mokiniai užsirašys, jų vardai atsiras čia.',
+    'oa.hidden.draft':
+      'Tai juodraštis, todėl mokiniai jo nemato. Užsirašyti jie galės, kai veiklą paskelbsite.',
+    'oa.hidden.cancelled': 'Veikla atšaukta, todėl mokinių sąrašo neberodome.',
+    'oa.hidden.old': 'Nuo veiklos praėjo daugiau nei 12 mėn., todėl mokinių vardų neberodome.',
+    'oa.hidden.notApproved':
+      'Mokinių vardus matysite ir valandas tvirtinsite, kai komanda patvirtins jūsų organizaciją.',
+    'oa.privacy':
+      'Tai vaikų duomenys. Naudokite sąrašą tik šiai veiklai organizuoti ir neperduokite jo kitiems.',
+    'oa.infoTitle': 'Apie veiklą',
+    'oa.when': 'Kada',
+    'oa.where': 'Kur',
+    'oa.hours': 'Valandos mokiniui',
+    'oa.spots': 'Vietos',
+    'oa.area': 'Sritis',
+    'oa.description': 'Aprašymas',
+    'oa.loading': 'Įkeliama veikla…',
+    'oa.notFound': 'Tokios veiklos neradome. Grįžkite į skydelį ir pasirinkite ją iš sąrašo.',
+    'oa.loadFailed': 'Nepavyko įkelti veiklos. Perkraukite puslapį po minutės.',
+  },
+  en: {
+    'oa.pageTitle': 'Activity – Voluntis',
+    'oa.eyebrow': 'Your activity',
+    'oa.open': 'People and hours',
+    'oa.openDraft': 'View',
+    'oa.registered': 'signed up out of {m} spots',
+    'oa.statWaiting': 'Waiting for confirmation',
+    'oa.statConfirmed': 'Took part',
+    'oa.peopleTitle': 'Students signed up',
+    'oa.peopleUpcoming': 'You can confirm hours from the day of the activity.',
+    'oa.peopleDecide': 'Mark who took part. Students only get the hours you confirm.',
+    'oa.signedUp': 'Signed up',
+    'oa.nobodyYet': 'Nobody has signed up yet. When students sign up, their names appear here.',
+    'oa.hidden.draft':
+      'This is a draft, so students cannot see it. They can sign up once you publish it.',
+    'oa.hidden.cancelled': 'The activity is cancelled, so the list of students is no longer shown.',
+    'oa.hidden.old':
+      'More than 12 months have passed since the activity, so student names are no longer shown.',
+    'oa.hidden.notApproved':
+      'You will see student names and confirm hours once the team approves your organisation.',
+    'oa.privacy':
+      'This is children’s data. Use the list only to run this activity and do not share it.',
+    'oa.infoTitle': 'About the activity',
+    'oa.when': 'When',
+    'oa.where': 'Where',
+    'oa.hours': 'Hours for the student',
+    'oa.spots': 'Spots',
+    'oa.area': 'Area',
+    'oa.description': 'Description',
+    'oa.loading': 'Loading the activity…',
+    'oa.notFound': 'We could not find this activity. Go back to the dashboard and pick it there.',
+    'oa.loadFailed': 'Could not load the activity. Reload the page in a minute.',
+  },
+};

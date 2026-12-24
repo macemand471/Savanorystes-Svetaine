@@ -5,6 +5,15 @@ declare(strict_types=1);
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/activity.php';
 
+/** Kiek mėnesių po veiklos organizacija mato jos dalyvius (taip parašyta ir privatumo politikoje). */
+const VOLUNTEER_KEEP_MONTHS = 12;
+
+/** Seniausia veiklos data, kurios dalyvius organizacija dar mato. */
+function volunteers_visible_since(): string
+{
+    return date('Y-m-d', strtotime('-' . VOLUNTEER_KEEP_MONTHS . ' months'));
+}
+
 /** Prisijungusios organizacijos ID (organizations.id) arba null, jei įrašo nėra. */
 function organization_id_for(array $user): ?int
 {

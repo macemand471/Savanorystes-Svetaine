@@ -662,7 +662,7 @@
 }
 
 /* „Patvirtinti visus“: žymos užspaudžiamos viena po kitos */
-.is-cascade .vh-card.is-open .vh-person .vh-stamp {
+.is-cascade .vh-person .vh-stamp {
   animation: p-stamp 0.55s cubic-bezier(0.3, 1.3, 0.5, 1) backwards;
 }
 
@@ -754,7 +754,7 @@
   .vh-person.is-changed,
   .vh-person.is-changed .vh-stamp,
   .vh-person.is-changed .vh-avatar,
-  .is-cascade .vh-card.is-open .vh-person .vh-stamp,
+  .is-cascade .vh-person .vh-stamp,
   .vh-empty-check {
     animation: none;
   }
@@ -1228,6 +1228,63 @@
 @media (min-width: 900px) {
   .nv-place .nv-place-map {
     height: 340px;
+  }
+}
+
+/* ---------- Viena veikla (organizacija/veikla.html) ---------- */
+
+.oa-hero {
+  display: grid;
+  gap: 12px;
+}
+
+.oa-hero .nv-back {
+  justify-self: start;
+}
+
+.oa-hero [hidden],
+.oa-grid[hidden],
+.oa-info [hidden] {
+  display: none;
+}
+
+/* Telefone mokiniai viršuje, informacija po jais; kompiuteryje – šalia */
+.oa-grid {
+  display: grid;
+  gap: 20px;
+}
+
+.oa-hint {
+  margin: 8px 0 12px;
+}
+
+.oa-privacy {
+  margin-top: 16px;
+}
+
+.oa-facts {
+  display: grid;
+  gap: 14px;
+  margin: 20px 0;
+}
+
+.oa-facts dt {
+  font-size: 14px;
+  color: var(--color-muted);
+}
+
+/* Aprašymo eilutės lieka tokios, kokias parašė organizacija */
+.oa-facts dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 960px) {
+  .oa-grid {
+    grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr);
+    align-items: start;
   }
 }
 

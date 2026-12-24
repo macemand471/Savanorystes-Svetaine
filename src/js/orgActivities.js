@@ -72,6 +72,14 @@ export function saveErrorKey(status) {
   return 'org.saveFailed';
 }
 
+// Žymos spalva pagal veiklos būseną (klasės iš pages.css).
+export const STATUS_BADGE = {
+  upcoming: 'progress',
+  draft: 'muted',
+  past: 'done',
+  cancelled: 'rejected',
+};
+
 /** Būsena sąrašui: 'cancelled', 'draft', 'upcoming' arba 'past'. */
 export function orgListStatus(activity) {
   return activity.cancelled ? 'cancelled' : activity.status;

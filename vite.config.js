@@ -22,6 +22,7 @@ const pages = [
   // Organizacijos erdvė (tik prisijungusiai organizacijai)
   'organizacija/index',
   'organizacija/nauja-veikla',
+  'organizacija/veikla', // viena veikla: informacija, dalyviai ir valandos (?id=5)
   'organizacija/valandos',
   'organizacija/savanoriai',
   // Mokytojo erdvė (tik prisijungusiam mokytojui)

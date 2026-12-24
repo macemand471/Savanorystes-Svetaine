@@ -393,6 +393,13 @@ list=$(curl -sf "$BASE/organizacija/valandos.php" -b "$JAR6") || fail "valandų 
 grep -q '"name":"Mokinė Bandomoji"' <<<"$list" || fail "nėra dalyvio: $list"
 grep -q 'Būsima veikla' <<<"$list" && fail "sąraše būsima veikla: $list"
 grep -q '@pvz.lt' <<<"$list" && fail "sąraše matyti el. paštai"
+# Vienos veiklos puslapis: būsimos veiklos dalyviai matomi, bet tvirtinti dar negalima.
+future_id=$(sql "SELECT id FROM activities WHERE title = 'Būsima veikla';")
+people=$(curl -sf "$BASE/organizacija/dalyviai.php?id=$future_id" -b "$JAR6") || fail "veiklos dalyviai nepasiekiami"
+grep -q '"name":"Mokinė Bandomoji"' <<<"$people" && grep -q '"canDecide":false' <<<"$people" || fail "būsimos veiklos dalyviai: $people"
+grep -q '@pvz.lt\|student_id\|birth_year\|parent' <<<"$people" && fail "prie veiklos dalyvių matyti kontaktai: $people"
+curl -sf "$BASE/organizacija/dalyviai.php?id=$past_id" -b "$JAR6" | grep -q '"canDecide":true' || fail "įvykusios veiklos tvirtinti negalima"
+[ "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/organizacija/dalyviai.php?id=$past_id")" = 401 ] || fail "neprisijungęs mato veiklos dalyvius"
 out=$(api organizacija/valanda.php "{\"action\":\"confirm\",\"id\":$future_reg}" "$JAR6")
 [ "$(status "$out")" = 409 ] && grep -q rulesRequired <<<"$out" || fail "tvirtina nesutikusi su taisyklėmis: $out"
 out=$(api organizacija/valanda.php "{\"action\":\"confirmAll\",\"activityId\":$past_id}" "$JAR6")
@@ -427,6 +434,7 @@ api prisijungti.php "{\"email\":\"$SVETIMA_EMAIL\",\"password\":\"org-slaptazodi
 out=$(api organizacija/valanda.php "{\"action\":\"reject\",\"id\":$past_reg}" "$JAR7")
 [ "$(status "$out")" = 404 ] || fail "svetima organizacija keitė valandas: $out"
 curl -sf "$BASE/organizacija/valandos.php" -b "$JAR7" | grep -q 'Mokinė' && fail "svetima organizacija mato dalyvius"
+[ "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/organizacija/dalyviai.php?id=$past_id" -b "$JAR7")" = 404 ] || fail "svetima organizacija mato veiklos dalyvius"
 
 echo "17b. savanoriai: organizacija mato tik savo dalyvius per 12 mėn., be kontaktų"
 # Sena (prieš 13 mėn.) veikla į sąrašą nepatenka.
@@ -445,6 +453,12 @@ grep -q '"state":"upcoming"' <<<"$vol" || fail "nėra būsimos veiklos: $vol"
 grep -q 'Sena veikla' <<<"$vol" && fail "sąraše senesnė nei 12 mėn. veikla: $vol"
 grep -q '@pvz.lt' <<<"$vol" && fail "savanorių sąraše matyti el. paštai"
 grep -q 'student_id\|birth_year\|parent' <<<"$vol" && fail "savanorių sąraše vidiniai duomenys: $vol"
+old_id=$(sql "SELECT id FROM activities WHERE title = 'Sena veikla';")
+people=$(curl -sf "$BASE/organizacija/dalyviai.php?id=$old_id" -b "$JAR6")
+grep -q '"hidden":"old"' <<<"$people" && ! grep -q 'Mokinė' <<<"$people" || fail "matomi senesnės nei 12 mėn. veiklos dalyviai: $people"
+sql "UPDATE activities SET cancelled_at = NOW() WHERE id = $future_id;"
+people=$(curl -sf "$BASE/organizacija/dalyviai.php?id=$future_id" -b "$JAR6")
+grep -q '"hidden":"cancelled"' <<<"$people" && ! grep -q 'Mokinė' <<<"$people" || fail "matomi atšauktos veiklos dalyviai: $people"
 curl -sf "$BASE/organizacija/savanoriai.php" -b "$JAR7" | grep -q 'Mokinė' && fail "svetima organizacija mato savanorius"
 [ "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/organizacija/savanoriai.php")" = 401 ] || fail "neprisijungęs mato savanorius"
 
@@ -453,6 +467,8 @@ out=$(api organizacija/valanda.php "{\"action\":\"reject\",\"id\":$past_reg}" "$
 [ "$(status "$out")" = 403 ] || fail "nepatvirtinta organizacija keitė valandas: $out"
 curl -sf "$BASE/organizacija/valandos.php" -b "$JAR6" | grep -q 'Mokinė' && fail "atmesta organizacija mato dalyvius"
 curl -sf "$BASE/organizacija/savanoriai.php" -b "$JAR6" | grep -q 'Mokinė' && fail "atmesta organizacija mato savanorius"
+people=$(curl -sf "$BASE/organizacija/dalyviai.php?id=$past_id" -b "$JAR6")
+grep -q '"hidden":"notApproved"' <<<"$people" && ! grep -q 'Mokinė' <<<"$people" || fail "atmesta organizacija mato veiklos dalyvius: $people"
 sql "DELETE FROM users WHERE email IN ('$HOURS_EMAIL', '$SVETIMA_EMAIL', '$MOKINYS_EMAIL');"
 rm -f "$JAR6" "$JAR7"
 

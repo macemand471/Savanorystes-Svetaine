@@ -1,7 +1,8 @@
 // Organizacijos skydelis (organizacija/index.html): skaičiai, kur laukia valandų patvirtinimas,
 // ir organizacijos veiklų sąrašas. Puslapį mato tik prisijungusi organizacija (žr. guardArea faile layout.js).
 // Nauja veikla kuriama ir redaguojama puslapyje /organizacija/nauja-veikla (organizationNew.js),
-// valandos tvirtinamos puslapyje /organizacija/valandos (organizationHours.js).
+// viena veikla su dalyviais – /organizacija/veikla?id=5 (organizationActivity.js),
+// visų veiklų valandos tvirtinamos puslapyje /organizacija/valandos (organizationHours.js).
 import '../styles/base.css';
 import '../styles/pages.css';
 import '../styles/organizations.css';
@@ -10,7 +11,6 @@ import '../styles/organization.css';
 import { t } from './i18n.js';
 import { el, flashStatus, getCurrentUser, icon, setupPage } from './layout.js';
 import { formatDate } from './filter.js';
-import { shortMonth } from './ticket.js';
 import { countUp, prefersReducedMotion } from './motion.js';
 import {
   fetchOrgActivities,
@@ -18,11 +18,10 @@ import {
   orgSummary,
   sendActivityAction,
   sortOrgActivities,
+  STATUS_BADGE,
 } from './orgActivities.js';
 import { activityProgress, fetchHours, hoursSummary } from './orgHours.js';
-
-// Žymos spalva pagal veiklos būseną (klasės iš pages.css).
-const STATUS_BADGE = { upcoming: 'progress', draft: 'muted', past: 'done', cancelled: 'rejected' };
+import { dateBlock } from './orgPeople.js';
 
 const lang = () => document.documentElement.lang;
 
@@ -87,20 +86,9 @@ function animateNumbers() {
   setTimeout(() => waitingList.classList.remove('is-entering'), 1500);
 }
 
-/** Spalvota data kairėje (kaip veiklų bilietuose ir valandų puslapyje). */
-function dateBlock(item, language) {
-  const block = el('div', `vh-date g-row-date v-cat-${item.category}`);
-  block.setAttribute('aria-hidden', 'true');
-  block.append(
-    el('span', 'vh-day', String(Number(item.date.slice(8, 10)))),
-    el('span', 'vh-month', shortMonth(item.date, language)),
-  );
-  return block;
-}
-
 /**
  * „Laukia patvirtinimo“: įvykusios veiklos, kuriose dar yra nepatvirtintų mokinių.
- * Kiekviena eilutė veda į valandų puslapį. Jei nieko nelaukia – rami žinutė su varnele.
+ * Kiekviena eilutė veda į tos veiklos puslapį. Jei nieko nelaukia – rami žinutė su varnele.
  */
 function renderWaiting(language) {
   const list = document.querySelector('[data-waiting-list]');
@@ -120,14 +108,14 @@ function renderWaiting(language) {
       const item = el('li');
       item.style.setProperty('--i', String(i));
       const link = el('a', 'og-waiting-item');
-      link.href = '/organizacija/valandos';
+      link.href = activityUrl(activity);
       const text = el('span', 'og-waiting-text');
       text.append(
         el('strong', '', activity.title),
         el('span', 'p-small', formatDate(activity.date, language)),
       );
       link.append(
-        dateBlock(activity, language),
+        dateBlock(activity, language, 'g-row-date'),
         text,
         el(
           'span',
@@ -150,6 +138,18 @@ function rowButton(className, key, item, onClick, language) {
   button.setAttribute('aria-label', `${label}: ${item.title}`);
   button.addEventListener('click', onClick);
   return button;
+}
+
+/** Veiklos puslapis: informacija, užsirašę mokiniai ir valandų patvirtinimas. */
+const activityUrl = (item) => `/organizacija/veikla?id=${item.id}`;
+
+/** „Žmonės ir valandos“ – nuoroda į veiklos puslapį (juodraštis žmonių dar neturi – „Peržiūrėti“). */
+function openLink(item, status, language) {
+  const label = t(status === 'draft' ? 'oa.openDraft' : 'oa.open', language);
+  const link = el('a', 'h-btn h-btn-dark h-btn-small', label);
+  link.href = activityUrl(item);
+  link.setAttribute('aria-label', `${label}: ${item.title}`);
+  return link;
 }
 
 /** „Redaguoti“ – nuoroda į formos puslapį su veiklos id (?id=5). */
@@ -177,9 +177,10 @@ function askInRow(actions, item, { askKey, yesKey, onYes }, language) {
   no.focus();
 }
 
-/** Po veikla: juodraščiui – „Paskelbti“, „Redaguoti“, „Ištrinti“; artėjančiai – „Redaguoti“, „Atšaukti“. */
+/** Po veikla: nuoroda į veiklos puslapį; juodraščiui – „Paskelbti“, „Redaguoti“, „Ištrinti“; artėjančiai – „Redaguoti“, „Atšaukti“. */
 function rowActions(item, status, language) {
   const actions = el('div', 'g-row-actions');
+  actions.append(openLink(item, status, language));
   // Veiksmas serveryje, tada sąrašas iš naujo ir pranešimas (pvz. „Veikla paskelbta“).
   const run = (action, key) => runAction(action, item, key);
   if (status === 'draft') {
@@ -307,7 +308,13 @@ function renderActivities(language) {
         `p-badge p-badge-${STATUS_BADGE[status]}`,
         t(`org.status.${status}`, language),
       );
-      row.append(dateBlock(item, language), main, spots, badge, rowActions(item, status, language));
+      row.append(
+        dateBlock(item, language, 'g-row-date'),
+        main,
+        spots,
+        badge,
+        rowActions(item, status, language),
+      );
       return row;
     }),
   );

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="lt">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#232b14" />
+    <link rel="icon" href="/favicon-lapeliai.svg" type="image/svg+xml" />
+    <title>Veikla – Voluntis</title>
+    <script type="module" src="/src/js/organizationActivity.js"></script>
+  </head>
+  <body class="page-organization" data-area="organization">
+    <a class="skip" href="#turinys" data-i18n="skip">Pereiti prie turinio</a>
+    <header data-site-header></header>
+
+    <!-- Viena veikla (?id=5): informacija, užsirašę mokiniai ir valandų patvirtinimas.
+         Turinys parodomas tik prisijungusiai organizacijai (žr. guardArea layout.js). -->
+    <main id="turinys" hidden>
+      <!-- 1. Pavadinimas, būsena ir skaičiai -->
+      <section class="h-wrap p-hero oa-hero">
+        <a class="nv-back" href="/organizacija">
+          <svg class="h-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M15 6l-6 6 6 6" />
+          </svg>
+          <span data-i18n="nv.back"></span>
+        </a>
+        <p class="p-status o-locked" role="status" data-oa-note></p>
+        <div class="p-hero-grid" data-oa-content hidden>
+          <div class="p-hero-text">
+            <p class="h-eyebrow" data-i18n="oa.eyebrow"></p>
+            <h1 class="h-display" data-oa-title></h1>
+            <p class="h-lead">
+              <span data-oa-status></span>
+              <span data-oa-when></span>
+            </p>
+          </div>
+
+          <div class="p-dark-card g-summary">
+            <p class="g-summary-big">
+              <span data-oa-registered></span>
+              <span class="g-summary-of" data-oa-spots></span>
+            </p>
+            <dl class="p-stats" data-oa-stats>
+              <div>
+                <dt data-i18n="oa.statWaiting"></dt>
+                <dd data-oa-waiting></dd>
+              </div>
+              <div>
+                <dt data-i18n="oa.statConfirmed"></dt>
+                <dd data-oa-confirmed></dd>
+              </div>
+              <div>
+                <dt data-i18n="org.statHours"></dt>
+                <dd data-oa-hours></dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Mokiniai ir valandos, šalia – veiklos informacija -->
+      <section class="h-wrap g-section g-last oa-grid" data-oa-content hidden>
+        <div class="p-panel">
+          <h2 class="p-panel-title" data-i18n="oa.peopleTitle"></h2>
+          <p class="p-small oa-hint" data-oa-hint></p>
+          <p class="p-status" role="status" data-oa-announce></p>
+          <p class="h-error vh-error" role="alert" data-oa-error></p>
+          <div data-oa-people></div>
+          <p class="p-small oa-privacy" data-oa-privacy data-i18n="oa.privacy"></p>
+        </div>
+
+        <aside class="p-panel oa-info" aria-labelledby="apie-veikla">
+          <h2 class="p-panel-title" id="apie-veikla" data-i18n="oa.infoTitle"></h2>
+          <dl class="oa-facts" data-oa-facts></dl>
+          <a class="h-btn h-btn-line" data-oa-edit data-i18n="org.edit" hidden></a>
+        </aside>
+      </section>
+    </main>
+
+    <!-- Tvirtinimo taisyklės: prieš pirmą patvirtinimą su jomis reikia sutikti, vėliau galima tik skaityti -->
+    <dialog class="p-dialog" id="taisykles" aria-labelledby="taisykles-pavadinimas">
+      <form class="p-dialog-inner" data-rules novalidate>
+        <div class="p-dialog-head vh-rules-head">
+          <h2 id="taisykles-pavadinimas" data-i18n="rules.title"></h2>
+          <button class="p-close" type="button" data-close data-i18n-label="common.close">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </div>
+        <p class="vh-rules-lead" data-rules-lead data-i18n="rules.lead"></p>
+        <ul class="vh-rules" data-rules-list></ul>
+        <p class="vh-rules-duty">
+          <svg class="h-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 11v5M12 7.6v.1" />
+          </svg>
+          <span data-i18n="rules.duty"></span>
+        </p>
+        <div class="vh-rules-accept" data-rules-accept>
+          <label class="vh-agree">
+            <input type="checkbox" name="accept" required aria-describedby="klaida-accept" />
+            <span data-i18n="rules.agree"></span>
+          </label>
+          <p class="h-error" id="klaida-accept" role="alert" data-rules-error></p>
+          <div class="vh-rules-actions">
+            <button class="h-btn h-btn-green" type="submit" data-rules-submit></button>
+            <button
+              class="h-btn h-btn-line"
+              type="button"
+              data-close
+              data-i18n="rules.notNow"
+            ></button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
+    <footer data-site-footer></footer>
+  </body>
+</html>

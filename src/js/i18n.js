@@ -9,6 +9,7 @@ import register from './messages/register.js';
 import auth from './messages/auth.js';
 import student from './messages/student.js';
 import organization from './messages/organization.js';
+import orgActivity from './messages/orgActivity.js';
 import teacher from './messages/teacher.js';
 import teacherGuide from './messages/teacherGuide.js';
 import admin from './messages/admin.js';
@@ -269,6 +270,7 @@ for (const part of [
   auth,
   student,
   organization,
+  orgActivity,
   teacher,
   teacherGuide,
   admin,
