@@ -94,16 +94,17 @@ function require_registrations_table(): void
 
 /**
  * Šios organizacijos veikla, po kurios jau galima tvirtinti valandas, arba null.
- * Tinka tik paskelbta, neatšaukta veikla, kuri jau įvyko arba vyksta šiandien.
+ * Tinka tik paskelbta, neatšaukta veikla, kuri jau įvyko arba vyksta šiandien, bet ne senesnė nei 12 mėn.
+ * (senesnių dalyvių organizacija nebemato, todėl ir tvirtinti nebegali).
  */
 function find_finished_activity(int $activityId, int $organizationId): ?array
 {
     $stmt = db()->prepare(
         "SELECT * FROM activities
          WHERE id = ? AND organization_id = ? AND status = 'published'
-           AND cancelled_at IS NULL AND activity_date <= ?"
+           AND cancelled_at IS NULL AND activity_date BETWEEN ? AND ?"
     );
-    $stmt->execute([$activityId, $organizationId, date('Y-m-d')]);
+    $stmt->execute([$activityId, $organizationId, volunteers_visible_since(), date('Y-m-d')]);
     $row = $stmt->fetch();
     return $row === false ? null : $row;
 }

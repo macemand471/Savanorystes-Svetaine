@@ -39,6 +39,8 @@ visas. Tai tik sąsaja: tikrąją apsaugą daro PHP.
   „Savanoriai“. API – `public/api/organizacija/`, lentelės `activities` ir `activity_registrations`.
 - Kurti veiklas gali ir nepatvirtinta organizacija, bet viešai jos rodomos ir valandas tvirtinti galima tik tada,
   kai organizaciją patvirtina administratorius.
+- „Patvirtinti valandas“ rodo tik paskutinių 12 mėn. veiklas (`VOLUNTEER_KEEP_MONTHS`), senesnių valandų tvirtinti ar
+  keisti nebegalima: taip ilgai organizacija mato mokinių vardus pagal privatumo politiką.
 - Vienos veiklos puslapis `/organizacija/veikla?id=5` (`organizationActivity.js`, `/api/organizacija/dalyviai.php`),
   atidaromas iš skydelio: informacija, užsirašę mokiniai (vardas, pavardė, klasė) ir valandų patvirtinimas nuo veiklos
   dienos. Mokinių nerodo nepatvirtintai organizacijai, atšauktos veiklos ir praėjus 12 mėn. Dalyvių eilutės ir
