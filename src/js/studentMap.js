@@ -12,6 +12,7 @@ import { countText, getLang, t } from './i18n.js';
 import { el, getCurrentUser, icon, setupPage } from './layout.js';
 import { prefersReducedMotion } from './motion.js';
 import { createTicket, hoursText, shortDate } from './ticket.js';
+import { shareWithStatus } from './share.js';
 import { fetchPublicActivities } from './publicActivities.js';
 import {
   changeSignup,
@@ -329,7 +330,11 @@ function renderPanel(language) {
   panel.hidden = openItem === null;
   if (!openItem) return;
   const registered = registeredIds.has(openItem.id);
-  const ticket = createTicket(openItem, language, { registered, onRegister });
+  const ticket = createTicket(openItem, language, {
+    registered,
+    onRegister,
+    onShare: (item, status) => shareWithStatus(item, lang(), status),
+  });
   ticket.classList.add('sm-ticket');
   // Užsirašiusiam mygtukas leidžia atsisakyti.
   if (registered) {

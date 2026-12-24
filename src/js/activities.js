@@ -29,6 +29,7 @@ import {
   sortActivities,
 } from './filter.js';
 import { createTicket } from './ticket.js';
+import { readActivityParam, shareWithStatus } from './share.js';
 import { fetchPublicActivities } from './publicActivities.js';
 import {
   changeSignup,
@@ -63,6 +64,10 @@ const lang = () => document.documentElement.lang;
 // Veiklos iš duomenų bazės. loadState: 'loading' (kraunama), 'ready' arba 'error' (serveris nepasiekiamas).
 let opportunities = [];
 let loadState = 'loading';
+
+// Draugo atsiųsta veikla. Perskaitome iš karto, nes syncUrl() adresą netrukus perrašo.
+const sharedId = readActivityParam(location.search);
+let sharedMissing = false;
 
 // ---------- Išsaugotos veiklos (tik šioje naršyklėje) ----------
 
@@ -239,7 +244,8 @@ function paintSignup(item, language, message = '') {
   const mode = signupState(item, user, registeredIds);
   const button = document.querySelector('[data-detail-register]');
   const isStudent = mode !== 'guest' && mode !== 'other';
-  button.hidden = !isStudent;
+  // Neprisijungęs langą mato tik atėjęs su draugo nuoroda: jam mygtukas veda į registraciją.
+  button.hidden = !isStudent && mode !== 'guest';
   button.disabled = mode === 'needsConsent' || mode === 'needsClass' || mode === 'full';
   button.textContent = t(mode === 'registered' ? 'signup.cancel' : 'signup.register', language);
   button.className = `h-btn ${mode === 'registered' ? 'h-btn-line' : 'h-btn-green'}`;
@@ -306,8 +312,33 @@ function openDetails(item) {
   };
   paintSignup(item, language);
   const register = document.querySelector('[data-detail-register]');
-  register.onclick = () => toggleSignup(item, register);
+  register.onclick = () => {
+    if (user) toggleSignup(item, register);
+    else globalThis.location.assign(STUDENT_SIGNUP);
+  };
+  const shareStatus = document.querySelector('[data-share-status]');
+  shareStatus.textContent = '';
+  document.querySelector('[data-detail-share]').onclick = () =>
+    shareWithStatus(item, language, shareStatus);
   openDialog(dialog);
+}
+
+/** Atidaro veiklą iš draugo nuorodos (veiklos?veikla=5) arba parašo, kad jos nebėra. */
+function openSharedActivity() {
+  if (sharedId === null || loadState !== 'ready') return;
+  const item = opportunities.find((activity) => activity.id === sharedId);
+  if (item) openDetails(item);
+  else {
+    sharedMissing = true;
+    renderSharedMissing(lang());
+    // Pranešimas yra prie sąrašo, todėl telefone be slinkimo jo nesimatytų.
+    document.querySelector('[data-shared-missing]')?.scrollIntoView({ block: 'center' });
+  }
+}
+
+function renderSharedMissing(language) {
+  const note = document.querySelector('[data-shared-missing]');
+  if (note) note.textContent = sharedMissing ? t('acts.sharedMissing', language) : '';
 }
 
 /**
@@ -374,6 +405,7 @@ function renderList(language) {
           button.setAttribute('aria-pressed', String(on));
           button.title = t(on ? 'acts.saved' : 'acts.save', language);
         },
+        onShare: (activity, status) => shareWithStatus(activity, language, status),
         onRegister: registerForActivity,
       }),
     ),
@@ -418,6 +450,7 @@ function renderAll(language) {
   renderActive(language);
   renderViewButtons();
   document.querySelector('[data-sort]').value = state.sort;
+  renderSharedMissing(language);
   renderList(language);
   syncUrl();
 }
@@ -501,15 +534,18 @@ setupEvents();
 setupNotify();
 setupPage({ page: 'veiklos', render: renderAll });
 setupPageMotion();
-fetchPublicActivities().then((list) => {
-  opportunities = list ?? [];
-  loadState = list === null ? 'error' : 'ready';
-  renderAll(lang());
-});
 // Prisijungusiam mokiniui pažymime veiklas, į kurias jis jau užsirašęs.
-getCurrentUser().then(async (current) => {
+const userReady = getCurrentUser().then(async (current) => {
   user = current;
   if (user?.role !== 'student') return;
   registeredIds = upcomingRegisteredIds(await fetchMyActivities());
   renderList(lang());
+});
+fetchPublicActivities().then(async (list) => {
+  opportunities = list ?? [];
+  loadState = list === null ? 'error' : 'ready';
+  renderAll(lang());
+  // Langas turi žinoti, ar mokinys prisijungęs ir jau užsirašęs, todėl palaukiame.
+  await userReady;
+  openSharedActivity();
 });
