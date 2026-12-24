@@ -179,6 +179,9 @@ export default {
     'sch.teachersText':
       'Mokytojai, kurie registruodamiesi nurodė jūsų mokyklą. Kai mokytoją patvirtinsite, matysite jo klases ir mokinių valandas.',
     'sch.teachersWaiting': 'Laukia jūsų patvirtinimo',
+    'sch.waiting.one': 'mokytojas laukia jūsų patvirtinimo',
+    'sch.waiting.few': 'mokytojai laukia jūsų patvirtinimo',
+    'sch.waiting.other': 'mokytojų laukia jūsų patvirtinimo',
     'sch.teacherWaits': 'Nurodė jūsų mokyklą',
     'sch.teacherConfirm': 'Patvirtinti',
     'sch.teacherConfirmed': 'Mokytojas patvirtintas',
@@ -365,6 +368,9 @@ export default {
     'sch.teachersText':
       'Teachers who named your school when they signed up. Once you confirm a teacher, you will see their classes and students’ hours.',
     'sch.teachersWaiting': 'Waiting for your confirmation',
+    'sch.waiting.one': 'teacher waiting for your confirmation',
+    'sch.waiting.few': 'teachers waiting for your confirmation',
+    'sch.waiting.other': 'teachers waiting for your confirmation',
     'sch.teacherWaits': 'Named your school',
     'sch.teacherConfirm': 'Confirm',
     'sch.teacherConfirmed': 'Teacher confirmed',

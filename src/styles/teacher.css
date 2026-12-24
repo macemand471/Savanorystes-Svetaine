@@ -1,6 +1,11 @@
 /* Mokytojo erdvė (mokytojas/index.html). Bendros dalys: pages.css (p-hero, p-panel, p-badge),
    teachers.css (lentelė, tvirtinimas, eksportas), organization.css (g-summary, g-row). Mobile-first. */
 
+/* .p-dark-card yra flex, todėl atributas hidden pats kortelės nepaslėptų */
+.g-summary[hidden] {
+  display: none;
+}
+
 /* Klasių kortelės: telefone dvi greta, kompiuteryje – iki keturių */
 .m-classes {
   list-style: none;
