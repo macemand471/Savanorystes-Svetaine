@@ -62,6 +62,16 @@ describe('filterActivities', () => {
     expect(result.every((i) => i.hours > 4 && i.verified)).toBe(true);
   });
 
+  it('tik išsaugotos, kartu su kitais filtrais', () => {
+    const [first, second] = opportunities;
+    const savedIds = new Set([first.id, second.id, 9999]);
+    const ids = (filters) => filterActivities(opportunities, filters).map((i) => i.id);
+    expect(ids({ savedIds }).sort()).toEqual([first.id, second.id].sort());
+    expect(ids({ savedIds, query: first.title.lt })).toEqual([first.id]);
+    expect(ids({ savedIds: new Set() })).toEqual([]);
+    expect(ids({ savedIds: null })).toHaveLength(opportunities.length);
+  });
+
   it('skaičiuoja pasirinktus filtrus', () => {
     expect(countActiveFilters({ categories: ['a', 'b'], when: 'today', verifiedOnly: true })).toBe(
       4,

@@ -1,4 +1,4 @@
-// Veiklų puslapis: paieška, filtrai (sritis, kada, trukmė, tik patikrintos), rikiavimas,
+// Veiklų puslapis: paieška, filtrai (sritis, kada, trukmė, tik patikrintos, išsaugotos), rikiavimas,
 // bilietų ir sąrašo vaizdai, išsaugotos veiklos, „Rodyti daugiau“ ir pranešimų forma.
 import '../styles/base.css';
 import '../styles/pages.css';
@@ -54,6 +54,7 @@ const state = {
   when: '',
   duration: '',
   verifiedOnly: false,
+  savedOnly: false,
   sort: 'soonest',
   view: browserStorage().getItem(VIEW_KEY) === 'list' ? 'list' : 'tickets',
   shown: PAGE_SIZE,
@@ -86,6 +87,21 @@ function toggleSaved(item) {
   if (saved.has(item.id)) saved.delete(item.id);
   else saved.add(item.id);
   browserStorage().setItem(SAVED_KEY, JSON.stringify([...saved]));
+  renderSavedButton();
+}
+
+/** Kiek išsaugotų veiklų dar yra sąraše (pasibaigusių serveris nebegrąžina). */
+function savedCount() {
+  return opportunities.filter((item) => saved.has(item.id)).length;
+}
+
+/** Mygtukas „Išsaugotos“ virš rezultatų: ar įjungtas ir kiek veiklų išsaugota. */
+function renderSavedButton() {
+  const count = savedCount();
+  document.querySelector('[data-saved-only]').setAttribute('aria-pressed', String(state.savedOnly));
+  const badge = document.querySelector('[data-saved-count]');
+  badge.textContent = String(count);
+  badge.hidden = count === 0;
 }
 
 // ---------- Filtrai ----------
@@ -199,7 +215,9 @@ function renderActive(language) {
   if (state.duration) add(t(`acts.duration.${state.duration}`, language), { duration: '' });
   if (state.verifiedOnly) add(t('acts.verifiedOnly', language), { verifiedOnly: false });
 
-  if (chips.length === 0) box.replaceChildren(el('span', 'a-none', t('acts.noFilters', language)));
+  // „Išsaugotos“ žymos neturi: jos mygtukas matomas čia pat, šalia rikiavimo.
+  if (chips.length === 0 && !state.savedOnly)
+    box.replaceChildren(el('span', 'a-none', t('acts.noFilters', language)));
   else box.replaceChildren(...chips);
 
   // Skaičius ant mygtuko „Filtrai“ telefone
@@ -210,7 +228,15 @@ function renderActive(language) {
 }
 
 function clearFilters() {
-  update({ query: '', district: '', categories: [], when: '', duration: '', verifiedOnly: false });
+  update({
+    query: '',
+    district: '',
+    categories: [],
+    when: '',
+    duration: '',
+    verifiedOnly: false,
+    savedOnly: false,
+  });
 }
 
 // ---------- Rezultatai ----------
@@ -365,6 +391,23 @@ function noActivitiesBlock(language) {
   return box;
 }
 
+/** Įjungtas filtras „Išsaugotos“, bet dar nieko neišsaugota: paaiškiname, kaip išsaugoti. */
+function noSavedBlock(language) {
+  const box = el('div', 'a-empty');
+  const showAll = el('button', 'h-btn h-btn-dark', t('acts.showAll', language));
+  showAll.type = 'button';
+  showAll.addEventListener('click', () => {
+    update({ savedOnly: false });
+    document.querySelector('[data-saved-only]').focus();
+  });
+  box.append(
+    el('p', 'a-empty-title', t('acts.noSaved', language)),
+    el('p', 'a-empty-text', t('acts.noSavedText', language)),
+    showAll,
+  );
+  return box;
+}
+
 function renderList(language) {
   if (opportunities.length === 0) {
     document.querySelector('[data-list]').replaceChildren(noActivitiesBlock(language));
@@ -373,7 +416,12 @@ function renderList(language) {
     return;
   }
   const items = sortActivities(
-    filterActivities(opportunities, state, language, todayIso()),
+    filterActivities(
+      opportunities,
+      { ...state, savedIds: state.savedOnly ? saved : null },
+      language,
+      todayIso(),
+    ),
     state.sort,
   );
   const list = document.querySelector('[data-list]');
@@ -384,6 +432,10 @@ function renderList(language) {
   const more = document.querySelector('[data-more]');
   more.hidden = items.length <= state.shown;
 
+  if (state.savedOnly && savedCount() === 0) {
+    list.replaceChildren(noSavedBlock(language));
+    return;
+  }
   if (items.length === 0) {
     const empty = el('div', 'a-empty');
     const reset = el('button', 'h-btn h-btn-dark', t('acts.clear', language));
@@ -404,6 +456,11 @@ function renderList(language) {
           const on = saved.has(activity.id);
           button.setAttribute('aria-pressed', String(on));
           button.title = t(on ? 'acts.saved' : 'acts.save', language);
+          // Žiūrint tik išsaugotas, nuimta veikla dingsta iš sąrašo, todėl fokusą perkeliame į filtrą.
+          if (state.savedOnly) {
+            renderList(language);
+            document.querySelector('[data-saved-only]').focus();
+          }
         },
         onShare: (activity, status) => shareWithStatus(activity, language, status),
         onRegister: registerForActivity,
@@ -447,6 +504,7 @@ function renderAll(language) {
     language,
   );
   renderSwitch();
+  renderSavedButton();
   renderActive(language);
   renderViewButtons();
   document.querySelector('[data-sort]').value = state.sort;
@@ -478,6 +536,9 @@ function setupEvents() {
 
   document.querySelector('[data-verified]').addEventListener('click', () => {
     update({ verifiedOnly: !state.verifiedOnly });
+  });
+  document.querySelector('[data-saved-only]').addEventListener('click', () => {
+    update({ savedOnly: !state.savedOnly });
   });
   document.querySelector('[data-clear]').addEventListener('click', clearFilters);
   document.querySelector('[data-sort]').addEventListener('change', (event) => {

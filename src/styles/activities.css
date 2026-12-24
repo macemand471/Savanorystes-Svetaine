@@ -543,10 +543,6 @@
     align-items: flex-end;
     justify-content: center;
   }
-
-  .a-list.is-list .v-save {
-    display: none;
-  }
 }
 
 .a-empty {
