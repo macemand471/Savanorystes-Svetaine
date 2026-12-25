@@ -63,14 +63,12 @@ export default {
     'students.faq2.q': 'Neturiu klasės kodo. Ką daryti?',
     'students.faq2.a':
       'Užsiregistruoti gali ir be jo. Kodą tau duos mokytojas, o įvesti jį galėsi bet kada savo profilyje.',
-    'students.faq3.q': 'Man dar nėra 14 metų. Ar galiu?',
+    'students.faq3.q': 'Man dar nėra 14 metų.',
     'students.faq3.a':
-      'Taip. Registruodamasis įrašyk tėvų el. paštą. Kai jie paspaus „Sutinku“, galėsi užsirašyti į veiklas.',
+      'Registruodamasis įrašyk tėvų el. paštą. Kai jie paspaus „Sutinku“, galėsi užsirašyti į veiklas.',
     'students.faq4.q': 'Kas patvirtina mano valandas?',
     'students.faq4.a':
       'Organizacija, kurios veikloje dalyvavai. Jei veiklą organizavo mokykla, valandas patvirtina mokytojas.',
-    'students.faq5.q': 'Ar galiu eiti kartu su draugu?',
-    'students.faq5.a': 'Taip. Kiekvienas užsirašykite atskirai, kol veikloje dar yra laisvų vietų.',
     'students.quote': '„Miestas gražėja, kai jį tvarko jo žmonės.“',
   },
   en: {
@@ -136,14 +134,12 @@ export default {
     'students.faq2.q': 'I don’t have a class code. What now?',
     'students.faq2.a':
       'You can sign up without it. Your teacher will give you the code, and you can enter it in your profile at any time.',
-    'students.faq3.q': 'I’m under 14. Can I join?',
+    'students.faq3.q': 'I’m under 14.',
     'students.faq3.a':
-      'Yes. When you sign up, enter a parent’s email. Once they click “I agree”, you can sign up for activities.',
+      'When you sign up, enter a parent’s email. Once they click “I agree”, you can sign up for activities.',
     'students.faq4.q': 'Who confirms my hours?',
     'students.faq4.a':
       'The organisation whose activity you joined. If your school ran it, your teacher confirms the hours.',
-    'students.faq5.q': 'Can I go with a friend?',
-    'students.faq5.a': 'Yes. Each of you signs up separately while there are free places.',
     'students.quote': '“A city gets better when its own people take care of it.”',
   },
 };

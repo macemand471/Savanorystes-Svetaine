@@ -12,7 +12,7 @@ import { setupPageMotion, setupReveal } from './motion.js';
 import { progressPercent } from './progress.js';
 
 const STEPS = 4;
-const FAQ_COUNT = 5;
+const FAQ_COUNT = 4;
 const WHY = [
   { key: 'hours', icon: 'check' },
   { key: 'people', icon: 'people' },
