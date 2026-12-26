@@ -86,6 +86,16 @@ export function registerHref(next) {
 }
 
 /**
+ * Mokyklos pavadinimas iš kvietimo laiško (/registracija?role=teacher&school=...), kitaip – tuščias tekstas.
+ * Nuorodą gali sukurti bet kas, todėl pavadinimas tik įrašomas į lauką: mokytoją vis tiek tvirtina mokykla.
+ */
+export function invitedSchool(search) {
+  const params = new URLSearchParams(search);
+  if (params.get('role') !== 'teacher') return '';
+  return (params.get('school') ?? '').trim().slice(0, 150);
+}
+
+/**
  * Kur eiti ką tik užsiregistravus: į next, jei jis yra tos rolės erdvėje
  * (pvz. mokinys – „/mokinys?kodas=K7B4QX“), kitaip – į rolės pradžią.
  */
@@ -118,6 +128,13 @@ export function homeRedirect(user, referrer, origin) {
   if (home === '/') return null;
   const cameFromSite = referrer !== '' && new URL(referrer).origin === origin;
   return cameFromSite ? null : home;
+}
+
+/** Mokytojus kviečia tik prisijungusi mokykla savo erdvėje. Kitus nuoroda pirmiausia veda prisijungti. */
+export function inviteTeacherHref(user) {
+  return user?.role === 'school'
+    ? '/mokykla#mokytojai'
+    : '/prisijungti?next=%2Fmokykla%23mokytojai';
 }
 
 /**

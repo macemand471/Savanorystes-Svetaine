@@ -1,11 +1,12 @@
-// Mokyklų puslapis: mokyklos suvestinė su filtrais, mokytojų kvietimas,
+// Mokyklų puslapis: mokyklos suvestinė su filtrais, mokytojų pavyzdys ir nuoroda juos pakviesti,
 // „Dabar / Su Voluntis“ palyginimas, dažni klausimai ir langas „Prijungti mokyklą“.
 import '../styles/base.css';
 import '../styles/pages.css';
 import '../styles/schools.css';
 import { sampleSchool } from '../data/sampleSchool.js';
 import { t } from './i18n.js';
-import { el, icon, flashStatus, setupFaq, setupPage, showFormErrors, todayIso } from './layout.js';
+import { inviteTeacherHref } from './auth.js';
+import { el, flashStatus, getCurrentUser, setupFaq, setupPage, todayIso } from './layout.js';
 import { setupAsk } from './ask.js';
 import { setupPageMotion } from './motion.js';
 import {
@@ -16,14 +17,12 @@ import {
   schoolTotals,
 } from './progress.js';
 import { schoolReportDocx, schoolReportXlsx } from './schoolReport.js';
-import { validateInvite } from './validate.js';
 
 const GROUPS = ['', '5-8', '1-2', '3-4'];
 const STATUSES = ['', 'behind', 'good'];
 
-// Puslapio būsena. Mokytojų sąrašą kopijuojame, kad galėtume pridėti naujų.
+// Puslapio būsena.
 const filters = { group: '', status: '' };
-const teachers = sampleSchool.teachers.map((teacher) => ({ ...teacher }));
 
 // ---------- Viršutinė kortelė ----------
 
@@ -218,22 +217,13 @@ function setupReportMenu() {
 
 // ---------- Mokytojai ----------
 
-function fillClassSelect(lang) {
-  const select = document.querySelector('[data-invite] select[name=classId]');
-  const value = select.value;
-  const first = select.options[0];
-  first.textContent = t('schools.pickClass', lang);
-  select.replaceChildren(first, ...sampleSchool.classes.map((c) => new Option(c.id, c.id)));
-  select.value = value;
-}
-
 function renderTeachers(lang) {
   const list = document.querySelector('[data-teachers]');
   list.replaceChildren(
-    ...teachers.map((teacher) => {
+    ...sampleSchool.teachers.map((teacher) => {
       const row = el('li', 's-teacher');
       const who = el('div', 's-teacher-who');
-      who.append(el('strong', '', teacher.name || teacher.email), el('span', '', teacher.email));
+      who.append(el('strong', '', teacher.name), el('span', '', teacher.email));
       const side = el('div', 's-teacher-side');
       side.append(
         el('span', 's-teacher-class', teacher.classId),
@@ -243,48 +233,24 @@ function renderTeachers(lang) {
           t(`schools.teacherStatus.${teacher.status}`, lang),
         ),
       );
-      if (teacher.status === 'invited') {
-        const resend = el('button', 'h-btn h-btn-line h-btn-small', t('schools.resend', lang));
-        resend.type = 'button';
-        resend.setAttribute('aria-label', `${t('schools.resend', lang)}: ${teacher.email}`);
-        resend.addEventListener('click', () => {
-          resend.disabled = true; // apsauga nuo kelių paspaudimų iš eilės
-          resend.prepend(icon('check'));
-          flashStatus(
-            document.querySelector('[data-invite-status]'),
-            `${t('schools.resent', lang)}: ${teacher.email}. ${t('demo.local', lang)}`,
-          );
-          setTimeout(() => renderTeachers(document.documentElement.lang), 2500);
-        });
-        side.append(resend);
-      }
       row.append(who, side);
       return row;
     }),
   );
 }
 
-function setupInvite() {
-  const form = document.querySelector('[data-invite]');
-  const status = document.querySelector('[data-invite-status]');
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const lang = document.documentElement.lang;
-    const values = Object.fromEntries(new FormData(form));
-    const taken = teachers.map((teacher) => teacher.email.toLowerCase());
-    const errors = validateInvite(values, taken);
-    const first = showFormErrors(form, ['email', 'classId'], errors, lang);
-    status.textContent = '';
-    if (first) {
-      form.elements[first].focus();
-      return;
-    }
-    const email = values.email.trim();
-    teachers.unshift({ name: '', email, classId: values.classId, status: 'invited' });
-    renderTeachers(lang);
-    form.reset();
-    flashStatus(status, `${t('schools.invited', lang)}: ${email}. ${t('demo.local', lang)}`, 7000);
-  });
+/**
+ * Tikrai pakviesti mokytoją gali tik prisijungusi mokykla savo erdvėje (/mokykla#mokytojai), todėl čia –
+ * tik nuoroda. Prisijungusiai mokyklai ji veda tiesiai į formą, kitiems – per prisijungimą.
+ */
+async function setupInviteLink() {
+  const user = await getCurrentUser();
+  const link = document.querySelector('[data-invite-link]');
+  link.href = inviteTeacherHref(user);
+  if (user?.role !== 'school') return;
+  link.dataset.i18n = 'schools.invite'; // prisijungti nebereikia, todėl tik „Pakviesti mokytoją“
+  link.textContent = t('schools.invite', document.documentElement.lang);
+  document.querySelector('[data-join-link]').remove();
 }
 
 // ---------- Viskas kartu ----------
@@ -298,12 +264,11 @@ function render(lang) {
   document.querySelector('[data-school-year]').textContent = sampleSchool.schoolYear;
   renderHeroCard(lang);
   renderClasses(lang);
-  fillClassSelect(lang);
   renderTeachers(lang);
   renderFaq(lang);
 }
 
 setupReportMenu();
-setupInvite();
+setupInviteLink();
 setupPage({ page: 'mokykloms', render });
 setupPageMotion({ repeat: true });

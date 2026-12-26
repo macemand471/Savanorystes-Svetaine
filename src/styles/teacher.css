@@ -652,6 +652,35 @@
   font-size: 18px;
 }
 
+.sc-invite {
+  margin-block: 16px;
+  padding: 20px;
+  border-radius: 24px;
+  background: var(--color-butter);
+}
+
+.sc-invite-title,
+.sc-invite p {
+  margin: 0;
+}
+
+.sc-invite-title {
+  font-size: 18px;
+}
+
+.sc-invite-row {
+  display: grid;
+  gap: 12px;
+}
+
+@media (min-width: 640px) {
+  .sc-invite-row {
+    grid-template-columns: minmax(0, 420px) auto;
+    justify-content: start;
+    align-items: end;
+  }
+}
+
 .sc-teachers {
   display: grid;
   gap: 12px;

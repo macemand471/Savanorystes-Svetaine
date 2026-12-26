@@ -73,6 +73,23 @@ function school_teachers(array $school): array
 }
 
 /**
+ * Ar mokykla šį mokytoją (pagal el. paštą) jau mato savo sąraše: patvirtintą arba laukiantį.
+ * Laukiantis be patvirtinto el. pašto neskaičiuojamas – sąraše jo irgi nėra.
+ */
+function school_has_teacher(array $school, string $email): bool
+{
+    $verified = has_migration('021_pasto_patvirtinimas') ? 'AND u.email_verified_at IS NOT NULL' : '';
+    $stmt = db()->prepare(
+        "SELECT 1 FROM teachers t JOIN users u ON u.id = t.user_id
+         WHERE u.email = :email
+           AND ((t.school_id = :id AND t.school_status = 'confirmed')
+             OR (t.school_id IS NULL AND TRIM(t.school_name) = TRIM(:name) $verified))"
+    );
+    $stmt->execute(['email' => $email, 'id' => $school['id'], 'name' => $school['name']]);
+    return $stmt->fetchColumn() !== false;
+}
+
+/**
  * Mokytojo klasės mokyklos akimis: tik tai, ko reikia valandų apžvalgai – klasė, norma,
  * mokinio vardas, klasė (5–12) ir patvirtintų valandų suma. Be gimimo metų, sutikimo būsenos,
  * klasės kodo ir prašymų: to mokyklai nereikia (renkame ir rodome minimaliai).

@@ -15,15 +15,6 @@ const text = (value) => String(value ?? '').trim();
 const NAME_PATTERN = /^\p{L}[\p{L}\p{M} '’-]*$/u;
 const validName = (name) => name.length >= 2 && name.length <= 60 && NAME_PATTERN.test(name);
 
-/** Mokytojo pakvietimas (mokyklų puslapis). `taken` – jau pakviestų el. paštai. */
-export function validateInvite({ email = '', classId = '' } = {}, taken = []) {
-  const errors = {};
-  if (!isEmail(email)) errors.email = 'form.errorEmail';
-  else if (taken.includes(text(email).toLowerCase())) errors.email = 'schools.errorInvited';
-  if (!classId) errors.classId = 'schools.errorClass';
-  return errors;
-}
-
 /** Nauja klasė (mokytojų puslapis). */
 export function validateNewClass({ className = '', school = '' } = {}) {
   const errors = {};

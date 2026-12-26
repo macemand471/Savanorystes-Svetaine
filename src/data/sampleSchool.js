@@ -21,8 +21,8 @@ export const sampleSchool = {
   teachers: [
     { name: 'Rasa K.', email: 'rasa.k@mokykla.example', classId: '5a', status: 'joined' },
     { name: 'Agnė S.', email: 'agne.s@mokykla.example', classId: 'I a', status: 'joined' },
-    { name: 'Marius G.', email: 'marius.g@mokykla.example', classId: 'II b', status: 'invited' },
+    { name: 'Marius G.', email: 'marius.g@mokykla.example', classId: 'II b', status: 'waiting' },
     { name: 'Eglė D.', email: 'egle.d@mokykla.example', classId: 'III a', status: 'joined' },
-    { name: 'Andrius Š.', email: 'andrius.s@mokykla.example', classId: 'IV b', status: 'invited' },
+    { name: 'Andrius Š.', email: 'andrius.s@mokykla.example', classId: 'IV b', status: 'waiting' },
   ],
 };

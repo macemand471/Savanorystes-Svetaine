@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { splitTeachers, stateFromResponse, teacherSummary } from '../src/js/schoolTeachers.js';
+import { inviteTeacherHref, invitedSchool } from '../src/js/auth.js';
+import { messages } from '../src/js/i18n.js';
+import {
+  inviteError,
+  splitTeachers,
+  stateFromResponse,
+  teacherSummary,
+} from '../src/js/schoolTeachers.js';
 
 const teacher = {
   id: 7,
@@ -36,5 +43,33 @@ describe('mokyklos mokytojai', () => {
     expect(stateFromResponse(403, { error: 'sch.notApproved' })).toBe('notApproved');
     expect(stateFromResponse(403, { error: 'role' })).toBe('error');
     expect(stateFromResponse(500, {})).toBe('error');
+  });
+});
+
+describe('mokytojo kvietimas', () => {
+  it('pavykus klaidos nėra, kitaip – serverio klaida arba bendras tekstas', () => {
+    expect(inviteError(200, { ok: true })).toBe('');
+    expect(inviteError(422, { errors: { email: 'sch.inviteAlready' } })).toBe('sch.inviteAlready');
+    expect(inviteError(500, {})).toBe('sch.inviteFailed');
+  });
+
+  it('visi serverio klaidų raktai turi vertimus', () => {
+    for (const key of ['sch.inviteAlready', 'sch.inviteWait', 'sch.inviteLimit']) {
+      expect(messages.lt[key], key).toBeTruthy();
+      expect(messages.en[key], key).toBeTruthy();
+    }
+  });
+
+  it('nuoroda viešame puslapyje: mokyklai – tiesiai, kitiems – per prisijungimą', () => {
+    expect(inviteTeacherHref({ role: 'school' })).toBe('/mokykla#mokytojai');
+    expect(inviteTeacherHref(null)).toBe('/prisijungti?next=%2Fmokykla%23mokytojai');
+  });
+
+  it('kvietimo nuoroda įrašo mokyklos pavadinimą tik mokytojui', () => {
+    expect(invitedSchool('?role=teacher&school=%C5%BDirm%C5%ABn%C5%B3%20gimnazija')).toBe(
+      'Žirmūnų gimnazija',
+    );
+    expect(invitedSchool('?role=student&school=Gimnazija')).toBe('');
+    expect(invitedSchool('?role=teacher')).toBe('');
   });
 });

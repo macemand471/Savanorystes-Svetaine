@@ -3,7 +3,7 @@
 import '../styles/base.css';
 import '../styles/pages.css';
 import '../styles/register.css';
-import { afterRegisterPath, classCodeFromNext, postJson } from './auth.js';
+import { afterRegisterPath, classCodeFromNext, invitedSchool, postJson } from './auth.js';
 import { getLang, t } from './i18n.js';
 import { el, icon, setupPage, showFormErrors } from './layout.js';
 import { setupPasswordField, shake } from './password-field.js';
@@ -212,6 +212,8 @@ function setupSchoolField() {
     isActive: () => selectedRole === 'student' || selectedRole === 'teacher',
     announce: (count) => t('register.schoolMatches', getLang()).replace('{n}', String(count)),
   });
+  // Mokytojas atėjo iš mokyklos kvietimo laiško: pavadinimas turi sutapti, kad mokykla jį matytų.
+  form.elements.placeName.value = invitedSchool(globalThis.location.search);
   loadSchools();
 }
 

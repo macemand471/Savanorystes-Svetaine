@@ -395,7 +395,7 @@
 
 .p-badge-progress,
 .p-badge-pending,
-.p-badge-invited {
+.p-badge-waiting {
   background: var(--badge-progress-bg);
   color: var(--badge-progress-text);
 }
