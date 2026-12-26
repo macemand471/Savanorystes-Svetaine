@@ -33,7 +33,7 @@
               hidden
               data-i18n="register.testNote"
             ></p>
-            <!-- Rodoma, kai mokinys atėjo per klasės QR kodą: kodas neprapuls -->
+            <!-- Rodoma, kai mokinys atėjo per klasės QR kodą ar norėjo užsirašyti į veiklą: po registracijos ten grįš -->
             <p class="p-class-note r-rise" style="--i: 3" role="status" data-class-note hidden></p>
           </div>
 
@@ -237,6 +237,15 @@
                 </svg>
               </button>
               <p class="h-error" role="alert" data-register-failed></p>
+              <p class="a-switch">
+                <span data-i18n="register.hasAccount"></span>
+                <a
+                  class="a-link"
+                  href="/prisijungti"
+                  data-to-login
+                  data-i18n="register.toLogin"
+                ></a>
+              </p>
             </form>
 
             <div class="p-panel r-success" data-success hidden tabindex="-1">

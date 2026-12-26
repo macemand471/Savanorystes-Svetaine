@@ -1,5 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
-import { activityUrl, readActivityParam, shareActivity } from '../src/js/share.js';
+import {
+  activityFromNext,
+  activityUrl,
+  readActivityParam,
+  shareActivity,
+} from '../src/js/share.js';
 import { createTicket } from '../src/js/ticket.js';
 import { opportunities } from './fixtures/opportunities.js';
 
@@ -15,6 +20,15 @@ describe('veiklos nuoroda', () => {
   it('netinkamą ID ignoruoja', () => {
     for (const search of ['', '?veikla=', '?veikla=abc', '?veikla=-1', '?veikla=1.5', '?veikla=0'])
       expect(readActivityParam(search)).toBeNull();
+  });
+});
+
+describe('activityFromNext', () => {
+  it('veiklą randa tik mokinio veiklų nuorodoje', () => {
+    expect(activityFromNext('/mokinys/veiklos?veikla=5')).toBe(5);
+    expect(activityFromNext('/mokinys?kodas=K7B4QX')).toBeNull();
+    expect(activityFromNext('//blogas.lt/mokinys/veiklos?veikla=5')).toBeNull();
+    expect(activityFromNext(null)).toBeNull();
   });
 });
 

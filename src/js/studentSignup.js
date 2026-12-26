@@ -1,7 +1,7 @@
 // Mokinio registracija į veiklas: užklausos serveriui ir sprendimas, ką rodyti prie veiklos.
 // Teisės (ar mokinys, ar yra sutikimas, ar liko vietų) visada tikrinamos serveryje
 // (public/api/mokinys/registracija.php) – čia tik sąsaja.
-import { postJson } from './auth.js';
+import { askToLogin, postJson, studentActivityPath } from './auth.js';
 
 /**
  * Ką mokinys gali daryti su veikla:
@@ -57,6 +57,8 @@ export async function changeSignup(activityId, action) {
   try {
     const { data } = await postJson('/api/mokinys/registracija.php', { action, activityId });
     if (data.ok) return { ok: true, spotsLeft: data.spotsLeft };
+    if (askToLogin(data, studentActivityPath(activityId)))
+      return { ok: false, error: 'signup.loginExpired' };
     const known = [
       'signup.full',
       'signup.closed',

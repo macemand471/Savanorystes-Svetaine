@@ -29,6 +29,7 @@ import {
 } from './filter.js';
 import { createTicket } from './ticket.js';
 import { readActivityParam, shareWithStatus } from './share.js';
+import { registerHref, studentActivityPath } from './auth.js';
 import { fetchPublicActivities } from './publicActivities.js';
 import {
   changeSignup,
@@ -240,8 +241,11 @@ function clearFilters() {
 // ---------- Rezultatai ----------
 
 // Neprisijungęs lankytojas, paspaudęs „Registruotis“, keliauja į registraciją su jau pasirinkta
-// mokinio role. Prisijungusiam atidarome veiklos langą: mokinys jame užsirašo arba atsisako.
-const STUDENT_SIGNUP = '/registracija?role=student';
+// mokinio role, o po jos grįžta prie tos pačios veiklos. Prisijungusiam atidarome veiklos langą:
+// mokinys jame užsirašo arba atsisako.
+function openRegistration(item) {
+  globalThis.location.assign(registerHref(studentActivityPath(item.id)));
+}
 
 // Prisijungęs vartotojas ir būsimos veiklos, į kurias mokinys jau užsirašęs (jų ID).
 let user = null;
@@ -250,7 +254,7 @@ let registeredIds = new Set();
 async function registerForActivity(item) {
   user = await getCurrentUser();
   if (user) openDetails(item);
-  else globalThis.location.assign(STUDENT_SIGNUP);
+  else openRegistration(item);
 }
 
 /** Pranešimas lango apačioje pagal tai, ką mokinys gali daryti su veikla. */
@@ -339,7 +343,7 @@ function openDetails(item) {
   const register = document.querySelector('[data-detail-register]');
   register.onclick = () => {
     if (user) toggleSignup(item, register);
-    else globalThis.location.assign(STUDENT_SIGNUP);
+    else openRegistration(item);
   };
   const shareStatus = document.querySelector('[data-share-status]');
   shareStatus.textContent = '';

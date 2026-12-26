@@ -2,7 +2,7 @@
 // ir mokytojo sukurtos mokyklos veiklos tai klasei (užsirašymas į jas).
 // Klasė ir veiklos saugomos duomenų bazėje; čia – kodo patikra ir užklausos.
 import { CODE_ALPHABET } from './progress.js';
-import { postJson } from './auth.js';
+import { askToLogin, postJson } from './auth.js';
 
 const CODE_LENGTH = 6;
 
@@ -55,6 +55,7 @@ export async function joinClass(code, post = postJson) {
   try {
     const { data } = await post('/api/mokinys/klase.php', { code });
     if (data.ok) return { klass: data.class ?? null, request: data.request ?? null };
+    if (askToLogin(data, `/mokinys?kodas=${code}`)) return { error: 'signup.loginExpired' };
     return { error: data.errors?.code ?? data.error ?? 'join.error.failed' };
   } catch {
     return { error: 'join.error.failed' };
@@ -86,6 +87,7 @@ export async function changeSchoolSignup(activityId, action, post = postJson) {
   try {
     const { data } = await post('/api/mokinys/mokyklos-registracija.php', { action, activityId });
     if (data.ok) return { ok: true, spotsLeft: data.spotsLeft };
+    if (askToLogin(data, '/mokinys')) return { ok: false, error: 'signup.loginExpired' };
     const known = [
       'signup.full',
       'signup.closed',

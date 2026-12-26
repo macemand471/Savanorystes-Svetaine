@@ -4,12 +4,15 @@ import '../styles/base.css';
 import '../styles/pages.css';
 import '../styles/register.css';
 import '../styles/auth.css';
-import { homeFor, postJson } from './auth.js';
+import { homeFor, postJson, studentActivityPath } from './auth.js';
 import { verifyKey } from './emailNotice.js';
 import { getLang, t } from './i18n.js';
 import { getCurrentUser, setupPage } from './layout.js';
+import { readActivityParam } from './share.js';
 
 const token = new URLSearchParams(globalThis.location.search).get('token') ?? '';
+// Veikla, į kurią mokinys norėjo užsirašyti prieš registraciją (null – tokios nėra).
+const activityId = readActivityParam(globalThis.location.search);
 const link = document.querySelector('[data-verify-link]');
 // Kas rodoma: 'loading', 'login', 'done', 'invalid', 'otherAccount' arba 'failed'.
 let view = 'loading';
@@ -22,11 +25,14 @@ function render(lang) {
     lang,
   );
   link.hidden = view === 'loading';
-  if (user) {
+  if (view === 'done' && activityId && user.role === 'student') {
+    link.href = studentActivityPath(activityId);
+    link.textContent = t('verify.toActivity', lang);
+  } else if (user) {
     link.href = homeFor(user);
     link.textContent = t('verify.toArea', lang);
   } else {
-    const next = `/el-pastas?token=${token}`;
+    const next = `/el-pastas?token=${token}${activityId ? `&veikla=${activityId}` : ''}`;
     link.href = `/prisijungti?next=${encodeURIComponent(next)}`;
     link.textContent = t('verify.loginButton', lang);
   }

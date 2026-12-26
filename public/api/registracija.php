@@ -117,7 +117,8 @@ try {
     // Laiškas naujam vartotojui (tik kai paskyra tikrai išsaugota): el. pašto patvirtinimo nuoroda,
     // o kol nepaleista migracija 021 – pasisveikinimas.
     if (!$testing && email_verified($userId, $role) === false) {
-        send_verification($userId);
+        $activityId = $input['activityId'] ?? null;
+        send_verification($userId, is_int($activityId) && $activityId > 0 ? $activityId : null);
     } elseif (!$testing) {
         queue_mail($userId, "welcome:u$userId", 'welcome_' . $role, [], ROLE_HOME[$role]);
     }

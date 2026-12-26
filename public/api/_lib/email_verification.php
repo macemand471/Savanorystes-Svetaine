@@ -70,8 +70,11 @@ function mark_email_verified(int $userId): void
     }
 }
 
-/** Sukuria nuorodą ir išsiunčia laišką, kai naršyklė jau gavo atsakymą. */
-function send_verification(int $userId): void
+/**
+ * Sukuria nuorodą ir išsiunčia laišką, kai naršyklė jau gavo atsakymą.
+ * $activityId – veikla, į kurią mokinys norėjo užsirašyti prieš registraciją: patvirtinęs paštą prie jos grįš.
+ */
+function send_verification(int $userId, ?int $activityId = null): void
 {
     $stmt = db()->prepare('SELECT email, role, first_name, lang FROM users WHERE id = ?');
     $stmt->execute([$userId]);
@@ -89,7 +92,7 @@ function send_verification(int $userId): void
     [$subject, $body] = render_mail($template, $user['lang'], [
         'name' => $user['first_name'],
         'hours' => VERIFY_VALID_HOURS,
-        'link' => site_url() . '/el-pastas?token=' . $token,
+        'link' => site_url() . '/el-pastas?token=' . $token . ($activityId ? '&veikla=' . $activityId : ''),
     ]);
     send_mail_after_response($user['email'], $subject, $body);
 }

@@ -1,5 +1,5 @@
 // Viešos veiklos iš duomenų bazės (/api/veiklos.php): veiklų puslapiui ir pagrindinio puslapio
-// žemėlapiui. Serveris grąžina tik patvirtintų organizacijų paskelbtas, dar neįvykusias veiklas.
+// žemėlapiui. Serveris grąžina tik patvirtintų organizacijų paskelbtas, dar neprasidėjusias veiklas.
 
 /**
  * Serverio veikla → forma, kurią naudoja bilietai, kortelės ir filtrai.

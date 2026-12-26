@@ -1399,7 +1399,9 @@ done
 # Laikas – Vilniaus, kad ir kokia būtų serverio laiko juosta: prieš pusvalandį prasidėjusi veikla jau uždaryta.
 zone=$(php -d date.timezone=UTC -r 'require "public/api/_lib/config.php"; echo date_default_timezone_get();')
 [ "$zone" = 'Europe/Vilnius' ] || fail "PHP laiko juosta: $zone"
+curl -sf "$BASE/veiklos.php" | grep -q 'Perkeliama veikla' || fail "būsimos veiklos nėra viešai"
 sql "UPDATE activities SET activity_date = '$(date -d '-30 minutes' +%F)', start_time = '$(date -d '-30 minutes' +%H:%M:00)' WHERE id = $org_act;"
+curl -sf "$BASE/veiklos.php" | grep -q 'Perkeliama veikla' && fail "prasidėjusi veikla dar rodoma viešai"
 out=$(api mokinys/registracija.php "{\"action\":\"cancel\",\"activityId\":$org_act}" "$JS")
 [ "$(status "$out")" != 200 ] || fail "atsisakyta jau prasidėjusios veiklos: $out"
 sql "UPDATE activities SET activity_date = '$day2', start_time = '17:00:00' WHERE id = $org_act;"

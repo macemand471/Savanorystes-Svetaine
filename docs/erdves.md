@@ -11,12 +11,14 @@ visas. Tai tik sąsaja: tikrąją apsaugą daro PHP.
   (`home.js`).
   Prisijungęs vartotojas, atidaręs voluntis.lt, iškart nukreipiamas į savo skydelį (`homeRedirect`, `auth.js`).
   Atėjus per nuorodą pačioje svetainėje (pagal `document.referrer`) nenukreipiama.
-- `/veiklos` – tik paskelbtos, neatšauktos, neįvykusios ir patvirtintų organizacijų veiklos iš `/api/veiklos.php`.
+- `/veiklos` – tik paskelbtos, neatšauktos, neprasidėjusios ir patvirtintų organizacijų veiklos iš `/api/veiklos.php`.
   Kol jų nėra, rodoma „Kol kas veiklų nėra“. `?category=animals` pažymi sritį.
   Veiklų, savanorių, vartotojų ir mokyklų paieška tinka ir be lietuviškų raidžių („sunys“ randa „šunys“):
   `searchText()`, `src/js/searchText.js`.
   Mygtukas „Išsaugotos“ rodo tik žyme pažymėtas veiklas; jos saugomos tik šioje naršyklėje (`voluntis-saved`)
   ir išvalomos paspaudus „Atsijungti“ (pasibaigus neveiklumo terminui – lieka).
+  Svečias, paspaudęs „Užsirašyti“, po registracijos, prisijungimo ar el. pašto patvirtinimo grįžta prie tos pačios
+  veiklos (`studentActivityPath()`, `auth.js`; laiško nuorodoje – `&veikla=5`).
   „Dalintis“ (`src/js/share.js`, taip pat mokinio veiklose ir žemėlapyje) siunčia nuorodą `/veiklos?veikla=5`:
   ji atidaro veiklos langą, o jei veiklos nebėra – tai parašo.
 - `/mokiniams`, `/mokykloms`, `/mokytojams` (instrukcija trimis etapais), `/organizacijoms`. Mokytojų ir

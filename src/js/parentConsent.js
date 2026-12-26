@@ -1,6 +1,6 @@
 // Tėvų sutikimo puslapis (/tevu-sutikimas?token=...). Nuorodą tėvai gauna laišku, kai jaunesnis
 // nei 14 m. vaikas susikuria paskyrą. Čia jie mato, kokius duomenis saugome, ir paspaudžia
-// „Sutinku“ (vaikas galės užsirašyti į veiklas) arba „Nesutinku“ (paskyra ištrinama).
+// „Sutinku“ (vaikas galės užsirašyti į veiklas, kai jį į klasę priims mokytojas) arba „Nesutinku“ (paskyra ištrinama).
 import '../styles/base.css';
 import '../styles/pages.css';
 import '../styles/register.css';

@@ -564,3 +564,32 @@
   padding-left: 20px;
   text-align: left;
 }
+
+/* Nuorodos formose, pvz. „Jau turi paskyrą? Prisijunk“ (ir prisijungimo puslapiuose) */
+.a-link {
+  color: var(--color-primary);
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+
+.a-link:hover {
+  color: var(--color-text);
+}
+
+/* Nuorodos mygtukų aukščio taisyklei: paspaudžiamas plotas bent 44 px */
+.a-label-row .a-link,
+.a-switch .a-link,
+[data-ask-again] {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.a-switch {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 6px;
+  font-size: 15px;
+}

@@ -73,7 +73,7 @@ describe('naujos veiklos peržiūra', () => {
     expect(item.organization).toBe('Jūsų organizacija');
     expect(item.date).toBe('2026-12-10');
     expect(item.hours).toBe('?');
-    expect(item.spots).toBe(0);
+    expect(item.spots).toBe(10); // ne 0, kad bilietas nerodytų „Vietų nebėra“
   });
 
   it('užpildyti laukai patenka į bilietą (valandos su kableliu)', () => {

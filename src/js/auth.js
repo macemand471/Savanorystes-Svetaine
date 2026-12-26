@@ -21,6 +21,16 @@ export async function postJson(path, body) {
   return { status: response.status, data };
 }
 
+/**
+ * Jei serveris atsakė, kad prisijungimo laikas baigėsi, atidaro prisijungimą, o po jo – `next`.
+ * Grąžina, ar taip buvo. Tik ten, kur puslapyje nėra neišsaugotų laukų.
+ */
+export function askToLogin(data, next, open = (url) => globalThis.location.assign(url)) {
+  if (data.error !== 'login') return false;
+  open(`/prisijungti?next=${encodeURIComponent(next)}`);
+  return true;
+}
+
 /** Prisijungęs vartotojas { firstName, lastName, role } arba null (taip pat, jei serveris nepasiekiamas). */
 export async function fetchCurrentUser() {
   try {
@@ -76,12 +86,17 @@ export function classCodeFromNext(next) {
   return (new URLSearchParams(query).get('kodas') ?? '').toUpperCase().replace(/[\s-]/g, '');
 }
 
+/** Veikla mokinio erdvėje: čia grįžta svečias, kuris norėjo užsirašyti ir pirma turėjo prisijungti. */
+export function studentActivityPath(activityId) {
+  return `/mokinys/veiklos?veikla=${activityId}`;
+}
+
 /**
- * Nuoroda „Registruokis“ prisijungimo puslapyje. Jei mokinys atėjo per QR kodą, registracija
- * gauna tą patį next (ir iškart pažymėtą rolę „mokinys“), kad klasės kodas nepasimestų.
+ * Nuoroda į registraciją. Jei po jos reikia grįžti į mokinio erdvę (klasės QR kodas, pasirinkta veikla),
+ * registracija gauna tą patį next ir iškart pažymėtą rolę „mokinys“.
  */
 export function registerHref(next) {
-  if (!classCodeFromNext(next)) return '/registracija';
+  if (!/^\/mokinys([/?]|$)/.test(safeNextPath(next))) return '/registracija';
   return `/registracija?role=student&next=${encodeURIComponent(safeNextPath(next))}`;
 }
 

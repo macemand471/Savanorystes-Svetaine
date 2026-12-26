@@ -17,7 +17,7 @@ export default {
     'consent.no': 'Nesutinku, ištrinti paskyrą',
     'consent.yesTitle': 'Ačiū!',
     'consent.yesText':
-      'Sutikimas gautas. Dabar vaikas gali užsirašyti į veiklas. Sutikimą bet kada galite atšaukti parašę mums (kontaktai – privatumo politikoje).',
+      'Sutikimas gautas. Vaikas galės užsirašyti į veiklas, kai prisijungs prie savo klasės ir jį priims mokytojas. Sutikimą bet kada galite atšaukti parašę mums (kontaktai – privatumo politikoje).',
     'consent.noTitle': 'Paskyra ištrinta',
     'consent.noText': 'Supratome. Vaiko paskyra ir visi jos duomenys ištrinti.',
     'consent.invalidTitle': 'Nuoroda nebegalioja',
@@ -41,7 +41,7 @@ export default {
     'consent.no': 'I do not agree, delete the account',
     'consent.yesTitle': 'Thank you!',
     'consent.yesText':
-      'Consent received. Your child can now sign up for activities. You can withdraw consent at any time by writing to us (contacts are in the privacy policy).',
+      'Consent received. Your child can sign up for activities once they join their class and the teacher accepts them. You can withdraw consent at any time by writing to us (contacts are in the privacy policy).',
     'consent.noTitle': 'Account deleted',
     'consent.noText': "Understood. Your child's account and all its data have been deleted.",
     'consent.invalidTitle': 'This link no longer works',
