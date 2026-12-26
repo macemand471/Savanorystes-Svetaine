@@ -11,7 +11,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/mail_queue.php';
 
 const SUBSCRIBE_CONFIRM_HOURS = 48;  // tiek galioja patvirtinimo nuoroda, paskui adresas ištrinamas
-const SUBSCRIBER_KEEP_DAYS = 365;    // po tiek dienų adresas ištrinamas (privatumo politika, privacy.keep.6)
+const SUBSCRIBER_KEEP_DAYS = 365;    // po tiek dienų adresas ištrinamas (turi sutapti su privatumo politika)
 const ANNOUNCE_HOUR = 16;            // po pamokų, Vilniaus laiku
 const ANNOUNCE_MAX_LISTED = 10;      // tiek veiklų išvardijame viename laiške
 
