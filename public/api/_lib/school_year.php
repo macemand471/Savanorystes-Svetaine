@@ -15,7 +15,7 @@ const DEFAULT_SCHOOL_YEAR_END = '06-19';
  */
 function school_year_start(?DateTimeImmutable $now = null): string
 {
-    $now ??= new DateTimeImmutable('now', new DateTimeZone('Europe/Vilnius'));
+    $now ??= new DateTimeImmutable();
     $start = $now->format('Y') . '-' . school_year_date('school_year_start', DEFAULT_SCHOOL_YEAR_START);
     return $now->format('Y-m-d') >= $start ? $start : ((int) $now->format('Y') - 1) . substr($start, 4);
 }
