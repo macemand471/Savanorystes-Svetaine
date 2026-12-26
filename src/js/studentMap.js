@@ -350,6 +350,7 @@ function renderPanel(language) {
 
 // ---------- Sričių filtras ----------
 
+/** Filtrai – tokie pat bilietėliai kaip žemėlapyje: šaknelė su srities ikona ir pavadinimas. */
 function renderFilters(language) {
   const box = document.querySelector('[data-map-filters]');
   box.replaceChildren(
@@ -357,7 +358,9 @@ function renderFilters(language) {
       const chip = el('button', `sm-chip sm-cat-${key}`);
       chip.type = 'button';
       chip.setAttribute('aria-pressed', String(selectedCategories.includes(key)));
-      chip.append(el('span', 'sm-chip-dot'), el('span', '', names[language]));
+      const stub = el('span', 'sm-chip-stub');
+      stub.append(icon(`area-${key}`, 'sm-chip-icon'));
+      chip.append(stub, el('span', '', names[language]));
       chip.addEventListener('click', () => {
         selectedCategories = selectedCategories.includes(key)
           ? selectedCategories.filter((c) => c !== key)
@@ -370,7 +373,8 @@ function renderFilters(language) {
         ) {
           closePanel();
         }
-        renderFilters(lang());
+        // Keičiame tik šį mygtuką: taip lieka klaviatūros fokusas ir telefone nepersislenka eilutė.
+        chip.setAttribute('aria-pressed', String(selectedCategories.includes(key)));
         renderMarkers();
       });
       return chip;
