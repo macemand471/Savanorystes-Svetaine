@@ -8,6 +8,7 @@
 # Administratoriaus kodą testas perskaito iš PHP serverio žurnalo. Todėl config.php reikia 'mail_debug' => true, o
 # serverio išvestį įrašyti į failą: npm run api > api.log 2>&1 (kitas failas – kintamasis API_LOG).
 set -euo pipefail
+export TZ=Europe/Vilnius # „šiandien“ testuose ir serveryje turi būti ta pati diena
 
 MYSQL="${MYSQL:-mysql -h 127.0.0.1 -u voluntis -pvietinis voluntis}"
 sql() { $MYSQL -N <<<"$1"; }
@@ -1368,6 +1369,13 @@ for action in cancel cancel restore; do
   api mokytojas/mokyklos-veikla.php "{\"action\":\"$action\",\"id\":$sch_act}" "$JT" >/dev/null
 done
 [ "$(move_mail cancelled:s)" = 1 ] && [ "$(move_mail restored:s)" = 1 ] || fail "mokyklos veiklos atšaukimo ar atkūrimo laiškai"
+# Laikas – Vilniaus, kad ir kokia būtų serverio laiko juosta: prieš pusvalandį prasidėjusi veikla jau uždaryta.
+zone=$(php -d date.timezone=UTC -r 'require "public/api/_lib/config.php"; echo date_default_timezone_get();')
+[ "$zone" = 'Europe/Vilnius' ] || fail "PHP laiko juosta: $zone"
+sql "UPDATE activities SET activity_date = '$(date -d '-30 minutes' +%F)', start_time = '$(date -d '-30 minutes' +%H:%M:00)' WHERE id = $org_act;"
+out=$(api mokinys/registracija.php "{\"action\":\"cancel\",\"activityId\":$org_act}" "$JS")
+[ "$(status "$out")" != 200 ] || fail "atsisakyta jau prasidėjusios veiklos: $out"
+sql "UPDATE activities SET activity_date = '$day2', start_time = '17:00:00' WHERE id = $org_act;"
 # Iš klasės pašalintas mokinys iki 14 m. naujai užsirašyti negali, bet atsisakyti – gali.
 sql "UPDATE students s JOIN users u ON u.id = s.user_id SET s.class_id = NULL WHERE u.email = '$MOVE_ST';"
 for path in registracija:$org_act mokyklos-registracija:$sch_act; do

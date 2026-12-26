@@ -8,6 +8,12 @@ Pavyzdys su paaiškinimais – `config.example.php`. Serveryje failas guli `doma
 `test_mode` numatyta `true`: registracija patikrinama ir atšaukiama (rollback). Taip veikia testai
 (`tests/api.sh`). Tikrame serveryje režimas išjungtas, duomenys saugomi.
 
+## Laikas
+
+- Veiklų datos ir laikai – Vilniaus. Juostą visam PHP nustato `_lib/config.php`, todėl „šiandien“ ir „dabar“ imk iš
+  PHP (`date()`) ir perduok užklausai kaip parametrą. `CURDATE()` nenaudok: duomenų bazės laikrodis gali būti kitos
+  juostos. `NOW()` tinka tik įrašo laikui ir terminams, kai abi pusės – iš duomenų bazės.
+
 ## Paskyros
 
 - Rolės: `student`, `teacher`, `organization`, `school`, `admin`. Prisijungimas – `public/api/prisijungti.php`,

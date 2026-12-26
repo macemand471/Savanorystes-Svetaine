@@ -25,7 +25,7 @@ function queue_lagging_reminders(?DateTimeImmutable $now = null): void
     if (!mail_queue_ready() || !classes_ready()) {
         return;
     }
-    $now ??= new DateTimeImmutable('now', new DateTimeZone(REMINDER_TIME_ZONE));
+    $now ??= new DateTimeImmutable();
     $yearEnd = lagging_notice_year_end($now);
     if ($yearEnd === null) {
         return;

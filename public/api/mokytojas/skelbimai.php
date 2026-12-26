@@ -37,7 +37,10 @@ try {
         }
         db()->prepare('INSERT INTO class_announcements (class_id, body) VALUES (?, ?)')
             ->execute([$classId, $text]);
-        $stmt = db()->prepare('SELECT id, class_id, body, created_at FROM class_announcements WHERE id = ?');
+        $stmt = db()->prepare(
+            'SELECT id, class_id, body, UNIX_TIMESTAMP(created_at) AS created_ts
+             FROM class_announcements WHERE id = ?'
+        );
         $stmt->execute([(int) db()->lastInsertId()]);
         json_response(['ok' => true, 'announcement' => announcement_json($stmt->fetch())]);
     }
