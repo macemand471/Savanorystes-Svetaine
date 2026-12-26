@@ -132,7 +132,7 @@ function renderActivities(lang) {
       main.append(el('p', 's-row-title', item.title), el('p', 'p-small', who));
       const badgeKind = activityBadge(item);
       if (badgeKind === 'upcoming') main.append(cancelButton(item, lang));
-      // Mokyklos veiklos neturi laiko – tik datą.
+      // Senos mokyklos veiklos gali būti be laiko – tada tik data.
       const when = [formatDate(item.date, lang), item.time].filter(Boolean).join(', ');
       const date = el('time', 's-row-date', when);
       date.dateTime = item.date;
@@ -230,14 +230,12 @@ function setupConsentForm() {
 /** Viena mokytojo veikla: pavadinimas, data, valandos, likusios vietos ir „Užsirašyti“ / „Atsisakyti“. */
 function classActivityRow(item, lang) {
   const row = el('li', 'g-row');
+  // Senos mokyklos veiklos gali būti be laiko – tada rodome tik datą.
+  const when = [formatDate(item.date, lang), item.time].filter(Boolean).join(', ');
   const main = el('div', 'g-row-main');
   main.append(
     el('p', 'g-row-title', item.title),
-    el(
-      'p',
-      'p-small',
-      `${formatDate(item.date, lang)} · ${formatHours(item.hours, lang)} ${t('student.hours', lang)}`,
-    ),
+    el('p', 'p-small', `${when} · ${formatHours(item.hours, lang)} ${t('student.hours', lang)}`),
   );
   const spots = el(
     'p',
