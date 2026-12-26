@@ -14,7 +14,7 @@ require_once __DIR__ . '/../_lib/school_year.php';
 require_method('GET');
 
 try {
-    $user = require_role('student');
+    $user = require_verified_student();
     if (!has_migration('006_veiklos') || !has_migration('007_valandos')) {
         json_response(['ok' => true, 'activities' => []]);
     }

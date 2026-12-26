@@ -5,11 +5,12 @@
 declare(strict_types=1);
 
 require __DIR__ . '/../_lib/school_activities.php';
+require __DIR__ . '/../_lib/email_verification.php';
 
 require_method('GET');
 
 try {
-    $user = require_role('student');
+    $user = require_verified_student();
     if (!school_activities_ready()) {
         json_response(['ok' => true, 'activities' => []]);
     }

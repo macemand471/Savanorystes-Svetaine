@@ -6,6 +6,7 @@
 declare(strict_types=1);
 
 require __DIR__ . '/_lib/auth.php';
+require __DIR__ . '/_lib/email_verification.php';
 require __DIR__ . '/_lib/login_alert.php';
 require __DIR__ . '/_lib/validate.php';
 
@@ -57,6 +58,7 @@ try {
 
     clear_failed_logins($email);
     log_in($user);
+    send_verification_on_login((int) $user['id'], $user['role']);
     json_response(['ok' => true, 'user' => public_user($user)]);
 } catch (Throwable $error) {
     log_error('prisijungti.php: ' . $error->getCode()); // be vartotojo duomenų

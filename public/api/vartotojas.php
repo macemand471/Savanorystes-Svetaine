@@ -5,7 +5,7 @@ declare(strict_types=1);
 
 require __DIR__ . '/_lib/auth.php';
 require __DIR__ . '/_lib/student.php';
-require __DIR__ . '/_lib/email_verification.php';
+require_once __DIR__ . '/_lib/email_verification.php';
 
 require_method('GET');
 
@@ -18,9 +18,11 @@ try {
     if ($user !== null) {
         $details = $user['role'] === 'student'
             ? student_details((int) $user['id'])
-            : account_details($user)
-                // null – patvirtinti nereikia, false – erdvėje rodome prašymą patvirtinti.
-                + ['emailVerified' => email_verified((int) $user['id'], $user['role'])];
+                // true – vietoj erdvės rodome tik prašymą patvirtinti el. paštą.
+                + ['emailBlocked' => student_email_blocked((int) $user['id'])]
+            : account_details($user);
+        // null – patvirtinti nereikia, false – erdvėje rodome prašymą patvirtinti.
+        $details += ['emailVerified' => email_verified((int) $user['id'], $user['role'])];
     }
     json_response([
         'ok' => true,

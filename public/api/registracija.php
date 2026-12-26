@@ -13,7 +13,7 @@ require __DIR__ . '/_lib/db.php';
 require __DIR__ . '/_lib/session.php';
 require __DIR__ . '/_lib/student.php';
 require __DIR__ . '/_lib/validate.php';
-require __DIR__ . '/_lib/email_verification.php';
+require_once __DIR__ . '/_lib/email_verification.php';
 
 // Iš vieno IP – ne daugiau kaip 30 registracijų per valandą. Skaičius didokas, nes visa klasė
 // mokykloje dažnai jungiasi per tą patį IP, bet daugybės netikrų paskyrų taip nesukursi.
@@ -114,8 +114,8 @@ try {
             log_error('registracija.php: tėvų laiško išsiųsti nepavyko');
         }
     }
-    // Laiškas naujam vartotojui (tik kai paskyra tikrai išsaugota): mokytojui, mokyklai ir organizacijai –
-    // el. pašto patvirtinimo nuoroda, mokiniui – pasisveikinimas.
+    // Laiškas naujam vartotojui (tik kai paskyra tikrai išsaugota): el. pašto patvirtinimo nuoroda,
+    // o kol nepaleista migracija 021 – pasisveikinimas.
     if (!$testing && email_verified($userId, $role) === false) {
         send_verification($userId);
     } elseif (!$testing) {

@@ -258,6 +258,7 @@ async function registerForActivity(item) {
 /** Pranešimas lango apačioje pagal tai, ką mokinys gali daryti su veikla. */
 const NOTE_KEYS = {
   other: 'signup.noteOther',
+  needsEmail: 'signup.needsEmail',
   needsConsent: 'signup.needsConsent',
   needsClass: 'signup.needsClass',
   registered: 'signup.noteRegistered',
@@ -272,7 +273,7 @@ function paintSignup(item, language, message = '') {
   const isStudent = mode !== 'guest' && mode !== 'other';
   // Neprisijungęs langą mato tik atėjęs su draugo nuoroda: jam mygtukas veda į registraciją.
   button.hidden = !isStudent && mode !== 'guest';
-  button.disabled = mode === 'needsConsent' || mode === 'needsClass' || mode === 'full';
+  button.disabled = ['needsEmail', 'needsConsent', 'needsClass', 'full'].includes(mode);
   button.textContent = t(mode === 'registered' ? 'signup.cancel' : 'signup.register', language);
   button.className = `h-btn ${mode === 'registered' ? 'h-btn-line' : 'h-btn-green'}`;
   const key = message || NOTE_KEYS[mode];
