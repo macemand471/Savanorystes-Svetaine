@@ -113,13 +113,15 @@ function signedArea(ring) {
  * Rodo tik miestą: uždengia viską už `outline` (GeoJSON daugiakampis), nubrėžia miesto ribą
  * (kaip pagrindinio puslapio makete) ir paslepia pastatus bei užrašus už ribos.
  */
-function keepOnlyCity(style, outline) {
-  // Pastatai – daugiakampiai: „distance“ lygus 0, kai pastatas mieste arba kerta ribą.
+function keepOnlyCity(style, outline, cityBuildings) {
+  // Naujose plytelėse pastatų už miesto nebėra (scripts/pastatai-mieste.mjs), todėl jų netikriname. Senose
+  // tikriname čia, bet prie ribos tai lėta. „distance“ lygus 0, kai pastatas mieste arba kerta ribą.
   // Užrašai (taškai ir linijos) rodomi tik tada, kai visi yra mieste („within“).
   const inCity = ['==', ['distance', outline], 0];
   const withinCity = ['within', outline];
   for (const layer of style.layers) {
     if (!CITY_ONLY.includes(layer.id)) continue;
+    if (layer.id === 'buildings' && cityBuildings) continue;
     layer.filter = ['all', layer.filter, layer.id === 'buildings' ? inCity : withinCity];
   }
   // Skylė turi eiti priešinga kryptimi nei išorinis stačiakampis (kitaip MapLibre jos neišpjauna).
@@ -198,15 +200,18 @@ function keepOnlyCity(style, outline) {
  * Visas stilius. `origin` – svetainės adresas (pvz. https://voluntis.lt): MapLibre reikia pilnų adresų.
  * `bounds` – plytelių ribos [vakarai, pietūs, rytai, šiaurė].
  * `outline` – miesto riba (GeoJSON daugiakampis); jei duota, rodomas tik miestas.
+ * `tiles` – plytelių aprašas (loadTilesInfo).
  */
-export function detailedStyle(origin, bounds, outline = null) {
+export function detailedStyle(origin, bounds, outline = null, tiles = {}) {
+  // Versija adrese: atnaujinus žemėlapį naršyklė nemaišo senų plytelių iš talpyklos su naujomis.
+  const version = tiles.builtAt ? `?v=${encodeURIComponent(tiles.builtAt)}` : '';
   const style = {
     version: 8,
     glyphs: `${origin}/zemelapis/fonts/{fontstack}/{range}.pbf`,
     sources: {
       osm: {
         type: 'vector',
-        tiles: [`${origin}${TILES_PATH}/{z}/{x}/{y}.pbf`],
+        tiles: [`${origin}${TILES_PATH}/{z}/{x}/{y}.pbf${version}`],
         minzoom: 0,
         maxzoom: 15, // toliau priartinus MapLibre pats padidina 15 lygio plyteles
         bounds,
@@ -348,16 +353,22 @@ export function detailedStyle(origin, bounds, outline = null) {
       ),
     ],
   };
-  return outline ? keepOnlyCity(style, outline) : style;
+  return outline ? keepOnlyCity(style, outline, tiles.cityBuildings) : style;
 }
 
-/** Ar serveryje yra detalaus žemėlapio plytelės (jas sukuria scripts/zemelapis.sh). */
-export async function hasDetailedTiles(origin) {
+/**
+ * Detalaus žemėlapio plytelių aprašas arba null, jei jų serveryje nėra (jas sukuria scripts/zemelapis.sh):
+ * builtAt – kada sukurtos, cityBuildings – ar jose palikti tik miesto pastatai.
+ */
+export async function loadTilesInfo(origin) {
   try {
-    const response = await fetch(`${origin}${TILES_PATH}/metadata.json`);
-    // Kai failo nėra, kūrimo serveris gali grąžinti HTML puslapį, todėl tikriname ir tipą.
-    return response.ok && (response.headers.get('content-type') ?? '').includes('json');
+    // „no-cache“: naršyklė visada pasitikrina, ar žemėlapis neatnaujintas.
+    const response = await fetch(`${origin}${TILES_PATH}/metadata.json`, { cache: 'no-cache' });
+    // Kai failo nėra, kūrimo serveris gali grąžinti HTML puslapį, tada json() meta klaidą.
+    if (!response.ok) return null;
+    const { builtAt, cityBuildings } = await response.json();
+    return { builtAt, cityBuildings };
   } catch {
-    return false;
+    return null;
   }
 }

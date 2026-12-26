@@ -192,11 +192,15 @@
 
 /* ---------- Mokytojų kvietimas ---------- */
 
-.s-invite {
-  margin-top: 8px;
-  background: var(--color-butter);
-  border-radius: 24px;
-  padding: 20px;
+.s-steps {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 24px;
+}
+
+.s-teachers-note {
+  margin-top: 16px;
 }
 
 .s-teachers {
@@ -245,10 +249,6 @@
   line-height: 1;
   min-width: 48px;
   text-align: right;
-}
-
-.s-teacher .h-btn .h-icon {
-  margin-right: 6px;
 }
 
 @media (prefers-reduced-motion: reduce) {

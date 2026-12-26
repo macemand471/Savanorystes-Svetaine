@@ -247,6 +247,26 @@
               <p class="p-small" data-i18n="sch.teachersText"></p>
             </div>
           </div>
+          <form class="p-form sc-invite" data-invite novalidate hidden>
+            <h3 class="sc-invite-title" data-i18n="sch.inviteTitle"></h3>
+            <p class="p-small" id="kvietimo-paaiskinimas" data-i18n="sch.inviteText"></p>
+            <div class="sc-invite-row">
+              <label class="h-field">
+                <span data-i18n="sch.inviteEmail"></span>
+                <input
+                  type="email"
+                  name="email"
+                  autocomplete="off"
+                  maxlength="254"
+                  required
+                  aria-describedby="kvietimo-paaiskinimas klaida-invite-email"
+                />
+              </label>
+              <button class="h-btn h-btn-green" type="submit" data-i18n="sch.inviteSend"></button>
+            </div>
+            <span class="h-error" id="klaida-invite-email" data-error="email"></span>
+            <p class="p-status" role="status" data-invite-status></p>
+          </form>
           <p class="p-status" role="status" data-teachers-status></p>
           <p class="p-small" data-teachers-message></p>
           <h3

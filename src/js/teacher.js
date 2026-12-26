@@ -53,7 +53,7 @@ import {
   setupActivityDialog,
   showSchoolApproval,
 } from './schoolActivities.js';
-import { loadSchoolTeachers, renderSchoolTeachers } from './schoolTeachers.js';
+import { loadSchoolTeachers, renderSchoolTeachers, setupTeacherInvite } from './schoolTeachers.js';
 import { askDeleteClass } from './classDelete.js';
 import { loadSchoolClasses, renderSchoolClasses } from './schoolClasses.js';
 import {
@@ -1190,6 +1190,7 @@ fetchTeacherClasses().then(async (result) => {
 // Mokyklos erdvėje – mokytojai, nurodę šią mokyklą, ir patvirtintų mokytojų klasės.
 // Ir „Visos klasės“ kortelės: paspaudus mokyklos pačios klasę, ji pasirenkama ir parodoma žemiau.
 if (inSchool) {
+  setupTeacherInvite();
   loadSchoolTeachers();
   loadSchoolClasses(lang(), (id) => {
     if (!classes.some((c) => c.id === id)) return;

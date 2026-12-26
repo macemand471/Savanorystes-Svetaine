@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/errors.php'; // log_error() – visiems api/ failams
 
+// Veiklų datos ir laikai įvesti Vilniaus laiku, o serverio laikrodis gali rodyti kitos juostos laiką.
+// Todėl PHP „dabar“ ir „šiandien“ (date(), new DateTimeImmutable()) visur yra Vilniaus.
+date_default_timezone_set('Europe/Vilnius');
+
 /**
  * Kelias iki config.php. Serveryje api/_lib/ yra public_html viduje, o config.php – trimis
  * aplankais aukščiau (už public_html ribų). Lokaliai tas pats kelias veda į saugyklos šaknį.

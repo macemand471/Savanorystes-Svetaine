@@ -12,7 +12,6 @@ require_once __DIR__ . '/school_activities.php';
 require_once __DIR__ . '/lagging_reminders.php';
 require_once __DIR__ . '/activity_subscriptions.php';
 
-const REMINDER_TIME_ZONE = 'Europe/Vilnius'; // veiklų laikai įvesti Vilniaus laiku
 const SCHOOL_REMINDER_HOUR = 16;            // mokyklos veiklas primename išvakarėse po pamokų
 const HOURS_REMINDER_HOUR = 10;             // valandų priminimas organizacijai darbo metu
 const HOURS_REMINDER_MAX_DAYS = 7;          // senesnių veiklų nebeprimename (kad nesiųstume pirmą kartą paleidus)
@@ -23,7 +22,7 @@ function queue_reminders(?DateTimeImmutable $now = null): void
     if (!mail_queue_ready()) {
         return;
     }
-    $now ??= new DateTimeImmutable('now', new DateTimeZone(REMINDER_TIME_ZONE));
+    $now ??= new DateTimeImmutable();
     if (has_migration('007_valandos')) {
         remind_students_about_activities($now);
         remind_organizations_about_hours($now);

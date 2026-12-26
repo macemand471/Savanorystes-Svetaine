@@ -45,7 +45,7 @@ function announcement_json(array $row): array
         'id' => (int) $row['id'],
         'classId' => (int) $row['class_id'],
         'text' => $row['body'],
-        'date' => substr($row['created_at'], 0, 10),
+        'date' => date('Y-m-d', (int) $row['created_ts']),
     ];
 }
 
@@ -53,7 +53,7 @@ function announcement_json(array $row): array
 function teacher_announcements(int $teacherId): array
 {
     $stmt = db()->prepare(
-        'SELECT a.id, a.class_id, a.body, a.created_at
+        'SELECT a.id, a.class_id, a.body, UNIX_TIMESTAMP(a.created_at) AS created_ts
          FROM class_announcements a
          JOIN classes c ON c.id = a.class_id
          WHERE c.teacher_id = ?
@@ -67,7 +67,7 @@ function teacher_announcements(int $teacherId): array
 function student_announcements(int $studentId): array
 {
     $stmt = db()->prepare(
-        'SELECT a.id, a.class_id, a.body, a.created_at
+        'SELECT a.id, a.class_id, a.body, UNIX_TIMESTAMP(a.created_at) AS created_ts
          FROM students s
          JOIN class_announcements a ON a.class_id = s.class_id
          WHERE s.user_id = ?

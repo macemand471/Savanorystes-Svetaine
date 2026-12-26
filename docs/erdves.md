@@ -13,6 +13,8 @@ visas. Tai tik sąsaja: tikrąją apsaugą daro PHP.
   Atėjus per nuorodą pačioje svetainėje (pagal `document.referrer`) nenukreipiama.
 - `/veiklos` – tik paskelbtos, neatšauktos, neįvykusios ir patvirtintų organizacijų veiklos iš `/api/veiklos.php`.
   Kol jų nėra, rodoma „Kol kas veiklų nėra“. `?category=animals` pažymi sritį.
+  Veiklų, savanorių, vartotojų ir mokyklų paieška tinka ir be lietuviškų raidžių („sunys“ randa „šunys“):
+  `searchText()`, `src/js/searchText.js`.
   Mygtukas „Išsaugotos“ rodo tik žyme pažymėtas veiklas; jos saugomos tik šioje naršyklėje (`voluntis-saved`)
   ir išvalomos paspaudus „Atsijungti“ (pasibaigus neveiklumo terminui – lieka).
   „Dalintis“ (`src/js/share.js`, taip pat mokinio veiklose ir žemėlapyje) siunčia nuorodą `/veiklos?veikla=5`:
@@ -84,6 +86,10 @@ visas. Tai tik sąsaja: tikrąją apsaugą daro PHP.
   Kol migracija nepaleista, veikla įrašoma visoms tuo metu esančioms mokyklos klasėms (vėliau sukurtos jos nemato).
 - „Jūsų mokytojai“ (`schoolTeachers.js`): mokytojai, įrašę tokį patį mokyklos pavadinimą. Mokykla juos patvirtina
   arba atmeta. Kiek jų laukia, rodo kortelė „Šiuo metu“ viršuje (mokytojui ten – valandų prašymai). Patvirtintų mokytojų klases mato tik peržiūrai: mokinio vardas, klasė, patvirtintų valandų suma.
+- „Pakviesti mokytoją“ (`/api/mokykla/pakviesti.php`, tik patvirtinta mokykla): laiškas su nuoroda
+  `/registracija?role=teacher&school=...`, kuri iš anksto įrašo mokyklos pavadinimą. Mokytoją vis tiek reikia
+  patvirtinti. Pakviestųjų sąrašo nesaugome. Ribos per parą: 50 laiškų mokyklai ir 2 tam pačiam adresui.
+  `/mokykloms` puslapyje – tik pavyzdinis sąrašas ir nuoroda į šią formą.
 - „Analitika“ (`schoolAnalytics.js`): tik skaičiai, be mokinių vardų. Ribos – `CLASS_STATUS_LIMITS`
   faile `src/js/progress.js`.
 

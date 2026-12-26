@@ -8,6 +8,12 @@ Pavyzdys su paaiškinimais – `config.example.php`. Serveryje failas guli `doma
 `test_mode` numatyta `true`: registracija patikrinama ir atšaukiama (rollback). Taip veikia testai
 (`tests/api.sh`). Tikrame serveryje režimas išjungtas, duomenys saugomi.
 
+## Laikas
+
+- Veiklų datos ir laikai – Vilniaus. Juostą visam PHP nustato `_lib/config.php`, todėl „šiandien“ ir „dabar“ imk iš
+  PHP (`date()`) ir perduok užklausai kaip parametrą. `CURDATE()` nenaudok: duomenų bazės laikrodis gali būti kitos
+  juostos. `NOW()` tinka tik įrašo laikui ir terminams, kai abi pusės – iš duomenų bazės.
+
 ## Paskyros
 
 - Rolės: `student`, `teacher`, `organization`, `school`, `admin`. Prisijungimas – `public/api/prisijungti.php`,
@@ -62,7 +68,7 @@ Pavyzdys su paaiškinimais – `config.example.php`. Serveryje failas guli `doma
   nereikia, jaunesni nei 14 m. įrašo tėvų el. paštą. Laiškai prasideda tik patvirtinus nuorodą (`/pranesimai`). Cron
   nuo 16 val. vieną kartą per dieną praneša apie viešai matomas veiklas be `announced_at`. Kiekvienas laiškas turi
   atsisakymo nuorodą, ji ištrina adresą.
-- Atmetimo, tėvų sutikimo ir slaptažodžio laiškai siunčiami tiesiai (`send_mail()`, `_lib/mail.php`, Hostinger SMTP).
+- Atmetimo, tėvų sutikimo, slaptažodžio ir mokytojo kvietimo laiškai siunčiami tiesiai (`send_mail()`, `_lib/mail.php`, Hostinger SMTP).
 - Cron kas valandą paleidžia `public/api/cron/laiskai.php` (tik komandinė eilutė): priminimai, nepavykę laiškai ir
   duomenų trynimas.
 

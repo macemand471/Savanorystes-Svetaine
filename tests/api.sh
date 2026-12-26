@@ -8,6 +8,7 @@
 # Administratoriaus kodą testas perskaito iš PHP serverio žurnalo. Todėl config.php reikia 'mail_debug' => true, o
 # serverio išvestį įrašyti į failą: npm run api > api.log 2>&1 (kitas failas – kintamasis API_LOG).
 set -euo pipefail
+export TZ=Europe/Vilnius # „šiandien“ testuose ir serveryje turi būti ta pati diena
 
 MYSQL="${MYSQL:-mysql -h 127.0.0.1 -u voluntis -pvietinis voluntis}"
 sql() { $MYSQL -N <<<"$1"; }
@@ -1105,6 +1106,33 @@ out=$(api mokykla/mokytojas.php "{\"action\":\"reject\",\"teacherId\":$sch_teach
 [ "$(status "$out")" = 200 ] || fail "mokykla neatšaukė mokytojo: $out"
 curl -sf -b "$JM" "$BASE/mokykla/mokytojai.php" | grep -q '"teachers":\[\]' || fail "atmestas mokytojas vis dar matomas"
 
+echo "23b. mokykla kviečia mokytoją laišku: tik patvirtinta mokykla, su ribomis"
+invite() { api mokykla/pakviesti.php "{\"email\":\"$1\"}" "${2:-$JM}"; }
+out=$(invite 'naujas@pvz.lt' "$JMT")
+[ "$(status "$out")" = 403 ] || fail "mokytojas išsiuntė kvietimą: $out"
+out=$(invite 'naujas@pvz.lt' "$(mktemp)")
+[ "$(status "$out")" = 401 ] || fail "neprisijungęs išsiuntė kvietimą: $out"
+sql "UPDATE schools SET approved_at = NULL WHERE id = $school_row;"
+out=$(invite 'naujas@pvz.lt')
+[ "$(status "$out")" = 403 ] || fail "nepatvirtinta mokykla išsiuntė kvietimą: $out"
+sql "UPDATE schools SET approved_at = NOW() WHERE id = $school_row;"
+out=$(invite 'ne-pastas')
+[ "$(status "$out")" = 422 ] || fail "kvietimas netinkamu adresu: $out"
+sql "UPDATE teachers SET school_status = 'confirmed' WHERE user_id = $sch_teacher;"
+out=$(invite "$SCH_T")
+grep -q '"email":"sch.inviteAlready"' <<<"$out" || fail "pakviestas jau esantis mokytojas: $out"
+sql "UPDATE teachers SET school_status = 'rejected' WHERE user_id = $sch_teacher;"
+for address in naujas@pvz.lt NAUJAS@pvz.lt; do
+  out=$(invite "$address")
+  [ "$(status "$out")" = 200 ] || fail "kvietimas neišsiųstas: $out"
+done
+out=$(invite 'naujas@pvz.lt')
+[ "$(status "$out")" = 429 ] && grep -q 'sch.inviteWait' <<<"$out" || fail "trečias kvietimas tuo pačiu adresu: $out"
+sql "INSERT INTO rate_limits (bucket) SELECT CONCAT('invite:user:', (SELECT id FROM users WHERE email = '$SCH')) FROM seq_1_to_50;"
+out=$(invite 'kitas@pvz.lt')
+[ "$(status "$out")" = 429 ] && grep -q 'sch.inviteLimit' <<<"$out" || fail "mokykla viršijo kvietimų ribą: $out"
+sql "DELETE FROM rate_limits WHERE bucket LIKE 'invite:%';"
+
 echo "24. nepatvirtintas mokytojas nekuria klasių ir nemato mokinių; mokinys negali prisijungti prie jo klasės"
 # Jonas Kitas (SCH_T2) – mokytojas, kurio nepatvirtino nei mokykla, nei komanda.
 curl -sf -b "$JMT2" "$BASE/vartotojas.php" | grep -q '"teacherApproved":false' || fail "mokytojas nemato, kad nepatvirtintas"
@@ -1368,6 +1396,13 @@ for action in cancel cancel restore; do
   api mokytojas/mokyklos-veikla.php "{\"action\":\"$action\",\"id\":$sch_act}" "$JT" >/dev/null
 done
 [ "$(move_mail cancelled:s)" = 1 ] && [ "$(move_mail restored:s)" = 1 ] || fail "mokyklos veiklos atšaukimo ar atkūrimo laiškai"
+# Laikas – Vilniaus, kad ir kokia būtų serverio laiko juosta: prieš pusvalandį prasidėjusi veikla jau uždaryta.
+zone=$(php -d date.timezone=UTC -r 'require "public/api/_lib/config.php"; echo date_default_timezone_get();')
+[ "$zone" = 'Europe/Vilnius' ] || fail "PHP laiko juosta: $zone"
+sql "UPDATE activities SET activity_date = '$(date -d '-30 minutes' +%F)', start_time = '$(date -d '-30 minutes' +%H:%M:00)' WHERE id = $org_act;"
+out=$(api mokinys/registracija.php "{\"action\":\"cancel\",\"activityId\":$org_act}" "$JS")
+[ "$(status "$out")" != 200 ] || fail "atsisakyta jau prasidėjusios veiklos: $out"
+sql "UPDATE activities SET activity_date = '$day2', start_time = '17:00:00' WHERE id = $org_act;"
 # Iš klasės pašalintas mokinys iki 14 m. naujai užsirašyti negali, bet atsisakyti – gali.
 sql "UPDATE students s JOIN users u ON u.id = s.user_id SET s.class_id = NULL WHERE u.email = '$MOVE_ST';"
 for path in registracija:$org_act mokyklos-registracija:$sch_act; do

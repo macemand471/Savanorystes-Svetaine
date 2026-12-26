@@ -21,6 +21,13 @@ describe('filterOpportunities', () => {
     expect(filterOpportunities(opportunities, { query: 'DOGS' }, 'en')).toHaveLength(1);
   });
 
+  it('randa ir rašant be lietuviškų raidžių', () => {
+    const found = filterOpportunities(opportunities, { query: 'šunimis' });
+    expect(found).toHaveLength(1);
+    expect(filterOpportunities(opportunities, { query: 'sunimis' })).toEqual(found);
+    expect(filterOpportunities(opportunities, { query: '  SUNIMIS ' })).toEqual(found);
+  });
+
   it('derina sritį ir paiešką', () => {
     const result = filterOpportunities(opportunities, { category: 'animals', query: 'parko' });
     expect(result).toEqual([]);

@@ -8,18 +8,9 @@
 // veikia su klaviatūra (rodyklės aukštyn/žemyn, Enter, Esc), ekrano skaitytuvui
 // pranešame, kiek mokyklų rasta. Išvaizda – ta pati kaip select.js sąrašo.
 
-const MAX_SHOWN = 8; // daugiau pasiūlymų telefone netelpa
+import { searchText } from './searchText.js';
 
-/** Tekstas paieškai: mažosios raidės, be lietuviškų ženklų (ą -> a, š -> s) ir be kabučių. */
-export function normalize(text) {
-  return String(text)
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '') // nuimame nosines, varneles ir pan.
-    .replace(/[„“"'«»]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
+const MAX_SHOWN = 8; // daugiau pasiūlymų telefone netelpa
 
 /**
  * Atrenka mokyklas, kurių pavadinime yra visi parašyti žodžiai (bet kokia tvarka).
@@ -27,12 +18,12 @@ export function normalize(text) {
  * Tuščias tekstas – grąžiname tuščią sąrašą (nieko nesiūlome, kol mokinys nepradėjo rašyti).
  */
 export function matchSchools(names, query, limit = MAX_SHOWN) {
-  const words = normalize(query).split(' ').filter(Boolean);
+  const words = searchText(query).split(' ').filter(Boolean);
   if (words.length === 0) return [];
   const first = words[0];
   const scored = [];
   for (const name of names) {
-    const plain = normalize(name);
+    const plain = searchText(name);
     if (!words.every((word) => plain.includes(word))) continue;
     let score = 2; // žodis kažkur pavadinimo viduryje
     if (plain.startsWith(first)) score = 0;
@@ -109,7 +100,7 @@ export function setupSchoolPicker(input, { getNames, isActive = () => true, anno
   function update() {
     shown = isActive() ? matchSchools(getNames(), input.value) : [];
     // Jei parašyta lygiai tokia mokykla, kaip vienintelė sąraše, sąrašo nebereikia.
-    const exact = shown.length === 1 && normalize(shown[0]) === normalize(input.value);
+    const exact = shown.length === 1 && searchText(shown[0]) === searchText(input.value);
     if (shown.length === 0 || exact) {
       close();
       status.textContent = '';

@@ -18,6 +18,9 @@ kelis kartus po pauzės (`src/js/cityRetry.js`) ir kaskart, kai žmogus vėl ats
 - Plytelės `/zemelapis/plyteles/{z}/{x}/{y}.pbf` guli mūsų serveryje. Jas kartą per mėnesį sukuria
   `scripts/zemelapis.sh` GitHub Actions'e, Git'e jų nėra. Be plytelių (lokaliai) rodomas paprastesnis stilius iš
   `vilnius-3d.json`.
+- Pastatus už miesto ribos išmetame kuriant plyteles (`scripts/pastatai-mieste.mjs`), o ne naršyklėje: MapLibre
+  filtras `distance` prie ribos žemėlapį stabdydavo kelioms sekundėms. `metadata.json` pasako svetainei, kad
+  plytelės jau paruoštos (`cityBuildings`) ir kada sukurtos (`builtAt`, įrašoma į plytelių adresą).
 - Rodome tik Vilniaus miestą, ne rajoną. Už ribos (`public/zemelapis/vilniaus-ribos.json`, kuria
   `scripts/miesto-ribos.mjs`) piešiamos supaprastintos apylinkės (`src/js/mapSurroundings.js`). Atsidaro šiek
   tiek arčiau miesto centro (`showStartView`), o uždarius bilietą rodomas visas miestas (`showWholeCity`).

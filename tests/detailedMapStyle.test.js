@@ -50,4 +50,12 @@ describe('detailedStyle tik miestui', () => {
     const buildings = style.layers.find((layer) => layer.id === 'buildings');
     expect(JSON.stringify(buildings.filter)).toContain('distance');
   });
+
+  it('paruoštose plytelėse pastatų lėtai netikrina, o versija įrašoma į adresą', () => {
+    const tiles = { builtAt: '2027-01', cityBuildings: true };
+    const ready = detailedStyle('https://voluntis.lt', [24.95, 54.56, 25.5, 54.84], outline, tiles);
+    expect(validateStyleMin(ready)).toEqual([]);
+    expect(JSON.stringify(ready.layers)).not.toContain('distance');
+    expect(ready.sources.osm.tiles[0]).toMatch(/\.pbf\?v=2027-01$/);
+  });
 });

@@ -19,23 +19,24 @@ try {
     $taken = has_migration('007_valandos')
         ? '(SELECT COUNT(*) FROM activity_registrations r WHERE r.activity_id = a.id)'
         : '0';
-    $rows = db()->query(
+    $stmt = db()->prepare(
         "SELECT a.*, o.name AS organization, $taken AS taken
          FROM activities a
          JOIN organizations o ON o.id = a.organization_id
          WHERE a.status = 'published'
            AND a.cancelled_at IS NULL
-           AND a.activity_date >= CURDATE()
+           AND a.activity_date >= ?
            AND o.approved_at IS NOT NULL
          ORDER BY a.activity_date, a.start_time
          LIMIT 500"
-    )->fetchAll();
+    );
+    $stmt->execute([date('Y-m-d')]); // Vilniaus data; CURDATE() būtų duomenų bazės serverio data
     $activities = array_map(
         fn (array $row) => activity_json($row) + [
             'organization' => $row['organization'],
             'spotsLeft' => max(0, (int) $row['spots'] - (int) $row['taken']),
         ],
-        $rows
+        $stmt->fetchAll()
     );
     json_response(['ok' => true, 'activities' => $activities]);
 } catch (Throwable $error) {
