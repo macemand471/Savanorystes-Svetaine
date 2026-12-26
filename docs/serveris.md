@@ -28,8 +28,12 @@ Pavyzdys su paaiškinimais – `config.example.php`. Serveryje failas guli `doma
 - Dažniausi slaptažodžiai atmetami (`weak_password()`, `_lib/validate.php`).
 - Atšaukus ar atmetus organizaciją arba mokyklą, ji mokinių nebemato. Mokyklos patvirtinti mokytojai irgi, nebent
   juos patvirtino ir komanda (`teacher_approved()`).
-- Mokytojas, mokykla ir organizacija patvirtina el. paštą nuoroda iš laiško (`/el-pastas`, migracija 021,
-  `_lib/email_verification.php`). Kol nepatvirtino, jų paskyros negali patvirtinti nei komanda, nei mokykla.
+- Visi, kas registruojasi, patvirtina el. paštą vienkartine nuoroda iš laiško (`/el-pastas`, migracija 021,
+  `_lib/email_verification.php`), kuri galioja 24 val. Prisijungus su nebegaliojančia nuoroda išsiunčiama nauja.
+- Kol mokytojas, mokykla ar organizacija el. pašto nepatvirtino, prašymo nerodome nei komandai, nei mokyklai, ir
+  patvirtinti jo negalima. Pati paskyra matoma administratoriaus vartotojų sąraše.
+- Kol naujas mokinys el. pašto nepatvirtino, paskyra neveikia: `/api/mokinys/` atsako 403 `signup.needsEmail`
+  (`require_verified_student()`). Iki `STUDENT_VERIFY_FROM` užsiregistravusių mokinių tik paprašome.
   Patvirtinti reikia prisijungus, kad svetimo pašto savininkas netyčia nepatvirtintų ne savo paskyros.
 
 ## Mokiniai ir tėvų sutikimas (`_lib/student.php`)

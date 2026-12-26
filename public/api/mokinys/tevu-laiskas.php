@@ -11,7 +11,7 @@ require_method('POST');
 require_csrf();
 
 try {
-    $user = require_role('student');
+    $user = require_verified_student();
     if (!students_ready()) {
         json_response(['ok' => false, 'error' => 'signup.needsMigration'], 409);
     }

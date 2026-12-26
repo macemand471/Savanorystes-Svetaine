@@ -295,6 +295,7 @@ function closePanel() {
 /** Pranešimas po bilietu pagal tai, ką mokinys gali daryti. */
 const NOTE_KEYS = {
   other: 'signup.noteOther',
+  needsEmail: 'signup.needsEmail',
   needsConsent: 'signup.needsConsent',
   needsClass: 'signup.needsClass',
   registered: 'signup.noteRegistered',

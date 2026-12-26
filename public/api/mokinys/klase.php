@@ -10,6 +10,7 @@
 declare(strict_types=1);
 
 require __DIR__ . '/../_lib/classes.php';
+require __DIR__ . '/../_lib/email_verification.php';
 require __DIR__ . '/../_lib/rate_limit.php';
 
 // Kodų spėliojimo ribojimas: ne daugiau kaip 10 neteisingų kodų per 15 minučių vienam mokiniui
@@ -19,7 +20,7 @@ const JOIN_MAX_FAILS_IP = 30;
 const JOIN_WINDOW_SECONDS = 15 * 60;
 
 try {
-    $user = require_role('student');
+    $user = require_verified_student();
     $studentId = (int) $user['id'];
     if (!classes_ready()) {
         json_response(['ok' => false, 'error' => 'join.error.notReady'], 409);

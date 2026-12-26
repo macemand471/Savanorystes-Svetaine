@@ -508,6 +508,17 @@
   margin: 0;
 }
 
+/* Naujo mokinio erdvė, kol nepatvirtintas el. paštas */
+.p-email-block {
+  display: grid;
+  gap: 16px;
+  max-width: 640px;
+}
+
+.p-email-block p {
+  margin: 0;
+}
+
 /* Užrašas „Prisijungsi prie klasės K7B4QX“, kai mokinys atėjo per QR kodą */
 .p-class-note {
   margin: 0;

@@ -266,7 +266,7 @@ JAR3="$(mktemp)"
 out=$(api prisijungti.php "{\"email\":\"$ADMIN_EMAIL\",\"password\":\"admin-slaptazodis\"}" "$JAR3")
 [ "$(status "$out")" = 200 ] || fail "admin prisijungimas: $out"
 overview=$(curl -sf -b "$JAR3" "$BASE/admin/apzvalga.php") || fail "admin apžvalga nepasiekiama"
-grep -q '"Bandymų organizacija"' <<<"$overview" || fail "apžvalgoje nėra organizacijos"
+grep -q '"Bandymų organizacija"' <<<"$overview" && fail "rodomas prašymas be patvirtinto el. pašto"
 grep -q '"004_slaptazodzio_atkurimas"' <<<"$overview" || fail "apžvalgoje nėra migracijų"
 grep -q 'password' <<<"$overview" && fail "apžvalgoje neturi būti slaptažodžių"
 echo "13a. admin būsena: tik administratoriui; cron, laiškų eilė ir klaidos be el. pašto adresų"
@@ -282,6 +282,8 @@ out=$(api admin/patvirtinti.php '{"type":"users","id":1,"approve":true}' "$JAR3"
 out=$(api admin/patvirtinti.php "{\"type\":\"organization\",\"id\":$org_id,\"approve\":true}" "$JAR3")
 [ "$(status "$out")" = 409 ] || fail "admin patvirtino organizaciją be patvirtinto el. pašto: $out"
 sql "UPDATE users SET email_verified_at = NOW() WHERE email = '$ORG_EMAIL';"
+overview=$(curl -sf -b "$JAR3" "$BASE/admin/apzvalga.php")
+grep -q '"Bandymų organizacija"' <<<"$overview" || fail "apžvalgoje nėra organizacijos"
 out=$(api admin/patvirtinti.php "{\"type\":\"organization\",\"id\":$org_id,\"approve\":true}" "$JAR3")
 [ "$(status "$out")" = 200 ] || fail "patvirtinimas: $out"
 [ "$(sql "SELECT approved_at IS NOT NULL FROM organizations WHERE id = $org_id;")" = 1 ] || fail "organizacija nepatvirtinta"
@@ -428,6 +430,7 @@ sql "DELETE FROM users WHERE email IN ('$HOURS_EMAIL', '$SVETIMA_EMAIL', '$MOKIN
        ('$HOURS_EMAIL', '$hash', 'organization', 'Vida', 'Valandaitė'),
        ('$SVETIMA_EMAIL', '$hash', 'organization', 'Sigitas', 'Svetimas'),
        ('$MOKINYS_EMAIL', '$hash', 'student', 'Mokinė', 'Bandomoji');
+     UPDATE users SET email_verified_at = NOW() WHERE role = 'student';
      INSERT INTO organizations (user_id, name, legal_code, approved_at)
      SELECT id, IF(email = '$HOURS_EMAIL', 'Valandų NVO', 'Svetima NVO'),
             IF(email = '$HOURS_EMAIL', '987654331', '987654332'), NOW()
@@ -558,6 +561,7 @@ sql "DELETE FROM users WHERE email IN ('$ORG18', '$VYR', '$JAUN', '$KITAS', '$TC
        ('$VYR', '$hash', 'student', 'Vytas', 'Vyresnis'),
        ('$JAUN', '$hash', 'student', 'Jonukas', 'Jaunesnis'),
        ('$KITAS', '$hash', 'student', 'Kotryna', 'Kita');
+     UPDATE users SET email_verified_at = NOW() WHERE role = 'student';
      INSERT INTO organizations (user_id, name, legal_code, approved_at)
      SELECT id, 'Registracijų NVO', '987654341', NOW() FROM users WHERE email = '$ORG18';
      INSERT INTO students (user_id, school_name, grade, consent_by, consent_at)
@@ -653,6 +657,7 @@ sql "DELETE FROM users WHERE email IN ('$MOK1', '$MOK2', '$MOKINYS');
        ('$MOK1', '$hash', 'teacher', 'Rūta', 'Mokytoja'),
        ('$MOK2', '$hash', 'teacher', 'Petras', 'Kitas'),
        ('$MOKINYS', '$hash', 'student', 'Lukas', 'Klasiokas');
+     UPDATE users SET email_verified_at = NOW() WHERE role = 'student';
      INSERT INTO teachers (user_id, school_name, approved_at)
      SELECT id, 'Bandymų gimnazija', NOW() FROM users WHERE email IN ('$MOK1', '$MOK2');
      INSERT INTO students (user_id, school_name, grade, birth_year, consent_by, consent_at)
@@ -781,6 +786,7 @@ sql "DELETE FROM users WHERE email IN ('$T1', '$T2', '$S1', '$S2');
      INSERT INTO users (email, password_hash, role, first_name, last_name) VALUES
        ('$T1', '$hash', 'teacher', 'Asta', 'Mokytoja'), ('$T2', '$hash', 'teacher', 'Jonas', 'Kitas'),
        ('$S1', '$hash', 'student', 'Ema', 'Mokinė'), ('$S2', '$hash', 'student', 'Tomas', 'Svetimas');
+     UPDATE users SET email_verified_at = NOW() WHERE role = 'student';
      INSERT INTO teachers (user_id, school_name, approved_at)
        SELECT id, 'Gimnazija', NOW() FROM users WHERE email IN ('$T1', '$T2');
      INSERT INTO classes (teacher_id, name, join_code)
@@ -856,6 +862,7 @@ sql "DELETE FROM users WHERE email IN ('$SCH', '$SCH_T', '$SCH_S', '$SCH_X');
      INSERT INTO users (email, password_hash, role, first_name, last_name) VALUES
        ('$SCH', '$hash', 'school', 'Vida', 'Pavaduotoja'), ('$SCH_T', '$hash', 'teacher', 'Ona', 'Mokytoja'),
        ('$SCH_S', '$hash', 'student', 'Ieva', 'Mokinė'), ('$SCH_X', '$hash', 'student', 'Rokas', 'Svetimas');
+     UPDATE users SET email_verified_at = NOW() WHERE role = 'student';
      INSERT INTO schools (user_id, name, legal_code) SELECT id, 'Bandymų progimnazija', '190000022' FROM users WHERE email = '$SCH';
      INSERT INTO students (user_id, school_name, grade, birth_year, consent_by, consent_at)
        SELECT id, 'Gimnazija', 8, 2010, 'self', NOW() FROM users WHERE email IN ('$SCH_S', '$SCH_X');"
@@ -906,6 +913,8 @@ other_teacher=$(sql "SELECT id FROM users WHERE email = '$SCH_T2';")
 out=$(api mokytojas/klase.php '{"action":"create","name":"6c"}' "$JMT")
 t_class=$(sed -nE 's/.*"id":([0-9]+).*/\1/p' <<<"$out" | head -n1)
 sql "UPDATE students SET class_id = $t_class WHERE user_id = (SELECT id FROM users WHERE email = '$SCH_X');"
+curl -sf -b "$JM" "$BASE/mokykla/mokytojai.php" | grep -q '"teachers":\[\]' || fail "mokykla mato mokytoją be patvirtinto el. pašto"
+sql "UPDATE users SET email_verified_at = NOW() WHERE id = $sch_teacher;"
 out=$(curl -sf -b "$JM" "$BASE/mokykla/mokytojai.php")
 grep -q '"id":'"$sch_teacher"',"name":"Ona Mokytoja","email":"'"$SCH_T"'","status":"waiting","classes":\[\]' <<<"$out" ||
   fail "mokykla nemato laukiančio mokytojo: $out"
@@ -917,9 +926,9 @@ out=$(api mokykla/mokytojas.php "{\"action\":\"confirm\",\"teacherId\":$other_te
 [ "$(status "$out")" = 404 ] || fail "mokykla patvirtino kitos mokyklos mokytoją: $out"
 out=$(api mokykla/mokytojas.php "{\"action\":\"confirm\",\"teacherId\":$sch_teacher}" "$JMT")
 [ "$(status "$out")" = 403 ] || fail "mokytojas pats save patvirtino: $out"
+sql "UPDATE users SET email_verified_at = NULL WHERE id = $sch_teacher;"
 out=$(api mokykla/mokytojas.php "{\"action\":\"confirm\",\"teacherId\":$sch_teacher}" "$JM")
 [ "$(status "$out")" = 404 ] || fail "mokykla patvirtino mokytoją be patvirtinto el. pašto: $out"
-curl -sf -b "$JM" "$BASE/mokykla/mokytojai.php" | grep -q '"emailVerified":false' || fail "mokykla nemato, kad paštas nepatvirtintas"
 sql "UPDATE users SET email_verified_at = NOW() WHERE id = $sch_teacher;"
 out=$(api mokykla/mokytojas.php "{\"action\":\"confirm\",\"teacherId\":$sch_teacher}" "$JM")
 [ "$(status "$out")" = 200 ] || fail "mokykla nepatvirtino mokytojo: $out"
@@ -1060,7 +1069,7 @@ sql "DELETE FROM users WHERE email = 'admin-mokytoju@pvz.lt';
        VALUES ('admin-mokytoju@pvz.lt', '$hash', 'admin', 'Adminas', 'Testas');"
 JA="$(mktemp)"
 api prisijungti.php '{"email":"admin-mokytoju@pvz.lt","password":"mokykla-slaptazodis"}' "$JA" >/dev/null
-curl -sf -b "$JA" "$BASE/admin/apzvalga.php" | grep -q '"name":"Jonas Kitas","school":"Kita gimnazija"' || fail "admin nemato mokytojų"
+curl -sf -b "$JA" "$BASE/admin/apzvalga.php" | grep -q '"name":"Jonas Kitas","school"' && fail "admin mato mokytojo prašymą be patvirtinto el. pašto"
 out=$(api admin/patvirtinti.php "{\"type\":\"teacher\",\"id\":$other_teacher,\"approve\":true}" "$JMT2")
 [ "$(status "$out")" = 403 ] || fail "mokytojas pats save patvirtino: $out"
 out=$(api admin/patvirtinti.php "{\"type\":\"teacher\",\"id\":$other_teacher,\"approve\":true}" "$JA")
@@ -1081,6 +1090,7 @@ for i in 1 2 3; do [ "$(status "$(api el-pastas.php '{"action":"send"}' "$JMT")"
 [ "$(status "$(api el-pastas.php '{"action":"send"}' "$JMT")")" = 429 ] || fail "laiškų siuntimas neribojamas"
 out=$(api admin/patvirtinti.php "{\"type\":\"teacher\",\"id\":$other_teacher,\"approve\":true}" "$JA")
 [ "$(status "$out")" = 200 ] || fail "admin nepatvirtino mokytojo: $out"
+curl -sf -b "$JA" "$BASE/admin/apzvalga.php" | grep -q '"name":"Jonas Kitas","school":"Kita gimnazija"' || fail "admin nemato mokytojų"
 out=$(api mokytojas/klase.php '{"action":"create","name":"5b"}' "$JMT2")
 [ "$(status "$out")" = 200 ] || fail "patvirtintas mokytojas nesukūrė klasės: $out"
 out=$(api mokinys/klase.php '{"code":"NPAAA2"}' "$JMS")
@@ -1096,6 +1106,42 @@ out=$(api mokinys/klase.php '{"code":"ZZZZZZ"}' "$JMX2")
 [ "$(status "$out")" = 429 ] || fail "spėliojimo ribojimas apeinamas nauja sesija: $out"
 sql "DELETE FROM rate_limits;"
 
+echo "25b. mokinio el. paštas: kol nepatvirtintas, naujo mokinio paskyra neveikia; ankstesnio tik paprašoma"
+# Bandomajame režime registracija neišsaugoma, todėl mokinį įrašome tiesiai. SCH_X jau turi mokinio duomenis.
+mail_student=$(sql "SELECT id FROM users WHERE email = '$SCH_X';")
+sql "UPDATE users SET email_verified_at = NULL, created_at = '2026-12-27 00:00:00' WHERE id = $mail_student;"
+links() { sql "SELECT COUNT(*) FROM email_verifications WHERE user_id = $mail_student;"; }
+login_student() { api prisijungti.php "{\"email\":\"$SCH_X\",\"password\":\"mokykla-slaptazodis\"}" "$JMX" >/dev/null; }
+login_student
+[ "$(links)" = 1 ] || fail "prisijungus neišsiųsta patvirtinimo nuoroda"
+hours=$(sql "SELECT ROUND(TIMESTAMPDIFF(MINUTE, NOW(), expires_at) / 60) FROM email_verifications WHERE user_id = $mail_student;")
+[ "$hours" = 24 ] || fail "nuoroda galioja $hours val., o ne 24"
+login_student
+[ "$(links)" = 1 ] || fail "galiojant nuorodai prisijungus išsiųsta dar viena"
+whoami "$JMX" | grep -q '"emailBlocked":true,"emailVerified":false' || fail "mokinys nemato prašymo patvirtinti paštą"
+for path in veiklos klase skelbimai mokyklos-veiklos; do
+  curl -s -b "$JMX" "$BASE/mokinys/$path.php" | grep -q '"error":"signup.needsEmail"' || fail "$path veikia be patvirtinto pašto"
+done
+for path in registracija mokyklos-registracija klase tevu-laiskas; do
+  out=$(api "mokinys/$path.php" '{"action":"register","activityId":1,"code":"NPAAA2"}' "$JMX")
+  [ "$(status "$out")" = 403 ] && grep -q '"error":"signup.needsEmail"' <<<"$out" || fail "$path veikia be patvirtinto pašto: $out"
+done
+# Anksčiau užsiregistravęs mokinys paprašomas patvirtinti, bet paskyra veikia.
+sql "UPDATE users SET created_at = '2026-12-26 23:59:59' WHERE id = $mail_student;"
+whoami "$JMX" | grep -q '"emailBlocked":false,"emailVerified":false' || fail "ankstesnis mokinys užblokuotas arba nepaprašytas"
+curl -sf -b "$JMX" "$BASE/mokinys/veiklos.php" | grep -q '"ok":true' || fail "ankstesnio mokinio paskyra neveikia"
+# Pasibaigusi nuoroda netinka, galiojanti – patvirtina ir antrą kartą nebeegzistuoja.
+sql "UPDATE users SET created_at = '2026-12-27 00:00:00' WHERE id = $mail_student;"
+verify=$(php -r 'echo bin2hex(random_bytes(32));')
+confirm="{\"action\":\"confirm\",\"token\":\"$verify\"}"
+sql "INSERT INTO email_verifications (user_id, token_hash, expires_at)
+     VALUES ($mail_student, SHA2('$verify', 256), NOW() - INTERVAL 1 MINUTE);"
+[ "$(status "$(api el-pastas.php "$confirm" "$JMX")")" = 404 ] || fail "pasibaigusi nuoroda tiko"
+sql "UPDATE email_verifications SET expires_at = NOW() + INTERVAL 1 HOUR WHERE user_id = $mail_student;"
+[ "$(status "$(api el-pastas.php "$confirm" "$JMX")")" = 200 ] || fail "mokinys nepatvirtino pašto"
+[ "$(links)" = 0 ] || fail "panaudota nuoroda liko"
+curl -sf -b "$JMX" "$BASE/mokinys/veiklos.php" | grep -q '"ok":true' || fail "patvirtinus paštą paskyra neveikia"
+
 sql "DELETE FROM users WHERE email IN ('$SCH', '$SCH_T', '$SCH_T2', '$SCH_S', '$SCH_X', 'admin-mokytoju@pvz.lt');"
 rm -f "$JM" "$JMT" "$JMT2" "$JMS" "$JMX" "$JMX2" "$JA"
 
@@ -1110,6 +1156,7 @@ sql "DELETE FROM users WHERE email IN ('laiskai-org@pvz.lt', 'laiskai-mokinys@pv
      INSERT INTO users (email, password_hash, role, first_name, last_name) VALUES
        ('laiskai-org@pvz.lt', '$hash', 'organization', 'Ona', 'Laiškienė'),
        ('laiskai-mokinys@pvz.lt', '$hash', 'student', 'Tomas', 'Laiškas');
+     UPDATE users SET email_verified_at = NOW() WHERE role = 'student';
      INSERT INTO organizations (user_id, name, legal_code, approved_at)
        SELECT id, 'Laiškų NVO', '555555555', NOW() FROM users WHERE email = 'laiskai-org@pvz.lt';
      INSERT INTO activities (organization_id, title, category, district, address, activity_date, start_time,
@@ -1153,6 +1200,7 @@ sql "DELETE FROM users WHERE email IN ('atsilieka-mokykla@pvz.lt', 'atsilieka-mo
        ('atsilieka-mokytojas@pvz.lt', '$hash', 'teacher', 'Jonas', 'Mokytojas'),
        ('atsilieka-1@pvz.lt', '$hash', 'student', 'Ada', 'Pirmoji'),
        ('atsilieka-2@pvz.lt', '$hash', 'student', 'Bea', 'Antroji');
+     UPDATE users SET email_verified_at = NOW() WHERE role = 'student';
      INSERT INTO schools (user_id, name, legal_code, approved_at)
        SELECT id, 'Atsiliekančių gimnazija', '777777777', NOW() FROM users WHERE email = 'atsilieka-mokykla@pvz.lt';
      INSERT INTO teachers (user_id, school_name, school_id, school_status, approved_at)

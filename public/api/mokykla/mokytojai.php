@@ -18,11 +18,12 @@ try {
         json_response(['ok' => true, 'teachers' => []]);
     }
     $school = require_approved_school($user);
-    // emailVerified: false – mokytojas dar nepaspaudė nuorodos laiške, patvirtinti jo negalima.
-    $teachers = array_map(
-        static fn (array $teacher) => $teacher + ['emailVerified' => email_verified($teacher['id'], 'teacher')],
-        school_teachers($school)
-    );
+    // Laukiančio mokytojo nerodome, kol jis nepatvirtino el. pašto: adresas gali būti svetimas.
+    $teachers = array_values(array_filter(
+        school_teachers($school),
+        static fn (array $teacher) => $teacher['status'] === 'confirmed'
+            || email_verified($teacher['id'], 'teacher') !== false
+    ));
     json_response(['ok' => true, 'teachers' => $teachers]);
 } catch (Throwable $error) {
     log_error('mokykla/mokytojai.php: ' . $error->getCode());

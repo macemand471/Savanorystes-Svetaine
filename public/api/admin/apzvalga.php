@@ -22,19 +22,31 @@ try {
     }
 
     $verifyReady = email_verification_ready(); // be migracijos 021 emailVerified – null
+    $canReject = has_migration('005_atmetimai');
+
+    // Laukiančio prašymo nerodome, kol žmogus nepatvirtino el. pašto: adresas gali būti svetimas.
+    // Pati paskyra matoma vartotojų sąraše.
+    $placeFilter = $verifyReady
+        ? 'WHERE p.approved_at IS NOT NULL OR u.email_verified_at IS NOT NULL'
+            . ($canReject ? ' OR p.rejected_at IS NOT NULL' : '')
+        : '';
+    $teacherFilter = $verifyReady
+        ? "WHERE t.approved_at IS NOT NULL OR u.email_verified_at IS NOT NULL
+             OR (t.school_status <=> 'confirmed' AND s.approved_at IS NOT NULL)"
+        : '';
 
     // Atmetimo stulpeliai atsiranda tik po migracijos 005. Kol jos nėra, jų neskaitome.
-    $canReject = has_migration('005_atmetimai');
     $rejectColumns = $canReject ? 'p.rejected_at, p.rejection_reason' : 'NULL AS rejected_at, NULL AS rejection_reason';
     $rejectOrder = $canReject ? 'p.rejected_at IS NOT NULL, ' : '';
 
     // Organizacijos ir mokyklos: pirmos laukiančios, tada atmestos, tada patvirtintos; viduje – naujausios.
-    $places = static function (string $table) use ($pdo, $rejectColumns, $rejectOrder, $verifyReady): array {
+    $places = static function (string $table) use ($pdo, $rejectColumns, $rejectOrder, $verifyReady, $placeFilter): array {
         // $table – tik mūsų pačių reikšmė ('organizations' arba 'schools'), ne vartotojo įvestis.
         $rows = $pdo->query(
             "SELECT p.id, p.name, p.legal_code, p.created_at, p.approved_at, $rejectColumns,
                     u.first_name, u.last_name, u.email, u.email_verified_at
              FROM $table p JOIN users u ON u.id = p.user_id
+             $placeFilter
              ORDER BY p.approved_at IS NOT NULL, $rejectOrder p.created_at DESC
              LIMIT " . ADMIN_LIST_LIMIT
         )->fetchAll();
@@ -83,6 +95,7 @@ try {
                     u.first_name, u.last_name, u.email, u.email_verified_at, u.created_at
              FROM teachers t JOIN users u ON u.id = t.user_id
              LEFT JOIN schools s ON s.id = t.school_id
+             $teacherFilter
              ORDER BY t.approved_at IS NOT NULL OR school_confirmed, u.created_at DESC
              LIMIT " . ADMIN_LIST_LIMIT
         )->fetchAll());

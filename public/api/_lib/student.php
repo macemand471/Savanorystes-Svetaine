@@ -7,6 +7,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/email_verification.php';
 require_once __DIR__ . '/mail.php';
 require_once __DIR__ . '/rate_limit.php';
 
@@ -90,12 +91,12 @@ function student_details(int $userId): array
 }
 
 /**
- * Sustabdo užklausą, jei prisijungęs ne mokinys, jo tėvai dar nedavė sutikimo arba
+ * Sustabdo užklausą, jei prisijungęs ne mokinys, jo el. paštas nepatvirtintas, jo tėvai dar nedavė sutikimo arba
  * (jaunesniam nei 14 m.) jis dar ne patvirtinto mokytojo klasėje. Grąžina vartotoją.
  */
 function require_student_with_consent(): array
 {
-    $user = require_role('student');
+    $user = require_verified_student();
     if (!students_ready()) {
         json_response(['ok' => false, 'error' => 'signup.needsMigration'], 409);
     }

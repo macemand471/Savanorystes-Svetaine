@@ -15,6 +15,11 @@ describe('signupState', () => {
     expect(signupState(item, { role: 'teacher' }, new Set())).toBe('other');
   });
 
+  it('nepatvirtinus el. pašto – needsEmail, net jei yra sutikimas', () => {
+    const blocked = { ...student, emailBlocked: true };
+    expect(signupState(item, blocked, new Set())).toBe('needsEmail');
+  });
+
   it('be tėvų sutikimo – needsConsent, bet jau užsirašytos veiklos atsisakyti galima', () => {
     const pending = { role: 'student', consent: 'pending' };
     expect(signupState(item, pending, new Set())).toBe('needsConsent');
