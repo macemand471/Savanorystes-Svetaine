@@ -3,10 +3,11 @@
 import { footerColumns, footerLegal } from '../data/footer.js';
 import { fetchCurrentUser, homeFor, logOut } from './auth.js';
 import { setupCookieNotice } from './cookieNotice.js';
-import { showEmailNotice } from './emailNotice.js';
+import { showEmailBlock, showEmailNotice } from './emailNotice.js';
 import { applyTranslations, getLang, setLang, t } from './i18n.js';
 import { enhanceSelects } from './select.js';
 import '../styles/settings.css';
+import { setupSessionCheck } from './sessionCheck.js';
 import { buildSettings } from './settings.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -772,8 +773,15 @@ async function guardArea(area) {
     globalThis.location.replace(target);
     return false;
   }
+  if (user.emailBlocked) {
+    showEmailBlock(user); // naujas mokinys dar nepatvirtino el. pašto – erdvės nerodome
+    return false;
+  }
   document.querySelector('main').hidden = false;
   showEmailNotice(user);
+  setupSessionCheck(() =>
+    globalThis.location.replace(areaRedirect(null, pathname + search, area.role)),
+  );
   scrollToHash();
   return true;
 }

@@ -386,7 +386,10 @@ function setupJoinDialog() {
   const code = codeFromUrl();
   if (code) {
     form.elements.code.value = code;
-    openDialog(dialog);
+    // Kol el. paštas nepatvirtintas, prisijungti prie klasės negalima, todėl lango neatidarome.
+    getCurrentUser().then((current) => {
+      if (!current?.emailBlocked) openDialog(dialog);
+    });
   }
 }
 

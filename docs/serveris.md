@@ -19,6 +19,10 @@ Pavyzdys su paaiškinimais – `config.example.php`. Serveryje failas guli `doma
 - Slaptažodžio atkūrimo nuoroda (`/slaptazodis`) vienkartinė ir galioja ribotą laiką. Pakeitus slaptažodį,
   kitos to vartotojo sesijos atjungiamos. Laiškas siunčiamas jau atsakius naršyklei, kad pagal laiką nebūtų galima
   sužinoti, kas užsiregistravęs.
+- Po 2 val. be veiksmų vartotojas atjungiamas (`SESSION_IDLE_SECONDS`, `_lib/session.php`). Terminą pratęsia kiekviena
+  jo užklausa. Atidaryta erdvė kas 5 min. pasitikrina (`src/js/sessionCheck.js`): jei vartotojas ką nors darė,
+  terminas pratęsiamas, jei ne – tik patikrinama (`/api/vartotojas.php?tyliai=1`), o pasibaigus atidaromas
+  prisijungimas.
 - Prisijungimo bandymas užskaitomas prieš tikrinant slaptažodį (`login_attempt_allowed()`), kad ribos neapeitų
   daug vienu metu išsiųstų užklausų. IPv6 adresai ribojami pagal /64 bloką (`client_ip()`).
 - Ribos per 15 min. (`LOGIN_...`, `_lib/auth.php`): 5 klaidos paskyrai iš vieno tinklo, 60 – iš vieno tinklo visoms
@@ -28,8 +32,12 @@ Pavyzdys su paaiškinimais – `config.example.php`. Serveryje failas guli `doma
 - Dažniausi slaptažodžiai atmetami (`weak_password()`, `_lib/validate.php`).
 - Atšaukus ar atmetus organizaciją arba mokyklą, ji mokinių nebemato. Mokyklos patvirtinti mokytojai irgi, nebent
   juos patvirtino ir komanda (`teacher_approved()`).
-- Mokytojas, mokykla ir organizacija patvirtina el. paštą nuoroda iš laiško (`/el-pastas`, migracija 021,
-  `_lib/email_verification.php`). Kol nepatvirtino, jų paskyros negali patvirtinti nei komanda, nei mokykla.
+- Visi, kas registruojasi, patvirtina el. paštą vienkartine nuoroda iš laiško (`/el-pastas`, migracija 021,
+  `_lib/email_verification.php`), kuri galioja 24 val. Prisijungus su nebegaliojančia nuoroda išsiunčiama nauja.
+- Kol mokytojas, mokykla ar organizacija el. pašto nepatvirtino, prašymo nerodome nei komandai, nei mokyklai, ir
+  patvirtinti jo negalima. Pati paskyra matoma administratoriaus vartotojų sąraše.
+- Kol naujas mokinys el. pašto nepatvirtino, paskyra neveikia: `/api/mokinys/` atsako 403 `signup.needsEmail`
+  (`require_verified_student()`). Iki `STUDENT_VERIFY_FROM` užsiregistravusių mokinių tik paprašome.
   Patvirtinti reikia prisijungus, kad svetimo pašto savininkas netyčia nepatvirtintų ne savo paskyros.
 
 ## Mokiniai ir tėvų sutikimas (`_lib/student.php`)

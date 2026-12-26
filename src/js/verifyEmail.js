@@ -5,6 +5,7 @@ import '../styles/pages.css';
 import '../styles/register.css';
 import '../styles/auth.css';
 import { homeFor, postJson } from './auth.js';
+import { verifyKey } from './emailNotice.js';
 import { getLang, t } from './i18n.js';
 import { getCurrentUser, setupPage } from './layout.js';
 
@@ -16,7 +17,10 @@ let user = null;
 
 function render(lang) {
   document.title = t('verify.pageTitle', lang);
-  document.querySelector('[data-verify-text]').textContent = t(`verify.${view}`, lang);
+  document.querySelector('[data-verify-text]').textContent = t(
+    verifyKey(`verify.${view}`, user),
+    lang,
+  );
   link.hidden = view === 'loading';
   if (user) {
     link.href = homeFor(user);

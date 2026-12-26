@@ -7,6 +7,7 @@ import { postJson } from './auth.js';
  * Ką mokinys gali daryti su veikla:
  *  - 'guest'        – neprisijungęs (mygtukas veda į registraciją)
  *  - 'other'        – prisijungęs ne mokinys (užsirašyti negali)
+ *  - 'needsEmail'   – mokinys, bet dar nepatvirtino el. pašto (paskyra neveikia)
  *  - 'needsConsent' – mokinys, bet tėvai dar nedavė sutikimo
  *  - 'needsClass'   – jaunesnis nei 14 m. mokinys, tėvai sutiko, bet jis dar ne patvirtinto mokytojo klasėje
  *  - 'registered'   – jau užsirašęs (gali atsisakyti)
@@ -16,6 +17,7 @@ import { postJson } from './auth.js';
 export function signupState(item, user, registeredIds) {
   if (!user) return 'guest';
   if (user.role !== 'student') return 'other';
+  if (user.emailBlocked) return 'needsEmail';
   if (registeredIds.has(item.id)) return 'registered';
   if (user.consent === 'needsClass') return 'needsClass';
   if (user.consent !== 'ok') return 'needsConsent';
@@ -55,7 +57,13 @@ export async function changeSignup(activityId, action) {
   try {
     const { data } = await postJson('/api/mokinys/registracija.php', { action, activityId });
     if (data.ok) return { ok: true, spotsLeft: data.spotsLeft };
-    const known = ['signup.full', 'signup.closed', 'signup.needsConsent', 'signup.needsClass'];
+    const known = [
+      'signup.full',
+      'signup.closed',
+      'signup.needsEmail',
+      'signup.needsConsent',
+      'signup.needsClass',
+    ];
     return { ok: false, error: known.includes(data.error) ? data.error : 'signup.failed' };
   } catch {
     return { ok: false, error: 'signup.failed' };

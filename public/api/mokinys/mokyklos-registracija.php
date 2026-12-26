@@ -8,7 +8,7 @@ declare(strict_types=1);
 
 require __DIR__ . '/../_lib/student.php';
 require __DIR__ . '/../_lib/school_activities.php';
-require __DIR__ . '/../_lib/mail_queue.php';
+require_once __DIR__ . '/../_lib/mail_queue.php';
 
 require_method('POST');
 require_csrf();

@@ -90,6 +90,7 @@ export async function changeSchoolSignup(activityId, action, post = postJson) {
       'signup.full',
       'signup.closed',
       'signup.alreadyDecided',
+      'signup.needsEmail',
       'signup.needsConsent',
       'signup.needsClass',
     ];

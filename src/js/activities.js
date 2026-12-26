@@ -38,12 +38,11 @@ import {
   upcomingRegisteredIds,
 } from './studentSignup.js';
 import { validateEmailOnly } from './validate.js';
-import { browserStorage } from './storage.js';
+import { SAVED_ACTIVITIES_KEY, browserStorage } from './storage.js';
 
 const PAGE_SIZE = 6;
 const WHEN = ['today', 'weekend', 'week', 'month'];
 const DURATIONS = ['short', 'medium', 'day'];
-const SAVED_KEY = 'voluntis-saved';
 const VIEW_KEY = 'voluntis-view';
 
 // Puslapio būsena vienoje vietoje.
@@ -74,7 +73,7 @@ let sharedMissing = false;
 
 function readSaved() {
   try {
-    const ids = JSON.parse(browserStorage().getItem(SAVED_KEY) ?? '[]');
+    const ids = JSON.parse(browserStorage().getItem(SAVED_ACTIVITIES_KEY) ?? '[]');
     return new Set(Array.isArray(ids) ? ids.filter(Number.isInteger) : []);
   } catch {
     return new Set();
@@ -86,7 +85,7 @@ const saved = readSaved();
 function toggleSaved(item) {
   if (saved.has(item.id)) saved.delete(item.id);
   else saved.add(item.id);
-  browserStorage().setItem(SAVED_KEY, JSON.stringify([...saved]));
+  browserStorage().setItem(SAVED_ACTIVITIES_KEY, JSON.stringify([...saved]));
   renderSavedButton();
 }
 
@@ -258,6 +257,7 @@ async function registerForActivity(item) {
 /** Pranešimas lango apačioje pagal tai, ką mokinys gali daryti su veikla. */
 const NOTE_KEYS = {
   other: 'signup.noteOther',
+  needsEmail: 'signup.needsEmail',
   needsConsent: 'signup.needsConsent',
   needsClass: 'signup.needsClass',
   registered: 'signup.noteRegistered',
@@ -272,7 +272,7 @@ function paintSignup(item, language, message = '') {
   const isStudent = mode !== 'guest' && mode !== 'other';
   // Neprisijungęs langą mato tik atėjęs su draugo nuoroda: jam mygtukas veda į registraciją.
   button.hidden = !isStudent && mode !== 'guest';
-  button.disabled = mode === 'needsConsent' || mode === 'needsClass' || mode === 'full';
+  button.disabled = ['needsEmail', 'needsConsent', 'needsClass', 'full'].includes(mode);
   button.textContent = t(mode === 'registered' ? 'signup.cancel' : 'signup.register', language);
   button.className = `h-btn ${mode === 'registered' ? 'h-btn-line' : 'h-btn-green'}`;
   const key = message || NOTE_KEYS[mode];

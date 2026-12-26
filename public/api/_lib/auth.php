@@ -28,8 +28,12 @@ function password_fingerprint(string $passwordHash): string
     return substr(hash('sha256', $passwordHash), 0, 16);
 }
 
-/** Prisijungęs vartotojas arba null. Duomenys imami iš duomenų bazės kiekvienai užklausai. */
-function current_user(): ?array
+/**
+ * Prisijungęs vartotojas arba null. Duomenys imami iš duomenų bazės kiekvienai užklausai.
+ * Po SESSION_IDLE_SECONDS be užklausų vartotojas atjungiamas. $countsAsActivity = false – tik patikrinti,
+ * ar dar prisijungęs, bet termino nepratęsti (kai puslapis pasitikrina pats, be žmogaus veiksmo).
+ */
+function current_user(bool $countsAsActivity = true): ?array
 {
     // Be sesijos slapuko niekas negali būti prisijungęs – naujos sesijos nekuriame.
     if (session_status() !== PHP_SESSION_ACTIVE && !isset($_COOKIE[SESSION_NAME])) {
@@ -40,6 +44,12 @@ function current_user(): ?array
     if (!is_int($id)) {
         return null;
     }
+    $lastSeen = $_SESSION['seen'] ?? time(); // senesnės sesijos šio laiko dar neturi – skaičiuojame nuo dabar
+    if (time() - $lastSeen >= SESSION_IDLE_SECONDS) {
+        log_out();
+        return null;
+    }
+    $_SESSION['seen'] = $countsAsActivity ? time() : $lastSeen;
     $stmt = db()->prepare(
         'SELECT id, email, role, first_name, last_name, password_hash FROM users WHERE id = ?'
     );
@@ -165,6 +175,7 @@ function log_in(array $user): void
     $_SESSION = [
         'user_id' => (int) $user['id'],
         'pw' => password_fingerprint($user['password_hash']),
+        'seen' => time(),
     ];
     mark_login((int) $user['id']);
 }

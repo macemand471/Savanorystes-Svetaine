@@ -13,7 +13,8 @@ visas. Tai tik sąsaja: tikrąją apsaugą daro PHP.
   Atėjus per nuorodą pačioje svetainėje (pagal `document.referrer`) nenukreipiama.
 - `/veiklos` – tik paskelbtos, neatšauktos, neįvykusios ir patvirtintų organizacijų veiklos iš `/api/veiklos.php`.
   Kol jų nėra, rodoma „Kol kas veiklų nėra“. `?category=animals` pažymi sritį.
-  Mygtukas „Išsaugotos“ rodo tik žyme pažymėtas veiklas; jos saugomos tik šioje naršyklėje (`voluntis-saved`).
+  Mygtukas „Išsaugotos“ rodo tik žyme pažymėtas veiklas; jos saugomos tik šioje naršyklėje (`voluntis-saved`)
+  ir išvalomos paspaudus „Atsijungti“ (pasibaigus neveiklumo terminui – lieka).
   „Dalintis“ (`src/js/share.js`, taip pat mokinio veiklose ir žemėlapyje) siunčia nuorodą `/veiklos?veikla=5`:
   ji atidaro veiklos langą, o jei veiklos nebėra – tai parašo.
 - `/mokiniams`, `/mokykloms`, `/mokytojams` (instrukcija trimis etapais), `/organizacijoms`. Mokytojų ir
