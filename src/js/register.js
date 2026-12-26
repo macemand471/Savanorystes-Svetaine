@@ -10,14 +10,14 @@ import {
   postJson,
   safeNextPath,
 } from './auth.js';
+import { renderGrades } from './grade-select.js';
 import { getLang, t } from './i18n.js';
 import { el, icon, setupPage, showFormErrors } from './layout.js';
 import { setupPasswordField, shake } from './password-field.js';
-import { setupSchoolPicker } from './school-picker.js';
+import { fetchSchoolNames, setupSchoolPicker } from './school-picker.js';
 import { activityFromNext } from './share.js';
 import {
   REGISTER_ROLES,
-  STUDENT_GRADES,
   birthYearOptions,
   roleFields,
   studentAgeGroup,
@@ -182,23 +182,6 @@ function renderBirthYears(lang) {
   select.value = value;
 }
 
-/** Klasių sąrašas 5–12. Perpiešiamas pakeitus kalbą, pasirinkta klasė išlieka. */
-function renderGrades(lang) {
-  const select = document.querySelector('[data-grade-select]');
-  const value = select.value;
-  const empty = el('option', '', t('register.gradeChoose', lang));
-  empty.value = '';
-  select.replaceChildren(
-    empty,
-    ...STUDENT_GRADES.map((grade) => {
-      const option = el('option', '', t('register.gradeN', lang).replace('{n}', String(grade)));
-      option.value = String(grade);
-      return option;
-    }),
-  );
-  select.value = value;
-}
-
 function setupStudentFields() {
   form.elements.birthYear.addEventListener('change', updateStudentFields);
   for (const radio of form.querySelectorAll('input[name=birthday]')) {
@@ -215,16 +198,6 @@ function setupStudentFields() {
 // tada mokinys tiesiog įrašo pavadinimą pats.
 let schoolNames = [];
 
-async function loadSchools() {
-  try {
-    const response = await fetch('/api/mokyklos.php');
-    const data = await response.json();
-    if (Array.isArray(data.schools)) schoolNames = data.schools;
-  } catch {
-    // Sąrašas nepasiekiamas – laukas veikia kaip paprastas teksto laukas.
-  }
-}
-
 /** Mokiniui ir mokytojui rašant mokyklos pavadinimą rodome tinkamas mokyklas iš sąrašo. */
 function setupSchoolField() {
   setupSchoolPicker(form.elements.placeName, {
@@ -234,7 +207,9 @@ function setupSchoolField() {
   });
   // Mokytojas atėjo iš mokyklos kvietimo laiško: pavadinimas turi sutapti, kad mokykla jį matytų.
   form.elements.placeName.value = invitedSchool(globalThis.location.search);
-  loadSchools();
+  fetchSchoolNames().then((names) => {
+    schoolNames = names;
+  });
 }
 
 // ---------- Siuntimas ----------
@@ -364,7 +339,7 @@ function render(lang) {
   renderRoles(lang);
   updateRoleFields(lang);
   renderClassNote(lang);
-  renderGrades(lang);
+  renderGrades(form.elements.grade, lang);
   renderBirthYears(lang);
   if (!success.hidden)
     document.querySelector('[data-success-text]').textContent = t(successKey, lang);

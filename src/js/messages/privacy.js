@@ -69,7 +69,7 @@ export default {
     'privacy.kids.1':
       'Lietuvoje vaikas pats sutikimą dėl savo duomenų gali duoti nuo 14 metų. Jaunesnio mokinio tėvai gauna laišką ir patys paspaudžia „Sutinku“ arba „Nesutinku“. Kol sutikimo nėra, mokinys į veiklas užsirašyti negali. Klasės mokytojas mato, iš kokio adreso atėjo sutikimas, ir gali jį panaikinti, jei adresas atrodo ne tėvų.',
     'privacy.kids.2':
-      'Tėvai bet kada gali atšaukti sutikimą ar paprašyti ištrinti vaiko paskyrą parašę privatumas@voluntis.lt.',
+      'Tėvai bet kada gali atšaukti sutikimą ar paprašyti ištrinti vaiko paskyrą parašę privatumas@voluntis.lt. Jei mokinys paskyrą ištrina pats, sutikimą davusiems tėvams pranešame laišku.',
     'privacy.kids.3':
       'Formoje „Pranešk man“ jaunesnis nei 14 metų mokinys turi įrašyti ne savo, o tėvų el. paštą. Laiškai ateina tik tada, kai tėvai patvirtina nuorodą.',
     'privacy.cookies.title': 'Slapukai',
@@ -77,8 +77,10 @@ export default {
       'Naudojame tik vieną būtiną slapuką. Jis reikalingas prisijungti ir saugiai siųsti formas, pvz., registracijos ar klausimo. Paprastai jis dingsta uždarius naršyklę, o po 2 valandų be veiksmų atjungiame automatiškai. Naršyklės atmintyje dar įsimename pasirinktą kalbą, veiklas, kurias pažymėjai, ir ar veiklas rodyti bilietais, ar sąrašu. Paspaudus „Atsijungti“ pažymėtos veiklos iš naršyklės ištrinamos. Jei mokytojo klasės dar nesaugomos serveryje, jo naršyklė įsimena klases ir jų skelbimus. Taip pat įsimename, kad paspaudei „Supratau“ ant pranešimo apie slapukus. Sekimo ir reklamos slapukų nėra, todėl sutikimo neklausiame – tik pranešame.',
     'privacy.rights.title': 'Tavo teisės',
     'privacy.rights.1': 'Sužinoti, kokius duomenis apie tave turime, ir gauti jų kopiją.',
-    'privacy.rights.2': 'Ištaisyti neteisingus duomenis.',
-    'privacy.rights.3': 'Paprašyti ištrinti paskyrą ir visus duomenis.',
+    'privacy.rights.2':
+      'Ištaisyti neteisingus duomenis. Mokyklą ir klasę mokinys pasikeičia pats savo profilyje.',
+    'privacy.rights.3':
+      'Ištrinti paskyrą ir visus duomenis. Mokinys tai padaro pats savo profilyje, kiti – parašę mums.',
     'privacy.rights.4': 'Atšaukti sutikimą – tada paskyrą ištriname.',
     'privacy.rights.5': 'Apriboti duomenų naudojimą arba jam nesutikti.',
     'privacy.rights.6':
@@ -156,7 +158,7 @@ export default {
     'privacy.kids.1':
       'In Lithuania a child can consent to the use of their data from the age of 14. For younger students, a parent gets an email and clicks “I agree” or “I don’t agree”. Until then the student cannot sign up for activities. The class teacher sees which address the consent came from and can revoke it if it does not look like a parent’s.',
     'privacy.kids.2':
-      'Parents can withdraw consent or ask us to delete the account at any time by writing to privatumas@voluntis.lt.',
+      'Parents can withdraw consent or ask us to delete the account at any time by writing to privatumas@voluntis.lt. If the student deletes the account, we email the parent who gave consent.',
     'privacy.kids.3':
       'In the “Notify me” form, a student under 14 must enter a parent’s email, not their own. Emails are sent only after the parent confirms the link.',
     'privacy.cookies.title': 'Cookies',
@@ -164,8 +166,10 @@ export default {
       'We use only one essential cookie. It is needed to sign in and to send forms safely, such as registration or a question. It is usually removed when you close the browser, and we sign you out automatically after 2 hours without activity. Your browser also remembers your language, the activities you saved and whether to show activities as tickets or a list. When you click “Log out”, the saved activities are deleted from the browser. If a teacher’s classes are not yet stored on the server, the teacher’s browser remembers the classes and their announcements. It also remembers that you clicked “Got it” on the cookie notice. There are no tracking or advertising cookies, so we do not ask for consent – we only let you know.',
     'privacy.rights.title': 'Your rights',
     'privacy.rights.1': 'Find out what data we have about you and get a copy.',
-    'privacy.rights.2': 'Correct wrong data.',
-    'privacy.rights.3': 'Ask us to delete your account and all your data.',
+    'privacy.rights.2':
+      'Correct wrong data. Students can change their school and grade in their profile.',
+    'privacy.rights.3':
+      'Delete your account and all your data. Students can do it in their profile, others – by writing to us.',
     'privacy.rights.4': 'Withdraw consent – we then delete the account.',
     'privacy.rights.5': 'Restrict or object to how we use your data.',
     'privacy.rights.6':

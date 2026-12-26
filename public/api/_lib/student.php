@@ -158,6 +158,48 @@ function delete_expired_pending_students(PDO $pdo): void
     );
 }
 
+/**
+ * Tėvų, davusių sutikimą, el. paštas, kol vaikui dar nėra 14 metų, arba null.
+ * Žinome tik gimimo metus, todėl tais metais, kai sueina 14, tėvams dar pranešame.
+ */
+function consenting_parent_email(int $userId): ?string
+{
+    $stmt = db()->prepare(
+        "SELECT parent_email FROM students
+         WHERE user_id = ? AND consent_by = 'parent' AND consent_at IS NOT NULL
+           AND (birth_year IS NULL OR birth_year >= ?)"
+    );
+    $stmt->execute([$userId, (int) date('Y') - CONSENT_AGE]);
+    return $stmt->fetchColumn() ?: null;
+}
+
+/** Praneša tėvams, kad vaikas pats ištrynė paskyrą. Eilės (queue_mail) nenaudojame: ji ištrinama su paskyra. */
+function send_account_deleted(string $parentEmail, string $childName, string $lang): bool
+{
+    if ($lang === 'en') {
+        return send_mail(
+            $parentEmail,
+            'Voluntis: your child deleted their account',
+            "Hello,\n\n"
+                . "$childName deleted their Voluntis account. You gave consent for this account, so we are letting "
+                . "you know.\n\n"
+                . "The account, activities and hours are deleted and cannot be restored. You do not need to do "
+                . "anything. To come back, your child can sign up again, and we will ask for your consent again.\n\n"
+                . "Voluntis\n"
+        );
+    }
+    return send_mail(
+        $parentEmail,
+        'Voluntis: jūsų vaikas ištrynė paskyrą',
+        "Sveiki,\n\n"
+            . "$childName ištrynė savo Voluntis paskyrą. Jūs davėte sutikimą dėl šios paskyros, todėl jums "
+            . "pranešame.\n\n"
+            . "Paskyra, veiklos ir valandos ištrintos, atkurti jų negalima. Jums nieko daryti nereikia. Jei vaikas "
+            . "norės grįžti, galės užsiregistruoti iš naujo, ir mes vėl paprašysime jūsų sutikimo.\n\n"
+            . "Voluntis\n"
+    );
+}
+
 function parent_mail_subject(string $lang): string
 {
     return $lang === 'en'

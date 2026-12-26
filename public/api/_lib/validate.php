@@ -30,6 +30,21 @@ function weak_password(string $password, string $email): bool
         || $lower === strstr($email, '@', true);
 }
 
+/** Kodėl naujas slaptažodis netinka (i18n raktas) arba null, jei tinka. */
+function password_error(string $password, string $email): ?string
+{
+    if (mb_strlen($password) < PASSWORD_MIN || strlen($password) > PASSWORD_MAX) {
+        return 'register.errorPassword';
+    }
+    return weak_password($password, $email) ? 'register.errorPasswordWeak' : null;
+}
+
+/** Mokyklos ar organizacijos pavadinimas: 2–150 simbolių. */
+function valid_place_name(string $place): bool
+{
+    return mb_strlen($place) >= 2 && mb_strlen($place) <= 150;
+}
+
 function valid_name(string $name): bool
 {
     return mb_strlen($name) >= 2 && mb_strlen($name) <= 60 && preg_match(NAME_PATTERN, $name) === 1;
@@ -65,18 +80,14 @@ function validate_registration(array $input): array
 
     // Slaptažodžio netrimuojame: tarpai jame leidžiami.
     $password = is_string($input['password'] ?? null) ? $input['password'] : '';
-    if (mb_strlen($password) < PASSWORD_MIN || strlen($password) > PASSWORD_MAX) {
-        $errors['password'] = 'register.errorPassword';
-    } elseif (weak_password($password, $email)) {
-        $errors['password'] = 'register.errorPasswordWeak';
+    $passwordError = password_error($password, $email);
+    if ($passwordError !== null) {
+        $errors['password'] = $passwordError;
     }
 
     // Visos rolės nurodo vietą: mokinys ir mokytojas – mokyklą, organizacija – savo pavadinimą.
-    if (in_array($role, ROLES, true)) {
-        $place = text_value($input, 'placeName');
-        if (mb_strlen($place) < 2 || mb_strlen($place) > 150) {
-            $errors['placeName'] = 'register.errorPlaceName';
-        }
+    if (in_array($role, ROLES, true) && !valid_place_name(text_value($input, 'placeName'))) {
+        $errors['placeName'] = 'register.errorPlaceName';
     }
     if ($role === 'organization' || $role === 'school') {
         if (!preg_match('/^\d{9}$/', text_value($input, 'code'))) {
@@ -122,6 +133,16 @@ function student_age_group(int $birthYear, ?bool $birthdayPassed, int $currentYe
     return $birthdayPassed ? 'over14' : 'under14';
 }
 
+/** Klasė iš formos (skaičius arba tekstas „8“) arba null, jei tai ne 5–12. */
+function grade_value(array $input): ?int
+{
+    $grade = $input['grade'] ?? null;
+    if (is_string($grade) && ctype_digit($grade)) {
+        $grade = (int) $grade;
+    }
+    return in_array($grade, STUDENT_GRADES, true) ? $grade : null;
+}
+
 /** Gimimo metai iš formos (skaičius arba tekstas „2012“) arba null. */
 function birth_year_value(array $input): ?int
 {
@@ -146,11 +167,7 @@ function birthday_passed_value(array $input): ?bool
 function validate_student_fields(array $input, string $ownEmail): array
 {
     $errors = [];
-    $grade = $input['grade'] ?? null;
-    if (is_string($grade) && ctype_digit($grade)) {
-        $grade = (int) $grade;
-    }
-    if (!in_array($grade, STUDENT_GRADES, true)) {
+    if (grade_value($input) === null) {
         $errors['grade'] = 'register.errorGrade';
     }
 

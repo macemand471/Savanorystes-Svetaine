@@ -6,6 +6,7 @@
 // Skiltis „Mano klasė“: prisijungimas prie mokytojo klasės su kodu ir mokytojo sukurtos veiklos.
 import '../styles/base.css';
 import '../styles/pages.css';
+import '../styles/register.css'; // slaptažodžio laukas
 import '../styles/organization.css';
 import '../styles/student.css';
 import { sampleStudent } from '../data/sampleStudent.js';
@@ -36,6 +37,7 @@ import {
   setupPageMotion,
   setupReveal,
 } from './motion.js';
+import { renderAccount, setupAccount } from './studentAccount.js';
 import { announcementsFor, fetchAnnouncements } from './classAnnouncements.js';
 import {
   checkCode,
@@ -420,10 +422,18 @@ function render(lang) {
   renderHours(lang);
   renderClass(lang);
   renderActivities(lang);
+  renderAccount(user, Boolean(joinedClass()), lang);
 }
 
 setupJoinDialog();
 setupConsentForm();
+setupAccount({
+  getUser: () => user,
+  onSaved: (changes) => {
+    Object.assign(user, changes);
+    render(getLang());
+  },
+});
 
 setupPage({ page: 'profilis', render });
 getCurrentUser().then((current) => {

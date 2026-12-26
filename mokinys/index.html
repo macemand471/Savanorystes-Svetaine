@@ -142,6 +142,51 @@
           <ul class="s-list" data-student-list></ul>
         </div>
       </section>
+      <!-- 4. Paskyra: mokykla ir klasė, slaptažodis, trynimas (src/js/studentAccount.js) -->
+      <section class="h-wrap s-list-section" aria-labelledby="paskyra">
+        <div class="p-panel">
+          <h2 class="p-panel-title" id="paskyra" data-i18n="account.title"></h2>
+          <p class="p-status" role="status" data-account-status></p>
+          <ul class="s-list">
+            <li class="s-account-row">
+              <div>
+                <h3 class="s-row-title" data-i18n="account.school"></h3>
+                <p class="p-small" data-account-school></p>
+              </div>
+              <button
+                class="h-btn h-btn-small h-btn-line"
+                type="button"
+                data-open="keisti-mokykla"
+                data-i18n="account.schoolChange"
+              ></button>
+            </li>
+            <li class="s-account-row">
+              <div>
+                <h3 class="s-row-title" data-i18n="account.password"></h3>
+                <p class="p-small" data-i18n="account.passwordText"></p>
+              </div>
+              <button
+                class="h-btn h-btn-small h-btn-line"
+                type="button"
+                data-open="keisti-slaptazodi"
+                data-i18n="account.passwordChange"
+              ></button>
+            </li>
+            <li class="s-account-row">
+              <div>
+                <h3 class="s-row-title" data-i18n="account.delete"></h3>
+                <p class="p-small" data-i18n="account.deleteText"></p>
+              </div>
+              <button
+                class="h-btn h-btn-small h-btn-line"
+                type="button"
+                data-open="trinti-paskyra"
+                data-i18n="account.deleteOpen"
+              ></button>
+            </li>
+          </ul>
+        </div>
+      </section>
     </main>
 
     <footer data-site-footer></footer>
@@ -174,6 +219,130 @@
         </label>
         <button class="h-btn h-btn-green" type="submit" data-i18n="join.submit"></button>
       </form>
+    </dialog>
+
+    <!-- Paskyra: mokykla ir klasė -->
+    <dialog class="p-dialog" id="keisti-mokykla" aria-labelledby="keisti-mokykla-pavadinimas">
+      <form class="p-dialog-inner p-form" novalidate>
+        <div class="p-dialog-head">
+          <h2 id="keisti-mokykla-pavadinimas" data-i18n="account.school"></h2>
+          <button class="p-close" type="button" data-close data-i18n-label="common.close">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </div>
+        <label class="h-field">
+          <span data-i18n="register.place.student"></span>
+          <input
+            type="text"
+            name="placeName"
+            maxlength="150"
+            required
+            aria-describedby="klaida-placeName"
+          />
+          <span class="h-error" id="klaida-placeName" data-error="placeName"></span>
+        </label>
+        <label class="h-field">
+          <span data-i18n="register.grade"></span>
+          <select name="grade" aria-describedby="klaida-grade"></select>
+          <span class="h-error" id="klaida-grade" data-error="grade"></span>
+        </label>
+        <p class="p-small" data-class-stays data-i18n="account.classStays" hidden></p>
+        <p class="h-error" role="alert" data-form-failed></p>
+        <button class="h-btn h-btn-green" type="submit" data-i18n="account.save"></button>
+      </form>
+    </dialog>
+
+    <!-- Paskyra: naujas slaptažodis -->
+    <dialog class="p-dialog" id="keisti-slaptazodi" aria-labelledby="keisti-slaptazodi-pavadinimas">
+      <form class="p-dialog-inner p-form" novalidate>
+        <div class="p-dialog-head">
+          <h2 id="keisti-slaptazodi-pavadinimas" data-i18n="account.passwordTitle"></h2>
+          <button class="p-close" type="button" data-close data-i18n-label="common.close">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </div>
+        <label class="h-field">
+          <span data-i18n="account.currentPassword"></span>
+          <input
+            type="password"
+            name="currentPassword"
+            autocomplete="current-password"
+            maxlength="72"
+            required
+            aria-describedby="klaida-currentPassword"
+          />
+          <span class="h-error" id="klaida-currentPassword" data-error="currentPassword"></span>
+        </label>
+        <div class="h-field">
+          <label for="naujas-slaptazodis" data-i18n="account.newPassword"></label>
+          <div class="r-password">
+            <input
+              id="naujas-slaptazodis"
+              type="password"
+              name="password"
+              autocomplete="new-password"
+              maxlength="72"
+              required
+              aria-describedby="patarimas-password klaida-password"
+            />
+            <button
+              class="r-eye"
+              type="button"
+              aria-pressed="false"
+              data-show-password
+              data-i18n-label="register.showPassword"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            </button>
+          </div>
+          <span class="r-meter" aria-hidden="true"><span data-meter></span></span>
+          <span class="p-hint" id="patarimas-password" data-i18n="register.passwordHint"></span>
+          <span class="h-error" id="klaida-password" data-error="password"></span>
+        </div>
+        <p class="h-error" role="alert" data-form-failed></p>
+        <button class="h-btn h-btn-green" type="submit" data-i18n="account.save"></button>
+      </form>
+    </dialog>
+
+    <!-- Paskyra: trynimas. Ištrynus vietoj formos – pranešimas, o uždarius langą – pagrindinis puslapis -->
+    <dialog class="p-dialog" id="trinti-paskyra" aria-labelledby="trinti-paskyra-pavadinimas">
+      <form class="p-dialog-inner p-form" novalidate>
+        <div class="p-dialog-head">
+          <h2 id="trinti-paskyra-pavadinimas" data-i18n="account.deleteTitle"></h2>
+          <button class="p-close" type="button" data-close data-i18n-label="common.close">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </div>
+        <p data-i18n="account.deleteWarning"></p>
+        <label class="h-field">
+          <span data-i18n="account.currentPassword"></span>
+          <input
+            type="password"
+            name="password"
+            autocomplete="current-password"
+            maxlength="72"
+            required
+            aria-describedby="klaida-trinti"
+          />
+          <span class="h-error" id="klaida-trinti" data-error="password"></span>
+        </label>
+        <p class="h-error" role="alert" data-form-failed></p>
+        <button class="h-btn g-danger" type="submit" data-i18n="account.deleteYes"></button>
+        <button class="h-btn h-btn-line" type="button" data-close data-i18n="account.keep"></button>
+      </form>
+      <div class="p-dialog-inner s-deleted" role="status" tabindex="-1" data-deleted hidden>
+        <h2 class="p-panel-title" data-i18n="account.deletedTitle"></h2>
+        <p data-i18n="account.deletedText"></p>
+        <button
+          class="h-btn h-btn-green"
+          type="button"
+          data-close
+          data-i18n="account.toHome"
+        ></button>
+      </div>
     </dialog>
   </body>
 </html>
