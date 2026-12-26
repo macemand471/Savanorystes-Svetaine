@@ -5,6 +5,8 @@
 # prisijungimą, atsijungimą, slaptažodžio atkūrimą, administratoriaus API (ir būseną), klasių skelbimus, mokyklos erdvę, jos mokytojus ir automatinius laiškus (priminimus, įspėjimus prieš vasaros atostogas).
 # Prisijungimo testams reikia tiesioginės prieigos prie bazės (MYSQL – komanda, kuri skaito SQL iš stdin):
 #   MYSQL="docker exec -i db mariadb -uvoluntis -pvietinis voluntis" bash tests/api.sh
+# Administratoriaus kodą testas perskaito iš PHP serverio žurnalo. Todėl config.php reikia 'mail_debug' => true, o
+# serverio išvestį įrašyti į failą: npm run api > api.log 2>&1 (kitas failas – kintamasis API_LOG).
 set -euo pipefail
 
 MYSQL="${MYSQL:-mysql -h 127.0.0.1 -u voluntis -pvietinis voluntis}"
@@ -106,6 +108,18 @@ api() { # api <failas> <json> [slapukų failas]
 }
 whoami() { curl -sf -c "${1:-$JAR}" -b "${1:-$JAR}" "$BASE/vartotojas.php"; }
 status() { tail -n1 <<<"$1"; }
+
+API_LOG="${API_LOG:-api.log}"
+# Paskutinis administratoriui „išsiųstas“ kodas (mail_debug laišką įrašo į serverio žurnalą).
+last_code() { grep -a -oE 'prisijungimo kodas: [0-9]{6}' "$API_LOG" | tail -n1 | grep -oE '[0-9]{6}'; }
+# Prijungia administratorių abiem žingsniais: slaptažodis ir kodas iš laiško.
+admin_login() { # admin_login <el. paštas> <slaptažodis> <slapukų failas>
+  local out
+  out=$(api prisijungti.php "{\"email\":\"$1\",\"password\":\"$2\"}" "$3")
+  grep -q '"codeRequired":true' <<<"$out" || fail "administratoriui neišsiųstas kodas: $out"
+  out=$(api prisijungti-kodas.php "{\"code\":\"$(last_code)\"}" "$3")
+  [ "$(status "$out")" = 200 ] || fail "administratoriaus kodas nepriimtas: $out"
+}
 
 echo "6. be prisijungimo vartotojas.php -> user null"
 whoami | grep -q '"user":null' || fail "tikėtasi user null"
@@ -263,8 +277,48 @@ sql "DELETE FROM users WHERE email IN ('$ADMIN_EMAIL', '$ORG_EMAIL');
      SELECT id, 'Bandymų organizacija', '999999999' FROM users WHERE email = '$ORG_EMAIL';"
 org_id=$(sql "SELECT o.id FROM organizations o JOIN users u ON u.id = o.user_id WHERE u.email = '$ORG_EMAIL';")
 JAR3="$(mktemp)"
-out=$(api prisijungti.php "{\"email\":\"$ADMIN_EMAIL\",\"password\":\"admin-slaptazodis\"}" "$JAR3")
-[ "$(status "$out")" = 200 ] || fail "admin prisijungimas: $out"
+[ -f "$API_LOG" ] || fail "nėra serverio žurnalo $API_LOG (žr. šio failo pradžią)"
+ADMIN_LOGIN="{\"email\":\"$ADMIN_EMAIL\",\"password\":\"admin-slaptazodis\"}"
+out=$(api prisijungti.php "$ADMIN_LOGIN" "$JAR3")
+grep -q '"codeRequired":true' <<<"$out" || fail "administratoriui neišsiųstas kodas: $out"
+grep -q '"user"' <<<"$out" && fail "administratorius prijungtas be kodo: $out"
+whoami "$JAR3" | grep -q '"user":null' || fail "administratorius prijungtas be kodo"
+code=$(curl -s -o /dev/null -w '%{http_code}' -b "$JAR3" "$BASE/admin/apzvalga.php")
+[ "$code" = 401 ] || fail "admin apžvalga be kodo: $code"
+
+echo "13-1. kodas: netinkamas -> 422, kitoje naršyklėje netinka, po 5 klaidų nebegalioja, tinka vieną kartą"
+right=$(last_code)
+wrong=$(printf '%06d' $(( (10#$right + 1) % 1000000 )))
+out=$(api prisijungti-kodas.php '{"code":"12ab"}' "$JAR3")
+[ "$(status "$out")" = 422 ] || fail "netinkamas kodas: $out"
+JARK="$(mktemp)"
+out=$(api prisijungti-kodas.php "{\"code\":\"$right\"}" "$JARK")
+[ "$(status "$out")" = 401 ] || fail "kodas tiko kitoje naršyklėje: $out"
+for i in 1 2 3 4 5; do
+  out=$(api prisijungti-kodas.php "{\"code\":\"$wrong\"}" "$JAR3")
+  grep -q 'login.errorCodeWrong' <<<"$out" || fail "neteisingas kodas $i: $out"
+done
+out=$(api prisijungti-kodas.php "{\"code\":\"$right\"}" "$JAR3")
+grep -q 'login.errorCodeExpired' <<<"$out" || fail "kodas tiko po 5 klaidų: $out"
+admin_login "$ADMIN_EMAIL" admin-slaptazodis "$JAR3"
+out=$(api prisijungti-kodas.php "{\"code\":\"$(last_code)\"}" "$JAR3")
+[ "$(status "$out")" = 401 ] || fail "kodas tiko antrą kartą: $out"
+
+echo "13-2. pakeitus slaptažodį laukiantis kodas nebetinka; daugiau kaip 10 kodų per valandą nesiunčiame"
+api prisijungti.php "$ADMIN_LOGIN" "$JARK" >/dev/null
+sql "UPDATE users SET password_hash = CONCAT(password_hash, 'x') WHERE email = '$ADMIN_EMAIL';"
+out=$(api prisijungti-kodas.php "{\"code\":\"$(last_code)\"}" "$JARK")
+[ "$(status "$out")" = 401 ] || fail "kodas tiko pakeitus slaptažodį: $out"
+sql "UPDATE users SET password_hash = '$hash' WHERE email = '$ADMIN_EMAIL';
+     DELETE FROM rate_limits WHERE bucket LIKE 'admin-code:%';"
+for i in $(seq 1 10); do
+  out=$(api prisijungti.php "$ADMIN_LOGIN" "$JARK")
+  [ "$(status "$out")" = 200 ] || fail "kodas $i: $out"
+done
+out=$(api prisijungti.php "$ADMIN_LOGIN" "$JARK")
+[ "$(status "$out")" = 429 ] || fail "išsiųsta daugiau kaip 10 kodų: $out"
+sql "DELETE FROM rate_limits WHERE bucket LIKE 'admin-code:%';"
+rm -f "$JARK"
 overview=$(curl -sf -b "$JAR3" "$BASE/admin/apzvalga.php") || fail "admin apžvalga nepasiekiama"
 grep -q '"Bandymų organizacija"' <<<"$overview" && fail "rodomas prašymas be patvirtinto el. pašto"
 grep -q '"004_slaptazodzio_atkurimas"' <<<"$overview" || fail "apžvalgoje nėra migracijų"
@@ -331,8 +385,7 @@ sql "DELETE FROM users WHERE email = '$ADMIN2_EMAIL';
      VALUES ('$ADMIN2_EMAIL', '$hash', 'admin', 'Antanas', 'Admin');"
 admin2_id=$(sql "SELECT id FROM users WHERE email = '$ADMIN2_EMAIL';")
 JAR4="$(mktemp)"
-out=$(api prisijungti.php "{\"email\":\"$ADMIN2_EMAIL\",\"password\":\"admin-slaptazodis\"}" "$JAR4")
-[ "$(status "$out")" = 200 ] || fail "antro admino prisijungimas: $out"
+admin_login "$ADMIN2_EMAIL" admin-slaptazodis "$JAR4"
 curl -sf -b "$JAR4" "$BASE/admin/apzvalga.php" | grep -q '"canDeleteAdmins":false' ||
   fail "eiliniam adminui siūloma trinti administratorius"
 out=$(api admin/trinti-vartotoja.php "{\"id\":$admin_id}" "$JAR4")
@@ -1095,7 +1148,7 @@ sql "DELETE FROM users WHERE email = 'admin-mokytoju@pvz.lt';
      INSERT INTO users (email, password_hash, role, first_name, last_name)
        VALUES ('admin-mokytoju@pvz.lt', '$hash', 'admin', 'Adminas', 'Testas');"
 JA="$(mktemp)"
-api prisijungti.php '{"email":"admin-mokytoju@pvz.lt","password":"mokykla-slaptazodis"}' "$JA" >/dev/null
+admin_login admin-mokytoju@pvz.lt mokykla-slaptazodis "$JA"
 curl -sf -b "$JA" "$BASE/admin/apzvalga.php" | grep -q '"name":"Jonas Kitas","school"' && fail "admin mato mokytojo prašymą be patvirtinto el. pašto"
 out=$(api admin/patvirtinti.php "{\"type\":\"teacher\",\"id\":$other_teacher,\"approve\":true}" "$JMT2")
 [ "$(status "$out")" = 403 ] || fail "mokytojas pats save patvirtino: $out"

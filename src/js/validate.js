@@ -228,6 +228,11 @@ export function validateLogin({ email = '', password = '' } = {}) {
   return errors;
 }
 
+/** Administratoriaus kodas iš laiško: 6 skaitmenys (tarpai nesvarbūs, pvz., nukopijavus). */
+export function validateLoginCode({ code = '' } = {}) {
+  return /^\d{6}$/.test(String(code).replace(/\s/g, '')) ? {} : { code: 'login.errorCode' };
+}
+
 /** Naujo slaptažodžio forma. Tos pačios taisyklės kaip registracijoje. */
 export function validateNewPassword({ password = '' } = {}) {
   const value = String(password);

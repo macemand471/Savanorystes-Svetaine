@@ -52,9 +52,11 @@ jobs:
         run: |
           # Bandymuose vyriausiasis administratorius – tests/api.sh admin-testas@pvz.lt.
           sed -e "s/'localhost'/'127.0.0.1'/" \
+            -e "s/'mail_debug' => false/'mail_debug' => true/" \
             -e "s/'super_admin_email' => ''/'super_admin_email' => 'admin-testas@pvz.lt'/" \
             config.example.php > config.php
-          php -S localhost:8000 -t public &
+          # Žurnale tests/api.sh randa administratoriaus prisijungimo kodą.
+          php -S localhost:8000 -t public > api.log 2>&1 &
           sleep 1
           curl -sf localhost:8000/api/busena.php | tee /dev/stderr | grep -q '"ok":true'
       - name: API patikra (CSRF, registracija bandomajame režime)
