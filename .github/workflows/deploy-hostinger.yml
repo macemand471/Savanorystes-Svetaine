@@ -37,7 +37,7 @@ jobs:
         id: map-cache
         with:
           path: public/zemelapis/plyteles
-          key: zemelapis-${{ steps.month.outputs.month }}-${{ hashFiles('scripts/zemelapis.sh', 'scripts/pmtiles-i-aplanka.mjs') }}
+          key: zemelapis-${{ steps.month.outputs.month }}-${{ hashFiles('scripts/zemelapis.sh', 'scripts/pmtiles-i-aplanka.mjs', 'scripts/pastatai-mieste.mjs', 'public/zemelapis/vilniaus-ribos.json') }}
       - name: Įdiegti pmtiles programą (žemėlapio iškirpimui)
         if: steps.map-cache.outputs.cache-hit != 'true'
         env:
