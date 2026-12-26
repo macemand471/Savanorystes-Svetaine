@@ -16,6 +16,12 @@ export function setupPasswordField(form) {
     input.addEventListener('input', () => {
       meter.dataset.level = String(passwordStrength(input.value));
     });
+  // Išvalius formą (uždarytas langas) slaptažodis vėl paslėptas, o juostelė tuščia.
+  form.addEventListener('reset', () => {
+    input.type = 'password';
+    eye?.setAttribute('aria-pressed', 'false');
+    if (meter) meter.dataset.level = '0';
+  });
 }
 
 /** Kratymo animacija, kai forma turi klaidų. */

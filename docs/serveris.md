@@ -35,6 +35,8 @@ Pavyzdys su paaiškinimais – `config.example.php`. Serveryje failas guli `doma
   paskyroms. Kai paskyra iš visų tinklų surenka 20 klaidų, kiekvienam tinklui lieka 2 bandymai, o savininkas gauna
   laišką (`_lib/login_alert.php`, ne daugiau kaip vieną per dieną). 100 klaidų – kraštutinė paskyros riba. Naujas
   slaptažodis per nuorodą laiške visas paskyros ribas nuima.
+- Slaptažodžiui pakeisti ir paskyrai ištrinti mokinys įrašo dabartinį slaptažodį (`require_own_password()`), spėjimai
+  ribojami kaip prisijungiant. Pakeitus slaptažodį kiti įrenginiai atjungiami.
 - Dažniausi slaptažodžiai atmetami (`weak_password()`, `_lib/validate.php`).
 - Atšaukus ar atmetus organizaciją arba mokyklą, ji mokinių nebemato. Mokyklos patvirtinti mokytojai irgi, nebent
   juos patvirtino ir komanda (`teacher_approved()`).
@@ -54,6 +56,8 @@ Pavyzdys su paaiškinimais – `config.example.php`. Serveryje failas guli `doma
   (tada paskyra ištrinama).
 - `consent_state()`: `pending` – laukiama tėvų, `needsClass` – jaunesnis nei 14 m. dar ne patvirtinto mokytojo
   klasėje, `ok` – gali užsirašyti į veiklas.
+- Mokinys pats ištrina paskyrą (`/api/mokinys/trinti-paskyra.php`), kartu dingsta ir valandos. Jei jam nėra 14 m.,
+  sutikimą davę tėvai gauna laišką (`consenting_parent_email()`). Sutikimo dar nedavusiems nepranešame.
 - Mokytojas mato tėvų el. paštą ir gali sutikimą panaikinti (`revokeConsent`, `/api/mokytojas/mokinys.php`).
 
 ## Laiškai

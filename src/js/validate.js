@@ -153,10 +153,21 @@ export function roleFields(role) {
   return [];
 }
 
+const validPlaceName = (place) => text(place).length >= 2 && text(place).length <= 150;
+const validGrade = (grade) => STUDENT_GRADES.includes(Number(grade));
+
+/** Mokinio profilis: mokykla ir klasė (/api/mokinys/profilis.php). */
+export function validateSchoolAndGrade({ placeName, grade } = {}) {
+  const errors = {};
+  if (!validPlaceName(placeName)) errors.placeName = 'register.errorPlaceName';
+  if (!validGrade(grade)) errors.grade = 'register.errorGrade';
+  return errors;
+}
+
 /** Mokinio laukai: klasė 5–12, gimimo metai, o jaunesniam nei 14 m. – tėvų el. paštas. */
 function validateStudentFields(values, currentYear) {
   const errors = {};
-  if (!STUDENT_GRADES.includes(Number(values.grade))) errors.grade = 'register.errorGrade';
+  if (!validGrade(values.grade)) errors.grade = 'register.errorGrade';
   const year = Number(values.birthYear);
   if (!birthYearOptions(currentYear).includes(year)) {
     errors.birthYear = 'register.errorBirthYear';
@@ -195,8 +206,7 @@ export function validateRegistration(values = {}, currentYear = new Date().getFu
     errors.password = 'register.errorPassword';
 
   const needed = roleFields(role);
-  const place = text(values.placeName);
-  if (needed.includes('placeName') && (place.length < 2 || place.length > 150))
+  if (needed.includes('placeName') && !validPlaceName(values.placeName))
     errors.placeName = 'register.errorPlaceName';
   if (needed.includes('code') && !/^\d{9}$/.test(text(values.code)))
     errors.code = 'register.errorCode';

@@ -44,6 +44,8 @@ visas. Tai tik sąsaja: tikrąją apsaugą daro PHP.
   Kol mokinys ne klasėje – numatyta iš `src/data/sampleStudent.js`.
 - Prie klasės jungiasi kodu arba QR (`/mokinys?kodas=...`). Kodas tik nusiunčia prašymą, jį priima mokytojas.
   Kodas išlieka ir registruojantis. Skiltyje „Mano klasė“ – mokyklos veiklos ir skelbimai.
+- Skiltis „Paskyra“ (`src/js/studentAccount.js`): mokinys pats pakeičia mokyklą, klasę (5–12) ir slaptažodį arba
+  ištrina paskyrą. Mokyklos ir klasės pakeitimas mokytojo klasės nekeičia: į kitą patenkama tik su kodu.
 
 ## Organizacija (`/organizacija`)
 

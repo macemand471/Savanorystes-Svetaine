@@ -1504,4 +1504,74 @@ left=$(sql "SELECT GROUP_CONCAT(email ORDER BY email) FROM activity_subscribers;
 [ "$left" = "galioja@pvz.lt,laukia@pvz.lt" ] || fail "saugojimo terminai: liko $left"
 sql "DELETE FROM activity_subscribers; DELETE FROM users WHERE email = 'pranesk-org@pvz.lt'; DELETE FROM rate_limits;"
 
+echo "30. mokinio paskyra: mokykla ir klasė, slaptažodis, trynimas; tėvams pranešame tik apie iki 14 m. mokinį"
+OWN='savo-paskyra@pvz.lt'
+OWN_JR='savo-jaunesnis@pvz.lt'
+OWN_TCH='savo-mokytojas@pvz.lt'
+JO="$(mktemp)"
+JO2="$(mktemp)"
+JR="$(mktemp)"
+JT="$(mktemp)"
+hash=$(php -r 'echo password_hash("savo-slaptazodis", PASSWORD_DEFAULT);')
+sql "DELETE FROM users WHERE email IN ('$OWN', '$OWN_JR', '$OWN_TCH');
+     INSERT INTO users (email, password_hash, role, first_name, last_name, email_verified_at) VALUES
+       ('$OWN', '$hash', 'student', 'Saulė', 'Savarankė', NOW()), ('$OWN_JR', '$hash', 'student', 'Jonė', 'Mažoji', NOW()),
+       ('$OWN_TCH', '$hash', 'teacher', 'Tadas', 'Mokantis', NOW());
+     INSERT INTO teachers (user_id, school_name, approved_at)
+       SELECT id, 'Sena gimnazija', NOW() FROM users WHERE email = '$OWN_TCH';
+     INSERT INTO classes (teacher_id, name, join_code) SELECT id, '9s', 'SAVAA2' FROM users WHERE email = '$OWN_TCH';
+     INSERT INTO students (user_id, school_name, grade, birth_year, consent_by, parent_email, consent_at, class_id)
+       SELECT id, 'Sena gimnazija', 9, YEAR(NOW()) - 16, 'parent', 'vyresnio-tevai@pvz.lt', NOW(),
+              (SELECT id FROM classes WHERE join_code = 'SAVAA2') FROM users WHERE email = '$OWN'
+       UNION SELECT id, 'Sena gimnazija', 6, YEAR(NOW()) - 12, 'parent', 'jaunesnio-tevai@pvz.lt', NOW(), NULL
+       FROM users WHERE email = '$OWN_JR';"
+own_login() { api prisijungti.php "{\"email\":\"$1\",\"password\":\"$2\"}" "$3"; } # <el. paštas> <slaptažodis> <slapukai>
+for pair in "$OWN:$JO" "$OWN:$JO2" "$OWN_JR:$JR" "$OWN_TCH:$JT"; do
+  [ "$(status "$(own_login "${pair%%:*}" savo-slaptazodis "${pair#*:}")")" = 200 ] || fail "neprisijungė ${pair%%:*}"
+done
+for path in profilis slaptazodis trinti-paskyra; do
+  [ "$(status "$(api "mokinys/$path.php" '{}' "$(mktemp)")")" = 401 ] || fail "$path veikia neprisijungus"
+  [ "$(status "$(api "mokinys/$path.php" '{"password":"savo-slaptazodis"}' "$JT")")" = 403 ] || fail "$path veikia mokytojui"
+  code=$(curl -s -o /dev/null -w '%{http_code}' -b "$JO" -X POST -d '{}' "$BASE/mokinys/$path.php")
+  [ "$code" = 403 ] || fail "$path veikia be CSRF: $code"
+done
+
+# Mokykla ir klasė: keičiama tik savo, o mokytojo klasė lieka.
+out=$(api mokinys/profilis.php '{"placeName":"A","grade":13}' "$JO")
+grep -q '"placeName":"register.errorPlaceName","grade":"register.errorGrade"' <<<"$out" || fail "priimti blogi duomenys: $out"
+out=$(api mokinys/profilis.php '{"placeName":"Nauja gimnazija","grade":"10"}' "$JO")
+[ "$(status "$out")" = 200 ] || fail "mokykla nepakeista: $out"
+whoami "$JO" | grep -q '"schoolName":"Nauja gimnazija","grade":10' || fail "nauja mokykla nerodoma"
+[ "$(sql "SELECT COUNT(*) FROM students WHERE school_name = 'Nauja gimnazija';")" = 1 ] || fail "pakeisti ir kiti mokiniai"
+curl -s -b "$JO" "$BASE/mokinys/klase.php" | grep -q '"name":"9s"' || fail "pakeitus mokyklą dingo mokytojo klasė"
+
+# Slaptažodis: reikia dabartinio, kiti įrenginiai atjungiami, šis lieka.
+out=$(api mokinys/slaptazodis.php '{"currentPassword":"blogas-spejimas","password":"naujas-savo-9"}' "$JO")
+grep -q '"currentPassword":"account.errorPassword"' <<<"$out" || fail "pakeista be dabartinio slaptažodžio: $out"
+out=$(api mokinys/slaptazodis.php '{"currentPassword":"savo-slaptazodis","password":"password123"}' "$JO")
+grep -q '"password":"register.errorPasswordWeak"' <<<"$out" || fail "priimtas silpnas slaptažodis: $out"
+out=$(api mokinys/slaptazodis.php '{"currentPassword":"savo-slaptazodis","password":"naujas-savo-9"}' "$JO")
+[ "$(status "$out")" = 200 ] || fail "slaptažodis nepakeistas: $out"
+whoami "$JO" | grep -q 'Saulė' || fail "pakeitus slaptažodį atjungtas tas pats įrenginys"
+whoami "$JO2" | grep -q '"user":null' || fail "kitas įrenginys liko prijungtas"
+[ "$(status "$(own_login "$OWN" savo-slaptazodis "$JO2")")" = 401 ] || fail "senas slaptažodis vis dar tinka"
+
+# Trynimas: spėjimai ribojami, ištrinama tik sava paskyra, laiškas – tik jaunesnio tėvams.
+sql "DELETE FROM login_attempts;"
+for i in 1 2 3 4 5; do
+  [ "$(status "$(api mokinys/trinti-paskyra.php '{"password":"spejimas"}' "$JO")")" = 422 ] || fail "spėjimas $i"
+done
+out=$(api mokinys/trinti-paskyra.php '{"password":"naujas-savo-9"}' "$JO")
+[ "$(status "$out")" = 429 ] || fail "slaptažodžio spėjimai neribojami: $out"
+sql "DELETE FROM login_attempts;"
+[ "$(status "$(api mokinys/trinti-paskyra.php '{"password":"naujas-savo-9"}' "$JO")")" = 200 ] || fail "paskyra neištrinta"
+whoami "$JO" | grep -q '"user":null' || fail "ištrynus paskyrą liko prijungtas"
+[ "$(sql "SELECT COUNT(*) FROM users WHERE email IN ('$OWN', '$OWN_JR');")" = 1 ] || fail "ištrinta ne ta paskyra"
+[ "$(status "$(api mokinys/trinti-paskyra.php '{"password":"savo-slaptazodis"}' "$JR")")" = 200 ] || fail "jaunesnis neištrynė paskyros"
+[ "$(sql "SELECT COUNT(*) FROM students WHERE school_name IN ('Sena gimnazija', 'Nauja gimnazija');")" = 0 ] || fail "liko mokinio duomenų"
+grep -a -q 'jaunesnio-tevai@pvz.lt' "$API_LOG" || fail "tėvams nepranešta apie ištrintą paskyrą"
+grep -a -q 'vyresnio-tevai@pvz.lt' "$API_LOG" && fail "pranešta vyresnio nei 14 m. mokinio tėvams"
+sql "DELETE FROM users WHERE email = '$OWN_TCH'; DELETE FROM login_attempts;"
+rm -f "$JO" "$JO2" "$JR" "$JT"
+
 echo "Viskas gerai."

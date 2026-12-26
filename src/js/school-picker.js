@@ -34,6 +34,16 @@ export function matchSchools(names, query, limit = MAX_SHOWN) {
   return scored.slice(0, limit).map((item) => item.name);
 }
 
+/** Patvirtintų mokyklų pavadinimai iš serverio. Nepavykus – tuščias sąrašas: laukas lieka paprastas. */
+export async function fetchSchoolNames(fetcher = globalThis.fetch) {
+  try {
+    const data = await (await fetcher('/api/mokyklos.php')).json();
+    return Array.isArray(data.schools) ? data.schools : [];
+  } catch {
+    return [];
+  }
+}
+
 let counter = 0;
 
 /**
