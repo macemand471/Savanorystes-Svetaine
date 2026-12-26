@@ -1,5 +1,6 @@
 // Prisijungimo puslapis: el. paštas ir slaptažodis -> /api/prisijungti.php.
 // Pavykus grįžtame ten, iš kur atėjome (?next=/kelias), arba į pradžią.
+// Administratorius dar įveda kodą iš laiško (loginCode.js).
 import '../styles/base.css';
 import '../styles/pages.css';
 import '../styles/register.css';
@@ -14,6 +15,7 @@ import {
 } from './auth.js';
 import { getLang, t } from './i18n.js';
 import { getCurrentUser, setupPage, showFormErrors } from './layout.js';
+import { createCodeStep } from './loginCode.js';
 import { setLoading, setupPasswordField, shake } from './password-field.js';
 import { validateLogin } from './validate.js';
 
@@ -36,6 +38,27 @@ function showFailed(key, lang = getLang()) {
   failed.textContent = key ? t(key, lang) : '';
 }
 
+/** Prisijungus atidaro puslapį, iš kurio atėjome, arba vartotojo erdvę. */
+function openHome(user) {
+  globalThis.location.assign(next ? safeNextPath(next) : homeFor(user));
+}
+
+/** Siunčia el. paštą ir slaptažodį. Kalba – kad administratorius kodą gautų ta kalba, kuria mato puslapį. */
+function sendLogin() {
+  return postJson('/api/prisijungti.php', { ...formValues(), lang: getLang() });
+}
+
+const codeStep = createCodeStep({
+  form: document.querySelector('[data-login-code]'),
+  resend: sendLogin,
+  onLoggedIn: openHome,
+  onBack: () => {
+    form.elements.password.value = '';
+    form.hidden = false;
+    form.elements.password.focus();
+  },
+});
+
 function setupForm() {
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -53,9 +76,15 @@ function setupForm() {
 
     setLoading(form, true);
     try {
-      const { status, data } = await postJson('/api/prisijungti.php', values);
+      const { status, data } = await sendLogin();
+      if (data.ok && data.codeRequired) {
+        setLoading(form, false);
+        form.hidden = true;
+        codeStep.open();
+        return;
+      }
       if (data.ok) {
-        globalThis.location.assign(next ? safeNextPath(next) : homeFor(data.user));
+        openHome(data.user);
         return; // mygtukas lieka išjungtas, kol atsidaro kitas puslapis
       }
       if (status === 422 && data.errors) {
@@ -118,6 +147,7 @@ function render(lang) {
   document.title = t('login.pageTitle', lang);
   renderClassNote(lang);
   showFailed(failedKey, lang);
+  codeStep.render(lang);
   if (form.querySelector('[aria-invalid=true]'))
     showFormErrors(form, FIELDS, validateLogin(formValues()), lang);
 }

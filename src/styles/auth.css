@@ -57,3 +57,23 @@
   font-size: clamp(40px, 7vw, 56px);
   overflow-wrap: anywhere;
 }
+
+/* Administratoriaus kodas iš laiško */
+.page-auth .a-code-title {
+  margin: 0;
+  font-size: clamp(32px, 6vw, 44px);
+}
+
+.a-code-lead,
+.a-code-sent {
+  margin: 0;
+}
+
+.a-code-sent:empty {
+  display: none;
+}
+
+.a-code-input {
+  font-size: 24px;
+  letter-spacing: 0.2em;
+}

@@ -96,6 +96,45 @@
               </p>
             </form>
 
+            <!-- Antras žingsnis tik administratoriui: kodas iš laiško (src/js/loginCode.js) -->
+            <form class="p-form p-panel r-form a-form" data-login-code novalidate hidden>
+              <h2 class="h-display a-code-title" data-i18n="login.codeTitle"></h2>
+              <p class="a-code-lead" id="kodo-paaiskinimas" data-i18n="login.codeLead"></p>
+              <label class="h-field">
+                <span data-i18n="login.code"></span>
+                <input
+                  class="a-code-input"
+                  type="text"
+                  name="code"
+                  inputmode="numeric"
+                  autocomplete="one-time-code"
+                  maxlength="12"
+                  required
+                  aria-describedby="kodo-paaiskinimas klaida-code"
+                />
+                <span class="h-error" id="klaida-code" data-error="code"></span>
+              </label>
+              <button class="h-btn h-btn-green r-submit" type="submit">
+                <span data-i18n="login.codeSubmit"></span>
+              </button>
+              <p class="h-error" role="alert" data-form-failed></p>
+              <p class="a-code-sent" role="status" data-code-sent></p>
+              <div class="p-actions">
+                <button
+                  class="h-btn h-btn-line"
+                  type="button"
+                  data-code-resend
+                  data-i18n="login.codeResend"
+                ></button>
+                <button
+                  class="h-btn h-btn-line"
+                  type="button"
+                  data-code-back
+                  data-i18n="login.codeBack"
+                ></button>
+              </div>
+            </form>
+
             <!-- Rodoma, jei šioje naršyklėje jau prisijungta -->
             <div class="p-panel r-success" data-already hidden>
               <p class="h-eyebrow h-eyebrow-dark" data-i18n="login.already"></p>

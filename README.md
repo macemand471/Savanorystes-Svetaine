@@ -52,13 +52,14 @@ for file in database/migrations/*.sql; do
   docker exec -i voluntis-db mariadb -uvoluntis -pvietinis voluntis < "$file"
 done
 
-cp config.example.php config.php   # ir pakeisk db_host į 127.0.0.1
-npm run api                         # PHP: http://localhost:8000
+cp config.example.php config.php   # ir pakeisk db_host į 127.0.0.1, mail_debug į true
+npm run api > api.log 2>&1          # PHP: http://localhost:8000, laiškai ir klaidos – faile api.log
 npm run dev                         # svetainė; /api/... perduodama PHP serveriui
 ```
 
 Patikra: http://localhost:5173/api/busena.php turi atsakyti `{"ok":true,...}`, o `npm run test:api`
 patikrina CSRF apsaugą ir registraciją. Registracijos puslapis: http://localhost:5173/registracija.html.
+Administratoriaus prisijungimo kodą lokaliai rasi faile `api.log`.
 
 ### Bandomasis režimas
 

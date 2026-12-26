@@ -12,6 +12,10 @@ Pavyzdys su paaiškinimais – `config.example.php`. Serveryje failas guli `doma
 
 - Rolės: `student`, `teacher`, `organization`, `school`, `admin`. Prisijungimas – `public/api/prisijungti.php`,
   teisės – `_lib/auth.php`, sesija ir CSRF – `_lib/session.php`.
+- Administratorius po slaptažodžio dar įveda 6 skaitmenų kodą iš laiško (`_lib/admin_code.php`,
+  `prisijungti-kodas.php`). Kodas galioja 10 min., tinka vieną kartą ir tik toje naršyklėje, 5 klaidos jį panaikina,
+  per valandą siunčiama iki 10 kodų. Kodo maišas laikomas sesijoje, todėl migracijos nereikia. Jei laiškai neišeina,
+  administratorius prisijungti negali: sutvarkyk SMTP arba atšauk (revert) pakeitimą GitHub.
 - Slaptažodžio atkūrimo nuoroda (`/slaptazodis`) vienkartinė ir galioja ribotą laiką. Pakeitus slaptažodį,
   kitos to vartotojo sesijos atjungiamos. Laiškas siunčiamas jau atsakius naršyklei, kad pagal laiką nebūtų galima
   sužinoti, kas užsiregistravęs.
