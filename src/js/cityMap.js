@@ -7,7 +7,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 // o čia pasakome, kur jį rasti (kitaip naršyklė jo neranda).
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { CITY_OUTLINE_URL, DATA_URL, VILNIUS_BOUNDS, cityGeoJSON, ringBounds } from './cityData.js';
-import { detailedStyle, hasDetailedTiles } from './detailedMapStyle.js';
+import { detailedStyle, loadTilesInfo } from './detailedMapStyle.js';
 import { addSurroundings } from './mapSurroundings.js';
 import { getLang, t } from './i18n.js';
 import { protectFromCopy } from './noCopy.js';
@@ -173,9 +173,10 @@ function loadOutline() {
  */
 async function chooseStyle(outline) {
   const origin = globalThis.location.origin;
-  if (await hasDetailedTiles(origin)) {
+  const tiles = await loadTilesInfo(origin);
+  if (tiles) {
     const b = VILNIUS_BOUNDS;
-    return detailedStyle(origin, [b.minLng, b.minLat, b.maxLng, b.maxLat], outline);
+    return detailedStyle(origin, [b.minLng, b.minLat, b.maxLng, b.maxLat], outline, tiles);
   }
   return cityStyle(await loadLayers(), outline);
 }

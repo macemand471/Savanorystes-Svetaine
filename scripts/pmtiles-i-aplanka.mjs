@@ -2,8 +2,11 @@
 // Taip naršyklei nereikia papildomo npm paketo: MapLibre plyteles skaito tiesiai iš serverio.
 // Formato aprašas: https://github.com/protomaps/PMTiles/blob/main/spec/v3/spec.md
 // Naudojimas: node scripts/pmtiles-i-aplanka.mjs vilnius.pmtiles public/zemelapis/plyteles
-import { mkdirSync, openSync, readSync, writeFileSync } from 'node:fs';
+import { mkdirSync, openSync, readFileSync, readSync, writeFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
+import { keepCityBuildings } from './pastatai-mieste.mjs';
+
+const [city] = JSON.parse(readFileSync('public/zemelapis/vilniaus-ribos.json', 'utf8')).coordinates;
 
 const [input, outDir] = process.argv.slice(2);
 const fd = openSync(input, 'r');
@@ -108,7 +111,7 @@ function walk(offset, length) {
     for (let k = 0; k < e.runLength; k++) {
       const [z, x, y] = tileIdToZxy(e.tileId + k);
       mkdirSync(`${outDir}/${z}/${x}`, { recursive: true });
-      writeFileSync(`${outDir}/${z}/${x}/${y}.pbf`, data);
+      writeFileSync(`${outDir}/${z}/${x}/${y}.pbf`, keepCityBuildings(data, [z, x, y], city));
       written++;
     }
   }
@@ -116,6 +119,11 @@ function walk(offset, length) {
 
 mkdirSync(outDir, { recursive: true });
 walk(header.rootOffset, header.rootLength);
-const metadata = unpack(read(header.metaOffset, header.metaLength), header.internalCompression);
-writeFileSync(`${outDir}/metadata.json`, metadata);
+// Prie aprašo pridedame, ką turi žinoti svetainė (loadTilesInfo faile src/js/detailedMapStyle.js).
+const metadata = {
+  ...JSON.parse(unpack(read(header.metaOffset, header.metaLength), header.internalCompression)),
+  builtAt: new Date().toISOString(),
+  cityBuildings: true,
+};
+writeFileSync(`${outDir}/metadata.json`, JSON.stringify(metadata));
 console.log(`Plytelių: ${written}`);
