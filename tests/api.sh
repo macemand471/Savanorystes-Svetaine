@@ -127,7 +127,7 @@ out=$(api atsijungti.php '{}')
 [ "$(status "$out")" = 200 ] || fail "atsijungimas: $out"
 whoami | grep -q '"user":null' || fail "po atsijungimo vis dar prisijungęs"
 
-echo "9. po 5 nesėkmingų bandymų -> 429 net su teisingu slaptažodžiu"
+echo "9. po 5 nesėkmingų bandymų iš to paties tinklo -> 429 net su teisingu slaptažodžiu"
 sql "DELETE FROM login_attempts WHERE email = '$EMAIL';"
 for i in 1 2 3 4 5; do api prisijungti.php "{\"email\":\"$EMAIL\",\"password\":\"blogas-$i-xx\"}" >/dev/null; done
 out=$(api prisijungti.php "{\"email\":\"$EMAIL\",\"password\":\"senas-slaptazodis\"}")
@@ -156,6 +156,48 @@ php -r 'require "public/api/_lib/auth.php";
   exit($ip("2001:db8:1:2:3::4") === $ip("2001:db8:1:2:ffff::9") && $ip("2001:db8:1:3::4") !== $ip("2001:db8:1:2::4")
     && $ip("10.0.0.1") !== $ip("10.0.0.2") && $ip("::ffff:10.0.0.1") !== $ip("::ffff:10.0.0.2") ? 0 : 1);' ||
   fail "client_ip() blogai apdoroja IPv6"
+
+# Kiti tinklai: bandymus įrašome tiesiai į bazę, nes visos testo užklausos ateina iš to paties IP.
+fails() { # fails <el. paštas> <kiek> <tinklo pradžia, pvz. 10.1.0.>: po vieną bandymą iš skirtingų IP
+  sql "INSERT INTO login_attempts (email, ip) SELECT '$1', INET6_ATON(CONCAT('$3', seq)) FROM seq_1_to_$2;"
+}
+login() { status "$(api prisijungti.php "{\"email\":\"$EMAIL\",\"password\":\"$1\"}")"; }
+alerts() {
+  sql "SELECT COUNT(*) FROM email_queue q JOIN users u ON u.id = q.user_id
+       WHERE u.email = '$EMAIL' AND q.dedupe_key LIKE 'login-guessing:%';"
+}
+
+echo "9d. svetimame tinkle užblokuota paskyra savininkui veikia, o jo prisijungimas svetimų bandymų neištrina"
+sql "INSERT INTO login_attempts (email, ip) SELECT '$EMAIL', INET6_ATON('10.1.0.1') FROM seq_1_to_5;"
+[ "$(login blogas-slaptazodis)" = 401 ] || fail "savininkas užblokuotas dėl kito tinklo"
+[ "$(login senas-slaptazodis)" = 200 ] || fail "savininkas neprisijungė"
+left=$(sql "SELECT COUNT(*) FROM login_attempts WHERE email = '$EMAIL';")
+[ "$left" = 5 ] || fail "po prisijungimo liko bandymų: $left (tikėtasi 5 iš kito tinklo)"
+[ "$(alerts)" = 0 ] || fail "įspėjimas išsiųstas per anksti"
+
+echo "9e. spėliojama iš daug tinklų: lieka 2 bandymai tinklui, savininkas gauna vieną laišką"
+sql "DELETE FROM login_attempts;"
+fails "$EMAIL" 20 10.1.0.
+[ "$(login blogas-1-xx)" = 401 ] || fail "pirmas bandymas neleistas"
+[ "$(login blogas-2-xx)" = 401 ] || fail "antras bandymas neleistas"
+[ "$(login senas-slaptazodis)" = 429 ] || fail "trečias bandymas leistas"
+sleep 1 # laiškas įrašomas jau po atsakymo
+[ "$(alerts)" = 1 ] || fail "įspėjimų savininkui: $(alerts) (tikėtasi 1)"
+sql "DELETE FROM login_attempts;"
+fails "$EMAIL" 20 10.1.0.
+[ "$(login senas-slaptazodis)" = 200 ] || fail "savininkas neprisijungė, kol paskyra spėliojama"
+
+echo "9f. kraštutinės ribos: 100 klaidų paskyrai, 60 klaidų iš vieno tinklo"
+sql "DELETE FROM login_attempts;"
+fails "$EMAIL" 100 10.1.0.
+[ "$(login senas-slaptazodis)" = 429 ] || fail "paskyros riba neveikia"
+sql "DELETE FROM login_attempts;"
+# Testo IP (127.0.0.1 arba ::1) paimame iš tikro bandymo.
+login blogas-slaptazodis >/dev/null
+sql "INSERT INTO login_attempts (email, ip)
+     SELECT CONCAT('kitas', seq, '@pvz.lt'), a.ip FROM seq_1_to_59, (SELECT ip FROM login_attempts LIMIT 1) a;"
+[ "$(login senas-slaptazodis)" = 429 ] || fail "tinklo riba neveikia"
+sql "DELETE FROM login_attempts;"
 
 echo "10. slaptažodžio atkūrimo prašymas: visada 200, nuoroda sukuriama tik esamam vartotojui"
 api slaptazodis-pamirsau.php '{"email":"nera@pvz.lt"}' >/dev/null

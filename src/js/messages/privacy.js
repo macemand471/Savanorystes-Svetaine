@@ -31,7 +31,7 @@ export default {
     'privacy.why.3':
       'Prisijungimo bandymai ir klausimai – kad apsaugotume paskyras ir atsakytume (teisėtas interesas, BDAR 6 str. 1 d. f p.).',
     'privacy.why.4':
-      'Laiškus siunčiame tik apie tavo paskyrą ir veiklas: patvirtinimus ir priminimus. Reklamos nesiunčiame.',
+      'Laiškus siunčiame tik apie tavo paskyrą ir veiklas: patvirtinimus, priminimus ir saugumo įspėjimus. Reklamos nesiunčiame.',
     'privacy.see.title': 'Kas mato tavo duomenis',
     'privacy.see.1':
       'Tavo klasės mokytojas (tik patvirtintas): vardą, pavardę, klasę, gimimo metus, veiklas ir valandas, o jei tau dar nėra 14 – ir tėvų el. paštą bei sutikimo būseną.',
@@ -111,7 +111,7 @@ export default {
     'privacy.why.3':
       'Sign-in attempts and questions – to protect accounts and to reply (legitimate interest, GDPR Art. 6(1)(f)).',
     'privacy.why.4':
-      'We only send emails about your account and activities: confirmations and reminders. No advertising.',
+      'We only send emails about your account and activities: confirmations, reminders and security alerts. No advertising.',
     'privacy.see.title': 'Who can see your data',
     'privacy.see.1':
       'Your class teacher (approved only): name, grade, year of birth, activities and hours, and, if you are under 14, the parent’s email and consent status.',
