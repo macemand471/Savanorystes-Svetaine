@@ -21,7 +21,7 @@ export default {
     'privacy.what.7':
       'Kada organizacija sutiko su valandų tvirtinimo taisyklėmis ir kas bei kada patvirtino, atmetė ar atšaukė mokinio valandas. To reikia, kad būtų aišku, kas už valandas atsako.',
     'privacy.what.4': 'Klausimus, kuriuos atsiunčiate per formą, ir el. paštą atsakymui.',
-    'privacy.what.8': 'El. paštą, kurį palieki formoje „Pranešk man“, ir kalbą, kuria rašyti.',
+    'privacy.what.9': 'El. paštą, kurį palieki formoje „Pranešk man“, ir kalbą, kuria rašyti.',
     'privacy.what.5': 'Saugumui: nesėkmingus prisijungimo bandymus su IP adresu.',
     'privacy.what.6': 'Asmens kodo, adreso, telefono ir nuotraukų neprašome.',
     'privacy.why.title': 'Kam naudojame ir kokiu pagrindu',
@@ -62,7 +62,7 @@ export default {
     'privacy.keep.4':
       'Klausimus iš formos – 12 mėnesių. Prisijungimo bandymus – 1 dieną. Išsiųstų laiškų kopijas – 30 dienų.',
     'privacy.keep.6':
-      '„Pranešk man“ el. paštą – kol atsisakai, bet ne ilgiau kaip 12 mėnesių nuo patvirtinimo. Nepatvirtintą adresą ištriname po 48 valandų.',
+      '„Pranešk man“ el. paštą – kol atsisakai, bet ne ilgiau kaip 12 mėnesių nuo patvirtinimo. Nepatvirtintą adresą ištriname po 48 valandų. Kad laiškų nebūtų per daug, vieną dieną laikome iš adreso sukurtą kodą.',
     'privacy.keep.5':
       'Valandas į el. dienyną perkelia mokytojas, todėl ištrynus paskyrą Voluntis jos dingsta, bet dienyne lieka.',
     'privacy.kids.title': 'Mokiniai iki 14 metų',
@@ -107,7 +107,7 @@ export default {
     'privacy.what.7':
       'When an organisation agreed to the rules for confirming hours, and who confirmed, rejected or undid a student’s hours and when. This makes it clear who is responsible for the hours.',
     'privacy.what.4': 'Questions sent through the form, with an email address for the reply.',
-    'privacy.what.8': 'The email you leave in the “Notify me” form and the language to write in.',
+    'privacy.what.9': 'The email you leave in the “Notify me” form and the language to write in.',
     'privacy.what.5': 'For security: failed sign-in attempts with the IP address.',
     'privacy.what.6':
       'We never ask for a personal ID number, home address, phone number or photos.',
@@ -149,7 +149,7 @@ export default {
     'privacy.keep.4':
       'Questions from the form – 12 months. Sign-in attempts – 1 day. Copies of sent emails – 30 days.',
     'privacy.keep.6':
-      'The “Notify me” email – until you stop the emails, but no longer than 12 months after you confirm it. An unconfirmed address is deleted after 48 hours.',
+      'The “Notify me” email – until you stop the emails, but no longer than 12 months after you confirm it. An unconfirmed address is deleted after 48 hours. To limit the number of emails, we keep a code made from the address for one day.',
     'privacy.keep.5':
       'Your teacher copies hours into the school e-diary, so when a Voluntis account is deleted the hours stay in the e-diary.',
     'privacy.kids.title': 'Students under 14',
