@@ -127,7 +127,6 @@
 
 @media (min-width: 900px) {
   .h-city {
-    min-height: min(780px, calc(100svh - var(--header-space)));
     padding-bottom: 80px;
   }
 
@@ -1318,7 +1317,9 @@
     transform 0.25s ease;
 }
 
+/* Žemėlapis užima visą pirmą ekraną: atidarius puslapį kitų sekcijų dar nesimato */
 .home .h-city {
+  min-height: 100svh;
   margin-top: calc(-1 * var(--header-height, var(--header-space)));
   padding-top: var(--header-height, var(--header-space));
 }
@@ -1363,10 +1364,6 @@
 }
 
 @media (min-width: 900px) {
-  .home .h-city {
-    min-height: min(calc(780px + var(--header-height, var(--header-space))), 100svh);
-  }
-
   /* Šešėlis viršuje po permatomu viršumi, kad mygtukai būtų įskaitomi ant šviesių pastatų */
   .home .h-city-scrim {
     background:
