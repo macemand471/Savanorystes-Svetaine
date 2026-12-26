@@ -65,6 +65,13 @@ html:root .h-btn-dark {
   text-transform: none;
 }
 
+/* Telefonuose ir planšetėse (valdoma pirštu, be pelės) mygtuko nėra: ten bus programėlės */
+@media (hover: none) and (pointer: coarse) {
+  .h-drawer .st-install {
+    display: none;
+  }
+}
+
 .st-install-btn {
   gap: 8px;
 }

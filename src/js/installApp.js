@@ -1,5 +1,6 @@
 // Mygtukas „Parsisiųsti Voluntis“ meniu skydelyje: naršyklė įdiegia svetainę kaip programėlę,
-// ir kompiuterio darbalaukyje ar telefono ekrane atsiranda Voluntis ikona (public/manifest.webmanifest).
+// ir kompiuterio darbalaukyje atsiranda Voluntis ikona (public/manifest.webmanifest).
+// Telefonuose mygtuko nėra (paslepia settings.css): jiems bus programėlės „Google Play“ ir „App Store“.
 // Įdiegti gali tik pati naršyklė. Chrome ir Edge leidžia jos paprašyti (beforeinstallprompt),
 // kitose parodome, kaip tai padaryti ranka.
 import { getLang, t } from './i18n.js';
@@ -21,13 +22,7 @@ export function isInstalledWindow(win = globalThis) {
 
 /** Kurį paaiškinimą rodyti, kai naršyklė įdiegimo lango neduoda. */
 export function manualHintKey(win = globalThis) {
-  const { userAgent = '', platform = '', maxTouchPoints = 0 } = win.navigator ?? {};
-  // Naujesni iPad prisistato kaip „MacIntel“, bet turi lietimui jautrų ekraną
-  const isApplePhone =
-    /iPhone|iPad|iPod/.test(userAgent) || (platform === 'MacIntel' && maxTouchPoints > 1);
-  if (isApplePhone) return 'install.hint.ios';
-  if ('onbeforeinstallprompt' in win) return 'install.hint.menu';
-  return 'install.hint.other';
+  return 'onbeforeinstallprompt' in win ? 'install.hint.menu' : 'install.hint.other';
 }
 
 function make(tag, className, i18nKey) {
@@ -63,7 +58,8 @@ export function buildInstall(downloadIcon) {
   button.type = 'button';
   button.append(downloadIcon, make('span', '', 'install.button'));
 
-  const status = make('p', 'st-install-text', 'install.about');
+  // Tuščia, kol nepaspausta: tekstas atsiranda tik įdiegus arba kai naršyklė pati įdiegti negali
+  const status = make('p', 'st-install-text');
   status.setAttribute('role', 'status');
 
   button.addEventListener('click', () => install(status));

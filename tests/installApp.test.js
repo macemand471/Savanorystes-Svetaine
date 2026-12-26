@@ -34,17 +34,14 @@ describe('mygtukas „Parsisiųsti Voluntis“', () => {
 
   it('įdiegus parašo, kur ieškoti ikonos', () => {
     const { text } = build();
+    expect(text.textContent).toBe(''); // kol neįdiegta, jokio aprašymo
     globalThis.dispatchEvent(new Event('appinstalled'));
     expect(text.textContent).toBe(lt['install.done']);
   });
 
   it('paaiškinimas priklauso nuo naršyklės', () => {
-    expect(manualHintKey({ navigator: { userAgent: 'iPhone' } })).toBe('install.hint.ios');
-    expect(manualHintKey({ navigator: { platform: 'MacIntel', maxTouchPoints: 5 } })).toBe(
-      'install.hint.ios',
-    );
-    expect(manualHintKey({ navigator: {}, onbeforeinstallprompt: null })).toBe('install.hint.menu');
-    expect(manualHintKey({ navigator: { userAgent: 'Firefox' } })).toBe('install.hint.other');
+    expect(manualHintKey({ onbeforeinstallprompt: null })).toBe('install.hint.menu');
+    expect(manualHintKey({})).toBe('install.hint.other');
   });
 
   it('atidarius iš ikonos mygtuko nereikia', () => {
