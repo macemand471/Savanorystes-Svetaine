@@ -6,6 +6,7 @@
 declare(strict_types=1);
 
 require __DIR__ . '/_lib/auth.php';
+require __DIR__ . '/_lib/login_alert.php';
 require __DIR__ . '/_lib/validate.php';
 
 require_method('POST');
@@ -43,6 +44,7 @@ try {
         password_hash($password, PASSWORD_DEFAULT);
     }
     if (!$user || !password_verify($password, $user['password_hash'])) {
+        alert_login_guessing($email);
         json_response(['ok' => false, 'error' => 'login.errorWrong'], 401);
     }
 

@@ -41,6 +41,15 @@ const MAIL_TEMPLATES = [
         'lt' => ['Jūsų mokytojo paskyra patvirtinta', "Sveiki, {name},\n\nJūsų mokytojo paskyra patvirtinta. Dabar galite kurti klases, priimti mokinius ir matyti jų valandas.\n\nJūsų erdvė: {link}"],
         'en' => ['Your teacher account is approved', "Hello {name},\n\nYour teacher account is approved. You can now create classes, accept students and see their hours.\n\nYour space: {link}"],
     ],
+    // Kai paskyros slaptažodis spėliojamas iš daug tinklų (_lib/login_alert.php).
+    'login_guessing_student' => [
+        'lt' => ['Kažkas bando prisijungti prie tavo paskyros', "Labas, {name},\n\nPrie tavo Voluntis paskyros daug kartų bandyta prisijungti su neteisingu slaptažodžiu. Tokius bandymus ribojame, todėl kurį laiką gali tekti palaukti ir tau.\n\nJei tai ne tu ir tavo slaptažodis lengvas arba naudojamas ir kitur, susikurk naują: {link}\n\nSlaptažodžio niekam nesakyk. Mes jo niekada neprašome."],
+        'en' => ['Someone is trying to sign in to your account', "Hi {name},\n\nThere have been many attempts to sign in to your Voluntis account with a wrong password. We limit such attempts, so you may have to wait a little too.\n\nIf this wasn't you and your password is simple or used elsewhere, create a new one: {link}\n\nNever share your password. We never ask for it."],
+    ],
+    'login_guessing' => [
+        'lt' => ['Kažkas bando prisijungti prie jūsų paskyros', "Sveiki, {name},\n\nPrie jūsų Voluntis paskyros daug kartų bandyta prisijungti su neteisingu slaptažodžiu. Tokius bandymus ribojame, todėl kurį laiką gali tekti palaukti ir jums.\n\nJei tai ne jūs ir jūsų slaptažodis lengvas arba naudojamas ir kitur, susikurkite naują: {link}\n\nSlaptažodžio niekam nesakykite. Mes jo niekada neprašome."],
+        'en' => ['Someone is trying to sign in to your account', "Hello {name},\n\nThere have been many attempts to sign in to your Voluntis account with a wrong password. We limit such attempts, so you may have to wait a little too.\n\nIf this wasn't you and your password is simple or used elsewhere, create a new one: {link}\n\nNever share your password. We never ask for it."],
+    ],
     'signup' => [
         'lt' => ['Užsirašei į veiklą', "Labas, {name},\n\nTu užsirašei į veiklą „{title}“.\n\nKada: {when}\nKur: {address}\nOrganizatorius: {organization}\n\nDieną prieš veiklą atsiųsime priminimą. Jei negalėsi ateiti, atsisakyk savo erdvėje, kad vieta atitektų kitam: {link}"],
         'en' => ['You signed up for an activity', "Hi {name},\n\nYou signed up for \"{title}\".\n\nWhen: {when}\nWhere: {address}\nOrganiser: {organization}\n\nWe will send a reminder the day before. If you can't come, cancel in your space so someone else can take the spot: {link}"],

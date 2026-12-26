@@ -9,10 +9,14 @@ declare(strict_types=1);
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/session.php';
 
-// Spėliojimo ribojimas: 5 nesėkmingi bandymai tam pačiam el. paštui arba 20 iš to paties IP
-// per 15 minučių – tada laukti, kol seni bandymai „atvės“.
-const LOGIN_MAX_FAILS_EMAIL = 5;
-const LOGIN_MAX_FAILS_IP = 20;
+// Spėliojimo ribojimas per 15 minučių. Pagrindinė riba skaičiuojama paskyrai IR tinklui (IP) kartu: kas spėlioja
+// svetimą slaptažodį, sustabdo tik save, o savininkas iš kitur prisijungia kaip įprastai.
+const LOGIN_MAX_FAILS = 5;            // tai pačiai paskyrai iš to paties tinklo
+const LOGIN_MAX_FAILS_IP = 60;        // visoms paskyroms iš vieno tinklo (mokykloje juo naudojasi daug mokinių)
+// Kai ta pati paskyra spėliojama iš daug tinklų:
+const LOGIN_GUESSING_FROM = 20;       // nuo tiek nesėkmių bandymus lėtiname ir parašome savininkui
+const LOGIN_MAX_FAILS_GUESSING = 2;   // tada kiekvienam tinklui lieka tik tiek bandymų
+const LOGIN_MAX_FAILS_EMAIL = 100;    // kraštutinė riba paskyrai iš visų tinklų kartu
 const LOGIN_WINDOW_MINUTES = 15;
 
 /**
@@ -281,8 +285,11 @@ function login_attempt_allowed(string $email): bool
     $pdo->prepare('INSERT INTO login_attempts (email, ip) VALUES (?, ?)')->execute([$email, client_ip()]);
     $attemptId = (int) $pdo->lastInsertId();
 
-    $allowed = recent_logins('email', $email) <= LOGIN_MAX_FAILS_EMAIL
-        && recent_logins('ip', client_ip()) <= LOGIN_MAX_FAILS_IP;
+    $accountFails = recent_logins('email = ?', [$email]);
+    $maxFails = $accountFails > LOGIN_GUESSING_FROM ? LOGIN_MAX_FAILS_GUESSING : LOGIN_MAX_FAILS;
+    $allowed = $accountFails <= LOGIN_MAX_FAILS_EMAIL
+        && recent_logins('email = ? AND ip = ?', [$email, client_ip()]) <= $maxFails
+        && recent_logins('ip = ?', [client_ip()]) <= LOGIN_MAX_FAILS_IP;
     if (!$allowed) {
         // Užblokuoto bandymo neskaičiuojame, kad blokavimas baigtųsi po 15 min., net jei kas nors vis bando.
         $pdo->prepare('DELETE FROM login_attempts WHERE id = ?')->execute([$attemptId]);
@@ -290,18 +297,25 @@ function login_attempt_allowed(string $email): bool
     return $allowed;
 }
 
-/** Kiek bandymų per pastarąsias 15 min. $column – tik mūsų pačių reikšmė: 'email' arba 'ip'. */
-function recent_logins(string $column, string $value): int
+/** Kiek bandymų per pastarąsias 15 min. $where – tik mūsų pačių tekstas, reikšmės – per $params. */
+function recent_logins(string $where, array $params): int
 {
     $stmt = db()->prepare(
         "SELECT COUNT(*) FROM login_attempts
-         WHERE $column = ? AND attempted_at > NOW() - INTERVAL " . LOGIN_WINDOW_MINUTES . ' MINUTE'
+         WHERE $where AND attempted_at > NOW() - INTERVAL " . LOGIN_WINDOW_MINUTES . ' MINUTE'
     );
-    $stmt->execute([$value]);
+    $stmt->execute($params);
     return (int) $stmt->fetchColumn();
 }
 
+/** Ar paskyra dabar spėliojama iš daug tinklų (tada savininkui išsiunčiame laišką). */
+function login_guessing(string $email): bool
+{
+    return recent_logins('email = ?', [$email]) >= LOGIN_GUESSING_FROM;
+}
+
+/** Prisijungus ištrina tik šio tinklo bandymus: kitų tinklų spėjimai toliau skaičiuojami. */
 function clear_failed_logins(string $email): void
 {
-    db()->prepare('DELETE FROM login_attempts WHERE email = ?')->execute([$email]);
+    db()->prepare('DELETE FROM login_attempts WHERE email = ? AND ip = ?')->execute([$email, client_ip()]);
 }

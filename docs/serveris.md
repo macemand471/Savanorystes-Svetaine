@@ -17,6 +17,10 @@ Pavyzdys su paaiškinimais – `config.example.php`. Serveryje failas guli `doma
   sužinoti, kas užsiregistravęs.
 - Prisijungimo bandymas užskaitomas prieš tikrinant slaptažodį (`login_attempt_allowed()`), kad ribos neapeitų
   daug vienu metu išsiųstų užklausų. IPv6 adresai ribojami pagal /64 bloką (`client_ip()`).
+- Ribos per 15 min. (`LOGIN_...`, `_lib/auth.php`): 5 klaidos paskyrai iš vieno tinklo, 60 – iš vieno tinklo visoms
+  paskyroms. Kai paskyra iš visų tinklų surenka 20 klaidų, kiekvienam tinklui lieka 2 bandymai, o savininkas gauna
+  laišką (`_lib/login_alert.php`, ne daugiau kaip vieną per dieną). 100 klaidų – kraštutinė paskyros riba. Naujas
+  slaptažodis per nuorodą laiške visas paskyros ribas nuima.
 - Dažniausi slaptažodžiai atmetami (`weak_password()`, `_lib/validate.php`).
 - Atšaukus ar atmetus organizaciją arba mokyklą, ji mokinių nebemato. Mokyklos patvirtinti mokytojai irgi, nebent
   juos patvirtino ir komanda (`teacher_approved()`).
