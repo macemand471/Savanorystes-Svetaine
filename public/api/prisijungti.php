@@ -1,11 +1,13 @@
 <?php
-// POST /api/prisijungti.php – prisijungimas: { email, password }.
+// POST /api/prisijungti.php – prisijungimas: { email, password, lang }.
 // Atsakymas: { ok: true, user: { firstName, lastName, role } } arba klaida.
+// Administratoriui – { ok: true, codeRequired: true }: jis dar turi įvesti kodą iš laiško (prisijungti-kodas.php).
 // Neteisingas el. paštas ir neteisingas slaptažodis atsako vienodai, kad nebūtų galima
 // sužinoti, kas užsiregistravęs.
 declare(strict_types=1);
 
-require __DIR__ . '/_lib/auth.php';
+require __DIR__ . '/_lib/admin_code.php';
+require_once __DIR__ . '/_lib/auth.php';
 require __DIR__ . '/_lib/login_alert.php';
 require __DIR__ . '/_lib/validate.php';
 
@@ -56,6 +58,13 @@ try {
     }
 
     clear_failed_logins($email);
+    if ($user['role'] === 'admin') {
+        $error = send_admin_code($user, text_value($input, 'lang'));
+        if ($error !== null) {
+            json_response(['ok' => false, 'error' => $error], $error === 'login.errorCodeMail' ? 503 : 429);
+        }
+        json_response(['ok' => true, 'codeRequired' => true]);
+    }
     log_in($user);
     json_response(['ok' => true, 'user' => public_user($user)]);
 } catch (Throwable $error) {
