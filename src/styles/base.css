@@ -403,7 +403,7 @@ html {
   padding-block: 16px;
 }
 
-/* Logotipas: „v“ žalia, virš „ı“ du lapeliai (žalias ir geltonas) */
+/* Logotipas: „v“ žalia, virš „i“ du lapeliai (žalias ir geltonas) */
 .h-logo {
   font-weight: 800;
   font-size: 32px;
@@ -424,7 +424,14 @@ html {
   display: inline-block;
 }
 
-/* Du lapeliai virš „ı“: kvadratas su dviem užapvalintais kampais.
+/* Raidė „i“ be taško: nukerpame viršų iki tarpo tarp taško ir kamieno */
+.h-logo-stem {
+  display: inline-block;
+  line-height: 1; /* kad kirpimo vieta nepriklausytų nuo eilutės aukščio */
+  clip-path: inset(0.28em 0 0);
+}
+
+/* Du lapeliai virš „i“: kvadratas su dviem užapvalintais kampais.
    --leaf – lapelio dydis, lapeliai pastumti į šonus per 0.45 dydžio. */
 .h-logo-i::before,
 .h-logo-i::after {

@@ -337,7 +337,11 @@ function buildHeader(header, activePage) {
   const logo = el('a', 'h-logo');
   logo.href = area ? area.home : '/';
   logo.dataset.i18nLabel = 'logo.label';
-  logo.append(el('span', 'h-logo-v', 'v'), 'olunt', el('span', 'h-logo-i', 'ı'), 's');
+  // Tikra „i“, ne „ı“: matomas žodis turi sutapti su pavadinimu „Voluntis pradžia“ (WCAG 2.5.3).
+  // Tašką nukerpa CSS (.h-logo-stem), vietoj jo – lapeliai.
+  const leafI = el('span', 'h-logo-i');
+  leafI.append(el('span', 'h-logo-stem', 'i'));
+  logo.append(el('span', 'h-logo-v', 'v'), 'olunt', leafI, 's');
 
   const nav = el('nav', 'h-nav');
   nav.id = 'meniu';

@@ -69,6 +69,17 @@ describe('dažni klausimai', () => {
 });
 
 describe('viršus', () => {
+  it('logotipo pavadinimas prasideda matomu žodžiu (WCAG 2.5.3)', () => {
+    document.body.innerHTML =
+      '<header data-site-header></header><footer data-site-footer></footer>';
+    setupPage({ page: 'veiklos', render: () => {} });
+    const logo = document.querySelector('.h-logo');
+    expect(logo.textContent).toBe('voluntis');
+    for (const language of ['lt', 'en']) {
+      expect(messages[language]['logo.label'].toLowerCase()).toContain(logo.textContent);
+    }
+  });
+
   it('pažymi aktyvų puslapį ir atidaro meniu telefone', () => {
     document.body.innerHTML =
       '<header data-site-header></header><footer data-site-footer></footer>';
