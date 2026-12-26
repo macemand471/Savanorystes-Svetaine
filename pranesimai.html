@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="lt">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Laiškai apie naujas Voluntis veiklas." />
+    <meta name="theme-color" content="#232b14" />
+    <meta name="robots" content="noindex" />
+    <!-- Adrese yra slapta nuoroda iš laiško – jos neperduodame kitoms svetainėms -->
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" href="/favicon-lapeliai.svg" type="image/svg+xml" />
+    <title>Pranešimai apie veiklas – Voluntis</title>
+    <script type="module" src="/src/js/notifications.js"></script>
+  </head>
+  <body class="page-register page-auth">
+    <a class="skip" href="#turinys" data-i18n="skip">Pereiti prie turinio</a>
+    <header data-site-header></header>
+
+    <main id="turinys">
+      <section class="h-wrap p-hero r-hero">
+        <span class="r-blob r-blob-1" aria-hidden="true"></span>
+        <span class="r-blob r-blob-2" aria-hidden="true"></span>
+        <div class="r-grid">
+          <div class="r-intro">
+            <p class="h-eyebrow h-eyebrow-dark r-rise" data-i18n="notify.eyebrow"></p>
+            <h1 class="h-display r-rise" style="--i: 1" data-i18n="notify.title"></h1>
+          </div>
+          <div class="r-side r-rise" style="--i: 2">
+            <div class="p-panel">
+              <p role="status" tabindex="-1" data-notifications-text></p>
+              <form class="p-actions" data-notifications hidden>
+                <button class="h-btn h-btn-green" type="submit"></button>
+              </form>
+              <p class="h-error" role="alert" data-notifications-failed></p>
+              <div class="p-actions" data-notifications-home hidden>
+                <a class="h-btn h-btn-green" href="/veiklos" data-i18n="notify.toActivities"></a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer data-site-footer></footer>
+  </body>
+</html>

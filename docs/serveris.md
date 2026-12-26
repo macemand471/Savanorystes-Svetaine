@@ -53,6 +53,10 @@ Pavyzdys su paaiškinimais – `config.example.php`. Serveryje failas guli `doma
   išsiųsti du kartus.
 - Patvirtinimai – `_lib/mail_events.php`, priminimai – `_lib/mail_reminders.php`, įspėjimai prieš vasaros
   atostogas – `_lib/lagging_reminders.php` (tik skaičiai, be mokinių vardų).
+- „Pranešk man“ (`/veiklos`, migracija 024, `_lib/activity_subscriptions.php`, `/api/pranesimai.php`): paskyros
+  nereikia, jaunesni nei 14 m. įrašo tėvų el. paštą. Laiškai prasideda tik patvirtinus nuorodą (`/pranesimai`). Cron
+  nuo 16 val. vieną kartą per dieną praneša apie viešai matomas veiklas be `announced_at`. Kiekvienas laiškas turi
+  atsisakymo nuorodą, ji ištrina adresą.
 - Atmetimo, tėvų sutikimo ir slaptažodžio laiškai siunčiami tiesiai (`send_mail()`, `_lib/mail.php`, Hostinger SMTP).
 - Cron kas valandą paleidžia `public/api/cron/laiskai.php` (tik komandinė eilutė): priminimai, nepavykę laiškai ir
   duomenų trynimas.
@@ -65,7 +69,8 @@ Pavyzdys su paaiškinimais – `config.example.php`. Serveryje failas guli `doma
 ## Saugojimo terminai (`_lib/retention.php`)
 
 - Mokinio paskyra be prisijungimo 12 mėn. ištrinama, prieš 30 d. – įspėjimas. Be tėvų sutikimo – po 14 d. nuo
-  paskutinio laiško. Klausimai – po 12 mėn., laiškų eilė – po 30 d.
+  paskutinio laiško. Klausimai – po 12 mėn., laiškų eilė – po 30 d. „Pranešk man“
+  adresas – po 12 mėn., nepatvirtintas – po 48 val.
 - Mokytojų, mokyklų ir organizacijų paskyrų automatiškai netriname: kartu dingtų mokinių valandos.
 - Terminai pažadėti privatumo politikoje, todėl keičiami abiejose vietose. Duomenų valdytojas – suaugęs komandos
   mentorius, nes komanda (MMB) nėra juridinis asmuo.

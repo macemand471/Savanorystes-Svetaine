@@ -8,5 +8,6 @@ Disallow: /mokykla
 Disallow: /organizacija
 Disallow: /tevu-sutikimas
 Disallow: /el-pastas
+Disallow: /pranesimai
 
 Sitemap: https://voluntis.lt/sitemap.xml

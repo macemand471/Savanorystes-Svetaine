@@ -21,6 +21,7 @@ export default {
     'privacy.what.7':
       'Kada organizacija sutiko su valandų tvirtinimo taisyklėmis ir kas bei kada patvirtino, atmetė ar atšaukė mokinio valandas. To reikia, kad būtų aišku, kas už valandas atsako.',
     'privacy.what.4': 'Klausimus, kuriuos atsiunčiate per formą, ir el. paštą atsakymui.',
+    'privacy.what.8': 'El. paštą, kurį palieki formoje „Pranešk man“, ir kalbą, kuria rašyti.',
     'privacy.what.5': 'Saugumui: nesėkmingus prisijungimo bandymus su IP adresu.',
     'privacy.what.6': 'Asmens kodo, adreso, telefono ir nuotraukų neprašome.',
     'privacy.why.title': 'Kam naudojame ir kokiu pagrindu',
@@ -30,6 +31,8 @@ export default {
       'Mokytojų, mokyklų ir organizacijų paskyros – kad galėtumėte naudotis platforma (BDAR 6 str. 1 d. b p.).',
     'privacy.why.3':
       'Prisijungimo bandymai ir klausimai – kad apsaugotume paskyras ir atsakytume (teisėtas interesas, BDAR 6 str. 1 d. f p.).',
+    'privacy.why.5':
+      '„Pranešk man“ – kad parašytume apie naujas veiklas. Pagrindas – sutikimas (BDAR 6 str. 1 d. a p.), kurį duodi paspausdamas nuorodą laiške. Atšaukti jį gali kiekvieno laiško apačioje.',
     'privacy.why.4':
       'Laiškus siunčiame tik apie tavo paskyrą ir veiklas: patvirtinimus, priminimus ir saugumo įspėjimus. Reklamos nesiunčiame.',
     'privacy.see.title': 'Kas mato tavo duomenis',
@@ -58,6 +61,8 @@ export default {
       'Mokytojų, mokyklų ir organizacijų paskyras – kol jomis naudojatės arba kol paprašote ištrinti.',
     'privacy.keep.4':
       'Klausimus iš formos – 12 mėnesių. Prisijungimo bandymus – 1 dieną. Išsiųstų laiškų kopijas – 30 dienų.',
+    'privacy.keep.6':
+      '„Pranešk man“ el. paštą – kol atsisakai, bet ne ilgiau kaip 12 mėnesių nuo patvirtinimo. Nepatvirtintą adresą ištriname po 48 valandų.',
     'privacy.keep.5':
       'Valandas į el. dienyną perkelia mokytojas, todėl ištrynus paskyrą Voluntis jos dingsta, bet dienyne lieka.',
     'privacy.kids.title': 'Mokiniai iki 14 metų',
@@ -65,6 +70,8 @@ export default {
       'Lietuvoje vaikas pats sutikimą dėl savo duomenų gali duoti nuo 14 metų. Jaunesnio mokinio tėvai gauna laišką ir patys paspaudžia „Sutinku“ arba „Nesutinku“. Kol sutikimo nėra, mokinys į veiklas užsirašyti negali. Klasės mokytojas mato, iš kokio adreso atėjo sutikimas, ir gali jį panaikinti, jei adresas atrodo ne tėvų.',
     'privacy.kids.2':
       'Tėvai bet kada gali atšaukti sutikimą ar paprašyti ištrinti vaiko paskyrą parašę privatumas@voluntis.lt.',
+    'privacy.kids.3':
+      'Formoje „Pranešk man“ jaunesnis nei 14 metų mokinys turi įrašyti ne savo, o tėvų el. paštą. Laiškai ateina tik tada, kai tėvai patvirtina nuorodą.',
     'privacy.cookies.title': 'Slapukai',
     'privacy.cookies.1':
       'Naudojame tik vieną būtiną slapuką. Jis reikalingas prisijungti ir saugiai siųsti formas, pvz., registracijos ar klausimo. Paprastai jis dingsta uždarius naršyklę, o po 2 valandų be veiksmų atjungiame automatiškai. Naršyklės atmintyje dar įsimename pasirinktą kalbą, veiklas, kurias pažymėjai, ir ar veiklas rodyti bilietais, ar sąrašu. Paspaudus „Atsijungti“ pažymėtos veiklos iš naršyklės ištrinamos. Jei mokytojo klasės dar nesaugomos serveryje, jo naršyklė įsimena klases ir jų skelbimus. Taip pat įsimename, kad paspaudei „Supratau“ ant pranešimo apie slapukus. Sekimo ir reklamos slapukų nėra, todėl sutikimo neklausiame – tik pranešame.',
@@ -100,6 +107,7 @@ export default {
     'privacy.what.7':
       'When an organisation agreed to the rules for confirming hours, and who confirmed, rejected or undid a student’s hours and when. This makes it clear who is responsible for the hours.',
     'privacy.what.4': 'Questions sent through the form, with an email address for the reply.',
+    'privacy.what.8': 'The email you leave in the “Notify me” form and the language to write in.',
     'privacy.what.5': 'For security: failed sign-in attempts with the IP address.',
     'privacy.what.6':
       'We never ask for a personal ID number, home address, phone number or photos.',
@@ -110,6 +118,8 @@ export default {
       'Teacher, school and organisation accounts – so you can use the platform (GDPR Art. 6(1)(b)).',
     'privacy.why.3':
       'Sign-in attempts and questions – to protect accounts and to reply (legitimate interest, GDPR Art. 6(1)(f)).',
+    'privacy.why.5':
+      '“Notify me” – so we can write about new activities. Basis: consent (GDPR Art. 6(1)(a)), which you give by opening the link in our email. You can withdraw it at the bottom of every email.',
     'privacy.why.4':
       'We only send emails about your account and activities: confirmations, reminders and security alerts. No advertising.',
     'privacy.see.title': 'Who can see your data',
@@ -138,6 +148,8 @@ export default {
       'Teacher, school and organisation accounts – while you use them or until you ask us to delete them.',
     'privacy.keep.4':
       'Questions from the form – 12 months. Sign-in attempts – 1 day. Copies of sent emails – 30 days.',
+    'privacy.keep.6':
+      'The “Notify me” email – until you stop the emails, but no longer than 12 months after you confirm it. An unconfirmed address is deleted after 48 hours.',
     'privacy.keep.5':
       'Your teacher copies hours into the school e-diary, so when a Voluntis account is deleted the hours stay in the e-diary.',
     'privacy.kids.title': 'Students under 14',
@@ -145,6 +157,8 @@ export default {
       'In Lithuania a child can consent to the use of their data from the age of 14. For younger students, a parent gets an email and clicks “I agree” or “I don’t agree”. Until then the student cannot sign up for activities. The class teacher sees which address the consent came from and can revoke it if it does not look like a parent’s.',
     'privacy.kids.2':
       'Parents can withdraw consent or ask us to delete the account at any time by writing to privatumas@voluntis.lt.',
+    'privacy.kids.3':
+      'In the “Notify me” form, a student under 14 must enter a parent’s email, not their own. Emails are sent only after the parent confirms the link.',
     'privacy.cookies.title': 'Cookies',
     'privacy.cookies.1':
       'We use only one essential cookie. It is needed to sign in and to send forms safely, such as registration or a question. It is usually removed when you close the browser, and we sign you out automatically after 2 hours without activity. Your browser also remembers your language, the activities you saved and whether to show activities as tickets or a list. When you click “Log out”, the saved activities are deleted from the browser. If a teacher’s classes are not yet stored on the server, the teacher’s browser remembers the classes and their announcements. It also remembers that you clicked “Got it” on the cookie notice. There are no tracking or advertising cookies, so we do not ask for consent – we only let you know.',

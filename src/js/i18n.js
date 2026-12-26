@@ -16,6 +16,7 @@ import admin from './messages/admin.js';
 import settings from './messages/settings.js';
 import consent from './messages/consent.js';
 import verify from './messages/verify.js';
+import notify from './messages/notify.js';
 import signup from './messages/signup.js';
 import studentMap from './messages/studentMap.js';
 import privacy from './messages/privacy.js';
@@ -277,6 +278,7 @@ for (const part of [
   settings,
   consent,
   verify,
+  notify,
   signup,
   studentMap,
   privacy,

@@ -84,6 +84,15 @@ const MAIL_TEMPLATES = [
         'lt' => ['Priminimas: mokyklos veikla jau rytoj', "Labas, {name},\n\nPrimename, kad rytoj ({when}) vyksta mokyklos veikla „{title}“, į kurią užsirašei.\n\nTavo erdvė: {link}"],
         'en' => ['Reminder: school activity tomorrow', "Hi {name},\n\nA reminder that the school activity \"{title}\" you signed up for is tomorrow ({when}).\n\nYour space: {link}"],
     ],
+    // „Pranešk man“ (_lib/activity_subscriptions.php). Gavėjas gali būti ir ne tas, kas įrašė adresą.
+    'activities_confirm' => [
+        'lt' => ['Patvirtink, kad nori gauti pranešimus', "Labas,\n\nVoluntis veiklų puslapyje įrašytas šis el. paštas, kad gautum laiškus apie naujas veiklas. Jei to nori, paspausk nuorodą:\n\n{link}\n\nNuoroda galioja {hours} val. Jei tau dar nėra 14 metų, tai turi padaryti tėvai.\n\nJei adreso neįrašei, nieko nedaryk: laiškų nesiųsime, o adresą ištrinsime."],
+        'en' => ['Confirm that you want notifications', "Hi,\n\nThis email was entered on the Voluntis activities page to get emails about new activities. If you want them, open this link:\n\n{link}\n\nThe link works for {hours} hours. If you are under 14, a parent has to do this.\n\nIf you did not enter this address, do nothing: we will not send emails and will delete the address."],
+    ],
+    'activities_new' => [
+        'lt' => ['Atsirado naujų veiklų', "Labas,\n\nVoluntis atsirado naujų veiklų:\n\n{list}\n\nVisos veiklos: {link}\n\nNebenori gauti šių laiškų? Atsisakyk čia: {unsubscribe}"],
+        'en' => ['New activities on Voluntis', "Hi,\n\nThere are new activities on Voluntis:\n\n{list}\n\nAll activities: {link}\n\nDon't want these emails? Stop them here: {unsubscribe}"],
+    ],
     'deletion_warning' => [
         'lt' => ['Tavo Voluntis paskyra bus ištrinta', "Labas, {name},\n\nĮ tavo Voluntis paskyrą niekas neprisijungė beveik metus. Nenaudojamų paskyrų nelaikome, todėl po {days} d. ji bus ištrinta kartu su veiklomis ir valandomis.\n\nJei paskyros dar reikia, tiesiog prisijunk: {link}\n\nJei nebereikia, nieko daryti nereikia."],
         'en' => ['Your Voluntis account will be deleted', "Hi {name},\n\nNobody has signed in to your Voluntis account for almost a year. We don't keep unused accounts, so in {days} days it will be deleted together with its activities and hours.\n\nIf you still need it, just sign in: {link}\n\nIf not, you don't need to do anything."],

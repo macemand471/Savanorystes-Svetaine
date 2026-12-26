@@ -1244,4 +1244,87 @@ grep -q 'Ada\|Bea' <<<"$body" && fail "mokyklos laiške yra mokinių vardai"
 sql "DELETE FROM users WHERE email IN ('atsilieka-mokykla@pvz.lt', 'atsilieka-mokytojas@pvz.lt',
                                        'atsilieka-1@pvz.lt', 'atsilieka-2@pvz.lt');"
 
+echo "28. „Pranešk man“: adresas įrašomas tik patvirtinus, apie naujas veiklas – vienas laiškas per dieną"
+# Migracija nepaleista – forma sąžiningai atsako klaida, ne sėkme.
+SUB='{"action":"subscribe","email":"Pranesk@pvz.lt","ageOk":true,"lang":"lt"}'
+sql "DELETE FROM rate_limits; DELETE FROM activity_subscribers;
+     UPDATE migrations SET name = '024_laikinai' WHERE name = '024_veiklu_pranesimai';"
+out=$(api pranesimai.php "$SUB")
+sql "UPDATE migrations SET name = '024_veiklu_pranesimai' WHERE name = '024_laikinai';"
+[ "$(status "$out")" = 503 ] || fail "be migracijos 024: $out"
+out=$(api pranesimai.php '{"action":"subscribe","email":"pranesk@pvz.lt"}')
+grep -q '"ageOk":"acts.errorAge"' <<<"$out" || fail "priimta be amžiaus: $out"
+for i in 1 2 3; do
+  out=$(api pranesimai.php "$SUB")
+  [ "$(status "$out")" = 200 ] || fail "pranešimai $i: $out"
+done
+out=$(api pranesimai.php "$SUB")
+[ "$(status "$out")" = 429 ] || fail "ketvirtas laiškas tam pačiam adresui: $out"
+[ "$(sql "SELECT COUNT(*) FROM activity_subscribers WHERE email = 'pranesk@pvz.lt' AND confirmed_at IS NULL;")" = 1 ] \
+  || fail "adresas neįrašytas vieną kartą"
+
+sql "DELETE FROM users WHERE email = 'pranesk-org@pvz.lt';
+     INSERT INTO users (email, password_hash, role, first_name, last_name)
+       VALUES ('pranesk-org@pvz.lt', '$hash', 'organization', 'Ona', 'Pranešėja');
+     INSERT INTO organizations (user_id, name, legal_code, approved_at)
+       SELECT id, 'Pranešimų NVO', '888888888', NOW() FROM users WHERE email = 'pranesk-org@pvz.lt';"
+add_activity() { # add_activity <pavadinimas> <status>
+  sql "INSERT INTO activities (organization_id, title, category, district, address, activity_date, start_time,
+                               spots, hours, description, status)
+       SELECT id, '$1', 'animals', 'antakalnis', 'Antakalnio g. 1', CURDATE() + INTERVAL 20 DAY, '10:00', 5, 2,
+              'Bandymas', '$2' FROM organizations WHERE legal_code = '888888888';"
+}
+announce() {
+  php -r 'require "public/api/_lib/mail_reminders.php";
+          announce_new_activities(new DateTimeImmutable($argv[1], new DateTimeZone("Europe/Vilnius")));' "$1"
+}
+new_mail() { sql "SELECT COUNT(*) FROM email_queue WHERE dedupe_key LIKE 'new-activities:%';"; }
+day() { date -d "+$1 days" +%F; }
+
+add_activity 'Pirma nauja' published
+add_activity 'Slaptas juodraštis' draft
+sql "UPDATE activities SET announced_at = NULL;"
+announce "$(day 1) 17:00"
+[ "$(new_mail)" = 0 ] || fail "laiškas išsiųstas nepatvirtintam adresui"
+
+confirm=$(php -r 'echo bin2hex(random_bytes(32));')
+sql "UPDATE activity_subscribers SET confirm_token_hash = SHA2('$confirm', 256);
+     UPDATE activities SET announced_at = NULL;"
+out=$(api pranesimai.php '{"action":"confirm","token":"neteisingas"}')
+[ "$(status "$out")" = 404 ] || fail "neteisinga nuoroda: $out"
+out=$(api pranesimai.php '{"action":"confirm","token":"'"$confirm"'"}')
+[ "$(status "$out")" = 200 ] || fail "patvirtinimas: $out"
+
+announce "$(day 2) 15:59" # dar per anksti
+[ "$(new_mail)" = 0 ] || fail "laiškas išsiųstas anksčiau nei 16 val."
+announce "$(day 2) 16:10"
+add_activity 'Antra nauja' published
+announce "$(day 2) 17:10" # tą pačią dieną antro laiško nėra, veikla laukia rytojaus
+[ "$(new_mail)" = 1 ] || fail "tikėtasi vieno laiško per dieną: $(new_mail)"
+body=$(sql "SELECT body FROM email_queue WHERE dedupe_key LIKE 'new-activities:%';")
+grep -q 'Pirma nauja' <<<"$body" || fail "laiške nėra naujos veiklos: $body"
+grep -q 'Slaptas juodraštis' <<<"$body" && fail "laiške yra juodraštis"
+announce "$(day 3) 16:10"
+announce "$(day 4) 16:10" # naujų nėra – laiško nėra
+[ "$(new_mail)" = 2 ] || fail "antra veikla: tikėtasi 2 laiškų, yra $(new_mail)"
+
+# Atsisakius dingsta ir adresas, ir jo laiškai. Antras paspaudimas – ne klaida.
+unsubscribe=$(sql "SELECT unsubscribe_token FROM activity_subscribers;")
+grep -q "atsisakyti=$unsubscribe" <<<"$body" || fail "laiške nėra atsisakymo nuorodos"
+for i in 1 2; do
+  out=$(api pranesimai.php '{"action":"unsubscribe","token":"'"$unsubscribe"'"}')
+  [ "$(status "$out")" = 200 ] || fail "atsisakymas $i: $out"
+done
+[ "$(sql "SELECT COUNT(*) FROM activity_subscribers;")$(new_mail)" = 00 ] || fail "atsisakius liko duomenų"
+
+# Saugojimo terminai: nepatvirtintas – 48 val., patvirtintas – 12 mėn.
+sql "INSERT INTO activity_subscribers (email, confirm_token_hash, confirm_expires_at, confirmed_at, unsubscribe_token) VALUES
+       ('laukia@pvz.lt', 'a', NOW() + INTERVAL 1 HOUR, NULL, 'a'), ('pasibaige@pvz.lt', 'b', NOW() - INTERVAL 1 HOUR, NULL, 'b'),
+       ('galioja@pvz.lt', 'c', NOW() - INTERVAL 1 DAY, NOW() - INTERVAL 364 DAY, 'c'),
+       ('senas@pvz.lt', 'd', NOW() - INTERVAL 1 DAY, NOW() - INTERVAL 366 DAY, 'd');"
+php -r 'require "public/api/_lib/activity_subscriptions.php"; purge_subscribers();'
+left=$(sql "SELECT GROUP_CONCAT(email ORDER BY email) FROM activity_subscribers;")
+[ "$left" = "galioja@pvz.lt,laukia@pvz.lt" ] || fail "saugojimo terminai: liko $left"
+sql "DELETE FROM activity_subscribers; DELETE FROM users WHERE email = 'pranesk-org@pvz.lt'; DELETE FROM rate_limits;"
+
 echo "Viskas gerai."
