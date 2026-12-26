@@ -1,5 +1,6 @@
 <?php
 // GET /api/vartotojas.php – kas dabar prisijungęs: { ok: true, user: {...} | null }.
+// ?tyliai=1 – neveiklumo termino nepratęsia (src/js/sessionCheck.js).
 // Svetainės viršus pagal tai rodo „Prisijungti“ arba vartotojo vardą ir „Atsijungti“.
 declare(strict_types=1);
 
@@ -10,7 +11,7 @@ require __DIR__ . '/_lib/email_verification.php';
 require_method('GET');
 
 try {
-    $user = current_user();
+    $user = current_user(!isset($_GET['tyliai']));
     // Organizacijai ir mokytojui pridedame pavadinimą (ir ar organizacija patvirtinta), kad erdvės
     // viršuje nereikėtų rodyti pavyzdinio „[Organizacija]“ ar „[Mokykla]“.
     // Mokiniui – mokykla, klasė ir ar tėvai jau davė sutikimą.
