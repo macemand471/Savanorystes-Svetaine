@@ -5,7 +5,8 @@
 // Kas trinama automatiškai (kviečia cron public/api/cron/laiskai.php):
 //   - mokinio paskyra, į kurią 12 mėn. niekas neprisijungė (prieš 30 d. – įspėjimas laišku);
 //   - mokinio paskyra be tėvų sutikimo po 14 d. (delete_expired_pending_students, _lib/student.php);
-//   - klausimai iš formos po 12 mėn.
+//   - klausimai iš formos po 12 mėn.;
+//   - „Pranešk man“ adresai: nepatvirtinti po 48 val., patvirtinti po 12 mėn. (_lib/activity_subscriptions.php).
 // Kartu su paskyra duomenų bazė ištrina ir mokinio registracijas bei valandas (ON DELETE CASCADE).
 // Mokytojų, mokyklų ir organizacijų paskyrų automatiškai netriname: kartu dingtų ir mokinių valandos.
 // Prisijungimo bandymai (1 d.), ribojimai (1 d.) ir laiškų eilė (30 d.) valomi savo failuose.
@@ -14,6 +15,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/mail_queue.php';
 require_once __DIR__ . '/student.php';
+require_once __DIR__ . '/activity_subscriptions.php';
 
 const STUDENT_INACTIVE_DAYS = 365;  // po tiek dienų be prisijungimo mokinio paskyra ištrinama
 const DELETION_WARNING_DAYS = 30;   // tiek dienų prieš trynimą išsiunčiamas įspėjimas
@@ -30,6 +32,7 @@ function run_retention(): int
     $pdo = db();
     delete_expired_pending_students($pdo);
     $pdo->exec('DELETE FROM questions WHERE created_at < NOW() - INTERVAL ' . QUESTION_KEEP_DAYS . ' DAY');
+    purge_subscribers();
     if (!retention_ready()) {
         return 0;
     }

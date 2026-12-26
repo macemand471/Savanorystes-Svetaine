@@ -162,20 +162,35 @@
           <form class="a-notify-form" data-notify novalidate>
             <label class="h-field">
               <span data-i18n="acts.email"></span>
-              <span class="a-notify-row">
-                <input
-                  type="email"
-                  name="email"
-                  autocomplete="email"
-                  maxlength="200"
-                  required
-                  aria-describedby="klaida-notify"
-                />
-                <button class="h-btn h-btn-yellow" type="submit" data-i18n="acts.notify"></button>
-              </span>
+              <input
+                type="email"
+                name="email"
+                autocomplete="email"
+                maxlength="200"
+                required
+                aria-describedby="klaida-notify"
+              />
               <span class="h-error" id="klaida-notify" data-error="email"></span>
             </label>
+            <div>
+              <label class="a-notify-check">
+                <input
+                  type="checkbox"
+                  name="ageOk"
+                  required
+                  aria-describedby="klaida-notify-age pranesimu-privatumas"
+                />
+                <span data-i18n="acts.notifyAge"></span>
+              </label>
+              <span class="h-error" id="klaida-notify-age" data-error="ageOk"></span>
+            </div>
+            <p class="a-notify-privacy" id="pranesimu-privatumas">
+              <span data-i18n="acts.notifyPrivacy"></span>
+              <a href="/privatumas" target="_blank" data-i18n="register.agreeLink"></a>
+            </p>
+            <button class="h-btn h-btn-yellow" type="submit" data-i18n="acts.notify"></button>
             <p class="p-status" role="status" data-notify-status></p>
+            <p class="h-error" role="alert" data-notify-failed></p>
           </form>
         </div>
       </section>

@@ -37,6 +37,7 @@ export const EXPECTED_MIGRATIONS = [
   '021_pasto_patvirtinimas',
   '022_veikla_visai_mokyklai',
   '023_tvirtinimo_taisykles',
+  '024_veiklu_pranesimai',
 ];
 
 /** Atmetimo priežasties ilgis (toks pat kaip serveryje, public/api/admin/atmesti.php). */

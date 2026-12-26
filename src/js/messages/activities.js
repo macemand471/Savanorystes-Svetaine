@@ -72,8 +72,14 @@ export default {
     'acts.notifyText': 'Palik el. paštą ir parašysime, kai atsiras naujų veiklų.',
     'acts.email': 'El. paštas',
     'acts.notify': 'Pranešk man',
+    'acts.notifyAge': 'Man jau yra 14 metų arba įrašiau tėvų el. paštą.',
+    'acts.errorAge': 'Pažymėk. Jei tau dar nėra 14 metų, įrašyk tėvų el. paštą.',
+    'acts.notifyPrivacy':
+      'Rašysime ne dažniau kaip kartą per dieną, atsisakyti galėsi bet kada. Kaip saugome adresą –',
     'acts.notifyDone':
-      'Ačiū! Pranešimai dar kuriami, todėl tavo el. paštas kol kas niekur neišsaugotas.',
+      'Beveik viskas! Išsiuntėme laišką, paspausk jame nuorodą. Jei laiško nematai, patikrink šlamšto aplanką.',
+    'acts.notifyTooMany': 'Per daug bandymų. Pabandyk vėliau.',
+    'acts.notifyFailed': 'Kažkas nepavyko, el. pašto neišsaugojome. Pabandyk vėliau.',
   },
   en: {
     'acts.pageTitle': 'Activities – Voluntis',
@@ -148,7 +154,13 @@ export default {
     'acts.notifyText': 'Leave your email and we will write when new activities appear.',
     'acts.email': 'Email',
     'acts.notify': 'Notify me',
+    'acts.notifyAge': 'I am 14 or older, or I entered a parent’s email.',
+    'acts.errorAge': 'Please tick this. If you are under 14, enter a parent’s email.',
+    'acts.notifyPrivacy':
+      'We write at most once a day and you can stop at any time. How we keep your address –',
     'acts.notifyDone':
-      'Thank you! Notifications are still being built, so your email has not been saved anywhere yet.',
+      'Almost done! We sent you an email, open the link in it. If you cannot see it, check your spam folder.',
+    'acts.notifyTooMany': 'Too many attempts. Try again later.',
+    'acts.notifyFailed': 'Something went wrong and your email was not saved. Try again later.',
   },
 };

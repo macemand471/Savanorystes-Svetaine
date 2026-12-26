@@ -14,7 +14,6 @@ import {
   openDialog,
   setupDialog,
   setupPage,
-  showFormErrors,
   todayIso,
 } from './layout.js';
 import { setupPageMotion } from './motion.js';
@@ -37,7 +36,7 @@ import {
   signupState,
   upcomingRegisteredIds,
 } from './studentSignup.js';
-import { validateEmailOnly } from './validate.js';
+import { setupNotify } from './notify.js';
 import { SAVED_ACTIVITIES_KEY, browserStorage } from './storage.js';
 
 const PAGE_SIZE = 6;
@@ -510,6 +509,7 @@ function renderAll(language) {
   document.querySelector('[data-sort]').value = state.sort;
   renderSharedMissing(language);
   renderList(language);
+  renderNotify();
   syncUrl();
 }
 
@@ -570,29 +570,11 @@ function setupEvents() {
   setupDialog(document.getElementById('veikla'));
 }
 
-function setupNotify() {
-  const form = document.querySelector('[data-notify]');
-  const status = document.querySelector('[data-notify-status]');
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const errors = validateEmailOnly(Object.fromEntries(new FormData(form)));
-    const first = showFormErrors(form, ['email'], errors, lang());
-    status.textContent = '';
-    if (first) {
-      form.elements.email.focus();
-      return;
-    }
-    // Serverio dar nėra, todėl el. pašto niekur nesaugome ir sąžiningai tai parašome.
-    status.textContent = t('acts.notifyDone', lang());
-    form.reset();
-  });
-}
-
 // Paieška iš pagrindinio puslapio atkeliauja adrese, pvz. veiklos?query=šunys&district=antakalnis.
 Object.assign(state, readSearchParams(location.search, districts));
 state.categories = readCategoryParam(location.search, categories);
 setupEvents();
-setupNotify();
+const renderNotify = setupNotify();
 setupPage({ page: 'veiklos', render: renderAll });
 setupPageMotion();
 // Prisijungusiam mokiniui pažymime veiklas, į kurias jis jau užsirašęs.
