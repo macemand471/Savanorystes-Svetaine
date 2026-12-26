@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { matchSchools, normalize, setupSchoolPicker } from '../src/js/school-picker.js';
+import { matchSchools, setupSchoolPicker } from '../src/js/school-picker.js';
+import { searchText } from '../src/js/searchText.js';
 
 const SCHOOLS = [
   'Vilniaus Žirmūnų gimnazija',
@@ -36,8 +37,8 @@ describe('matchSchools', () => {
     expect(matchSchools(SCHOOLS, 'a', 2)).toHaveLength(2);
   });
 
-  it('normalize nuima kabutes ir tarpus', () => {
-    expect(normalize('  „Ąžuolo“   gimnazija ')).toBe('azuolo gimnazija');
+  it('searchText nuima lietuviškas raides, kabutes ir tarpus', () => {
+    expect(searchText('  „Ąžuolo“   gimnazija ')).toBe('azuolo gimnazija');
   });
 });
 
