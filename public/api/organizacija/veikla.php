@@ -33,10 +33,14 @@ try {
         $id = create_activity($organizationId, $input);
     } else {
         $id = $input['id'] ?? null;
-        if (!is_int($id) || find_org_activity($id, $organizationId) === null) {
+        $before = is_int($id) ? find_org_activity($id, $organizationId) : null;
+        if ($before === null) {
             json_response(['ok' => false], 404); // nėra arba ne šios organizacijos
         }
         change_activity($action, $id, $input);
+        if ($action === 'update') {
+            notify_activity_changed($before); // perkėlus veiklą užsirašę mokiniai gauna laišką
+        }
     }
 
     $row = find_org_activity($id, $organizationId);
@@ -119,7 +123,13 @@ function change_activity(string $action, int $id, array $input): void
             notify_activity_cancelled($id); // užsirašę mokiniai gauna laišką
         }
     } elseif ($action === 'restore') {
-        $pdo->prepare('UPDATE activities SET cancelled_at = NULL WHERE id = ?')->execute([$id]);
+        $restore = $pdo->prepare(
+            'UPDATE activities SET cancelled_at = NULL WHERE id = ? AND cancelled_at IS NOT NULL'
+        );
+        $restore->execute([$id]);
+        if ($restore->rowCount() === 1) {
+            notify_activity_restored($id);
+        }
     } elseif ($action === 'delete') {
         // Trinti galima tik juodraštį: paskelbtą veiklą mokiniai jau galėjo matyti.
         $pdo->prepare("DELETE FROM activities WHERE id = ? AND status = 'draft'")->execute([$id]);

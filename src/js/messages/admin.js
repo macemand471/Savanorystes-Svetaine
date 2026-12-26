@@ -134,8 +134,11 @@ export default {
     'adm.delete': 'Ištrinti',
     'adm.deleteAsk': 'Ištrinti {name} paskyrą? To atšaukti negalėsite.',
     'adm.deleteAskPlace':
-      'Ištrinti {name} paskyrą kartu su jos organizacija ar mokykla? To atšaukti negalėsite.',
-    'adm.deleteAskRejected': 'Ištrinti atmestą „{name}“ kartu su paskyra? To atšaukti negalėsite.',
+      'Ištrinti {name} paskyrą kartu su jos organizacija ar mokykla? Dings ir jos sukurtos veiklos bei mokinių valandos už jas, net patvirtintos. To atšaukti negalėsite.',
+    'adm.deleteAskTeacher':
+      'Ištrinti {name} paskyrą? Dings ir šio mokytojo klasės, sukurtos mokyklos veiklos bei mokinių valandos už jas, net patvirtintos. To atšaukti negalėsite.',
+    'adm.deleteAskRejected':
+      'Ištrinti atmestą „{name}“ kartu su paskyra? Dings ir sukurtos veiklos bei mokinių valandos už jas, net patvirtintos. To atšaukti negalėsite.',
     'adm.deleteAskQuestion': 'Ištrinti {email} klausimą? To atšaukti negalėsite.',
     'adm.deleteYes': 'Taip, ištrinti',
     'adm.cancel': 'Atšaukti',
@@ -273,9 +276,11 @@ export default {
     'adm.delete': 'Delete',
     'adm.deleteAsk': 'Delete the account of {name}? You cannot undo this.',
     'adm.deleteAskPlace':
-      'Delete the account of {name} together with its organisation or school? You cannot undo this.',
+      'Delete the account of {name} together with its organisation or school? Its activities and the hours students earned in them, even confirmed ones, will be lost too. You cannot undo this.',
+    'adm.deleteAskTeacher':
+      'Delete the account of {name}? This teacher’s classes, school activities and the hours students earned in them, even confirmed ones, will be lost too. You cannot undo this.',
     'adm.deleteAskRejected':
-      'Delete the rejected “{name}” together with its account? You cannot undo this.',
+      'Delete the rejected “{name}” together with its account? Its activities and the hours students earned in them, even confirmed ones, will be lost too. You cannot undo this.',
     'adm.deleteAskQuestion': 'Delete the question from {email}? You cannot undo this.',
     'adm.deleteYes': 'Yes, delete',
     'adm.cancel': 'Cancel',

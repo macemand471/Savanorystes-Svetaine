@@ -71,6 +71,15 @@ const MAIL_TEMPLATES = [
         'lt' => ['Veikla atšaukta', "Labas, {name},\n\nDeja, veikla „{title}“ ({when}) atšaukta. Kitų veiklų rasi čia: {link}"],
         'en' => ['Activity cancelled', "Hi {name},\n\nUnfortunately \"{title}\" ({when}) has been cancelled. Find other activities here: {link}"],
     ],
+    // {place} – eilutė „Kur: …“ arba tuščia (mokyklos veikla vietos neturi).
+    'changed' => [
+        'lt' => ['Pasikeitė veiklos laikas arba vieta', "Labas, {name},\n\nPasikeitė veiklos „{title}“, į kurią užsirašei, laikas arba vieta. Dabar yra taip:\n\nKada: {when}{place}\n\nJei negalėsi ateiti, atsisakyk savo erdvėje, kad vieta atitektų kitam: {link}"],
+        'en' => ['Activity time or place has changed', "Hi {name},\n\nThe time or place of \"{title}\", which you signed up for, has changed. It is now:\n\nWhen: {when}{place}\n\nIf you can't come, cancel in your space so someone else can take the spot: {link}"],
+    ],
+    'restored' => [
+        'lt' => ['Atšaukta veikla vis dėlto vyks', "Labas, {name},\n\nVeikla „{title}“ buvo atšaukta, bet vis dėlto vyks. Tavo vieta joje išliko.\n\nKada: {when}{place}\n\nJei negalėsi ateiti, atsisakyk savo erdvėje, kad vieta atitektų kitam: {link}"],
+        'en' => ['Cancelled activity will take place after all', "Hi {name},\n\n\"{title}\" was cancelled, but it will take place after all. You still have your spot.\n\nWhen: {when}{place}\n\nIf you can't come, cancel in your space so someone else can take the spot: {link}"],
+    ],
     'hours_confirmed' => [
         'lt' => ['Tavo valandos patvirtintos', "Labas, {name},\n\n{who} patvirtino tavo valandas už veiklą „{title}“: {hours} val. Jos jau matomos tavo profilyje ir mokytojui.\n\nTavo valandos: {link}"],
         'en' => ['Your hours are confirmed', "Hi {name},\n\n{who} confirmed your hours for \"{title}\": {hours} h. You and your teacher can now see them.\n\nYour hours: {link}"],

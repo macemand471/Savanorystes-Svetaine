@@ -32,7 +32,7 @@ visas. Tai tik sąsaja: tikrąją apsaugą daro PHP.
 
 - Meniu tik trys erdvės punktai: veiklos, žemėlapis, profilis su valandomis (ir bendras „Pagrindinis puslapis“).
 - Užsirašo ir atsisako per `/api/mokinys/registracija.php` (tikrinamos laisvos vietos ir sutikimas), savo veiklas
-  mato iš `/api/mokinys/veiklos.php`.
+  mato iš `/api/mokinys/veiklos.php`. Atsisakyti gali ir be sutikimo ar klasės, kad vieta neliktų užimta.
 - Valandų norma – jo klasės, kurią nustato mokytojas (`requiredHoursFor` faile `src/js/studentSignup.js`).
   Kol mokinys ne klasėje – numatyta iš `src/data/sampleStudent.js`.
 - Prie klasės jungiasi kodu arba QR (`/mokinys?kodas=...`). Kodas tik nusiunčia prašymą, jį priima mokytojas.

@@ -3,6 +3,7 @@
 //   { action: 'register', activityId: 5 }   užsirašyti (jei dar yra laisvų vietų)
 //   { action: 'cancel',   activityId: 5 }   atsisakyti (tik kol veikla dar neprasidėjo)
 // Užsirašyti gali tik mokinys, kurio sutikimas jau yra (nuo 14 m. – savo, jaunesnio – tėvų).
+// Atsisakyti galima ir be jo: pvz., mokytojas mokinį pašalino iš klasės, o vieta veikloje liko užimta.
 // Organizacija užsirašiusius mato savo skydelyje ir po veiklos patvirtina jų valandas.
 declare(strict_types=1);
 
@@ -13,12 +14,15 @@ require_method('POST');
 require_csrf();
 
 try {
-    $user = require_student_with_consent();
+    $user = require_verified_student();
+    $input = read_json_body();
+    $action = $input['action'] ?? '';
+    if ($action !== 'cancel') {
+        require_student_with_consent();
+    }
     if (!has_migration('006_veiklos') || !has_migration('007_valandos')) {
         json_response(['ok' => false, 'error' => 'signup.needsMigration'], 409);
     }
-    $input = read_json_body();
-    $action = $input['action'] ?? '';
     $activityId = $input['activityId'] ?? null;
     if (!is_int($activityId) || ($action !== 'register' && $action !== 'cancel')) {
         json_response(['ok' => false], 422);

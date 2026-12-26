@@ -25,9 +25,11 @@ try {
 
     if ($action === 'create' || $action === 'update') {
         $id = null;
+        $before = null; // veikla prieš pakeitimą (kuriant naują jos nėra)
         if ($action === 'update') {
             $id = $input['id'] ?? null;
-            if (!is_int($id) || find_school_activity($id, $teacherId) === null) {
+            $before = is_int($id) ? find_school_activity($id, $teacherId) : null;
+            if ($before === null) {
                 json_response(['ok' => false], 404); // nėra arba ne šio mokytojo
             }
         }
@@ -61,6 +63,9 @@ try {
         }
         save_activity_classes($id, $fields['classIds']);
         $pdo->commit();
+        if ($before !== null) {
+            notify_school_activity_changed($before); // perkėlus veiklą užsirašę mokiniai gauna laišką
+        }
     } elseif ($action === 'cancel' || $action === 'restore') {
         $id = $input['id'] ?? null;
         if (!is_int($id) || find_school_activity($id, $teacherId) === null) {
@@ -68,11 +73,11 @@ try {
         }
         $change = $pdo->prepare(
             'UPDATE school_activities SET cancelled_at = ' . ($action === 'cancel' ? 'NOW()' : 'NULL') .
-            ' WHERE id = ? AND teacher_id = ?'
+            ' WHERE id = ? AND teacher_id = ? AND cancelled_at IS ' . ($action === 'cancel' ? 'NULL' : 'NOT NULL')
         );
         $change->execute([$id, $teacherId]);
-        if ($action === 'cancel' && $change->rowCount() === 1) {
-            notify_school_activity_cancelled($id); // užsirašę mokiniai gauna laišką
+        if ($change->rowCount() === 1) { // tikrai pasikeitė – užsirašę mokiniai gauna laišką
+            $action === 'cancel' ? notify_school_activity_cancelled($id) : notify_school_activity_restored($id);
         }
     } else {
         json_response(['ok' => false], 422);

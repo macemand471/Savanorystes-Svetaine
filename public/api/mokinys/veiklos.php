@@ -64,20 +64,21 @@ function school_registrations(int $studentId): array
     if (!school_activities_ready()) {
         return [];
     }
+    [$notStarted, $now] = school_activity_not_started_sql();
     $stmt = db()->prepare(
-        'SELECT a.id, a.title, a.activity_date, a.hours AS planned, a.cancelled_at, r.status, r.hours,
-                a.activity_date >= ? AS upcoming
+        'SELECT a.id, a.title, a.activity_date, ' . school_activity_time_column() . ",
+                a.hours AS planned, a.cancelled_at, r.status, r.hours, $notStarted AS upcoming
          FROM school_activity_registrations r
          JOIN school_activities a ON a.id = r.activity_id
-         WHERE r.student_id = ?'
+         WHERE r.student_id = ?"
     );
-    $stmt->execute([date('Y-m-d'), $studentId]);
+    $stmt->execute([$now, $studentId]);
     return array_map(fn (array $row) => [
         'id' => (int) $row['id'],
         'title' => $row['title'],
         'organization' => '',
         'date' => $row['activity_date'],
-        'time' => '',
+        'time' => school_activity_time_text($row['start_time']) ?? '',
         'address' => '',
         'district' => '',
         'hours' => (float) ($row['hours'] ?? $row['planned']),

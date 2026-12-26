@@ -3,6 +3,7 @@ import {
   adminSummary,
   agoText,
   cronHealth,
+  deleteQuestionKey,
   errorsHealth,
   mailHealth,
   pickActiveSection,
@@ -24,6 +25,13 @@ const users = [
 ];
 
 describe('administratoriaus skydelis', () => {
+  it('trinant mokytoją, organizaciją ar mokyklą įspėjama apie dingstančias valandas', () => {
+    expect(deleteQuestionKey('teacher')).toBe('adm.deleteAskTeacher');
+    expect(deleteQuestionKey('organization')).toBe('adm.deleteAskPlace');
+    expect(deleteQuestionKey('school')).toBe('adm.deleteAskPlace');
+    expect(deleteQuestionKey('student')).toBe('adm.deleteAsk');
+  });
+
   it('vartotojų paieška pagal vardą, el. paštą ir rolę', () => {
     expect(filterUsers(users)).toHaveLength(3);
     expect(filterUsers(users, 'MOKYTOJA')).toEqual([users[0]]);

@@ -1297,4 +1297,91 @@ grep -q 'Ada\|Bea' <<<"$body" && fail "mokyklos laiške yra mokinių vardai"
 sql "DELETE FROM users WHERE email IN ('atsilieka-mokykla@pvz.lt', 'atsilieka-mokytojas@pvz.lt',
                                        'atsilieka-1@pvz.lt', 'atsilieka-2@pvz.lt');"
 
+echo "28. perkelta, atšaukta ir atkurta veikla: laiškai užsirašiusiems; be klasės likęs mokinys gali atsisakyti"
+MOVE_ORG='perkelta-org@pvz.lt'
+MOVE_TCH='perkelta-mokytojas@pvz.lt'
+MOVE_ST='perkelta-mokinys@pvz.lt'
+JO="$(mktemp)"
+JT="$(mktemp)"
+JS="$(mktemp)"
+hash=$(php -r 'echo password_hash("perkelta-slaptazodis", PASSWORD_DEFAULT);')
+sql "DELETE FROM users WHERE email IN ('$MOVE_ORG', '$MOVE_TCH', '$MOVE_ST');
+     INSERT INTO users (email, password_hash, role, first_name, last_name, email_verified_at) VALUES
+       ('$MOVE_ORG', '$hash', 'organization', 'Ona', 'Perkelianti', NOW()),
+       ('$MOVE_TCH', '$hash', 'teacher', 'Tomas', 'Perkeliantis', NOW()),
+       ('$MOVE_ST', '$hash', 'student', 'Ieva', 'Užsirašiusi', NOW());
+     INSERT INTO organizations (user_id, name, legal_code, approved_at)
+       SELECT id, 'Perkelianti NVO', '987654399', NOW() FROM users WHERE email = '$MOVE_ORG';
+     INSERT INTO teachers (user_id, school_name, approved_at)
+       SELECT id, 'Perkėlimų gimnazija', NOW() FROM users WHERE email = '$MOVE_TCH';
+     INSERT INTO classes (teacher_id, name, join_code) SELECT id, '6p', 'PERKA2' FROM users WHERE email = '$MOVE_TCH';
+     INSERT INTO students (user_id, school_name, grade, consent_by, parent_email, consent_at, class_id)
+       SELECT id, 'Perkėlimų gimnazija', 6, 'parent', 'tevai@pvz.lt', NOW(),
+              (SELECT id FROM classes WHERE join_code = 'PERKA2') FROM users WHERE email = '$MOVE_ST';"
+for pair in "$MOVE_ORG:$JO" "$MOVE_TCH:$JT" "$MOVE_ST:$JS"; do
+  api prisijungti.php "{\"email\":\"${pair%%:*}\",\"password\":\"perkelta-slaptazodis\"}" "${pair#*:}" >/dev/null
+done
+# Kiek mokinys gavo tokių laiškų, pvz. move_mail changed:a
+move_mail() {
+  sql "SELECT COUNT(*) FROM email_queue q JOIN users u ON u.id = q.user_id
+       WHERE u.email = '$MOVE_ST' AND q.dedupe_key LIKE '$1%';"
+}
+move_form() { # $1 – data, $2 – laikas, $3 – adresas
+  echo "\"title\":\"Perkeliama veikla\",\"category\":\"animals\",\"district\":\"antakalnis\",\"address\":\"$3\",\"date\":\"$1\",\"time\":\"$2\",\"spots\":5,\"hours\":2,\"description\":\"Vedžiosime prieglaudos šunis parke.\""
+}
+day1=$(date -d '+20 days' +%F)
+day2=$(date -d '+21 days' +%F)
+out=$(api organizacija/veikla.php "{\"action\":\"create\",\"draft\":false,$(move_form "$day1" 10:00 'Senoji g. 1')}" "$JO")
+org_act=$(sed -nE 's/.*"activity":\{"id":([0-9]+).*/\1/p' <<<"$out")
+[ -n "$org_act" ] || fail "perkeliamos veiklos kūrimas: $out"
+out=$(api mokinys/registracija.php "{\"action\":\"register\",\"activityId\":$org_act}" "$JS")
+[ "$(status "$out")" = 200 ] || fail "mokinys neužsirašė: $out"
+api organizacija/veikla.php "{\"action\":\"update\",\"id\":$org_act,$(move_form "$day1" 10:00 'Senoji g. 1')}" "$JO" >/dev/null
+[ "$(move_mail changed:a)" = 0 ] || fail "laiškas išsiųstas, nors laikas ir vieta nepasikeitė"
+api organizacija/veikla.php "{\"action\":\"update\",\"id\":$org_act,$(move_form "$day2" 17:00 'Naujoji g. 2')}" "$JO" >/dev/null
+[ "$(move_mail changed:a)" = 1 ] || fail "perkėlus veiklą mokinys laiško negavo"
+body=$(sql "SELECT q.body FROM email_queue q JOIN users u ON u.id = q.user_id
+            WHERE u.email = '$MOVE_ST' AND q.dedupe_key LIKE 'changed:a%';")
+grep -q "$day2 17:00" <<<"$body" && grep -q 'Naujoji g. 2' <<<"$body" || fail "laiške nėra naujo laiko ar vietos: $body"
+# Atšaukta, atkurta ir vėl atšaukta: laiškas kiekvieną kartą, bet pakartotas veiksmas jo nesiunčia.
+for action in cancel cancel restore restore cancel restore; do
+  api organizacija/veikla.php "{\"action\":\"$action\",\"id\":$org_act}" "$JO" >/dev/null
+  sleep 1 # laiško raktas – sekundės tikslumu
+done
+[ "$(move_mail cancelled:a)" = 2 ] || fail "atšaukimo laiškų: $(move_mail cancelled:a) (tikėtasi 2)"
+[ "$(move_mail restored:a)" = 2 ] || fail "atkūrimo laiškų: $(move_mail restored:a) (tikėtasi 2)"
+# Mokyklos veikla: mokinys mato laiką, o perkėlus gauna laišką.
+move_class=$(sql "SELECT id FROM classes WHERE join_code = 'PERKA2';")
+move_school() { echo "\"title\":\"Perkeliama talka\",\"date\":\"$1\",\"time\":\"$2\",\"hours\":1,\"spots\":5,\"classIds\":[$move_class]"; }
+out=$(api mokytojas/mokyklos-veikla.php "{\"action\":\"create\",$(move_school "$day1" 14:30)}" "$JT")
+sch_act=$(sed -nE 's/.*"activity":\{"id":([0-9]+).*/\1/p' <<<"$out")
+[ -n "$sch_act" ] || fail "perkeliamos talkos kūrimas: $out"
+out=$(api mokinys/mokyklos-registracija.php "{\"action\":\"register\",\"activityId\":$sch_act}" "$JS")
+[ "$(status "$out")" = 200 ] || fail "mokinys neužsirašė į talką: $out"
+curl -sf -b "$JS" "$BASE/mokinys/veiklos.php" | grep -q '"time":"14:30"' || fail "mokinys nemato mokyklos veiklos laiko"
+body=$(sql "SELECT q.body FROM email_queue q JOIN users u ON u.id = q.user_id
+            WHERE u.email = '$MOVE_ST' AND q.dedupe_key LIKE 'signup:s%';")
+grep -q "$day1 14:30" <<<"$body" || fail "užsirašymo laiške nėra laiko: $body"
+api mokytojas/mokyklos-veikla.php "{\"action\":\"update\",\"id\":$sch_act,$(move_school "$day1" 16:00)}" "$JT" >/dev/null
+[ "$(move_mail changed:s)" = 1 ] || fail "perkėlus mokyklos veiklą mokinys laiško negavo"
+for action in cancel cancel restore; do
+  api mokytojas/mokyklos-veikla.php "{\"action\":\"$action\",\"id\":$sch_act}" "$JT" >/dev/null
+done
+[ "$(move_mail cancelled:s)" = 1 ] && [ "$(move_mail restored:s)" = 1 ] || fail "mokyklos veiklos atšaukimo ar atkūrimo laiškai"
+# Iš klasės pašalintas mokinys iki 14 m. naujai užsirašyti negali, bet atsisakyti – gali.
+sql "UPDATE students s JOIN users u ON u.id = s.user_id SET s.class_id = NULL WHERE u.email = '$MOVE_ST';"
+for path in registracija:$org_act mokyklos-registracija:$sch_act; do
+  out=$(api "mokinys/${path%%:*}.php" "{\"action\":\"register\",\"activityId\":${path#*:}}" "$JS")
+  grep -q '"error":"signup.needsClass"' <<<"$out" || fail "užsirašė be klasės: $out"
+  out=$(api "mokinys/${path%%:*}.php" "{\"action\":\"cancel\",\"activityId\":${path#*:}}" "$JS")
+  [ "$(status "$out")" = 200 ] || fail "be klasės neleista atsisakyti: $out"
+done
+left=$(sql "SELECT (SELECT COUNT(*) FROM activity_registrations WHERE activity_id = $org_act)
+                 + (SELECT COUNT(*) FROM school_activity_registrations WHERE activity_id = $sch_act);")
+[ "$left" = 0 ] || fail "atsisakius registracija liko"
+out=$(api mokinys/mokyklos-registracija.php "{\"action\":\"cancel\",\"activityId\":$sch_act}" "$JS")
+[ "$(status "$out")" = 404 ] || fail "atsisakyta svetimos veiklos: $out"
+sql "DELETE FROM users WHERE email IN ('$MOVE_ORG', '$MOVE_TCH', '$MOVE_ST');"
+rm -f "$JO" "$JT" "$JS"
+
 echo "Viskas gerai."

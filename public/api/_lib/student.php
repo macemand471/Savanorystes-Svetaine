@@ -173,7 +173,7 @@ function parent_mail_body(string $lang, string $childName, string $link): string
             . "$childName signed up on Voluntis, a platform where Vilnius students find social and civic "
             . "activities and collect their hours. Because $childName is under 14, we need your consent.\n\n"
             . "We keep only: first and last name, school, grade, year of birth and email address. Organisations see "
-            . "only the name of a student who signs up for their activity.\n\n"
+            . "only the name and grade of a student who signs up for their activity.\n\n"
             . "To agree (or to refuse), open this link:\n\n$link\n\n"
             . "If you do nothing, the account will be deleted after $days days.\n\n"
             . "Voluntis\n";
@@ -182,7 +182,7 @@ function parent_mail_body(string $lang, string $childName, string $link): string
         . "$childName užsiregistravo Voluntis – platformoje, kur Vilniaus mokiniai randa socialinės-pilietinės "
         . "veiklos ir renka valandas. Jūsų vaikui dar nėra 14 metų, todėl reikia jūsų sutikimo.\n\n"
         . "Saugome tik: vardą, pavardę, mokyklą, klasę, gimimo metus ir el. paštą. Organizacijos mato tik "
-        . "į jų veiklą užsirašiusio mokinio vardą ir pavardę.\n\n"
+        . "į jų veiklą užsirašiusio mokinio vardą, pavardę ir klasę.\n\n"
         . "Sutikti (arba nesutikti) galite čia:\n\n$link\n\n"
         . "Jei nieko nedarysite, po $days dienų paskyra bus ištrinta.\n\n"
         . "Voluntis\n";
