@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   isEmail,
   validateActivity,
-  validateInvite,
   validateNewClass,
   validateOrganization,
 } from '../src/js/validate.js';
@@ -61,13 +60,6 @@ describe('kiti patikrinimai', () => {
     expect(isEmail('ona@')).toBe(false);
   });
 
-  it('mokytojo kvietimas neleidžia to paties el. pašto du kartus', () => {
-    expect(validateInvite({ email: 'A@b.lt', classId: '5a' }, ['a@b.lt'])).toEqual({
-      email: 'schools.errorInvited',
-    });
-    expect(validateInvite({ email: 'a@b.lt', classId: '' }).classId).toBe('schools.errorClass');
-  });
-
   it('nauja klasė', () => {
     expect(validateNewClass({ className: '7b', school: 'Gimnazija' })).toEqual({});
     expect(Object.keys(validateNewClass({ className: '12345678901', school: ' ' }))).toEqual([
@@ -80,9 +72,7 @@ describe('kiti patikrinimai', () => {
     const keys = [
       ...Object.values(validateActivity({}, TODAY)),
       ...Object.values(validateOrganization({})),
-      ...Object.values(validateInvite({}, [])),
       ...Object.values(validateNewClass({})),
-      'schools.errorInvited',
     ];
     for (const key of keys) {
       expect(messages.lt[key], key).toBeTruthy();

@@ -45,6 +45,11 @@ const MAIL_TEMPLATES = [
         'lt' => ['Jūsų mokytojo paskyra patvirtinta', "Sveiki, {name},\n\nJūsų mokytojo paskyra patvirtinta. Dabar galite kurti klases, priimti mokinius ir matyti jų valandas.\n\nJūsų erdvė: {link}"],
         'en' => ['Your teacher account is approved', "Hello {name},\n\nYour teacher account is approved. You can now create classes, accept students and see their hours.\n\nYour space: {link}"],
     ],
+    // Mokykla kviečia mokytoją (mokykla/pakviesti.php). Gavėjo vardo nežinome, paskyros jis dar neturi.
+    'invite_teacher' => [
+        'lt' => ['Mokykla kviečia jus į Voluntis', "Sveiki,\n\n{school} kviečia jus prisijungti prie Voluntis – platformos, kurioje mokiniai randa socialines-pilietines veiklas, o mokytojai mato savo klasės patvirtintas valandas.\n\nSusikurkite mokytojo paskyrą (mokyklos pavadinimas jau bus įrašytas, jo nekeiskite):\n{link}\n\nTada mokykla patvirtins jūsų paskyrą ir galėsite kurti klases. Jei mokytojo paskyrą jau turite, antros kurti nereikia.\n\nJei šio kvietimo nelaukėte, nieko nedarykite: paskyra be jūsų nebus sukurta."],
+        'en' => ['Your school invites you to Voluntis', "Hello,\n\n{school} invites you to join Voluntis, a platform where students find community activities and teachers see their class's confirmed hours.\n\nCreate your teacher account (the school name is already filled in, please keep it as it is):\n{link}\n\nYour school will then approve your account and you can create classes. If you already have a teacher account, you don't need another one.\n\nIf you were not expecting this invitation, do nothing: no account will be created without you."],
+    ],
     // Kai paskyros slaptažodis spėliojamas iš daug tinklų (_lib/login_alert.php).
     'login_guessing_student' => [
         'lt' => ['Kažkas bando prisijungti prie tavo paskyros', "Labas, {name},\n\nPrie tavo Voluntis paskyros daug kartų bandyta prisijungti su neteisingu slaptažodžiu. Tokius bandymus ribojame, todėl kurį laiką gali tekti palaukti ir tau.\n\nJei tai ne tu ir tavo slaptažodis lengvas arba naudojamas ir kitur, susikurk naują: {link}\n\nSlaptažodžio niekam nesakyk. Mes jo niekada neprašome."],

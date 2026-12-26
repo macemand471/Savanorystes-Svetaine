@@ -84,6 +84,10 @@ visas. Tai tik sąsaja: tikrąją apsaugą daro PHP.
   Kol migracija nepaleista, veikla įrašoma visoms tuo metu esančioms mokyklos klasėms (vėliau sukurtos jos nemato).
 - „Jūsų mokytojai“ (`schoolTeachers.js`): mokytojai, įrašę tokį patį mokyklos pavadinimą. Mokykla juos patvirtina
   arba atmeta. Kiek jų laukia, rodo kortelė „Šiuo metu“ viršuje (mokytojui ten – valandų prašymai). Patvirtintų mokytojų klases mato tik peržiūrai: mokinio vardas, klasė, patvirtintų valandų suma.
+- „Pakviesti mokytoją“ (`/api/mokykla/pakviesti.php`, tik patvirtinta mokykla): laiškas su nuoroda
+  `/registracija?role=teacher&school=...`, kuri iš anksto įrašo mokyklos pavadinimą. Mokytoją vis tiek reikia
+  patvirtinti. Pakviestųjų sąrašo nesaugome. Ribos per parą: 50 laiškų mokyklai ir 2 tam pačiam adresui.
+  `/mokykloms` puslapyje – tik pavyzdinis sąrašas ir nuoroda į šią formą.
 - „Analitika“ (`schoolAnalytics.js`): tik skaičiai, be mokinių vardų. Ribos – `CLASS_STATUS_LIMITS`
   faile `src/js/progress.js`.
 

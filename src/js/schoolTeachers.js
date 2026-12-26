@@ -6,12 +6,15 @@
 // Duomenys – iš /api/mokykla/mokytojai.php, sprendimas – /api/mokykla/mokytojas.php.
 // Serveris pats tikrina, kad tai patvirtinta mokykla ir kad mokytojas tikrai jos.
 import { t } from './i18n.js';
-import { el, flashStatus } from './layout.js';
+import { el, flashStatus, showFormErrors } from './layout.js';
 import { postJson } from './auth.js';
 import { studentStatus } from './progress.js';
 import { deleteClassButton } from './classDelete.js';
 import { loadSchoolClasses } from './schoolClasses.js';
 import { waitingText } from './teacherClasses.js';
+import { isEmail } from './validate.js';
+
+// Čia pat mokykla pakviečia mokytoją el. laišku (/api/mokykla/pakviesti.php).
 
 // Skilties būsena: 'loading', 'ready', 'needsMigration', 'notApproved' arba 'error'.
 let state = 'loading';
@@ -209,6 +212,8 @@ export function renderSchoolTeachers(language) {
   else if (teachers.length === 0) messageKey = 'sch.teachersEmpty';
   message.textContent = messageKey ? t(messageKey, language) : '';
   message.hidden = !messageKey;
+  // Kviesti gali tik patvirtinta mokykla, todėl formą rodome tik gavę sąrašą.
+  document.querySelector('[data-invite]').hidden = state !== 'ready';
   renderWaitingCount(waiting.length, language);
   renderWaiting(state === 'ready' ? waiting : [], language);
   renderConfirmed(state === 'ready' ? confirmed : [], language);
@@ -228,6 +233,43 @@ export async function loadSchoolTeachers() {
     teachers = [];
   }
   renderSchoolTeachers(currentLanguage);
+}
+
+/** Serverio atsakymas į kvietimą -> klaidos raktas prie el. pašto lauko arba '' (pavyko). */
+export function inviteError(status, data) {
+  if (status === 200) return '';
+  return data?.errors?.email ?? 'sch.inviteFailed';
+}
+
+/** Kvietimo forma: išsiunčia laišką mokytojui. Klaidą rodo prie lauko, o įrašyto adreso neištrina. */
+export function setupTeacherInvite() {
+  const form = document.querySelector('[data-invite]');
+  const button = form.querySelector('button[type=submit]');
+  const status = form.querySelector('[data-invite-status]');
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    status.textContent = '';
+    const email = form.elements.email.value.trim();
+    let error = isEmail(email) ? '' : 'form.errorEmail';
+    if (!error) {
+      button.disabled = true; // kad paspaudus du kartus neišeitų du laiškai
+      try {
+        const result = await postJson('/api/mokykla/pakviesti.php', {
+          email,
+          lang: currentLanguage,
+        });
+        error = inviteError(result.status, result.data);
+      } catch {
+        error = 'sch.inviteFailed';
+      }
+      button.disabled = false;
+    }
+    showFormErrors(form, ['email'], error ? { email: error } : {}, currentLanguage);
+    form.elements.email.focus();
+    if (error) return;
+    form.reset();
+    flashStatus(status, fill(t('sch.inviteSent', currentLanguage), { email }), 8000);
+  });
 }
 
 /** Patvirtina arba atmeta mokytoją, tada sąrašą atsisiunčia iš naujo. */

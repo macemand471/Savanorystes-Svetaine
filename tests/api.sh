@@ -1052,6 +1052,33 @@ out=$(api mokykla/mokytojas.php "{\"action\":\"reject\",\"teacherId\":$sch_teach
 [ "$(status "$out")" = 200 ] || fail "mokykla neatšaukė mokytojo: $out"
 curl -sf -b "$JM" "$BASE/mokykla/mokytojai.php" | grep -q '"teachers":\[\]' || fail "atmestas mokytojas vis dar matomas"
 
+echo "23b. mokykla kviečia mokytoją laišku: tik patvirtinta mokykla, su ribomis"
+invite() { api mokykla/pakviesti.php "{\"email\":\"$1\"}" "${2:-$JM}"; }
+out=$(invite 'naujas@pvz.lt' "$JMT")
+[ "$(status "$out")" = 403 ] || fail "mokytojas išsiuntė kvietimą: $out"
+out=$(invite 'naujas@pvz.lt' "$(mktemp)")
+[ "$(status "$out")" = 401 ] || fail "neprisijungęs išsiuntė kvietimą: $out"
+sql "UPDATE schools SET approved_at = NULL WHERE id = $school_row;"
+out=$(invite 'naujas@pvz.lt')
+[ "$(status "$out")" = 403 ] || fail "nepatvirtinta mokykla išsiuntė kvietimą: $out"
+sql "UPDATE schools SET approved_at = NOW() WHERE id = $school_row;"
+out=$(invite 'ne-pastas')
+[ "$(status "$out")" = 422 ] || fail "kvietimas netinkamu adresu: $out"
+sql "UPDATE teachers SET school_status = 'confirmed' WHERE user_id = $sch_teacher;"
+out=$(invite "$SCH_T")
+grep -q '"email":"sch.inviteAlready"' <<<"$out" || fail "pakviestas jau esantis mokytojas: $out"
+sql "UPDATE teachers SET school_status = 'rejected' WHERE user_id = $sch_teacher;"
+for address in naujas@pvz.lt NAUJAS@pvz.lt; do
+  out=$(invite "$address")
+  [ "$(status "$out")" = 200 ] || fail "kvietimas neišsiųstas: $out"
+done
+out=$(invite 'naujas@pvz.lt')
+[ "$(status "$out")" = 429 ] && grep -q 'sch.inviteWait' <<<"$out" || fail "trečias kvietimas tuo pačiu adresu: $out"
+sql "INSERT INTO rate_limits (bucket) SELECT CONCAT('invite:user:', (SELECT id FROM users WHERE email = '$SCH')) FROM seq_1_to_50;"
+out=$(invite 'kitas@pvz.lt')
+[ "$(status "$out")" = 429 ] && grep -q 'sch.inviteLimit' <<<"$out" || fail "mokykla viršijo kvietimų ribą: $out"
+sql "DELETE FROM rate_limits WHERE bucket LIKE 'invite:%';"
+
 echo "24. nepatvirtintas mokytojas nekuria klasių ir nemato mokinių; mokinys negali prisijungti prie jo klasės"
 # Jonas Kitas (SCH_T2) – mokytojas, kurio nepatvirtino nei mokykla, nei komanda.
 curl -sf -b "$JMT2" "$BASE/vartotojas.php" | grep -q '"teacherApproved":false' || fail "mokytojas nemato, kad nepatvirtintas"

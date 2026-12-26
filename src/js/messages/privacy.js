@@ -21,6 +21,8 @@ export default {
     'privacy.what.7':
       'Kada organizacija sutiko su valandų tvirtinimo taisyklėmis ir kas bei kada patvirtino, atmetė ar atšaukė mokinio valandas. To reikia, kad būtų aišku, kas už valandas atsako.',
     'privacy.what.4': 'Klausimus, kuriuos atsiunčiate per formą, ir el. paštą atsakymui.',
+    'privacy.what.8':
+      'Mokytojo el. paštą, kai mokykla jį pakviečia: juo išsiunčiame kvietimą, o paties adreso nesaugome. Kad laiškų nebūtų per daug, vieną dieną laikome tik iš adreso sukurtą kodą.',
     'privacy.what.5': 'Saugumui: nesėkmingus prisijungimo bandymus su IP adresu.',
     'privacy.what.6': 'Asmens kodo, adreso, telefono ir nuotraukų neprašome.',
     'privacy.why.title': 'Kam naudojame ir kokiu pagrindu',
@@ -100,6 +102,8 @@ export default {
     'privacy.what.7':
       'When an organisation agreed to the rules for confirming hours, and who confirmed, rejected or undid a student’s hours and when. This makes it clear who is responsible for the hours.',
     'privacy.what.4': 'Questions sent through the form, with an email address for the reply.',
+    'privacy.what.8':
+      'A teacher’s email when their school invites them: we use it to send the invitation and do not store the address itself. To limit the number of emails, we keep only a code made from the address for one day.',
     'privacy.what.5': 'For security: failed sign-in attempts with the IP address.',
     'privacy.what.6':
       'We never ask for a personal ID number, home address, phone number or photos.',
