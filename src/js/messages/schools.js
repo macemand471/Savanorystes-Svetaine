@@ -54,7 +54,7 @@ export default {
     'schools.reportTotalDone': 'įvykdė normą',
     'schools.reportReadyXlsx': 'Ataskaita atsisiųsta (Excel failas).',
     'schools.reportReadyDocx': 'Ataskaita atsisiųsta (Word failas).',
-    'schools.teachersEyebrow': 'Mokytojai',
+    'schools.teachersEyebrow': 'Kaip pradėti',
     'schools.teachersTitle': 'Pakvieskite mokytojus',
     'schools.teachersText':
       'Mokytojus kviečiate prisijungę, savo mokyklos erdvėje. Mokytojas matys tik savo klasių mokinius.',
@@ -140,7 +140,7 @@ export default {
     'schools.reportTotalDone': 'completed',
     'schools.reportReadyXlsx': 'Report downloaded (Excel file).',
     'schools.reportReadyDocx': 'Report downloaded (Word file).',
-    'schools.teachersEyebrow': 'Teachers',
+    'schools.teachersEyebrow': 'Getting started',
     'schools.teachersTitle': 'Invite your teachers',
     'schools.teachersText':
       'You invite teachers from your school space after signing in. Teachers only see the students in their own classes.',
