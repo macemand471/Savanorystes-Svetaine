@@ -55,7 +55,8 @@ Pavyzdys su paaiškinimais – `config.example.php`. Serveryje failas guli `doma
 - Veiksmas tik įrašo laišką į eilę: `queue_mail()` (`_lib/mail_queue.php`), o jis išsiunčiamas, kai atsakymas jau
   grąžintas naršyklei. Tekstai lt ir en – `_lib/mail_templates.php`. `dedupe_key` neleidžia to paties laiško
   išsiųsti du kartus.
-- Patvirtinimai – `_lib/mail_events.php`, priminimai – `_lib/mail_reminders.php`, įspėjimai prieš vasaros
+- Perkėlus (kita data, laikas ar vieta), atšaukus ar atkūrus veiklą, laišką gauna visi užsirašę mokiniai. Šie
+  laiškai ir patvirtinimai – `_lib/mail_events.php`, priminimai – `_lib/mail_reminders.php`, įspėjimai prieš vasaros
   atostogas – `_lib/lagging_reminders.php` (tik skaičiai, be mokinių vardų).
 - „Pranešk man“ (`/veiklos`, migracija 024, `_lib/activity_subscriptions.php`, `/api/pranesimai.php`): paskyros
   nereikia, jaunesni nei 14 m. įrašo tėvų el. paštą. Laiškai prasideda tik patvirtinus nuorodą (`/pranesimai`). Cron

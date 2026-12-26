@@ -25,6 +25,8 @@ kelis kartus po pauzės (`src/js/cityRetry.js`) ir kaskart, kai žmogus vėl ats
   registracija. Arti esančios veiklos – bilietų juostelė: skaičius ir po bilietėlį kiekvienai sričiai; paspaudus ji
   suplyšta ir žemėlapis priartėja. Veiklas grupuoja MapLibre, HTML žymekliai su grupėmis sinchronizuojami (`syncMarkers`).
   Paties žymeklio `transform` nekeisk: jį naudoja MapLibre.
+- Sričių filtrai viršuje – tokie pat bilietėliai: įjungus nusispalvina šaknelė su ikona. Filtrų ir žymeklių spalvos bendros
+  (`.sm-cat-*`, prislopintos `--area-icon-*`), kad būtų aišku, kuri veikla kurios srities.
 - Atsiradimo animaciją parenka `animateIn`: jau matyti bilietėliai (pvz. atidarius bilietą) iš naujo neanimuojami.
 - Kol tikrų veiklų nėra, žemėlapis tuščias: pavyzdinių mokiniui nerodome.
 

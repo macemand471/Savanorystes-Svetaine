@@ -1,7 +1,8 @@
 <?php
 // POST /api/mokinys/mokyklos-registracija.php – mokinys užsirašo į savo klasės ar visos savo mokyklos veiklą arba atsisako:
 //   { action: 'register' | 'cancel', activityId: 5 }
-// Galima tik su sutikimu (kaip organizacijų veikloms), tik matomai (student_sees_activity_sql), neatšauktai ir dar neprasidėjusiai veiklai.
+// Užsirašyti galima tik su sutikimu (kaip į organizacijų veiklas), tik į matomą (student_sees_activity_sql), neatšauktą ir dar neprasidėjusią veiklą.
+// Atsisakyti galima ir be sutikimo ar klasės: pvz., mokytojas mokinį pašalino iš klasės, o vieta liko užimta.
 // Atsisakyti galima tik tol, kol mokytojas dar nepatvirtino ir neatmetė valandų (kitaip – 409 signup.alreadyDecided).
 // Po veiklos valandas patvirtina mokytojas (/api/mokytojas/mokyklos-valanda.php).
 declare(strict_types=1);
@@ -14,12 +15,15 @@ require_method('POST');
 require_csrf();
 
 try {
-    $user = require_student_with_consent();
+    $user = require_verified_student();
+    $input = read_json_body();
+    $action = $input['action'] ?? '';
+    if ($action !== 'cancel') {
+        require_student_with_consent();
+    }
     if (!school_activities_ready()) {
         json_response(['ok' => false, 'error' => 'signup.needsMigration'], 409);
     }
-    $input = read_json_body();
-    $action = $input['action'] ?? '';
     $activityId = $input['activityId'] ?? null;
     if (!is_int($activityId) || ($action !== 'register' && $action !== 'cancel')) {
         json_response(['ok' => false], 422);
@@ -29,10 +33,14 @@ try {
     $newSignup = false; // ar mokinys ką tik užsirašė (tada siunčiame patvirtinimo laišką)
     $pdo->beginTransaction();
     // FOR UPDATE: kol skaičiuojame vietas, kitas mokinys tos pačios veiklos neužima.
-    $visible = student_sees_activity_sql();
+    // Atsisakant užtenka, kad mokinys būtų užsirašęs: iš klasės pašalintas mokinys veiklos sąraše nebemato.
+    $visible = $action === 'cancel'
+        ? 'EXISTS (SELECT 1 FROM school_activity_registrations r WHERE r.activity_id = a.id AND r.student_id = s.user_id)'
+        : student_sees_activity_sql();
     [$notStarted, $now] = school_activity_not_started_sql();
+    $time = school_activity_time_column();
     $stmt = $pdo->prepare(
-        "SELECT a.id, a.spots, a.title, a.activity_date FROM school_activities a
+        "SELECT a.id, a.spots, a.title, a.activity_date, $time FROM school_activities a
          JOIN students s ON $visible
          WHERE a.id = ? AND s.user_id = ? AND a.cancelled_at IS NULL AND $notStarted
          FOR UPDATE"
@@ -87,7 +95,7 @@ try {
     if ($newSignup) {
         queue_mail((int) $user['id'], "signup:s$activityId:u{$user['id']}", 'signup_school', [
             'title' => $activity['title'],
-            'when' => $activity['activity_date'],
+            'when' => mail_when($activity['activity_date'], $activity['start_time']),
         ], '/mokinys');
     }
     json_response(['ok' => true, 'registered' => $action === 'register', 'spotsLeft' => $spotsLeft]);

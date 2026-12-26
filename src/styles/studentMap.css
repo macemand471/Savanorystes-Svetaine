@@ -84,35 +84,57 @@
   display: inline-flex;
   flex: none;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
   min-height: 44px;
-  padding: 0 16px;
+  padding: 0 14px 0 0;
+  overflow: hidden;
   border: 1.5px solid var(--color-line-dark);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--map-bg) 88%, transparent);
-  backdrop-filter: blur(6px);
+  border-radius: 12px;
+  background: var(--map-bg);
   color: var(--color-on-dark);
   font-weight: 700;
   font-size: 14px;
   cursor: pointer;
   pointer-events: auto;
+  transition: border-color 0.2s ease;
+}
+
+/* Šaknelė su ikona: įjungus filtrą nusispalvina srities spalva */
+.sm-chip-stub {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  width: 38px;
+  border-right: 2px dashed var(--color-line-dark);
+  color: var(--pin);
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.sm-chip-icon {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sm-chip:hover,
+.sm-chip[aria-pressed='true'] {
+  border-color: var(--pin);
 }
 
 .sm-chip[aria-pressed='true'] {
-  background: var(--pin);
-  border-color: var(--pin);
-  color: var(--color-on-accent);
+  color: var(--color-bright);
 }
 
-.sm-chip-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
+.sm-chip[aria-pressed='true'] .sm-chip-stub {
+  border-right-color: var(--map-bg);
   background: var(--pin);
-}
-
-.sm-chip[aria-pressed='true'] .sm-chip-dot {
-  background: var(--color-on-accent);
+  color: var(--map-bg);
 }
 
 .sm-count {
@@ -130,30 +152,30 @@
   font-weight: 600;
 }
 
-/* ---------- Sričių spalvos (tokios pat kaip bilietų) ---------- */
+/* ---------- Sričių spalvos (prislopintos, kaip veiklų puslapio filtre) ---------- */
 
 .sm-cat-social {
-  --pin: var(--area-social);
+  --pin: var(--area-icon-social);
 }
 
 .sm-cat-animals {
-  --pin: var(--area-animals);
+  --pin: var(--area-icon-animals);
 }
 
 .sm-cat-education {
-  --pin: var(--area-education);
+  --pin: var(--area-icon-education);
 }
 
 .sm-cat-environment {
-  --pin: var(--area-environment);
+  --pin: var(--area-icon-environment);
 }
 
 .sm-cat-culture {
-  --pin: var(--area-culture);
+  --pin: var(--area-icon-culture);
 }
 
 .sm-cat-sport {
-  --pin: var(--area-sport);
+  --pin: var(--area-icon-sport);
 }
 
 /* ---------- Bilietėliai ir juostelės ----------
@@ -535,6 +557,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .sm-panel,
+  .sm-chip,
+  .sm-chip-stub,
   .sm-cluster,
   .sm-stage :is(.sm-pin-head, .sm-cluster-count, .sm-cluster-part) {
     animation: none !important; /* stipriau už .is-new ir .is-split */

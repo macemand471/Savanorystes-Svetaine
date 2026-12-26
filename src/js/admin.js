@@ -584,6 +584,13 @@ function renderUsers(language) {
   list.querySelector('[data-confirm-delete]')?.focus();
 }
 
+/** Klausimas prieš trinant: su mokytoju, organizacija ar mokykla dingsta ir jų veiklos bei mokinių valandos. */
+export function deleteQuestionKey(role) {
+  if (role === 'teacher') return 'adm.deleteAskTeacher';
+  if (role === 'organization' || role === 'school') return 'adm.deleteAskPlace';
+  return 'adm.deleteAsk';
+}
+
 /**
  * Trynimas dviem žingsniais: „Ištrinti“ -> klausimas „Tikrai?“ su „Taip, ištrinti“ ir „Atšaukti“.
  * Grąžina papildomas eilutės dalis (patvirtinimo langelį ir klaidos vietą).
@@ -605,10 +612,7 @@ function deleteControls(user, actions, language) {
   }
 
   const box = el('div', 'adm-confirm');
-  const question = t(
-    user.role === 'organization' || user.role === 'school' ? 'adm.deleteAskPlace' : 'adm.deleteAsk',
-    language,
-  );
+  const question = t(deleteQuestionKey(user.role), language);
   box.append(el('p', '', question.replace('{name}', user.name)));
   const yes = el('button', 'h-btn h-btn-small adm-btn-danger', t('adm.deleteYes', language));
   yes.type = 'button';

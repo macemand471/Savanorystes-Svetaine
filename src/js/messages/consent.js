@@ -11,7 +11,7 @@ export default {
     'consent.what2': 'Mokyklą, klasę ir gimimo metus.',
     'consent.what3': 'Į kurias veiklas vaikas užsirašė ir kiek valandų jam patvirtinta.',
     'consent.what4':
-      'Organizacija mato tik į jos veiklą užsirašiusio vaiko vardą ir pavardę. Duomenų neperduodame reklamai.',
+      'Organizacija mato tik į jos veiklą užsirašiusio vaiko vardą, pavardę ir klasę. Duomenų neperduodame reklamai.',
     'consent.more': 'Daugiau –',
     'consent.yes': 'Sutinku',
     'consent.no': 'Nesutinku, ištrinti paskyrą',
@@ -35,7 +35,7 @@ export default {
     'consent.what2': 'School, grade and year of birth.',
     'consent.what3': 'Which activities your child signed up for and how many hours were confirmed.',
     'consent.what4':
-      'An organisation sees only the name of a child who signed up for its activity. We never share data for advertising.',
+      'An organisation sees only the name and grade of a child who signed up for its activity. We never share data for advertising.',
     'consent.more': 'More in the',
     'consent.yes': 'I agree',
     'consent.no': 'I do not agree, delete the account',
