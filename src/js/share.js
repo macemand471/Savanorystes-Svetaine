@@ -4,6 +4,7 @@
 import { t } from './i18n.js';
 import { flashStatus } from './layout.js';
 import { formatDate } from './filter.js';
+import { safeNextPath } from './auth.js';
 
 /** Veiklos nuoroda. Visada į viešą puslapį, nes draugas gali būti neprisijungęs. */
 export function activityUrl(id, origin = globalThis.location.origin) {
@@ -14,6 +15,12 @@ export function activityUrl(id, origin = globalThis.location.origin) {
 export function readActivityParam(search) {
   const value = new URLSearchParams(search).get('veikla') ?? '';
   return /^[1-9]\d{0,9}$/.test(value) ? Number(value) : null;
+}
+
+/** Veiklos ID iš prisijungimo ar registracijos next (/mokinys/veiklos?veikla=5) arba null. */
+export function activityFromNext(next) {
+  const [pathname, query = ''] = safeNextPath(next).split('?');
+  return pathname === '/mokinys/veiklos' ? readActivityParam(query) : null;
 }
 
 /**

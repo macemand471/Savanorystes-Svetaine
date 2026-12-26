@@ -10,7 +10,7 @@ import '../styles/organization.css';
 import '../styles/student.css';
 import { sampleStudent } from '../data/sampleStudent.js';
 import { getLang, t } from './i18n.js';
-import { postJson } from './auth.js';
+import { askToLogin, postJson } from './auth.js';
 import {
   changeSignup,
   fetchMyActivities,
@@ -59,6 +59,8 @@ let myRequest = null;
 
 // Mokinio veiklos iš serverio (null – dar kraunama arba nepavyko gauti).
 let myActivities = null;
+// Ar veiklų gauti nepavyko: tada rodome klaidą, o ne „0 valandų“.
+let activitiesFailed = false;
 // Būsimos mokytojo veiklos mokinio klasei (iš serverio).
 let classActivities = [];
 // Mokytojo skelbimai mokinio klasei (iš serverio, migracija 014).
@@ -80,7 +82,10 @@ function renderHours(lang) {
   const { confirmed, pending } = hoursFromActivities(myActivities);
   const percent = progressPercent(confirmed, requiredHours);
 
-  document.querySelector('[data-hours-confirmed]').textContent = formatHours(confirmed, lang);
+  // Nežinomas skaičius – brūkšnys, kad mokinys nepagalvotų, jog valandos dingo.
+  const shown = (hours) => (activitiesFailed ? '–' : formatHours(hours, lang));
+
+  document.querySelector('[data-hours-confirmed]').textContent = shown(confirmed);
   document.querySelector('[data-hours-of]').textContent = t('student.ofRequired', lang).replace(
     '{n}',
     formatHours(requiredHours, lang),
@@ -92,13 +97,13 @@ function renderHours(lang) {
   bar.querySelector('span').style.width = `${percent}%`;
 
   const left = Math.max(0, requiredHours - confirmed);
-  document.querySelector('[data-hours-status]').textContent =
-    left === 0
-      ? t('student.done', lang)
-      : t('student.left', lang).replace('{n}', formatHours(left, lang));
+  let status = t('student.left', lang).replace('{n}', formatHours(left, lang));
+  if (left === 0) status = t('student.done', lang);
+  if (activitiesFailed) status = t('student.hoursFailed', lang);
+  document.querySelector('[data-hours-status]').textContent = status;
 
-  document.querySelector('[data-stat-confirmed]').textContent = formatHours(confirmed, lang);
-  document.querySelector('[data-stat-pending]').textContent = formatHours(pending, lang);
+  document.querySelector('[data-stat-confirmed]').textContent = shown(confirmed);
+  document.querySelector('[data-stat-pending]').textContent = shown(pending);
   document.querySelector('[data-stat-required]').textContent = formatHours(requiredHours, lang);
 }
 
@@ -116,7 +121,10 @@ export function activityBadge(item) {
 function renderActivities(lang) {
   const list = document.querySelector('[data-student-list]');
   if (myActivities === null) {
-    list.replaceChildren(el('li', 's-empty', t('acts.loading', lang)));
+    const text = activitiesFailed
+      ? `${t('acts.loadFailed', lang)}. ${t('acts.loadFailedText', lang)}`
+      : t('acts.loading', lang);
+    list.replaceChildren(el('li', 's-empty', text));
     return;
   }
   if (myActivities.length === 0) {
@@ -210,6 +218,7 @@ function setupConsentForm() {
     button.disabled = true;
     try {
       const { data } = await postJson('/api/mokinys/tevu-laiskas.php', { parentEmail, lang });
+      if (askToLogin(data, '/mokinys')) return;
       if (data.ok) status.textContent = t('studentConsent.sent', lang);
       else if (data.errors?.parentEmail) showFormErrors(form, ['parentEmail'], data.errors, lang);
       else
@@ -288,6 +297,7 @@ async function reloadClassNews() {
 
 async function reloadMyActivities() {
   myActivities = (await fetchMyActivities()) ?? myActivities;
+  activitiesFailed = myActivities === null;
 }
 
 /** Klasės aprašymas ir mokytojo skelbimai (naujausi viršuje). Be klasės – nieko. */
@@ -426,8 +436,7 @@ fetchMyClass().then(async ({ klass, request }) => {
   if (klass) await Promise.all([reloadClassActivities(), reloadClassNews()]);
   render(getLang());
 });
-const activitiesLoaded = fetchMyActivities().then((list) => {
-  myActivities = list ?? [];
+const activitiesLoaded = reloadMyActivities().then(() => {
   render(getLang());
 });
 

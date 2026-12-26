@@ -108,6 +108,8 @@ export function orgSummary(activities) {
   };
 }
 
+const SAMPLE_SPOTS = 10; // kol vietų skaičius neįrašytas
+
 /**
  * Formos reikšmės → bilieto duomenys (kaip createTicket). Kol laukas tuščias, rodome pavyzdinį tekstą,
  * kad organizacija iš karto matytų, kur kas atsiras.
@@ -124,6 +126,6 @@ export function previewItem(values, language, organization, verified, today = to
     address: values.address?.trim() || t('nv.previewSampleAddress', language),
     district: values.district || t('orgs.fieldDistrict', language),
     hours: parseNumber(values.hours) > 0 ? parseNumber(values.hours) : '?',
-    spots: Math.max(0, Math.round(Number(values.spots) || 0)),
+    spots: Math.round(Number(values.spots)) > 0 ? Math.round(Number(values.spots)) : SAMPLE_SPOTS,
   };
 }

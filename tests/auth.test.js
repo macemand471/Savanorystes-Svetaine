@@ -1,9 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   afterRegisterPath,
+  askToLogin,
   classCodeFromNext,
   registerHref,
   safeNextPath,
+  studentActivityPath,
 } from '../src/js/auth.js';
 import { setupPage, showAccount } from '../src/js/layout.js';
 import { validateLogin, validateNewPassword } from '../src/js/validate.js';
@@ -69,6 +71,24 @@ describe('viršaus paskyros mygtukai', () => {
   });
 });
 
+describe('grįžimas į veiklą', () => {
+  it('svečias po registracijos grįžta prie pasirinktos veiklos', () => {
+    const path = studentActivityPath(5);
+    expect(registerHref(path)).toBe(
+      '/registracija?role=student&next=%2Fmokinys%2Fveiklos%3Fveikla%3D5',
+    );
+    expect(afterRegisterPath('student', path)).toBe(path);
+  });
+
+  it('pasibaigus prisijungimui prašo prisijungti ir grąžina atgal, kitų klaidų neliečia', () => {
+    const open = vi.fn();
+    expect(askToLogin({ ok: false, error: 'signup.full' }, '/mokinys', open)).toBe(false);
+    expect(open).not.toHaveBeenCalled();
+    expect(askToLogin({ ok: false, error: 'login' }, studentActivityPath(5), open)).toBe(true);
+    expect(open).toHaveBeenCalledWith('/prisijungti?next=%2Fmokinys%2Fveiklos%3Fveikla%3D5');
+  });
+});
+
 describe('klasės kodas per prisijungimą ir registraciją (QR)', () => {
   it('kodą randa tik mokinio erdvės nuorodoje', () => {
     expect(classCodeFromNext('/mokinys?kodas=k7b4qx')).toBe('K7B4QX');
@@ -83,6 +103,7 @@ describe('klasės kodas per prisijungimą ir registraciją (QR)', () => {
       '/registracija?role=student&next=%2Fmokinys%3Fkodas%3DK7B4QX',
     );
     expect(registerHref('/mokytojas')).toBe('/registracija');
+    expect(registerHref('/mokinysx')).toBe('/registracija');
     expect(registerHref(null)).toBe('/registracija');
   });
 

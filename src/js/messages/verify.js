@@ -12,6 +12,7 @@ export default {
       'Reikia prisijungti prie paskyros, sukurtos šiuo el. paštu. Tada patvirtinimas bus baigtas.',
     'verify.loginButton': 'Prisijungti',
     'verify.toArea': 'Į savo erdvę',
+    'verify.toActivity': 'Grįžti į veiklą',
     'verify.invalid':
       'Nuoroda nebegalioja. Prisijunkite ir savo erdvėje paspauskite „Siųsti laišką dar kartą“.',
     'verify.otherAccount':
@@ -53,6 +54,7 @@ export default {
       'Sign in to the account you created with this email to finish the confirmation.',
     'verify.loginButton': 'Sign in',
     'verify.toArea': 'Go to your space',
+    'verify.toActivity': 'Back to the activity',
     'verify.invalid':
       'This link no longer works. Sign in and press “Send the email again” in your space.',
     'verify.otherAccount':

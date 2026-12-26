@@ -3,11 +3,18 @@
 import '../styles/base.css';
 import '../styles/pages.css';
 import '../styles/register.css';
-import { afterRegisterPath, classCodeFromNext, invitedSchool, postJson } from './auth.js';
+import {
+  afterRegisterPath,
+  classCodeFromNext,
+  invitedSchool,
+  postJson,
+  safeNextPath,
+} from './auth.js';
 import { getLang, t } from './i18n.js';
 import { el, icon, setupPage, showFormErrors } from './layout.js';
 import { setupPasswordField, shake } from './password-field.js';
 import { setupSchoolPicker } from './school-picker.js';
+import { activityFromNext } from './share.js';
 import {
   REGISTER_ROLES,
   STUDENT_GRADES,
@@ -48,12 +55,25 @@ let selectedRole = roleFromUrl();
 // Mokinys, atėjęs per klasės QR kodą: po registracijos grįžta į /mokinys?kodas=..., kad kodas nepasimestų.
 const next = new URLSearchParams(window.location.search).get('next');
 const classCode = classCodeFromNext(next);
+// Arba svečias, norėjęs užsirašyti į veiklą: po registracijos grįžta prie jos.
+const activityId = activityFromNext(next);
 
-/** Užrašas „Užsiregistravęs grįši prie klasės K7B4QX“ (tik mokiniui, atėjusiam per QR). */
+/** Mokiniui – kur jis grįš užsiregistravęs: prie klasės (atėjo per QR) arba prie pasirinktos veiklos. */
 function renderClassNote(lang) {
   const note = document.querySelector('[data-class-note]');
-  note.hidden = !classCode || selectedRole !== 'student';
-  if (!note.hidden) note.textContent = t('register.classNote', lang).replace('{code}', classCode);
+  note.hidden = (!classCode && !activityId) || selectedRole !== 'student';
+  if (note.hidden) return;
+  note.textContent = classCode
+    ? t('register.classNote', lang).replace('{code}', classCode)
+    : t('register.activityNote', lang);
+}
+
+/** „Jau turi paskyrą? Prisijunk“ – taip pat grąžina ten, iš kur atėjo. */
+function setupLoginLink() {
+  if (next) {
+    document.querySelector('[data-to-login]').href =
+      `/prisijungti?next=${encodeURIComponent(safeNextPath(next))}`;
+  }
 }
 
 // ---------- Rolės ----------
@@ -226,6 +246,7 @@ function formValues() {
   values.agree = form.elements.agree.checked;
   values.birthday = birthdayAnswer();
   values.lang = getLang(); // tėvų laiškas siunčiamas ta pačia kalba
+  values.activityId = activityId; // el. pašto patvirtinimo laiško nuoroda grąžins prie veiklos
   return values;
 }
 
@@ -360,4 +381,5 @@ setupPasswordField(form);
 setupStudentFields();
 setupSchoolField();
 setupForm();
+setupLoginLink();
 showTestNote();

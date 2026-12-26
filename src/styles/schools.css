@@ -64,6 +64,7 @@
   margin: 0;
   font-size: 14px;
   color: var(--color-muted);
+  overflow-wrap: anywhere; /* ilga dviguba pavardė siauroje kortelėje telefone */
 }
 
 .s-class-count strong {
