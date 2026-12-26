@@ -127,6 +127,23 @@ out=$(api atsijungti.php '{}')
 [ "$(status "$out")" = 200 ] || fail "atsijungimas: $out"
 whoami | grep -q '"user":null' || fail "po atsijungimo vis dar prisijungęs"
 
+echo "8b. neveiklumo terminas: po 2 val. atjungia, savaiminė patikra (?tyliai=1) jo nepratęsia"
+# Paskutinio veiksmo laiką pakeičiame pačiame sesijos faile (PHP serveris veikia tame pačiame kompiuteryje).
+SESSIONS="$(php -r 'echo session_save_path() ?: sys_get_temp_dir();')"
+session_file() { echo "$SESSIONS/sess_$(awk '$6 == "voluntis" { print $7 }' "$JAR")"; }
+idle_for() { sed -i -E "s/seen\|i:[0-9]+/seen|i:$(( $(date +%s) - $1 ))/" "$(session_file)"; }
+seen() { grep -oE 'seen\|i:[0-9]+' "$(session_file)" | cut -d: -f2; }
+out=$(api prisijungti.php "{\"email\":\"$EMAIL\",\"password\":\"senas-slaptazodis\"}")
+[ "$(status "$out")" = 200 ] || fail "prisijungimas prieš neveiklumo testą: $out"
+idle_for 7000
+before=$(seen)
+curl -sf -b "$JAR" "$BASE/vartotojas.php?tyliai=1" | grep -q '"firstName":"Ona"' || fail "atjungė per anksti"
+[ "$(seen)" = "$before" ] || fail "savaiminė patikra pratęsė terminą"
+whoami | grep -q '"firstName":"Ona"' || fail "atjungė per anksti"
+[ "$(seen)" -gt "$before" ] || fail "vartotojo užklausa nepratęsė termino"
+idle_for 7201
+whoami | grep -q '"user":null' || fail "po 2 val. neveiklumo vis dar prisijungęs"
+
 echo "9. po 5 nesėkmingų bandymų iš to paties tinklo -> 429 net su teisingu slaptažodžiu"
 sql "DELETE FROM login_attempts WHERE email = '$EMAIL';"
 for i in 1 2 3 4 5; do api prisijungti.php "{\"email\":\"$EMAIL\",\"password\":\"blogas-$i-xx\"}" >/dev/null; done

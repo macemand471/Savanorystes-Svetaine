@@ -38,12 +38,11 @@ import {
   upcomingRegisteredIds,
 } from './studentSignup.js';
 import { validateEmailOnly } from './validate.js';
-import { browserStorage } from './storage.js';
+import { SAVED_ACTIVITIES_KEY, browserStorage } from './storage.js';
 
 const PAGE_SIZE = 6;
 const WHEN = ['today', 'weekend', 'week', 'month'];
 const DURATIONS = ['short', 'medium', 'day'];
-const SAVED_KEY = 'voluntis-saved';
 const VIEW_KEY = 'voluntis-view';
 
 // Puslapio būsena vienoje vietoje.
@@ -74,7 +73,7 @@ let sharedMissing = false;
 
 function readSaved() {
   try {
-    const ids = JSON.parse(browserStorage().getItem(SAVED_KEY) ?? '[]');
+    const ids = JSON.parse(browserStorage().getItem(SAVED_ACTIVITIES_KEY) ?? '[]');
     return new Set(Array.isArray(ids) ? ids.filter(Number.isInteger) : []);
   } catch {
     return new Set();
@@ -86,7 +85,7 @@ const saved = readSaved();
 function toggleSaved(item) {
   if (saved.has(item.id)) saved.delete(item.id);
   else saved.add(item.id);
-  browserStorage().setItem(SAVED_KEY, JSON.stringify([...saved]));
+  browserStorage().setItem(SAVED_ACTIVITIES_KEY, JSON.stringify([...saved]));
   renderSavedButton();
 }
 

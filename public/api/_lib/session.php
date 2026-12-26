@@ -7,6 +7,8 @@ declare(strict_types=1);
 require_once __DIR__ . '/response.php';
 
 const SESSION_NAME = 'voluntis';
+// Po tiek laiko be jokio veiksmo prisijungęs vartotojas atjungiamas (current_user(), auth.php).
+const SESSION_IDLE_SECONDS = 2 * 60 * 60;
 
 function is_https(): bool
 {
@@ -29,7 +31,8 @@ function start_session(): void
         'samesite' => 'Lax',
     ]);
     // use_strict_mode: nepriimame sesijos ID, kurio nesukūrė pats serveris.
-    session_start(['use_strict_mode' => true]);
+    // gc_maxlifetime: kad PHP neištrintų sesijos anksčiau, nei baigiasi mūsų terminas.
+    session_start(['use_strict_mode' => true, 'gc_maxlifetime' => SESSION_IDLE_SECONDS]);
 }
 
 /** Grąžina šios sesijos CSRF žetoną (sukuria, jei dar nėra). */

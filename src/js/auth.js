@@ -1,6 +1,8 @@
 // Prisijungimo pagalbininkai: užklausos su CSRF žetonu, kas prisijungęs, atsijungimas.
 // Pačios teisės visada tikrinamos serveryje (public/api/_lib/auth.php) – čia tik sąsaja.
 
+import { SAVED_ACTIVITIES_KEY, browserStorage } from './storage.js';
+
 /**
  * Siunčia JSON į /api/... su nauju CSRF žetonu. Grąžina { status, data }.
  * Žetoną imame kiekvieną kartą, nes po prisijungimo ar atsijungimo sesija pasikeičia.
@@ -31,11 +33,16 @@ export async function fetchCurrentUser() {
   }
 }
 
-/** Atjungia ir grąžina, ar pavyko. */
+/**
+ * Atjungia ir grąžina, ar pavyko. Kartu išvalo šioje naršyklėje pažymėtas veiklas,
+ * kad mokyklos kompiuteryje jų nerastų kitas mokinys.
+ */
 export async function logOut() {
   try {
     const { data } = await postJson('/api/atsijungti.php', {});
-    return data.ok === true;
+    if (data.ok !== true) return false;
+    browserStorage().removeItem(SAVED_ACTIVITIES_KEY);
+    return true;
   } catch {
     return false;
   }
