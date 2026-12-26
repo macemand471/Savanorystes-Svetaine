@@ -1,5 +1,6 @@
 // Organizacijos savanorių sąrašas (/organizacija/savanoriai): duomenys iš serverio ir skaičiavimai.
 // Serveris grąžina tik šios organizacijos veiklų dalyvius per paskutinius 12 mėn., be kontaktų.
+import { searchText } from './searchText.js';
 import { buildXlsx, STYLE } from './xlsx.js';
 
 /**
@@ -66,15 +67,11 @@ const FILTERS = {
 export const FILTER_KEYS = Object.keys(FILTERS);
 export const SORT_KEYS = ['recent', 'name', 'hours'];
 
-/** Paieška pagal vardą ir pavardę, nekreipiant dėmesio į didžiąsias raides ir lietuviškas raides. */
-function simplify(text) {
-  return text.toLocaleLowerCase('lt').normalize('NFD').replace(/[̀-ͯ]/g, '');
-}
-
+/** Paieška pagal vardą ir pavardę (tinka ir be lietuviškų raidžių) ir filtras. */
 export function filterVolunteers(volunteers, { query = '', filter = 'all' } = {}) {
-  const needle = simplify(query.trim());
+  const needle = searchText(query);
   const keep = FILTERS[filter] ?? FILTERS.all;
-  return volunteers.filter((v) => keep(v) && (!needle || simplify(v.name).includes(needle)));
+  return volunteers.filter((v) => keep(v) && (!needle || searchText(v.name).includes(needle)));
 }
 
 /** Rikiavimas: 'recent' – paskutinė veikla naujausia, 'name' – pagal vardą, 'hours' – daugiausia valandų. */

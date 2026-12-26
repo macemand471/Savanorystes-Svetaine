@@ -36,6 +36,7 @@ describe('administratoriaus skydelis', () => {
     expect(filterUsers(users)).toHaveLength(3);
     expect(filterUsers(users, 'MOKYTOJA')).toEqual([users[0]]);
     expect(filterUsers(users, '  globa.lt ')).toEqual([users[2]]);
+    expect(filterUsers([{ name: 'Rūta Žukė', email: 'r@z.lt' }], 'ruta zuke')).toHaveLength(1);
     expect(filterUsers(users, '', 'student')).toEqual([users[1]]);
     expect(filterUsers(users, 'mokytoja', 'student')).toEqual([]);
   });

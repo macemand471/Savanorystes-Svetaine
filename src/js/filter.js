@@ -1,13 +1,15 @@
+import { searchText } from './searchText.js';
+
 /**
  * Atrenka veiklas pagal rajoną, sritį ir paieškos tekstą (pasirinkta kalba).
- * Tušti filtrai nieko neatmeta. Rezultatas surikiuotas pagal datą.
+ * Ieškant tinka ir žodžiai be lietuviškų raidžių. Tušti filtrai nieko neatmeta. Rezultatas surikiuotas pagal datą.
  */
 export function filterOpportunities(
   items,
   { district = '', category = '', query = '' } = {},
   lang = 'lt',
 ) {
-  const q = query.trim().toLocaleLowerCase(lang);
+  const q = searchText(query);
   return items
     .filter((item) => !district || item.district === district)
     .filter((item) => !category || item.category === category)
@@ -15,7 +17,7 @@ export function filterOpportunities(
       (item) =>
         !q ||
         [item.title[lang], item.organization, item.description[lang]].some((text) =>
-          text.toLocaleLowerCase(lang).includes(q),
+          searchText(text).includes(q),
         ),
     )
     .sort((a, b) => a.date.localeCompare(b.date));

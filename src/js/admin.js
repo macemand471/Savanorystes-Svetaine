@@ -10,6 +10,7 @@ import { postJson } from './auth.js';
 import { t } from './i18n.js';
 import { el, setupPage } from './layout.js';
 import { formatDate } from './filter.js';
+import { searchText } from './searchText.js';
 
 /** Migracijos, kurios turi būti paleistos serveryje (database/migrations/). Pridėjus naują – įrašyti čia. */
 export const EXPECTED_MIGRATIONS = [
@@ -55,15 +56,15 @@ const AREA_LINKS = [
 ];
 
 /**
- * Vartotojų paieška: `query` ieškomas varde ir el. pašte (be didžiųjų/mažųjų raidžių skirtumo),
+ * Vartotojų paieška: `query` ieškomas varde ir el. pašte (tinka ir be lietuviškų raidžių),
  * `role` – tik ta rolė ('' – visos).
  */
 export function filterUsers(users, query = '', role = '') {
-  const needle = query.trim().toLocaleLowerCase();
+  const needle = searchText(query);
   return users.filter((user) => {
     if (role && user.role !== role) return false;
     if (!needle) return true;
-    return `${user.name} ${user.email}`.toLocaleLowerCase().includes(needle);
+    return searchText(`${user.name} ${user.email}`).includes(needle);
   });
 }
 
