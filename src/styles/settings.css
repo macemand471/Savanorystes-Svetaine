@@ -55,6 +55,27 @@ html:root .h-btn-dark {
 /* ---------- Nustatymai meniu skydelio apačioje (src/js/settings.js) ---------- */
 
 /* Skydelis naudoja didelį antraščių šriftą, todėl čia grąžiname įprastą tekstą. */
+/* Mygtukas „Parsisiųsti Voluntis“ (installApp.js) – virš nustatymų */
+.h-drawer .st-install {
+  margin-top: 24px;
+  display: grid;
+  gap: 8px;
+  font-family: var(--font-body);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.st-install-btn {
+  gap: 8px;
+}
+
+.st-install-text {
+  margin: 0;
+  font-weight: 400;
+  font-size: 14px;
+  color: var(--color-muted);
+}
+
 .h-drawer .st {
   margin-top: 24px;
   padding-top: 20px;

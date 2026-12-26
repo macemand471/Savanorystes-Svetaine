@@ -27,6 +27,8 @@ visas. Tai tik sąsaja: tikrąją apsaugą daro PHP.
 - Meniu visur – šoninis skydelis po mygtuku „Meniu“, jo apačioje kalba (`src/js/settings.js`). Erdvių punktai
   kompiuteryje matomi ir viršuje (`.h-area-links`). Paskutinis kiekvienos erdvės meniu punktas –
   „Pagrindinis puslapis“ (tik skydelyje).
+- Virš kalbos – „Parsisiųsti Voluntis“ (`src/js/installApp.js`): naršyklė įdiegia svetainę, ir darbalaukyje ar
+  telefone atsiranda ikona (`public/manifest.webmanifest`, `public/ikonos/`). Atidarius iš ikonos mygtuko nėra.
 - Apačia – `src/data/footer.js`: tik tikri duomenys, be tarpinių tekstų.
 - Visi `<select>` automatiškai pakeičiami mūsų sąrašu (`src/js/select.js`). Animacijos – `src/js/motion.js`.
 

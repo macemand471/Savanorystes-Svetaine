@@ -5,6 +5,7 @@ import { fetchCurrentUser, homeFor, logOut } from './auth.js';
 import { setupCookieNotice } from './cookieNotice.js';
 import { showEmailBlock, showEmailNotice } from './emailNotice.js';
 import { applyTranslations, getLang, setLang, t } from './i18n.js';
+import { buildInstall } from './installApp.js';
 import { enhanceSelects } from './select.js';
 import '../styles/settings.css';
 import { setupSessionCheck } from './sessionCheck.js';
@@ -155,6 +156,7 @@ const ICONS = {
   chevron: [['path', { d: 'M7 10l5 5 5-5' }]],
   cross: [['path', { d: 'M6 6l12 12M18 6L6 18' }]],
   bookmark: [['path', { d: 'M7 4h10v16l-5-4-5 4z' }]],
+  download: [['path', { d: 'M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14' }]],
   share: [
     ['circle', { cx: 17.5, cy: 5.5, r: 2.5 }],
     ['circle', { cx: 6.5, cy: 12, r: 2.5 }],
@@ -412,9 +414,9 @@ function buildHeader(header, activePage) {
     navItem('button', 'nav.logout', 'user'),
   );
 
-  // Nustatymai (kalba) – meniu skydelio apačioje.
+  // Mygtukas „Parsisiųsti Voluntis“ ir nustatymai (kalba) – meniu skydelio apačioje.
   const settings = buildSettings();
-  nav.append(settings);
+  nav.append(buildInstall(icon('download')), settings);
 
   tools.append(login, register, adminLink, areaSwitch, account, logout, menu);
   inner.append(logo);

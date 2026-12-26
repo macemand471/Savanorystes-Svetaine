@@ -14,6 +14,7 @@ import teacher from './messages/teacher.js';
 import teacherGuide from './messages/teacherGuide.js';
 import admin from './messages/admin.js';
 import settings from './messages/settings.js';
+import install from './messages/install.js';
 import consent from './messages/consent.js';
 import verify from './messages/verify.js';
 import notify from './messages/notify.js';
@@ -276,6 +277,7 @@ for (const part of [
   teacherGuide,
   admin,
   settings,
+  install,
   consent,
   verify,
   notify,

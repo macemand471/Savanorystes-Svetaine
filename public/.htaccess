@@ -44,6 +44,9 @@ RewriteRule ^ /%1 [L,R=301]
   Header unset X-Powered-By
 </IfModule>
 
+# Darbalaukio ikonos ir programėlės aprašas (manifest.webmanifest).
+AddType application/manifest+json .webmanifest
+
 # Talpykla (cache). Po kiekvieno įkėlimo senieji assets/ failai ištrinami, todėl HTML puslapiai
 # visada turi būti tikrinami iš naujo – kitaip naršyklė ar Hostinger talpykla rodo seną puslapį,
 # kuris nurodo jau ištrintus CSS/JS failus, ir svetainė atrodo „be stiliaus“.
