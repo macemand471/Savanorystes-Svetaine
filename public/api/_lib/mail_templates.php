@@ -45,6 +45,11 @@ const MAIL_TEMPLATES = [
         'lt' => ['Jūsų mokytojo paskyra patvirtinta', "Sveiki, {name},\n\nJūsų mokytojo paskyra patvirtinta. Dabar galite kurti klases, priimti mokinius ir matyti jų valandas.\n\nJūsų erdvė: {link}"],
         'en' => ['Your teacher account is approved', "Hello {name},\n\nYour teacher account is approved. You can now create classes, accept students and see their hours.\n\nYour space: {link}"],
     ],
+    // Administratoriaus prisijungimo kodas (_lib/admin_code.php).
+    'admin_code' => [
+        'lt' => ['Voluntis prisijungimo kodas', "Sveiki, {name},\n\nJūsų prisijungimo kodas: {code}\n\nJis galioja {minutes} min. ir tinka vieną kartą. Kodo niekam nesakykite.\n\nJei dabar nesijungiate, kažkas žino jūsų slaptažodį. Iškart susikurkite naują: {link}"],
+        'en' => ['Voluntis sign-in code', "Hello {name},\n\nYour sign-in code: {code}\n\nIt works once and expires in {minutes} minutes. Never share it.\n\nIf you are not signing in right now, someone knows your password. Create a new one straight away: {link}"],
+    ],
     // Kai paskyros slaptažodis spėliojamas iš daug tinklų (_lib/login_alert.php).
     'login_guessing_student' => [
         'lt' => ['Kažkas bando prisijungti prie tavo paskyros', "Labas, {name},\n\nPrie tavo Voluntis paskyros daug kartų bandyta prisijungti su neteisingu slaptažodžiu. Tokius bandymus ribojame, todėl kurį laiką gali tekti palaukti ir tau.\n\nJei tai ne tu ir tavo slaptažodis lengvas arba naudojamas ir kitur, susikurk naują: {link}\n\nSlaptažodžio niekam nesakyk. Mes jo niekada neprašome."],
